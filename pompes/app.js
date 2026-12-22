@@ -29,7 +29,7 @@ for(const k of CASES)E.moi[k]=objet(E.moi[k]);if(!Array.isArray(E.moi.fil))E.moi
 })();
 /* la bande : un nom sur le mur et un pacte, les mêmes chez tout le monde (le plus récent gagne). L'ancien « gage » devient la ligne « Sinon ». */
 E.bande=objet(E.bande);if(!E.bande.sinon&&E.gage)E.bande.sinon=E.gage;
-function ecrit(){try{localStorage.setItem(K,JSON.stringify(E));return true}catch(e){toast('Plus de place ici : sauvegarde dans un fichier depuis les réglages');return false}}
+function ecrit(){try{localStorage.setItem(K,JSON.stringify(E));return true}catch(e){toast('Plus de place ici : sauvegarde dans un fichier depuis les réglages');return false}}
 function sauve(){E.moi.mod=Date.now();ecrit();pourSW()}
 const debOf=j=>(j&&j.debut)||E.debut;
 const numJour=(d=auj(),deb=E.debut)=>nbJ(deb,d)+1;
@@ -150,7 +150,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.run&&AC
 $('zone').addEventListener('pointerdown',e=>{e.preventDefault();plus()});
 let WL=null;async function ouvrir(mode){try{WL=await navigator.wakeLock?.request('screen')}catch(e){}S.n=0;S.mode=mode;S.etat='haut';S.ang=null;S.base=null;S.morceaux=[];S.flash=0;SC.sig='';SC.base=0;SC.tampon=0;SC.fond=null;S.run=true;
   $('seance').className='on '+(mode==='toucher'?'toucher':'cam')+(DU?' duel':'')+(S.jeu?' jeu':'');$('conseil').className='conseil';majCompte();
-  $('conseil').textContent=mode==='toucher'?'Une touche, une pompe : le nez marche très bien.':'Ouverture de la caméra…';
+  $('conseil').textContent=mode==='toucher'?'Une touche, une pompe : le nez marche très bien.':'Ouverture de la caméra…';
   try{AC=AC||new AudioContext();AC.resume()}catch(e){}
   if(mode==='cam')demarreCam();else{requestAnimationFrame(boucleCam);duelPret();if(S.jeu)S.jeu.pret()}}
 /* les billes de la séance : elles tombent en bas de l'image, et donc aussi dans la vidéo enregistrée */
@@ -165,21 +165,22 @@ function taille(){const r=innerWidth/innerHeight,d=Math.min(2,devicePixelRatio||
   for(const c of [$('vue'),$('squel')])if(c.width!==W||c.height!==H){c.width=W;c.height=H;SC.fond=null}return [W,H]}
 function cadre(v,W,H){const vw=v.videoWidth||640,vh=v.videoHeight||480,k=Math.max(W/vw,H/vh);return {k,ox:(W-vw*k)/2,oy:(H-vh*k)/2,vw,vh}}
 const coul=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const milieu=H=>H*(S.jeu?.52:.42);
 function fondDoigt(W,H){if(SC.fond)return SC.fond;const c=SC.fond=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),u=Math.min(W,H)/360;g.fillStyle=coul('--sol');g.fillRect(0,0,W,H);
-  g.fillStyle=coul('--sol2');g.beginPath();g.arc(W/2,H*.42,Math.min(W,H)*.43,0,7);g.fill();const t=tampImg('cercle','#FFF9EA'),z=Math.min(W,H)*.92;if(t)g.drawImage(t,W/2-z/2,H*.42-z/2,z,z);else SC.fond=null;return c}
-function compose(t=performance.now()){const v=$('cam'),[W,H]=taille(),g=$('vue').getContext('2d'),u=Math.min(W,H)/360,c=cible(),tot=fait(E.moi)+S.n,cam=S.mode==='cam';if(cam&&v.readyState<2)return;
+  g.fillStyle=coul('--sol2');g.beginPath();g.arc(W/2,milieu(H),Math.min(W,H)*(S.jeu?.38:.43),0,7);g.fill();const t=tampImg('cercle','#FFF9EA'),z=Math.min(W,H)*(S.jeu?.81:.92);if(t)g.drawImage(t,W/2-z/2,milieu(H)-z/2,z,z);else SC.fond=null;return c}
+function compose(t=performance.now()){const v=$('cam'),[W,H]=taille(),g=$('vue').getContext('2d'),u=Math.min(W,H)/360,cam=S.mode==='cam',J=S.jeu&&S.jeu.affiche&&S.jeu.affiche(),c=J?1:cible(),tot=J?J[0]:fait(E.moi)+S.n,sous=J?J[1]:'sur '+c;if(cam&&v.readyState<2)return;
   if(cam){const f=cadre(v,W,H);g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(v,f.ox,f.oy,f.vw*f.k,f.vh*f.k);g.restore()}else g.drawImage(fondDoigt(W,H),0,0);
   billesSeance(W,H);SC.b.avance(Math.min(.04,Math.max(.001,(t-SC.t)/1000)));SC.t=t;
-  if(!cam){const k=1+S.flash*.09;g.save();g.translate(W/2,H*.42);g.scale(k,k);g.textAlign='center';g.fillStyle='#FFF9EA';g.strokeStyle='#2B1660';g.lineJoin='round';const z=(tot>99?132:180)*u;g.font=z+'px Bagel,sans-serif';g.lineWidth=11*u;g.strokeText(String(tot),0,z*.33);g.translate(0,-5*u);g.fillText(String(tot),0,z*.33);g.restore();
-    g.textAlign='center';g.fillStyle='#2B1660';if(c){g.font='700 '+20*u+'px Rubik,sans-serif';g.fillStyle=coul('--dessus');g.fillText('sur '+c,W/2,H*.42+92*u)}}
+  if(!cam){const k=1+S.flash*.09;g.save();g.translate(W/2,milieu(H));g.scale(k,k);g.textAlign='center';g.fillStyle='#FFF9EA';g.strokeStyle='#2B1660';g.lineJoin='round';const z=(tot>99?132:J?150:180)*u;g.font=z+'px Bagel,sans-serif';g.lineWidth=11*u;g.strokeText(String(tot),0,z*.33);g.translate(0,-5*u);g.fillText(String(tot),0,z*.33);g.restore();
+    g.textAlign='center';g.fillStyle='#2B1660';if(c){g.font='700 '+20*u+'px Rubik,sans-serif';g.fillStyle=coul('--dessus');g.fillText(sous,W/2,milieu(H)+(J?80:92)*u)}}
   SC.b.peins(g,0,0,1);S.flash=Math.max(0,S.flash-(cam?.06:.05));
-  if(cam){const n=String(tot);g.font=54*u+'px Bagel,sans-serif';const lt=g.measureText(n).width;g.font='700 '+14*u+'px Rubik,sans-serif';const s=c?'sur '+c+' · jour '+numJour():'échauffement',bw=Math.max(lt,g.measureText(s).width)+30*u,bh=88*u,x=W-bw-14*u,y=14*u;
+  if(cam){const n=String(tot);g.font=54*u+'px Bagel,sans-serif';const lt=g.measureText(n).width;g.font='700 '+14*u+'px Rubik,sans-serif';const s=J?sous:c?'sur '+c+' · jour '+numJour():'échauffement',bw=Math.max(lt,g.measureText(s).width)+30*u,bh=88*u,x=W-bw-14*u,y=14*u;
     g.save();g.translate(x+bw/2,y+bh/2);g.rotate(.03);g.scale(1+S.flash*.08,1+S.flash*.08);g.fillStyle='#2B1660';g.beginPath();g.roundRect(-bw/2-3*u,-bh/2-3*u,bw+6*u,bh+10*u,[20*u,17*u,21*u,16*u]);g.fill();g.fillStyle='#FFF9EA';g.beginPath();g.roundRect(-bw/2,-bh/2,bw,bh,[17*u,14*u,18*u,13*u]);g.fill();
     g.textAlign='center';g.fillStyle='#2B1660';g.font=54*u+'px Bagel,sans-serif';g.fillText(n,0,12*u);g.font='700 '+14*u+'px Rubik,sans-serif';g.fillText(s,0,33*u);g.restore()}
   const te=t-SC.tampon,im=tampImg('t-fait','#D8283F');if(SC.tampon&&te<2600&&im){const k=te<160?2.1-1.1*te/160:1,z=230*u;g.save();g.globalAlpha=te>2200?(2600-te)/400:Math.min(1,te/90);g.translate(W/2,H*(cam?.36:.2));g.rotate(-.2);g.scale(k,k);g.fillStyle='rgba(255,249,234,.94)';g.beginPath();g.roundRect(-z*.52,-z*im.height/im.width*.53,z*1.04,z*im.height/im.width*1.06,14*u);g.fill();g.drawImage(im,-z/2,-z*im.height/im.width/2,z,z*im.height/im.width);g.restore()}}
 async function demarreCam(){
   try{S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}
-  catch(e){S.run=false;muLance();await ouvrir('toucher');$('conseil').textContent='Pas de caméra ici : touche l\u2019écran à chaque pompe.';return}
+  catch(e){S.run=false;muLance();await ouvrir('toucher');$('conseil').textContent='Pas de caméra ici : touche l\u2019écran à chaque pompe.';return}
   const v=$('cam');v.srcObject=S.stream;await v.play().catch(()=>{});
   S.run=true;requestAnimationFrame(boucleCam);
   /* avec une musique, sa piste part dans la vidéo ; si l'appareil refuse, on filme sans le son */
@@ -188,7 +189,7 @@ async function demarreCam(){
     if(!t||!$('vue').captureStream)return false;const fl=$('vue').captureStream(30);if(son)fl.addTrack(son);const rec=new MediaRecorder(fl,{mimeType:t,videoBitsPerSecond:1200000,...(son?{audioBitsPerSecond:128000}:{})});rec.ondataavailable=e=>e.data.size&&S.morceaux.push(e.data);rec.start(1000);S.rec=rec;$('recTag').hidden=false;return true}catch(e){return false}};
   if(!(piste&&film(piste)))film(null);muLance();
   $('conseil').textContent='Chargement…';
-  try{await chargePose()}catch(e){$('conseil').textContent='Je n\u2019arrive pas à compter seul ici : touche l\u2019écran à chaque pompe.';$('zone').style.display='block';duelPret();if(S.jeu)S.jeu.pret();return}
+  try{await chargePose()}catch(e){$('conseil').textContent='Je n\u2019arrive pas à compter seul ici : touche l\u2019écran à chaque pompe.';$('zone').style.display='block';duelPret();if(S.jeu)S.jeu.pret();return}
   msg('De profil, tout entier dans l\u2019image',false);duelPret();if(S.jeu)S.jeu.pret()}
 let PL=null;
 async function chargePose(){if(PL)return;const V=await import('./lib/vision_bundle.mjs');
@@ -197,12 +198,12 @@ async function chargePose(){if(PL)return;const V=await import('./lib/vision_bund
   try{PL=await V.PoseLandmarker.createFromOptions(f,opt('GPU'))}catch(e){PL=await V.PoseLandmarker.createFromOptions(f,opt('CPU'))}}
 let derT=0,derC=0;
 function boucleCam(t){if(!S.run)return;const v=$('cam'),cam=S.mode==='cam';if(t-derC>(cam||FAIBLE?30:12)){derC=t;compose(t)}if(S.jeu&&S.jeu.tic)S.jeu.tic(t);
-  if(cam&&PL&&v.readyState>=2&&t-derT>45){derT=t;const r=PL.detectForVideo(v,performance.now());const L=r.landmarks&&r.landmarks[0];dessine(L);if(S.jeu&&S.jeu.voit)S.jeu.voit(L);if(L)analyse(L);else msg('On ne te voit pas : recule un peu',false)}requestAnimationFrame(boucleCam)}
+  if(cam&&PL&&v.readyState>=2&&t-derT>45){derT=t;const r=PL.detectForVideo(v,performance.now());const L=r.landmarks&&r.landmarks[0];dessine(L);if(S.jeu&&S.jeu.voit)S.jeu.voit(L);if(L)analyse(L);else msg('On ne te voit pas : recule un peu',false)}requestAnimationFrame(boucleCam)}
 function msg(t,ok){const c=$('conseil');S.ok=ok;if(c.textContent!==t)c.textContent=t;c.className='conseil '+(ok?'ok':'ko')}
 /* logique de comptage, exposée pour les tests */
 function angle(a,b,c){const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];const d=Math.hypot(...v1)*Math.hypot(...v2)||1;return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/d)))*180/Math.PI}
 function analyse(L){const vis=i=>L[i].visibility??1;const g=vis(11)+vis(13)+vis(15),d=vis(12)+vis(14)+vis(16);const [e,c,p,h]=g>=d?[11,13,15,23]:[12,14,16,24];
-  if(vis(e)<.5||vis(c)<.5||vis(p)<.5){msg('Ton bras est caché : mets-toi de profil',false);return}
+  if(vis(e)<.5||vis(c)<.5||vis(p)<.5){msg('Ton bras est caché : mets-toi de profil',false);return}
   const a=angle(L[e],L[c],L[p]);S.ang=S.ang==null?a:S.ang*.5+a*.5;
   const corps=Math.abs(L[e].y-L[h].y)<Math.abs(L[e].x-L[h].x)*1.2; // épaule et hanche à peu près à l'horizontale
   if(!corps){msg('Mets-toi en position de pompe',false);return}
@@ -253,7 +254,7 @@ const etatPour=(t,id)=>({t,id:monId(),e:pub(),toi:(E.amis[id]&&E.amis[id].e)||nu
 function diffuse(){for(const a of amisActifs())envoieA(a.id,etatPour('etat',a.id))}
 function etatPill(){const l=amisActifs(),on=l.filter(a=>connecte(a.id)).length,b=$('etatPote');b.classList.toggle('on',on>0);b.classList.toggle('seul',!l.length);
   b.querySelector('span').textContent=l.length?l.length:'Inviter';b.title=on?pl(on,'ami')+' en ligne':'Hors ligne';
-  b.setAttribute('aria-label',!l.length?'Inviter un ami':'Ta bande : '+pl(l.length,'ami')+', '+(on?on+' en ligne':'hors ligne'));if($('v-reglages').classList.contains('on'))rendreAmis()}
+  b.setAttribute('aria-label',!l.length?'Inviter un ami':'Ta bande : '+pl(l.length,'ami')+', '+(on?on+' en ligne':'hors ligne'));if($('v-reglages').classList.contains('on'))rendreAmis()}
 function brancher(c){const id=c.peer;
   c.on('open',()=>{const a=E.amis[id];if(a&&a.archive){c.close();return}SY.co[id]=c;delete SY.essai[id];try{c.send(etatPour('salut',id))}catch(e){}etatPill();rendre();envoieEnAttente(id)});
   c.on('data',m=>recoit(id,m));
@@ -289,15 +290,15 @@ function recoitEtat(id,m){if(!m.e||typeof m.e!=='object')return;let a=E.amis[id]
   a.nom=a.e.nom||a.nom;a.vu=Date.now();if(e.bande)prendBande(e.bande);else if(a.e.gage&&!E.bande.sinon&&!E.bande.mod){E.bande.sinon=a.e.gage;E.gage=a.e.gage}
   const etaitRest=E.restaure,ch=fusionMoi(m.toi,a);
   if(etaitRest&&m.toi&&m.toi.jours){E.restaure=0;E.recupDe=a.nom;ecrit();toast('Tout est revenu, grâce à '+a.nom);envoieA(id,{t:'mesVideos'});recupOk();diffuse()}
-  else if(ch&&m.t==='salut'){toast(a.nom+' avait gardé des choses à toi : c\u2019est remis')}
+  else if(ch&&m.t==='salut'){toast(a.nom+' avait gardé des choses à toi : c\u2019est remis')}
   else nouveautes(a,av||{});
   const vo=majPouces();ecrit();pourSW();rendre();etatPill();if(m.t==='salut')envoieA(id,etatPour('etat',id));else if(vo)diffuse()}
 /* les anciennes versions n'ont pas de bille : on leur en donne une, toujours la même */
 function billeAttribuee(id){const l=BILLES.filter(b=>b.id!==(E.moi.bille||'coccinelle')).slice(0,7);let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return l[h%l.length].id}
 /* ce qui mérite qu'on te le dise tout de suite */
 function nouveautes(a,av){const n=amiP(a).nom,m=monId(),d=auj(),e=a.e,neuf=(k,x)=>!(av[k]||{})[x];
-  for(const [k,v] of Object.entries(e.caps))if(v.a===m&&neuf('caps',k)&&!E.moi.reps[k]&&Date.now()-v.t<2592e5){bip(660);toast(n+' te demande : cap ou pas cap ?');return}
-  for(const [k,v] of Object.entries(e.reps))if(E.moi.caps[k]){const p=(av.reps||{})[k];if(!p){toast(n+(v.r?' : cap !':' : pas cap.'));return}if(!p.f&&v.f){toast(n+' l\u2019a fait : '+E.moi.caps[k].x);return}}
+  for(const [k,v] of Object.entries(e.caps))if(v.a===m&&neuf('caps',k)&&!E.moi.reps[k]&&Date.now()-v.t<2592e5){bip(660);toast(n+' te demande : cap ou pas cap ?');return}
+  for(const [k,v] of Object.entries(e.reps))if(E.moi.caps[k]){const p=(av.reps||{})[k];if(!p){toast(n+(v.r?' : cap !':' : pas cap.'));return}if(!p.f&&v.f){toast(n+' l\u2019a fait : '+E.moi.caps[k].x);return}}
   if(e.pouces[d]&&neuf('pouces',d))toast(n+' dit pouce. À toi de tamponner.')}
 const recu={};
 function recoit(id,m){if(!m||typeof m!=='object')return;
@@ -323,7 +324,7 @@ async function rendVideos(id){let l=[];try{l=await idbTout()}catch(e){}for(const
 const adresse=()=>location.href.split('#')[0].split('?')[0];
 function ouvreRelier(code){$('relierNote').textContent='';$('codeAff').hidden=$('codeEnvoi').hidden=true;$('codeIn').value=typeof code==='string'?code:'';if(!$('dRelier').open)$('dRelier').showModal();if($('codeIn').value)$('rejoindre').click()}
 $('goRelier').onclick=$('goRelier2').onclick=()=>ouvreRelier();$('etatPote').onclick=()=>amisActifs().length?vaVers('reglages','amisCard'):ouvreRelier();
-$('codeEnvoi').onclick=()=>partageTxt('Viens dans ma bande sur Défi Pompes ! Une pompe le premier jour, une de plus chaque jour. Ton code : '+$('codeAff').textContent+' '+adresse()+'?code='+$('codeAff').textContent);
+$('codeEnvoi').onclick=()=>partageTxt('Viens dans ma bande sur Défi Pompes ! Une pompe le premier jour, une de plus chaque jour. Ton code : '+$('codeAff').textContent+' '+adresse()+'?code='+$('codeAff').textContent);
 const jeSuis=()=>({t:'je-suis',id:monId(),nom:E.moi.nom||''});
 $('creerCode').onclick=async()=>{const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);$('codeAff').textContent=code;$('codeAff').hidden=$('codeEnvoi').hidden=false;$('relierNote').textContent='Un instant…';
   try{await lib()}catch(e){$('relierNote').textContent='Pas de connexion Internet.';return}if(SY.tmp)SY.tmp.destroy();const t=new Peer('pompes-code-'+code,{debug:0});SY.tmp=t;
@@ -335,7 +336,7 @@ $('rejoindre').onclick=async()=>{const code=$('codeIn').value.replace(/\D/g,'');
   t.on('error',e=>$('relierNote').textContent=e.type==='peer-unavailable'?'Personne derrière ce code. Vérifie-le, et que ton ami a laissé sa fenêtre ouverte.':'La connexion a raté, réessaie.')};
 function ajouteAmi(id,nom){if(id===monId()||!LETTRE.test(id))return;let a=E.amis[id];const retour=a&&a.archive;
   if(!a)a=E.amis[id]={id,nom:texte(nom,20),ajoute:Date.now(),archive:0,att:[],vu:0};a.archive=0;if(nom)a.nom=texte(nom,20);E.choix=id;ecrit();
-  if($('dRelier').open)$('dRelier').close();toast(retour?amiP(a).nom+' est de retour, avec tout son historique':(texte(nom,20)||'Ton ami')+' entre dans la cour !');protege();
+  if($('dRelier').open)$('dRelier').close();toast(retour?amiP(a).nom+' est de retour, avec tout son historique':(texte(nom,20)||'Ton ami')+' entre dans la cour !');protege();
   delete SY.essai[id];if(SY.peer&&SY.peer.open)appelle();else enLigne();rendre();etatPill();verifiePersos();MA.joie()}
 function retireAmi(id){const a=E.amis[id];if(!a)return;a.archive=Date.now();if(E.choix===id)E.choix=(amisActifs()[0]||{}).id||null;const c=SY.co[id];if(c){delete SY.co[id];try{c.close()}catch(e){}}ecrit();toast(amiP(a).nom+' quitte la bande. On garde son historique.');rendre();etatPill();rendreAmis()}
 function rendreAmis(){const l=amisActifs(),r=amisRetires(),box=$('amisL');
@@ -351,7 +352,7 @@ async function partageTxt(t){if(navigator.share){try{await navigator.share({text
 /* ================= les gestes de la bande : tamponner un mot, lancer un cap ================= */
 function compteVotes(id,d=auj()){const k=id+'|'+d,o={oui:[],non:[]},voir=(v,n)=>{if(v&&v.a&&jourISO(v.t)<=d)(v.a>0?o.oui:o.non).push(n)};if(id!==monId())voir(E.moi.avis[k],'toi');for(const a of amisActifs())if(a.id!==id)voir(a.e&&a.e.avis&&a.e.avis[k],amiP(a).nom);return o}
 /* mes mots d'excuse : refusés si, le jour même, la bande dit non plus souvent que oui */
-function majPouces(){let ch=0;for(const [d,p] of Object.entries(E.moi.pouces)){if(nbJ(d,auj())>3)continue;const o=compteVotes(monId(),d),v=o.non.length>o.oui.length?0:1;if(v===(p.v===0?0:1))continue;p.v=v;ch=1;if(d===auj()&&!fini(moiP()))toast(v?'Finalement, ton mot d\u2019excuse passe.':'Mot refusé par '+liste(o.non)+'. Au boulot !')}if(ch)sauve();return ch}
+function majPouces(){let ch=0;for(const [d,p] of Object.entries(E.moi.pouces)){if(nbJ(d,auj())>3)continue;const o=compteVotes(monId(),d),v=o.non.length>o.oui.length?0:1;if(v===(p.v===0?0:1))continue;p.v=v;ch=1;if(d===auj()&&!fini(moiP()))toast(v?'Finalement, ton mot d\u2019excuse passe.':'Mot refusé par '+liste(o.non)+'. Au boulot !')}if(ch)sauve();return ch}
 function vote(id,a){const k=id+'|'+auj();for(const x of Object.keys(E.moi.avis))if(nbJ(x.split('|')[1],auj())>14)delete E.moi.avis[x];E.moi.avis[k]={a,t:Date.now()};note('avis',{id,nom:nomDe(id),n:a});sauve();rendre();diffuse()}
 /* un seul « pouce » par période de 7 jours ; s'il n'a pas servi (pompes faites quand même), il est rendu */
 function poucePossible(){for(let i=0;i<7;i++){const d=new Date(auj()+'T12:00');d.setDate(d.getDate()-i);const k=jourISO(d);if(E.moi.pouces[k]&&!fini(moiP(),k))return {ok:false,dans:7-i,auj:i===0}}return {ok:true}}
@@ -371,11 +372,11 @@ const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.
 const estIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function majDonnees(){if(!$('statut'))return;const l=amisActifs(),sauv=l.filter(a=>a.vu).length;
   const L=[[DON.persiste,DON.persiste?'Le navigateur a promis de ne rien effacer pour faire de la place.':'Le navigateur n\u2019a pas encore promis de tout garder.'+(DON.persiste===null?'':' Installer l\u2019appli aide.')],
-    [installee(),installee()?'L\u2019appli est sur ton écran d\u2019accueil.':estIOS()?'Pas encore sur l\u2019écran d\u2019accueil : Safari efface les données d\u2019un site pas ouvert depuis 7 jours.':'Pas encore installée sur l\u2019écran d\u2019accueil.'],
+    [installee(),installee()?'L\u2019appli est sur ton écran d\u2019accueil.':estIOS()?'Pas encore sur l\u2019écran d\u2019accueil : Safari efface les données d\u2019un site pas ouvert depuis 7 jours.':'Pas encore installée sur l\u2019écran d\u2019accueil.'],
     [sauv>0,sauv?'Une copie de tout chez '+(sauv===1?amiP(l.find(a=>a.vu)).nom:pl(sauv,'ami'))+'.':'Pas encore de copie chez un ami.']];
   $('statut').innerHTML=L.map(([ok,t])=>'<div class="'+(ok?'v':'x')+'"><i aria-hidden="true"></i><span>'+esc(t)+'</span></div>').join('');
   $('cleTxt').textContent=cleAff();$('goInstall2').hidden=installee()}
-const texteCle=()=>'Ma clé de récupération du Défi Pompes : '+cleAff()+'\nSi je perds mon téléphone ou vide le navigateur : ouvrir l\u2019appli, « Récupérer mes données », taper cette clé, et un ami ouvre son appli.\n'+location.href.split('#')[0].split('?')[0];
+const texteCle=()=>'Ma clé de récupération du Défi Pompes : '+cleAff()+'\nSi je perds mon téléphone ou vide le navigateur : ouvrir l\u2019appli, « Récupérer mes données », taper cette clé, et un ami ouvre son appli.\n'+location.href.split('#')[0].split('?')[0];
 $('cleCopier').onclick=async()=>{try{await navigator.clipboard.writeText(cleAff());toast('Clé copiée')}catch(e){toast('Sélectionne la clé pour la copier')}};
 $('cleEnvoyer').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Ma clé Défi Pompes',text:texteCle()});return}catch(e){if(e.name==='AbortError')return}}location.href='mailto:?subject='+encodeURIComponent('Ma clé Défi Pompes')+'&body='+encodeURIComponent(texteCle())};
 $('cleEnreg').onclick=()=>telecharge(new Blob([texteCle()],{type:'text/plain'}),'cle-defi-pompes.txt');
@@ -383,12 +384,12 @@ function telecharge(b,nom){const a=document.createElement('a');a.href=URL.create
 /* récupération avec la clé : on reprend son identifiant, et le premier ami qui ouvre l'appli renvoie tout */
 function ouvreRecup(){$('recupNote').textContent='';$('recupIn').value='';majRecup();$('dRecup').showModal()}
 $('goRecup').onclick=$('goRecup2').onclick=ouvreRecup;
-$('recupGo').onclick=()=>{const d=$('recupIn').value.replace(/\D/g,'');if(d.length<10){$('recupNote').textContent='La clé fait une vingtaine de chiffres : vérifie-la.';return}
+$('recupGo').onclick=()=>{const d=$('recupIn').value.replace(/\D/g,'');if(d.length<10){$('recupNote').textContent='La clé fait une vingtaine de chiffres : vérifie-la.';return}
   const id='pompes-'+d;if(id!==E.id){E.ancienId=E.id||E.ancienId;E.id=id;if(SY.peer){try{SY.peer.destroy()}catch(e){}SY.peer=null}for(const k in SY.co){try{SY.co[k].close()}catch(e){}}SY.co={}}
   E.restaure=Date.now();ecrit();majRecup();enLigne();protege()};
 $('recupStop').onclick=()=>{E.restaure=0;ecrit();majRecup()};
 function majRecup(){const att=!!E.restaure;$('recupForm').hidden=att;$('recupAtt').hidden=!att;
-  $('recupEtat').textContent=SY.pris?'Cette clé est ouverte sur un autre appareil. Ferme l\u2019appli là-bas, je réessaie toutes les 15 secondes.':'Demande à quelqu\u2019un de ta bande d\u2019ouvrir Défi Pompes. Dès que vous êtes en ligne tous les deux, tout revient : tes pompes, tes vignettes, tes amis et tes vidéos.'}
+  $('recupEtat').textContent=SY.pris?'Cette clé est ouverte sur un autre appareil. Ferme l\u2019appli là-bas, je réessaie toutes les 15 secondes.':'Demande à quelqu\u2019un de ta bande d\u2019ouvrir Défi Pompes. Dès que vous êtes en ligne tous les deux, tout revient : tes pompes, tes vignettes, tes amis et tes vidéos.'}
 function recupOk(){majRecup();if($('dRecup').open)$('dRecup').close();if($('dBienvenue').open)$('dBienvenue').close();remplirReglages();rendre();appelle()}
 /* sauvegarde dans un fichier (avec les vidéos) */
 const enB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.readAsDataURL(b)});
@@ -429,11 +430,11 @@ $('goIcs').onclick=()=>{const [h,m]=(E.heure||'18:30').split(':'),d=auj().replac
 $('goNotif').onclick=async()=>{if(!('Notification' in window)){$('notifNote').textContent='Ce navigateur ne sait pas envoyer de notifications. Sur iPhone, installe d\u2019abord l\u2019appli sur l\u2019écran d\u2019accueil. La cloche dans l\u2019agenda, elle, marche partout.';return}
   const r=await Notification.requestPermission();if(r!=='granted'){$('notifNote').textContent='Notifications refusées. La cloche dans l\u2019agenda marche quand même.';return}
   const reg=await navigator.serviceWorker?.ready;try{if(reg&&reg.periodicSync)await reg.periodicSync.register('rappel',{minInterval:6*3600e3})}catch(e){}
-  reg&&reg.showNotification('Dring !',{body:'La cloche marche. Je sonne si tes pompes ne sont pas faites.',icon:'icone-192.png'});
-  $('notifNote').textContent='C\u2019est activé. Ton téléphone décide quand il réveille l\u2019appli : pour une heure sûre, ajoute aussi la cloche à ton agenda.'};
+  reg&&reg.showNotification('Dring !',{body:'La cloche marche. Je sonne si tes pompes ne sont pas faites.',icon:'icone-192.png'});
+  $('notifNote').textContent='C\u2019est activé. Ton téléphone décide quand il réveille l\u2019appli : pour une heure sûre, ajoute aussi la cloche à ton agenda.'};
 /* la cloche à l'ouverture, si l'heure est passée */
 function rappelOuverture(){const [h,m]=(E.heure||'18:30').split(':').map(Number),n=new Date();if(window.Notification?.permission==='granted'&&n.getHours()*60+n.getMinutes()>=h*60+m&&!fini(moiP())&&cible()>0&&localStorage.getItem('pompes.rappel')!==auj()){
-  localStorage.setItem('pompes.rappel',auj());const r=cible()-fait(E.moi);navigator.serviceWorker?.ready.then(x=>x.showNotification('Dring !',{body:'Il manque '+pl(r,'bille')+' à toi dans le bocal.',icon:'icone-192.png'}))}}
+  localStorage.setItem('pompes.rappel',auj());const r=cible()-fait(E.moi);navigator.serviceWorker?.ready.then(x=>x.showNotification('Dring !',{body:'Il manque '+pl(r,'bille')+' à toi dans le bocal.',icon:'icone-192.png'}))}}
 /* état partagé avec le service worker (rappel en arrière-plan) */
 function pourSW(){try{caches.open('pompes-etat').then(c=>c.put('etat.json',new Response(JSON.stringify({debut:E.debut,heure:E.heure,jours:E.moi.jours,pouces:Object.keys(E.moi.pouces).filter(d=>E.moi.pouces[d].v!==0)}))))}catch(e){}}
 
@@ -458,29 +459,29 @@ function verifiePersos(){if(!E.moi.nom)return;const v=progresPersos();let neuf=0
   for(const p of PERSOS){if(p.id==='braise'&&!E.moi.persos.braise){E.moi.persos.braise=auj();neuf=1;continue}if(!E.moi.persos[p.id]&&v[p.id]>=OBJ[p.id]){E.moi.persos[p.id]=auj();note('vignette',{p:p.id});FILE.push(p.id);neuf=1}}
   if(neuf){ecrit();diffuse()}montreNouveau();if($('v-persos').classList.contains('on')&&neuf)rendrePersos()}
 function montreNouveau(){if(!FILE.length||VI.on||$('dPerso').open||$('seance').classList.contains('on')||!$('jeuPlein').hidden||document.querySelector('dialog[open]'))return;const id=FILE.shift(),p=persoDe(id);
-  $('pNouv').innerHTML=persoSVG(id,'joie',teinte());$('pNom').textContent=p.nom+' te rejoint';$('pDesc').textContent=p.desc+' Gagné avec : '+p.cond.charAt(0).toLowerCase()+p.cond.slice(1)+'.';$('pChoisir').dataset.id=id;$('dPerso').showModal();bip(880,.12,.05);setTimeout(()=>bip(1320,.16,.05),120)}
+  $('pNouv').innerHTML=persoSVG(id,'joie',teinte());$('pNom').textContent=p.nom+' te rejoint';$('pDesc').textContent=p.desc+' Gagné avec : '+p.cond.charAt(0).toLowerCase()+p.cond.slice(1)+'.';$('pChoisir').dataset.id=id;$('dPerso').showModal();bip(880,.12,.05);setTimeout(()=>bip(1320,.16,.05),120)}
 $('pChoisir').onclick=()=>{choisitCompagnon($('pChoisir').dataset.id);$('dPerso').close()};
 $('dPerso').addEventListener('close',()=>setTimeout(montreNouveau,400));
-function choisitCompagnon(id){E.compagnon=id;ecrit();dessineCompagnon();rendrePersos();diffuse();parle(persoDe(id).nom+', à ton service !')}
+function choisitCompagnon(id){E.compagnon=id;ecrit();dessineCompagnon();rendrePersos();diffuse();parle(persoDe(id).nom+', à ton service !')}
 function teinte(){const t=E.teinte||0;return COULEURS[t]&&total(moiP())>=COULEURS[t].pts?t:0}
 function choisitCouleur(t){E.teinte=t;ecrit();dessineCompagnon();rendrePersos();diffuse();MA.joie()}
 
 /* ================= la mascotte vivante (moteur : mascotte.js) ================= */
 const CO={parle:null,der:{},libre:0,taps:[]};
-const PHRASES=['On s’y met ?','Le sol est propre, j’ai vérifié.','Moi j’ai pas de coudes et je me plains pas.','T’as vu mes muscles ? Moi non plus.','Chat ! C’est toi le chat.','J’ai compté les billes. Deux fois.','C’est quand, la récré ?','Une pompe, une bille. Le reste, c’est du blabla.','Qui a dessiné un chat sur le mur ? C’est pas moi.','Le dernier au mur range les billes !'];
-const DIRE={tenu:['Hé ! Pose-moi !','Waouh, je vole !','Doucement, je suis fragile !','Oh non, pas le vide…','On va où ?'],
-  secoue:['Arrêêête, j’ai la tête qui tourne !','Je vais être malaaade !','Stop ! Stop ! Stop !'],lance:['Aaaaaaah !','Youhouuu !','Je suis un oiseau !'],
-  mal:['Aïe ! Ma tête…','Ouille, mes fesses !','Même pas mal. Bon, si.','Ça va laisser un bleu.','Qui a éteint la lumière ?'],encore:['T’as fini, oui ?!','Je vais tout cafter !','Encore ?! Fais plutôt des pompes !','C’est pas un ballon, c’est moi !'],
-  vertige:['Tout tourne…','Je vois trois écrans.','Attends, le sol bouge.'],ouf:['Atterrissage parfait !','Et hop !','Facile.','Note : 10 sur 10.'],mur:['Boing !','Aïe, le bord !'],
-  reveille:['Hein ? Quoi ? Je dormais pas !','Mon rêve avait des pompes…'],reveil:['Bien dormi !','J’ai raté quelque chose ?'],dodo:['Petite sieste…','Je ferme juste un œil.'],
-  pend:['Regarde, sans les pieds !','Faut que je muscle mes bras.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Jolie vue d’ici.'],cherche:['Ils sont où, tes amis ?','Il y a quelqu’un ?'],flambe:['Regarde cette flamme !'],flotte:['Je plane…'],glisse:['Ça glisse !'],rugit:['Rooooaar !'],karate:['Haïïï-ya !'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
-  chatouille:['Hihi, ça chatouille !','Arrête, je vais tomber !'],enerve:['Bon, ça suffit !','Garde tes doigts pour les pompes !']};
+const PHRASES=['On s’y met ?','Le sol est propre, j’ai vérifié.','Moi j’ai pas de coudes et je me plains pas.','T’as vu mes muscles ? Moi non plus.','Chat ! C’est toi le chat.','J’ai compté les billes. Deux fois.','C’est quand, la récré ?','Une pompe, une bille. Le reste, c’est du blabla.','Qui a dessiné un chat sur le mur ? C’est pas moi.','Le dernier au mur range les billes !'];
+const DIRE={tenu:['Hé ! Pose-moi !','Waouh, je vole !','Doucement, je suis fragile !','Oh non, pas le vide…','On va où ?'],
+  secoue:['Arrêêête, j’ai la tête qui tourne !','Je vais être malaaade !','Stop ! Stop ! Stop !'],lance:['Aaaaaaah !','Youhouuu !','Je suis un oiseau !'],
+  mal:['Aïe ! Ma tête…','Ouille, mes fesses !','Même pas mal. Bon, si.','Ça va laisser un bleu.','Qui a éteint la lumière ?'],encore:['T’as fini, oui ?!','Je vais tout cafter !','Encore ?! Fais plutôt des pompes !','C’est pas un ballon, c’est moi !'],
+  vertige:['Tout tourne…','Je vois trois écrans.','Attends, le sol bouge.'],ouf:['Atterrissage parfait !','Et hop !','Facile.','Note : 10 sur 10.'],mur:['Boing !','Aïe, le bord !'],
+  reveille:['Hein ? Quoi ? Je dormais pas !','Mon rêve avait des pompes…'],reveil:['Bien dormi !','J’ai raté quelque chose ?'],dodo:['Petite sieste…','Je ferme juste un œil.'],
+  pend:['Regarde, sans les pieds !','Faut que je muscle mes bras.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Jolie vue d’ici.'],cherche:['Ils sont où, tes amis ?','Il y a quelqu’un ?'],flambe:['Regarde cette flamme !'],flotte:['Je plane…'],glisse:['Ça glisse !'],rugit:['Rooooaar !'],karate:['Haïïï-ya !'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
+  chatouille:['Hihi, ça chatouille !','Arrête, je vais tomber !'],enerve:['Bon, ça suffit !','Garde tes doigts pour les pompes !']};
 function choisit(q){const l=DIRE[q].filter(x=>x!==CO.der[q]);return CO.der[q]=l[Math.floor(Math.random()*l.length)]}
 /* tout = réaction à un geste (toujours) ; sinon elle ne parle seule que de temps en temps */
 function reagit(q,tout){if(!DIRE[q]||VI.on)return;const t=Date.now();if(!tout){if(t<CO.libre||$('coBulle').classList.contains('on'))return;CO.libre=t+60000+Math.random()*60000}bulle(choisit(q),!tout)}
 const MA=vieMascotte($('compagnon'),$('coBtn'),$('coSvg'),{calme,dit:reagit,suit:(x,y)=>placeBulle(x,y),occupe:()=>$('seance').classList.contains('on')||!$('jeuPlein').hidden||!!document.querySelector('dialog[open]'),sol:()=>document.querySelector('nav').getBoundingClientRect().top,bords:()=>document.querySelectorAll('main .vue.on [data-appui]')});
 function dessineCompagnon(){const c=$('compagnon');if(E.sansCompagnon||!E.moi.nom){c.hidden=true;return}c.hidden=false;const id=monPerso();
-  MA.habille(id,teinte());$('coBtn').setAttribute('aria-label',persoDe(id).nom+', ta mascotte : touche pour qu\u2019elle te parle')}
+  MA.habille(id,teinte());$('coBtn').setAttribute('aria-label',persoDe(id).nom+', ta mascotte : touche pour qu\u2019elle te parle')}
 function placeBulle(x,y){const b=$('coBulle');if(!b.classList.contains('on'))return;b.classList.toggle('droite',x>innerWidth/2);b.classList.toggle('bas',y<170)}
 function bulle(t,seule){if($('compagnon').hidden)return;const b=$('coBulle'),o=MA.ou();b.setAttribute('aria-live',seule?'off':'polite');b.textContent=t;b.classList.add('on');placeBulle(o.x,o.y);const ms=Math.max(1800,1000+t.length*58);MA.parle(Math.min(ms-300,t.length*62));
   clearTimeout(CO.parle);CO.parle=setTimeout(()=>b.classList.remove('on'),ms)}
@@ -488,12 +489,12 @@ function parle(t){bulle(t);MA.joie()}
 $('coBtn').onclick=()=>{if(MA.glisse())return;const t=Date.now();CO.taps=CO.taps.filter(x=>t-x<2600);CO.taps.push(t);if(CO.taps.length>=7){CO.taps=[];bulle(choisit('enerve'));MA.fache();return}if(CO.taps.length>=4)return parle(choisit('chatouille'));
   const f=fait(E.moi),c=cible();parle(c>0&&f<c&&Math.random()<.35?'Il manque '+pl(c-f,'bille')+' à toi dans le bocal.':motDe())};
 /* elle cafte, elle parle d'elle, ou elle dit n'importe quoi */
-function motDe(){const p=potins().filter(x=>!x.moi).slice(0,4),r=Math.random();if(p.length&&r<.4){const x=p[Math.floor(Math.random()*p.length)];return x.txt.length<90?x.txt:'J\u2019ai tout vu, mais je dirai rien. Bon, si : lis la feuille.'}const l=r<.7?persoDe(monPerso()).mots:PHRASES;return l[Math.floor(Math.random()*l.length)]}
+function motDe(){const p=potins().filter(x=>!x.moi).slice(0,4),r=Math.random();if(p.length&&r<.4){const x=p[Math.floor(Math.random()*p.length)];return x.txt.length<90?x.txt:'J\u2019ai tout vu, mais je dirai rien. Bon, si : lis la feuille.'}const l=r<.7?persoDe(monPerso()).mots:PHRASES;return l[Math.floor(Math.random()*l.length)]}
 function compagnonReprend(){dessineCompagnon();MA.vit()}
 /* pendant la séance : le perso compte à voix haute (il est dans l'interface, pas dans la vidéo) */
 function coach(){const el=$('coach');if(!el)return;const c=cible(),tot=fait(E.moi)+S.n,r=c-tot,id=monPerso();
   let t,h='effort';if(S.jeu&&S.jeu.mot){[t,h]=S.jeu.mot()}
-  else if(DU){const e=S.n-DU.lui,nl=nomDe(DU.id);if(DU.ph!=='go'){t='En place…';h=''}else if(e>0){t='La corde vient vers toi !';h='joie'}else t=e<0?nl+' a '+pl(-e,'pompe')+' d\u2019avance.':S.n?'Personne ne lâche.':'Tire !'}
+  else if(DU){const e=S.n-DU.lui,nl=nomDe(DU.id);if(DU.ph!=='go'){t='En place…';h=''}else if(e>0){t='La corde vient vers toi !';h='joie'}else t=e<0?nl+' a '+pl(-e,'pompe')+' d\u2019avance.':S.n?'Personne ne lâche.':'Tire !'}
   else if(c<1){t='Avant le jour 1, ça compte pour du beurre.';h=''}
   else if(r<=0){t=r===0||S.n===0?'C\u2019est fait. Le reste, c\u2019est cadeau.':pl(-r,'bille')+' de rab pour la bande.';h='joie'}
   else if(r===1)t='La dernière.';else if(r<=3)t='Plus que '+r+'.';else if(S.n===0){t='Je compte, toi tu pousses.';h=''}
@@ -525,11 +526,11 @@ function ouvreDuel(id){const n=nomDe(id),a=E.amis[id];$('dDuel').dataset.ami=id;
 $('goDuel').onclick=()=>{const a=amiChoisi();$('dAmi').close();if(a)ouvreDuel(a.id)};
 function lanceDuel(id){if(DU||!connecte(id)){ouvreDuel(id);return}
   DU={id,d:String(Date.now())+Math.floor(Math.random()*1e4),s:E.duelS,hote:1,ph:'attend',lui:0};dMsg('defi',{s:DU.s});
-  fenDuel('attend','On attend '+nomDe(id),'Il faut que '+nomDe(id)+' dise oui. Prépare tes mains : '+dureeTxt(DU.s)+' de corde.','','Annuler');
+  fenDuel('attend','On attend '+nomDe(id),'Il faut que '+nomDe(id)+' dise oui. Prépare tes mains : '+dureeTxt(DU.s)+' de corde.','','Annuler');
   DU.exp=setTimeout(()=>{if(DU&&DU.ph==='attend'){const n=nomDe(DU.id);dMsg('annule');finiDU();$('dDuel').close();toast(n+' n\u2019a pas répondu')}},30000)}
 $('duGo').onclick=()=>{const v=$('dDuel').dataset.v,id=$('dDuel').dataset.ami;try{AC=AC||new AudioContext();AC.resume()}catch(e){}
   if(v==='choix')lanceDuel(id);
-  else if(v==='loin')partageTxt('Tir à la corde, toi contre moi, en pompes. Ouvre la cour, je t\u2019attends : '+adresse());
+  else if(v==='loin')partageTxt('Tir à la corde, toi contre moi, en pompes. Ouvre la cour, je t\u2019attends : '+adresse());
   else if(v==='invite'&&DU&&DU.ph==='invite'){dMsg('oui');entreDuel()}};
 $('duNon').onclick=()=>$('dDuel').close();
 $('dDuel').addEventListener('close',()=>{if(DU&&DU.ph==='attend'){dMsg('annule');finiDU()}else if(DU&&DU.ph==='invite'){dMsg('non');finiDU()}});
@@ -546,7 +547,7 @@ function ticDuel(){if(!DU)return;const nw=Date.now(),gel=nw-(DU.tic||nw);DU.tic=
 function majDuel(){if(!DU||!$('seance').classList.contains('duel'))return;const n=nomDe(DU.id),t=(e,x)=>{x=String(x);if($(e).textContent!==x){$(e).textContent=x;return 1}};
   t('duelNM',E.moi.nom||'Moi');t('duelNL',n);if(t('duelM',S.n)&&S.n)saute($('duelM'));if(t('duelL',DU.lui)&&DU.lui)saute($('duelL'));
   t('duelT',DU.ph==='go'?mmss(DU.sec||DU.s):DU.ph==='fin'?'0:00':mmss(DU.s));$('duelT').classList.toggle('fin',DU.ph==='fin'||DU.ph==='go'&&DU.sec!=null&&DU.sec<=10);
-  $('duelC').hidden=DU.ph==='go';t('duelCn',DU.ph==='cpt'?DU.sec||'':'');t('duelCt',DU.ph==='cpt'?'En place !':DU.ph==='fin'?'Lâchez tout !':DU.moi?'On attend '+n+'…':'On installe la corde…');
+  $('duelC').hidden=DU.ph==='go';t('duelCn',DU.ph==='cpt'?DU.sec||'':'');t('duelCt',DU.ph==='cpt'?'En place !':DU.ph==='fin'?'Lâchez tout !':DU.moi?'On attend '+n+'…':'On installe la corde…');
   $('corde').firstElementChild.style.transform='translateX('+Math.max(-1,Math.min(1,(DU.lui-S.n)/8))*100+'%)'}
 function quitteDuel(){dMsg('quitte');finiDU();fermer(S.n>0,true)}
 function duelCoupe(id,t){if(!DU||DU.id!==id||DU.ph==='fin')return;const av=DU.ph;finiDU();toast(t);if(av==='attend'||av==='invite'){if($('dDuel').open)$('dDuel').close()}
@@ -569,9 +570,9 @@ function recoitDuel(id,m){const a=E.amis[id];if(!a||a.archive||!/^\d{1,20}$/.tes
   else if(m.a==='quitte')duelCoupe(id,n+' a lâché la corde.')}
 function resultatDuel(){const d=DU,n=S.n,l=d.lui,nl=nomDe(d.id);finiDU();E.moi.duels[d.d]={t:Date.now(),id:d.id,m:n,l,s:d.s};note('duel',{d:d.d,id:d.id,nom:nl,m:n,l});sauve();
   const b=bilan(d.id),id=monPerso();
-  $('rePerso').innerHTML=persoSVG(id,n>=l?'joie':'effort',teinte());$('reTitre').textContent=n>l?'La corde est à toi !':n<l?nl+' t\u2019a fait lâcher':'Égalité !';
+  $('rePerso').innerHTML=persoSVG(id,n>=l?'joie':'effort',teinte());$('reTitre').textContent=n>l?'La corde est à toi !':n<l?nl+' t\u2019a fait lâcher':'Égalité !';
   $('reNM').textContent=E.moi.nom||'Moi';$('reNL').textContent=nl;$('reM').textContent=n;$('reL').textContent=l;
-  $('reTxt').textContent=(n?(n>1?'Tes '+n+' pompes tombent':'Ta pompe tombe')+' dans le bocal. ':'')+(b.m||b.l?'Cordes gagnées : toi '+b.m+', '+nl+' '+b.l+'.':'');
+  $('reTxt').textContent=(n?(n>1?'Tes '+n+' pompes tombent':'Ta pompe tombe')+' dans le bocal. ':'')+(b.m||b.l?'Cordes gagnées : toi '+b.m+', '+nl+' '+b.l+'.':'');
   $('reVideo').hidden=true;$('reRevanche').onclick=()=>{$('dResultat').close();if(connecte(d.id)){E.duelS=d.s;$('dDuel').dataset.ami=d.id;lanceDuel(d.id)}else ouvreDuel(d.id)};
   $('dResultat').showModal();if(n>l){bip(880,.14,.06);setTimeout(()=>bip(1320,.2,.06),140)}fermer(true,true)}
 $('reVideo').onclick=()=>{$('dResultat').close();$('dVideo').showModal()};

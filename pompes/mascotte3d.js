@@ -65,7 +65,7 @@ float membres(vec3 p,inout vec3 c){float d=9.,b=min(boudin(p,M[0],M[1],.18,.235)
 float carte(vec3 p){vec3 q=loc(p),x;float e=min(E.x,min(E.y,E.z)),c=corps(q);return min(min(c,plus(q,c,x))*e,membres(p,x));}
 void main(){vec3 o=vec3(cadre.xy+v*cadre.zw,4.),d=vec3(0.,0.,-1.);float t=0.,h=1.,m=9.;bool ok=false;
  for(int i=0;i<52;i++){h=carte(o+d*t);m=min(m,h);if(h<.004){ok=true;break;}t+=h*.88;if(t>7.)break;}
- if(!ok){float a=1.-smoothstep(.042-px,.042+px,m),om=(1.-smoothstep(0.,.34,m))*.2;vec3 k=vec3(1.,.965,.89);gl_FragColor=vec4(k*a+vec3(.02,.0,.05)*om*(1.-a),a+om*(1.-a));return;}
+ if(!ok){float a=1.-smoothstep(.042-px,.042+px,m);vec3 k=vec3(1.,.965,.89);gl_FragColor=vec4(k*a,a);return;}
  vec3 p=o+d*t,n=vec3(0.);for(int i=0;i<4;i++){float fi=float(i);vec3 e=vec3(mod(floor((fi+3.)*.5),2.),mod(floor(fi*.5),2.),mod(fi,2.))*2.-1.;n+=e*carte(p+e*.006);}n=normalize(n);
  vec3 q=loc(p),c=${rvb(k.base)},cp=c,cm=c;float ec=min(E.x,min(E.y,E.z)),cq=corps(q),pq=plus(q,cq,cp),mq=membres(p,cm),av=step(.0,q.z);
  bool memb=mq<min(cq,pq)*ec;

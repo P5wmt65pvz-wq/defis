@@ -28,7 +28,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
   let decoEtat = ''; const decore = d => { if (d !== decoEtat) { decoEtat = d; deco.className = 'co-deco ' + d; [...deco.children].forEach((x, i) => x.textContent = d === 'zzz' ? 'z' : d === 'etoiles' ? '★' : '') } };
 
   const sol = () => { const y = opt.sol(); return y > innerHeight * .5 && y < innerHeight + 5 ? y - 2 : innerHeight - 8 };
-  const X = v => borne(v, 34, innerWidth - 34);
+  const X = v => { const m = guide ? 52 : 34; return borne(v, m, innerWidth - m) };
   function bords() { const s = sol(), l = [];
     for (const el of opt.bords()) { const r = el.getBoundingClientRect(); if (r.width > 90 && r.top > HAUT * .7 && r.top < s - HAUT * .9) l.push({ el, g: r.left + 18, d: r.right - 18, y: r.top }) }
     return l }
