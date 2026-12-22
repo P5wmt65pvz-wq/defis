@@ -70,10 +70,11 @@ void main(){vec3 o=vec3(cadre.xy+v*cadre.zw,4.),d=vec3(0.,0.,-1.);float t=0.,h=1
   c=teint(c);
   /* visage */
   if(q.z>.1&&q.y<.95){vec2 u=q.xy-vec2(oeil.x,oeil.y+${nb(k.vis[0])});float s=px*1.3/ec,T=${nb(k.vis[2])};vec2 a=vec2(abs(u.x)-${nb(k.vis[1])},u.y)/T;float ty=oeil.z,enc=0.;vec3 noir=${k.clair ? 'vec3(1.,.97,.86)' : 'vec3(.022,.01,.03)'};
+   /* joues */ c=mix(c,vec3(1.,.2,.2),(1.-smoothstep(.35,1.,length(vec2(a.x-.21,a.y+.27)/vec2(.15,.1))))*${k.clair ? '.0' : '.42'});
    if(ty<.5){vec2 r=vec2(.125,.21*max(oeil.w,.07));float g=length(vec2(a.x,max(abs(a.y)-max(r.y-r.x,0.),0.))/vec2(r.x,min(r.x,r.y)))-1.;enc=1.-smoothstep(-s*7.,s*3.,g);
     /* paupière taillée par le sourcil : le regard décidé */
-    enc*=1.-smoothstep(-s,s,a.y-.17-a.x*${nb(k.vis[3])}*.72);c=mix(c,noir,enc);float cx=(u.x>0.?u.x-${nb(k.vis[1])}:u.x+${nb(k.vis[1])})/T;${k.clair ? 'float pu=(1.-smoothstep(.066-s,.066+s,length(vec2(cx-oeil.x*.35,a.y+.02))));c=mix(c,vec3(.03,.02,.07),pu*enc);' : 'c=mix(c,vec3(1.),(1.-smoothstep(.047-s,.047+s,length(vec2(cx+.035,a.y-.075))))*enc);'}
-    vec2 b=vec2(a.x,a.y-.265-a.x*${nb(k.vis[3])}*.72);float so=length(vec2(max(abs(b.x)-.13,0.),b.y))-.05;c=mix(c,teinte>.5?t1*.22:${rvb(k.sourcil)},1.-smoothstep(-s,s,so));}
+    enc*=1.-smoothstep(-s,s,a.y-.17-a.x*${nb(k.vis[3])}*.3);c=mix(c,noir,enc);float cx=(u.x>0.?u.x-${nb(k.vis[1])}:u.x+${nb(k.vis[1])})/T;${k.clair ? 'float pu=(1.-smoothstep(.066-s,.066+s,length(vec2(cx-oeil.x*.35,a.y+.02))));c=mix(c,vec3(.03,.02,.07),pu*enc);' : 'c=mix(c,vec3(1.),(1.-smoothstep(.047-s,.047+s,length(vec2(cx+.035,a.y-.075))))*enc);'}
+    vec2 b=vec2(a.x,a.y-.265-a.x*${nb(k.vis[3])}*.3);float so=length(vec2(max(abs(b.x)-.13,0.),b.y))-.05;c=mix(c,teinte>.5?t1*.22:${rvb(k.sourcil)},1.-smoothstep(-s,s,so));}
    else if(ty<1.5){float g=abs(length(a-vec2(0.,-.07))-.165)-.05;c=mix(c,noir,(1.-smoothstep(-s,s,g))*smoothstep(-.06-s,-.06+s,a.y));}
    else if(ty<2.5){vec2 z=vec2(a.x,abs(a.y));float g=max(abs((z.x+.1)-z.y*1.3)*.61-.052,z.y-.15);c=mix(c,noir,1.-smoothstep(-s,s,g));}
    else{float g=abs(length(a-vec2(0.,.11))-.18)-.045;c=mix(c,noir,(1.-smoothstep(-s,s,g))*(1.-smoothstep(-s,s,a.y)));}
@@ -89,7 +90,7 @@ void main(){vec3 o=vec3(cadre.xy+v*cadre.zw,4.),d=vec3(0.,0.,-1.);float t=0.,h=1
   const REPOS = { cx: 50, cy: 59, r: 0, yaw: 0, pit: 0, sx: 1, sy: 1, hlx: 13, hly: 79, hlz: 6, hrx: 87, hry: 79, hrz: 6, flx: 38, fly: 97, flz: 3, frx: 62, fry: 97, frz: 3, lx: 0, ly: 0, px: 0, pz: 0 };
   const TY = { '': 0, oh: 0, joie: 1, effort: 2, dodo: 3, mal: 2, triste: 0 };
   /* bouche : largeur, ouverture (0 = trait), 1 si elle tombe */
-  const BO = { '': [1, 0, 0], oh: [.62, .8, 1], joie: [1.25, 1.05, 0], effort: [.9, 0, 1], dodo: [.45, .35, 1], mal: [1, .55, 1], triste: [1, 0, 1] };
+  const BO = { '': [1.3, 0, 0], oh: [.62, .8, 1], joie: [1.25, 1.05, 0], effort: [.9, 0, 1], dodo: [.45, .35, 1], mal: [1, .55, 1], triste: [1, 0, 1] };
   const BRAS = .95, JAMBE = .8;
   /* les autres couleurs : a = couleur principale, b = accents */
   const TEINTES = [{}, { a: [.02, .62, .42], b: [1, .7, .02] }, { a: [.86, .02, .05], b: [1, .6, .02] }, { a: [.34, .09, .86], b: [.08, .72, 1] }];

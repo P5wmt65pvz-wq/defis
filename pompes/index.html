@@ -1121,7 +1121,7 @@ const DIRE={tenu:['Hé ! Pose-moi !','Waouh, je vole !','Doucement, je suis frag
   mal:['Aïe ! Ma tête…','Ouille, mes fesses !','Même pas mal. Bon, si.','Ça va laisser un bleu.','Qui a éteint la lumière ?'],encore:['T’as fini, oui ?!','Je le dirai à tes amis !','Encore ?! Fais plutôt des pompes !','C’est pas un ballon, c’est moi !'],
   vertige:['Tout tourne…','Je vois trois écrans.','Attends, le sol bouge.'],ouf:['Atterrissage parfait !','Et hop !','Facile.','Note : 10 sur 10.'],mur:['Boing !','Aïe, le bord !'],
   reveille:['Hein ? Quoi ? Je dormais pas !','Mon rêve avait des pompes…'],reveil:['Bien dormi !','J’ai raté quelque chose ?'],dodo:['Petite sieste…','Je ferme juste un œil.'],
-  pend:['Regarde, sans les pieds !','Faut que je muscle mes bras.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Jolie vue d’ici.'],cherche:['Ils sont où, tes amis ?','Il y a quelqu’un ?'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
+  pend:['Regarde, sans les pieds !','Faut que je muscle mes bras.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Jolie vue d’ici.'],cherche:['Ils sont où, tes amis ?','Il y a quelqu’un ?'],flambe:['Regarde cette flamme !'],flotte:['Je plane…'],glisse:['Ça glisse !'],rugit:['Rooooaar !'],karate:['Haïïï-ya !'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
   chatouille:['Hihi, ça chatouille !','Arrête, je vais tomber !'],enerve:['Bon, ça suffit !','Garde tes doigts pour les pompes !']};
 function choisit(q){const l=DIRE[q].filter(x=>x!==CO.der[q]);return CO.der[q]=l[Math.floor(Math.random()*l.length)]}
 /* tout = réaction à un geste (toujours) ; sinon elle ne parle seule que de temps en temps */
@@ -1134,7 +1134,9 @@ function bulle(t,seule){if($('compagnon').hidden)return;const b=$('coBulle'),o=M
   clearTimeout(CO.parle);CO.parle=setTimeout(()=>b.classList.remove('on'),ms)}
 function parle(t){bulle(t);MA.joie()}
 $('coBtn').onclick=()=>{if(MA.glisse())return;const t=Date.now();CO.taps=CO.taps.filter(x=>t-x<2600);CO.taps.push(t);if(CO.taps.length>=7){CO.taps=[];bulle(choisit('enerve'));MA.fache();return}if(CO.taps.length>=4)return parle(choisit('chatouille'));
-  const f=fait(E.moi),c=cible();parle(c>0&&f<c&&Math.random()<.5?'Encore '+pl(c-f,'pompe')+' aujourd’hui !':c>0&&f>=c&&Math.random()<.5?'Bravo pour aujourd’hui !':PHRASES[Math.floor(Math.random()*PHRASES.length)])};
+  const f=fait(E.moi),c=cible();parle(c>0&&f<c&&Math.random()<.5?'Encore '+pl(c-f,'pompe')+' aujourd’hui !':c>0&&f>=c&&Math.random()<.5?'Bravo pour aujourd’hui !':motDe())};
+/* une fois sur deux, une réplique propre au perso */
+function motDe(){const p=PERSOS.find(x=>x.id===(aPerso(E.compagnon||'braise')?E.compagnon||'braise':'braise')),l=Math.random()<.5?p.mots:PHRASES;return l[Math.floor(Math.random()*l.length)]}
 function compagnonReprend(){dessineCompagnon();MA.vit()}
 /* pendant la séance : le perso encourage (hors de la vidéo : il est dans l'interface, pas dans l'image enregistrée) */
 function coach(){const el=$('coach');if(!el)return;const c=cible(),tot=fait(E.moi)+S.n,r=c-tot,id=aPerso(E.compagnon||'braise')?(E.compagnon||'braise'):'braise';

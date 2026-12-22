@@ -11,7 +11,7 @@ Dépôt de tout ce qui concerne les défis sportifs d'Adrien (créé le 22/12/20
 
 ## Ce qu'il y a ici
 - `pompes/` : Défi Pompes entre amis. Lire `pompes/LISEZ-MOI.md` avant d'y toucher (état, décisions, tests, demandes en attente).
-- Un deuxième site (tous les défis entre amis réunis) est prévu : Adrien doit encore l'expliquer. Ne pas le commencer sans lui.
+- Le grand site de défis (vision d'Adrien, 22/12/2026) : Défi Pompes n'est qu'un premier défi. On arrive, on se connecte, puis on choisit parmi plein de types de défis : défis perso, à deux, en groupe de trois ou plus, en multijoueur. Il trouve le site actuel « assez vide », sans options. Ordre fixé par lui : finir les persos, puis voir l'aménagement **avec lui**. Attention : « se connecter » (comptes) demande un serveur, le site actuel n'en a pas ; à décider avec lui.
 - `index.html` : simple renvoi vers `pompes/` en attendant le deuxième site.
 
 ## Mise en ligne
