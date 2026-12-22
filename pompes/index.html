@@ -17,8 +17,8 @@
 <meta property="og:image" content="https://p5wmt65pvz-wq.github.io/defis/pompes/partage.jpg">
 <link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/rubik.woff2" as="font" type="font/woff2" crossorigin>
-<script src="ciel.js"></script>
-<link rel="stylesheet" href="style.css">
+<script src="ciel.js?v=12"></script>
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body data-vue="accueil">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -255,7 +255,8 @@
   <video id="cam" playsinline muted></video>
   <div class="scene"><canvas id="vue"></canvas><canvas id="squel"></canvas>
     <div id="zone" role="button" aria-label="Touche l’écran avec ton nez à chaque pompe"></div>
-    <div id="duelH"><div class="m"><div class="g" id="duelM">0</div><div class="nm" id="duelNM"></div></div><div id="duelT" aria-live="off">1:00</div><div class="l"><div class="g" id="duelL">0</div><div class="nm" id="duelNL"></div></div><div class="corde" id="corde" aria-hidden="true"><i></i></div></div>
+    <div id="duelH"><div class="m"><div class="g" id="duelM">0</div><div class="nm" id="duelNM"></div></div><div id="duelT" aria-live="off">1:00</div><div class="l"><div class="g" id="duelL">0</div><div class="nm" id="duelNL"></div></div></div>
+    <div id="tire" aria-hidden="true"><div class="eq" id="corde"></div></div>
     <div id="duelC" hidden><b id="duelCn"></b><span id="duelCt"></span></div>
     <div id="soleilH" hidden><div class="mur" aria-hidden="true"><span id="soPerso"></span></div><div class="piste" aria-hidden="true"><i id="soPion"></i></div><b id="soMot"></b></div>
   </div>
@@ -442,16 +443,16 @@
   <video class="apercu" id="vApercu" controls playsinline></video>
   <button type="button" class="btn soleil" id="vEnvoyer">Envoyer</button><button type="button" class="btn craie petit" id="vEnreg">Enregistrer</button><button type="button" class="lien" data-close>Fermer</button>
 </dialog>
-<div id="jeuPlein" hidden></div>
+<div id="jeuPlein" role="dialog" aria-modal="true" aria-labelledby="jpT" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="persos.js"></script>
-<script src="billes.js"></script>
-<script src="musique.js"></script>
-<script src="mascotte3d.js"></script>
-<script src="mascotte.js"></script>
-<script src="app.js"></script>
-<script src="cour.js"></script>
-<script src="jeux.js"></script>
+<script src="persos.js?v=12"></script>
+<script src="billes.js?v=12"></script>
+<script src="musique.js?v=12"></script>
+<script src="mascotte3d.js?v=12"></script>
+<script src="mascotte.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script src="cour.js?v=12"></script>
+<script src="jeux.js?v=12"></script>
 </body>
 </html>
