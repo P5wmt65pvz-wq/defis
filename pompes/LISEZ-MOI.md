@@ -19,6 +19,12 @@ C'est une **appli** (pas un jeu) pour compter, garder les comptes et comparer, e
   remontée > 150°, corps horizontal). Traits verts/rouges qui suivent le corps (canvas `#squel`, PAS
   enregistré) + petit message de cadrage au-dessus des boutons (`#conseil`).
 - Vidéo : canvas `#vue` (image miroir + **seulement le compteur en haut à droite**), MediaRecorder mp4.
+  **Musique de fond** (idée d'Adrien, 22/12) : « Filmer mes pompes » ouvre `#dMusique` (Aucune, Énergie, Rap, Épique, Chill, ou un
+  fichier de l'appareil), écoute au toucher, dernier choix retenu (`E.musique`, `E.musVol`). Elle s'entend pendant la série et part dans
+  la vidéo (piste ajoutée au MediaRecorder) ; le volume ne règle que le téléphone ; bouton ♪ pendant la séance pour couper les deux.
+  En duel filmé, le dernier choix sert sans rien demander. Code : `musique.js` ; morceaux composés pour le site par
+  `tests/musiques.cjs` (`musiques/*.mp3`, 1,6 Mo, chargés seulement si choisis) ; fichier perso dans la base `pompes-musique`,
+  jamais envoyé ni mis dans la sauvegarde. Un site ne peut pas prendre un titre dans Spotify, Deezer ou Apple Music.
   Après « Terminer » : aperçu, « Envoyer » (menu de partage du téléphone : WhatsApp, Snap…), « Enregistrer ».
   On ne peut pas viser un numéro WhatsApp avec une vidéo jointe depuis un site (limite de WhatsApp).
 - Partenaire : PeerJS 1.5.5 (`lib/peerjs.min.js`), code temporaire `pompes-code-XXXXXX`, puis identifiants
@@ -98,6 +104,7 @@ remplace 0.peerjs.com par un serveur de mise en relation local, voir `liaison.cj
 - `node verif.cjs` : axe-core 0 défaut (bienvenue, récupération, guide, accueil, stats, persos, nouveau perso,
   réglages, ajouter un ami, mentions), 0 hôte externe, 0 erreur HTTP/console, hors connexion OK.
 - `node pompes.cjs` : comptage, liaison par code, direct, vidéo mp4, 390 px sans débordement.
+- `node musique.cjs` (22 vérifications) : choix, écoute, fichier perso, ♪, et son mesuré dans les vidéos enregistrées.
 - `node donnees.cjs` (17 vérifications) : 3 appareils reliés, copies croisées, vidéo transmise, puces ; Lucas vide
   tout son navigateur puis récupère avec sa clé via Adrien (pompes, amis, vidéo) et se reconnecte seul à Emma ;
   retrait puis rajout sans code ; sauvegarde fichier, effacement, restauration ; migration de l'ancien format.

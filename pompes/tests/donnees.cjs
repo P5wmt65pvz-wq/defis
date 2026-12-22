@@ -19,7 +19,7 @@ const URL_='http://localhost:8131/pompes/';let ok=0,ko=0;const vrai=(c,t)=>{c?ok
  vrai((await etat(A)).amis.length===2,'A est relié à deux amis en même temps');
  await pompes(B,3);await pompes(C,2);await pompes(A,1);
  // B filme une séance : la vidéo part chez A
- await B.click('#goCam');await B.waitForTimeout(4000);for(let i=0;i<2;i++){await B.evaluate(()=>__pompes.plus());await B.waitForTimeout(500)}await B.click('#fin');await B.waitForTimeout(1500);await B.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+ await B.click('#goCam');await B.click('#muGo');await B.waitForTimeout(4000);for(let i=0;i<2;i++){await B.evaluate(()=>__pompes.plus());await B.waitForTimeout(500)}await B.click('#fin');await B.waitForTimeout(1500);await B.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
  await A.waitForFunction(()=>idbTout().then(l=>l.some(([k,v])=>v.qui==='ami')),null,{timeout:30000,polling:1000});vrai(true,'la vidéo de B est arrivée chez A');
  await A.waitForFunction(()=>Object.values(E.amis).every(a=>a.e&&a.e.jours[auj()]>=2),null,{timeout:20000});
  await B.waitForFunction(()=>Object.values(E.amis).every(a=>a.e&&a.e.jours&&Object.keys(a.e.amis||[]).length>=0)&&Object.keys(SY.co).filter(k=>SY.co[k].open).length===2,null,{timeout:40000});const eA=await etat(A);vrai(eA.amis.find(a=>a[0]==='Lucas')[2]===5&&eA.amis.find(a=>a[0]==='Emma')[2]===2,'A garde une copie des pompes de Lucas (5) et d\u2019Emma (2)');

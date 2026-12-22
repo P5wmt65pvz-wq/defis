@@ -218,6 +218,19 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
 @media (min-width:900px){main{max-width:620px}}
 
 /* amis */
+#muListe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.mu{min-width:0;display:flex;align-items:center;gap:10px;padding:9px 10px;min-height:64px;text-align:left;border-radius:18px;background:var(--creux);border:2px solid var(--line);color:var(--ink);transition:transform .12s var(--ease)}
+.mu:active{transform:scale(.97)}.mu.on{border-color:#ffb27a;background:rgba(255,150,80,.13)}
+.mu .q{min-width:0;flex:1}.mu b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;line-height:1.2;overflow:hidden;overflow-wrap:anywhere}.mu small{display:block;color:var(--mute);font-size:12.5px;line-height:1.25;margin-top:2px}
+#muChange{display:block;min-height:44px;margin:2px auto 0;padding:0 14px;font-weight:800;font-size:14px;color:#ffb27a;text-decoration:underline;text-underline-offset:3px}#muChange[hidden]{display:none}#muNote:empty{display:none}
+@media (max-width:359px){.mu{gap:7px;padding:8px 6px}.mu b{font-size:14px}.mu small{font-size:12px}.mu .eq{width:32px!important;height:32px!important;border-radius:10px!important}}
+.mu .eq{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:3px;flex-shrink:0;background:linear-gradient(145deg,var(--a),var(--b))}
+.mu .eq i{width:4px;height:20px;border-radius:3px;background:#fff;transform:scaleY(.35)}.mu .eq i:nth-child(2){transform:scaleY(.8)}.mu .eq i:nth-child(3){transform:scaleY(.55)}
+.mu.joue .eq i{animation:muEq .55s ease-in-out infinite alternate}.mu.joue .eq i:nth-child(2){animation-duration:.4s}.mu.joue .eq i:nth-child(3){animation-duration:.7s}
+@keyframes muEq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.mu.joue .eq i{animation:none;transform:scaleY(.9)}}
+#muVolBox[hidden]{display:none}#muVolBox{display:flex;align-items:center;gap:14px;margin:10px 2px 0;font-size:14px;font-weight:700}#muVolBox input{flex:1;min-width:0;height:44px;accent-color:#ff9a4a}
+#muCoupe{padding:10px 12px}#muCoupe svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#muCoupe .barre{display:none}#muCoupe[aria-pressed=true]{opacity:.75}#muCoupe[aria-pressed=true] .barre{display:inline}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:5px 14px 5px 5px;border-radius:99px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;color:var(--ink);transition:transform .35s var(--spring),background .2s,border-color .2s}
@@ -535,7 +548,7 @@ input[type=date],input[type=time]{color-scheme:dark}
   <div id="duelH"><div class="m"><div class="nm" id="duelNM"></div><div class="g" id="duelM">0</div></div><div id="duelT" aria-live="off">1:00</div><div class="l"><div class="nm" id="duelNL"></div><div class="g" id="duelL">0</div></div></div>
   <div id="duelC" hidden><b id="duelCn"></b><span id="duelCt"></span></div>
   <div class="hud">
-    <div class="haut" style="justify-content:flex-start"><button type="button" class="btn sec petit" id="stop" aria-label="Annuler">✕</button><span class="rec" id="recTag" hidden><i></i>REC</span><span class="pote" id="poteLive"></span></div>
+    <div class="haut" style="justify-content:flex-start"><button type="button" class="btn sec petit" id="stop" aria-label="Annuler">✕</button><button type="button" class="btn sec petit" id="muCoupe" aria-label="Couper la musique" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="barre" d="M3 3l18 18"/></svg></button><span class="rec" id="recTag" hidden><i></i>REC</span><span class="pote" id="poteLive"></span></div>
     <div class="compte"><div class="n" id="sN">0</div><div class="reste" id="sReste"></div></div>
     <div>
       <div class="coach" id="coach" aria-hidden="true"><div class="cp" id="coachP"></div><div class="cb" id="coachB"></div></div>
@@ -554,6 +567,17 @@ input[type=date],input[type=time]{color-scheme:dark}
   <div class="row"><input type="text" id="codeIn" inputmode="numeric" maxlength="6" placeholder="123456"><button type="button" class="btn sec petit" id="rejoindre" style="flex:0 0 auto">Relier</button></div>
   <p class="note" id="relierNote"></p>
   <div class="acts"><button type="button" class="btn sec petit" data-close>Fermer</button></div>
+</dialog>
+
+<dialog id="dMusique" aria-labelledby="muTitre">
+  <h3 id="muTitre">Une musique ?</h3>
+  <p class="note">Tu l'entends pendant ta série et elle reste dans ta vidéo. Touche pour écouter.</p>
+  <div id="muListe" role="group" aria-label="Choisir la musique"></div>
+  <button type="button" id="muChange" hidden>Changer mon fichier</button>
+  <input type="file" id="muFich" accept="audio/*" hidden>
+  <p class="note" id="muNote" role="status"></p>
+  <div id="muVolBox"><label for="muVol">Volume du téléphone</label><input type="range" id="muVol" min="0" max="100" step="5"></div>
+  <div class="acts"><button type="button" class="btn feu petit" id="muGo">C'est parti</button><button type="button" class="btn sec petit" data-close>Fermer</button></div>
 </dialog>
 
 <dialog id="dDuel" aria-label="Duel en direct">
@@ -634,6 +658,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 <div class="toast" id="toast"></div>
 
 <script src="persos.js"></script>
+<script src="musique.js"></script>
 <script src="mascotte3d.js"></script>
 <script src="mascotte.js"></script>
 <script>
@@ -832,7 +857,31 @@ function majCompte(pop){const c=cible(),deja=fait(E.moi),tot=deja+S.n;$('sN').te
   $('sReste').textContent=tot>=c?(c?'Objectif atteint · '+tot+'/'+c:''):'Reste '+(c-tot);envoieTous({t:'live',n:tot,c,on:true});if(DU&&DU.ph==='go')dMsg('n',{n:S.n});majDuel();coach()}
 function plus(){if(DU&&DU.ph!=='go')return;S.n++;S.flash=1;majCompte(true);bip(S.n+fait(E.moi)>=cible()?990:660);if(navigator.vibrate)navigator.vibrate(30)}
 $('moins').onclick=()=>{if(S.n>0&&!(DU&&DU.ph!=='go')){S.n--;majCompte()}};
-$('goTouch').onclick=()=>ouvrir('toucher');$('goCam').onclick=()=>ouvrir('cam');
+$('goTouch').onclick=()=>ouvrir('toucher');$('goCam').onclick=choixMusique;
+/* musique de fond : on la choisit juste avant de se filmer, le dernier choix est retenu */
+const MUC={aucune:['#7a6a96','#4b3d68'],energie:['#ffc24a','#ff5a3c'],rap:['#b06bff','#5a2be0'],epique:['#ff6f8d','#c01f4f'],chill:['#5ee3ad','#1590b8'],mienne:['#6fc3ff','#3a62f0']};
+let muNom='',muPart=false;
+function muRang(){const joue=MU.active?E.musique:'';$('muListe').innerHTML='';
+  for(const m of [{id:'aucune',nom:'Aucune',mot:'Vidéo muette'},...MU.STYLES,{id:'mienne',nom:muNom||'Ma musique',mot:muNom?'Ma musique':'Un fichier à toi'}]){
+    const b=document.createElement('button'),on=E.musique===m.id;b.className='mu'+(on?' on':'')+(joue===m.id?' joue':'');b.style.cssText='--a:'+MUC[m.id][0]+';--b:'+MUC[m.id][1];
+    b.type='button';b.dataset.m=m.id;b.setAttribute('aria-pressed',on);b.innerHTML='<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="q"><b></b><small></small></span>';b.querySelector('b').textContent=m.nom;b.querySelector('small').textContent=m.mot;$('muListe').appendChild(b)}
+  $('muChange').hidden=!(muNom&&E.musique==='mienne');$('muVolBox').hidden=E.musique==='aucune'}
+async function muChoisit(id){E.musique=id;ecrit();$('muNote').textContent='';MU.stop();muRang();$('muListe').querySelector('[data-m="'+id+'"]').focus();
+  try{AC=AC||new AudioContext();AC.resume();if(id!=='aucune')await MU.joue(id,AC)}catch(e){$('muNote').textContent='Cette musique ne se lance pas sur cet appareil.'}
+  if($('dMusique').open&&E.musique===id)$('muListe').querySelectorAll('.mu').forEach(d=>d.classList.toggle('joue',MU.active&&d.classList.contains('on')))}
+async function choixMusique(){try{AC=AC||new AudioContext();AC.resume()}catch(e){}const m=await MU.mienne();muNom=m?m.nom:'';if(!MUC[E.musique]||(E.musique==='mienne'&&!m))E.musique='aucune';if(typeof E.musVol!=='number')E.musVol=.6;
+  MU.volume(E.musVol);$('muVol').value=Math.round(E.musVol*100);$('muNote').textContent='';muPart=false;muRang();if(!$('dMusique').open)$('dMusique').showModal();$('muGo').focus();if(AC)MU.prepare(E.musique,AC)}
+$('muListe').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='mienne'&&!muNom)$('muFich').click();else muChoisit(b.dataset.m)};
+$('muChange').onclick=()=>$('muFich').click();
+$('muFich').onchange=async()=>{const f=$('muFich').files[0];$('muFich').value='';if(!f)return;MU.stop();$('muNote').textContent='Un instant…';
+  try{muNom=await MU.garde(f);if($('dMusique').open)muChoisit('mienne')}catch(e){const m=await MU.mienne();muNom=m?m.nom:'';if(!m&&E.musique==='mienne')E.musique='aucune';muRang();$('muNote').textContent=e.message==='trop gros'?'Ce fichier est trop lourd (60 Mo au maximum).':'Ce fichier ne se lit pas ici. Essaie un MP3 ou un M4A.'}};
+$('muVol').oninput=()=>{E.musVol=$('muVol').value/100;MU.volume(E.musVol)};$('muVol').onchange=()=>ecrit();
+$('muGo').onclick=()=>{MU.stop();if(E.musique==='mienne')MU.arme();muPart=true;$('dMusique').close();ouvrir('cam')};
+$('dMusique').addEventListener('close',()=>{if(!muPart)MU.stop()});
+function muLance(){const m=E.musique;if(!MUC[m]||m==='aucune'||!AC)return;MU.volume(typeof E.musVol==='number'?E.musVol:.6);MU.muet(false);$('muCoupe').hidden=false;$('muCoupe').setAttribute('aria-pressed','false');
+  MU.joue(m,AC).then(ok=>{if(!ok&&S.run)$('muCoupe').hidden=true}).catch(()=>{$('muCoupe').hidden=true})}
+$('muCoupe').onclick=()=>{const m=$('muCoupe').getAttribute('aria-pressed')!=='true';$('muCoupe').setAttribute('aria-pressed',m);MU.muet(m)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.run&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
 $('zone').addEventListener('pointerdown',e=>{e.preventDefault();plus()});
 let WL=null;async function ouvrir(mode){try{WL=await navigator.wakeLock?.request('screen')}catch(e){}S.n=0;S.mode=mode;S.etat='haut';S.ang=null;S.base=null;S.morceaux=[];S.flash=0;
   $('seance').className='on '+(mode==='toucher'?'toucher':'cam')+(DU?' duel':'');$('conseil').className='conseil';majCompte();
@@ -852,11 +901,14 @@ function compose(){const v=$('cam'),cv=$('vue'),[W,H]=taille(),g=cv.getContext('
   g.fillStyle='#ffc53d';g.font='700 '+13*u+'px Inter,sans-serif';g.fillText('/ '+c+' · Jour '+numJour(),x+bw-14*u,y+72*u);}
 async function demarreCam(){
   try{S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}
-  catch(e){$('conseil').textContent='Caméra indisponible : mode sans caméra.';return ouvrir('toucher')}
+  catch(e){$('conseil').textContent='Caméra indisponible : mode sans caméra.';muLance();return ouvrir('toucher')}
   const v=$('cam');v.srcObject=S.stream;await v.play().catch(()=>{});
   S.run=true;requestAnimationFrame(boucleCam);
-  try{const t=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
-    if(t&&$('vue').captureStream){S.rec=new MediaRecorder($('vue').captureStream(30),{mimeType:t,videoBitsPerSecond:1200000});S.rec.ondataavailable=e=>e.data.size&&S.morceaux.push(e.data);S.rec.start(1000);$('recTag').hidden=false}}catch(e){}
+  /* avec une musique, sa piste part dans la vidéo ; si l'appareil refuse, on filme sans le son */
+  let piste=null;if(MUC[E.musique]&&E.musique!=='aucune'&&AC){try{piste=MU.sortie(AC)}catch(e){}}
+  const film=son=>{try{const t=(son?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.42E01F,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm']:['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']).find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+    if(!t||!$('vue').captureStream)return false;const fl=$('vue').captureStream(30);if(son)fl.addTrack(son);const rec=new MediaRecorder(fl,{mimeType:t,videoBitsPerSecond:1200000,...(son?{audioBitsPerSecond:128000}:{})});rec.ondataavailable=e=>e.data.size&&S.morceaux.push(e.data);rec.start(1000);S.rec=rec;$('recTag').hidden=false;return true}catch(e){return false}};
+  if(!(piste&&film(piste)))film(null);muLance();
   $('conseil').textContent='Chargement…';
   try{await chargePose()}catch(e){$('conseil').textContent='Comptage auto indisponible : touche l\u2019écran à chaque pompe.';$('zone').style.display='block';duelPret();return}
   msg('Place-toi de profil, corps entier visible',false);duelPret()}
@@ -884,7 +936,7 @@ function dessine(L){const cv=$('squel'),v=$('cam'),W=cv.width,H=cv.height,g=cv.g
 window.__pompes={duel:()=>DU,plus:()=>plus(),angle,analyse:L=>{analyse(L);return {n:S.n,etat:S.etat}},reset:()=>{S.n=0;S.etat='haut';S.ang=null}};
 $('stop').onclick=()=>DU?quitteDuel():fermer(false);$('fin').onclick=()=>fermer(true);
 async function fermer(garder,duel){S.run=false;try{WL&&WL.release();WL=null}catch(e){}const n=S.n;
-  const vid=await new Promise(ok=>{if(S.rec&&S.rec.state!=='inactive'){S.rec.onstop=()=>ok(new Blob(S.morceaux,{type:S.rec.mimeType}));S.rec.stop()}else ok(null)});
+  const vid=await new Promise(ok=>{if(S.rec&&S.rec.state!=='inactive'){S.rec.onstop=()=>ok(new Blob(S.morceaux,{type:S.rec.mimeType}));S.rec.stop()}else ok(null)});MU.stop();$('muCoupe').hidden=true;
   if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;S.rec=null;$('recTag').hidden=true;$('zone').style.display='';$('seance').className='';if(garder&&vid&&vid.size>2e4){montreVideo(vid,n,duel);if(duel)$('reVideo').hidden=false}
   if(garder&&n>0){const d=auj(),avant=fait(E.moi);E.moi.jours[d]=avant+n;if(!avant&&cible()>0&&n>=cible())E.moi.unCoup=E.moi.unCoup||d;sauve();protege();rendre();toast(fait(E.moi)>=cible()?'Journée validée':'+'+pl(n,'pompe'));
     if(vid&&vid.size>2e4){const ts=Date.now(),id='moi:'+d+':'+ts;await idbMet(id,{qui:'moi',jour:d,n,ts,blob:vid});nouvelleVideo(id)}}

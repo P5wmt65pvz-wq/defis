@@ -19,7 +19,7 @@ await p.click('nav button[data-v=reglages]');await p.waitForTimeout(800);await A
 await p.click('#goRelier2');await p.waitForTimeout(500);await A('ajouter un ami');await p.click('#dRelier [data-close]');
 await p.click('nav button[data-v=accueil]');
 // caméra réelle (faux appareil) : MediaPipe doit se charger depuis le site
-await p.click('#goCam');let t0=Date.now(),cons='';while(Date.now()-t0<60000){cons=await p.textContent('#conseil');if(!/Chargement|Ouverture|Préparation/.test(cons))break;await p.waitForTimeout(500)}
+await p.click('#goCam');await p.waitForTimeout(500);await A('musique');await p.click('#muGo');let t0=Date.now(),cons='';while(Date.now()-t0<60000){cons=await p.textContent('#conseil');if(!/Chargement|Ouverture|Préparation/.test(cons))break;await p.waitForTimeout(500)}
 console.log('CAMERA conseil =',cons,'en',((Date.now()-t0)/1000).toFixed(1),'s');await p.waitForTimeout(2500);console.log('CAMERA ensuite =',await p.textContent('#conseil'));
 await p.screenshot({path:S+'v-cam.png'});await p.click('#stop');await p.waitForTimeout(800);
 // mentions légales
