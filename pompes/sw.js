@@ -3,7 +3,7 @@
 const V = 'pompes-v12', N = '?v=' + V.split('-v')[1];
 const FICHIERS = ['./', 'index.html', 'mentions-legales.html', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
   ...['ciel.js', 'persos.js', 'billes.js', 'musique.js', 'mascotte3d.js', 'mascotte.js', 'app.js', 'cour.js', 'jeux.js', 'style.css'].map(f => f + N),
-  ...['bagel', 'rubik', 'ecole'].map(f => `polices/${f}.woff2`),
+  'lib/lean-qr-nano.mjs', ...['bagel', 'rubik', 'ecole'].map(f => `polices/${f}.woff2`),
   ...['batons', 'but', 'case', 'cercle', 'chat', 'coeur', 'couronne', 'etoile', 'fleche', 'fleur', 'fusee', 'lignes', 'lune', 'marelle', 'morpion', 'rature', 'rond', 'soleil', 'trait', 't-accepte', 't-encouragements', 't-fait', 't-felicitations', 't-gagne', 't-mieux', 't-plein', 't-rate', 't-refuse'].map(f => `decor/${f}.webp`),
   ...['braise', 'pepin', 'bloc', 'patate', 'nuage', 'bulle', 'glacon', 'roi'].flatMap(p => ['', '-joie', '-effort', '-dos'].map(h => `persos/${p}${h}.webp`))];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });

@@ -44,7 +44,7 @@ function lanceJeu(j,mode){if(DU)return;dejaFait=fini(moiP());$('scVideo').hidden
 const hud=(mot,part)=>{$('soMot').textContent=mot;$('soMot').classList.toggle('long',mot.length>8);if(!S.jeu||!S.jeu.scene||S.mode==='cam')$('soPion').style.transform='translateX('+Math.round(Math.max(0,Math.min(1,part))*1000)/10+'%)'};
 const pionBille=t=>{const p=$('soPion');p.style.transform='';p.innerHTML=billeHTML(E.moi.bille,t);peintBilles(p)};
 /* qui compte, face au mur ? un copain de la bande s'il y en a, sinon un perso libre */
-function guetteur(){const l=amisActifs().filter(a=>((a.e||{}).compagnon||'braise')!==monPerso());if(l.length){const a=hasard(l);return {id:a.e.compagnon||'braise',t:a.e.teinte||0,nom:amiP(a).nom}}const id=persoLibre([monPerso()]);return {id,t:0,nom:persoDe(id).nom}}
+function guetteur(){const l=amisActifs().filter(a=>((a.e||{}).compagnon||'braise')!==monPerso());if(l.length){const a=hasard(l);return {id:a.e.compagnon||'braise',t:teinteDe(a),nom:amiP(a).nom}}const id=persoLibre([monPerso()]);return {id,t:0,nom:persoDe(id).nom}}
 
 /* ================= 1, 2, 3, soleil ================= */
 function creeSoleil(){const BUT=10,H=$('soleilH'),G=guetteur();let ph='',fin=0,t0=0,n=0,ch=0,temps=[],ref=null,suite=[],retours=0,fige=0,P=null;
@@ -164,7 +164,7 @@ const VI={on:0,i:0,avant:null};
 const VISITE=[['accueil','#bocal','Une pompe, une bille','Toute la bande remplit le même bocal. Il doit être plein dimanche soir, et lundi on le vide.'],
   ['accueil','#goCam','Filme-toi, je compte','Pose ton téléphone par terre, à 2 mètres, de profil. Pas de caméra ? Compte au doigt, juste en dessous.'],
   ['accueil','#marelle','Ta semaine','Une pompe le premier jour, une de plus chaque jour. Et si vraiment tu ne peux pas : Pouce ! Une fois par semaine.'],
-  ['accueil','#goRelier','Fais venir les autres','Un code à six chiffres, une seule fois. Après, vous voyez les billes tomber en direct.'],
+  ['accueil','#goRelier','Fais venir les autres','Un lien à envoyer, ou un carré à viser. Après, vous voyez les billes tomber en direct.'],
   ['jeux','nav [data-v=jeux]','Les jeux','Tir à la corde, 1, 2, 3, soleil, patate chaude… Les pompes y comptent aussi.'],
   ['accueil','#goCam','Et moi, je me balade','Attrape-moi, secoue-moi, lance-moi. Doucement, quand même. Allez, on commence ?']];
 const HORS=()=>[document.querySelector('main'),document.querySelector('nav'),document.querySelector('header')];
@@ -188,7 +188,8 @@ $('goGuide').onclick=ouvreGuide;
 
 /* ================= démarrage ================= */
 const Q=new URLSearchParams(location.search),lien=(Q.get('code')||'').replace(/\D/g,'').slice(0,6);
-if(lien){Q.delete('code');history.replaceState(null,'',location.pathname+(Q.toString()?'?'+Q:''))}
+const grille=GRILLE.test(Q.get('g')||'')?Q.get('g'):'',hote=texte(Q.get('de'),20)||'Ton ami';if(grille)attends(grille,hote);
+if(lien||Q.has('g')){for(const k of ['code','g','de'])Q.delete(k);history.replaceState(null,'',location.pathname+(Q.toString()?'?'+Q:''))}
 /* en décembre (et le 1er), on peut partir avec tout le monde le 1er janvier ; sinon, lundi prochain */
 const departPlusTard=(()=>{const d=new Date(auj()+'T12:00'),y=d.getFullYear();if(d.getMonth()>=10)return ['Le 1er janvier '+(y+1),(y+1)+'-01-01'];if(auj().endsWith('-01-01'))return null;const l=lundi(-1);return ['Lundi '+l.getDate()+' '+l.toLocaleDateString('fr-FR',{month:'long'}),jourISO(l)]})();
 $('bJanL').hidden=!departPlusTard;if(departPlusTard)$('bJanL').lastElementChild.textContent=departPlusTard[0];
@@ -196,20 +197,20 @@ $('bJanL').hidden=!departPlusTard;if(departPlusTard)$('bJanL').lastElementChild.
 const BVN={coccinelle:'La Coccinelle. Elle porte bonheur, paraît-il.',abeille:'L\u2019Abeille. Ça va bosser, alors.',grenouille:'La Grenouille. Pour les jambes, parfait. On verra pour les bras.',lagon:'Le Lagon. Ça sent déjà les vacances.',fraise:'Le Chewing-gum. Interdit en classe, autorisé ici.',clementine:'La Clémentine. Pleine de vitamines.'};
 function dit(t,h='joie'){const p=$('bDit'),i=$('bHote').querySelector('img');if(!p.style.minHeight)p.style.minHeight=p.offsetHeight+'px';if(p.textContent===t)return;p.textContent=t;i.src=persoImg('braise',h,0);if(calme)return;saute(p);i.animate([{transform:'none'},{transform:'scale(1.08,.88)'},{transform:'translateY(-14px) scale(.96,1.06)'},{transform:'scale(1.05,.94)'},{transform:'none'}],{duration:460,easing:'ease-out'})}
 function lache(id){if(calme)return;const x=document.createElement('span');x.className='lachee';x.innerHTML='<span>'+billeHTML(id,42)+'</span>';$('dBienvenue').querySelector('.accueilli').append(x);peintBilles(x);x.addEventListener('animationend',e=>{if(e.target===x)x.remove()})}
-if(!E.moi.nom){$('bDebut').value=E.debut;sac($('bBille'),E.moi.bille,id=>{E.moi.bille=id;lache(id);dit(BVN[id]||'Bien choisi.')});let t=0,vu='';
+if(!E.moi.nom){if(E.toc.length){const t=E.toc[E.toc.length-1].nom+' t\u2019attend dans la cour ! Dis-moi ton prénom, et je toque pour toi.';$('bDit').textContent=t}$('bDebut').value=E.debut;sac($('bBille'),E.moi.bille,id=>{E.moi.bille=id;lache(id);dit(BVN[id]||'Bien choisi.')});let t=0,vu='';
   $('bNom').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{const n=texte($('bNom').value,20);if(n.length>1&&n!==vu){dit((vu?'Pardon, ':'Enchanté, ')+n+' ! Choisis ta bille : c\u2019est à elle qu\u2019on te reconnaîtra dans le bocal.');vu=n}},750)});
   $('bQuand').addEventListener('change',()=>dit($('bJan').checked?departPlusTard[0]+' ? D\u2019accord. D\u2019ici là, on s\u2019échauffe.':'Aujourd\u2019hui ? J\u2019adore. Une seule pompe, et c\u2019est lancé.'));$('dBienvenue').showModal();if(E.restaure)ouvreRecup()}
 $('bGo').onclick=()=>{const n=texte($('bNom').value,20);if(!n){dit('Il me faut un prénom, sinon je vais crier « hé, toi ! » dans toute la cour.','effort');$('bNom').focus();return}E.moi.nom=n;E.debut=$('bJan').checked&&departPlusTard?departPlusTard[1]:auj();E.neuf=1;
-  sauve();protege();remplirReglages();$('dBienvenue').close();rendre();diffuse();if(!E.guideVu)ouvreGuide();else compagnonReprend();if(lien)ouvreRelier(lien)};
+  sauve();protege();remplirReglages();$('dBienvenue').close();rendre();diffuse();enLigne();if(!E.guideVu)ouvreGuide();else compagnonReprend();if(lien)ouvreRelier(lien)};
 /* prépare les onglets cachés pendant un temps mort : le premier passage dessus ne fait plus d'à-coup */
 function prechauffe(){const l=[['jeux',rendreJeux],['progres',rendreProgres],['persos',rendrePersos]];const un=()=>{const x=l.shift();if(!x||!E.moi.nom)return;const v=$('v-'+x[0]);if(!v.classList.contains('on')){x[1]();v.classList.add('chauffe');void v.offsetHeight;requestAnimationFrame(()=>v.classList.remove('chauffe'))}setTimeout(()=>inactif(un,{timeout:3000}),160)};setTimeout(()=>inactif(un,{timeout:3000}),1500)}
 function reveilCour(){CIEL.applique();rendreDecor();rendre();verifieCocotte()}
-remplirReglages();sauve();rendreDecor();rendre();etatPill();enLigne();etatStockage();dessineCompagnon();prechauffe();if(E.moi.nom&&!document.querySelector('dialog[open]'))MA.vit();
+remplirReglages();sauve();rendreDecor();rendre();etatPill();enLigne();tientGrille();etatStockage();dessineCompagnon();prechauffe();if(E.moi.nom&&!document.querySelector('dialog[open]'))MA.vit();
 document.fonts&&document.fonts.ready.then(()=>{$('goBande').dataset.k='';ajusteBande()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){reveilCour();enLigne();appelle();rappelOuverture();setTimeout(bilanLundi,900)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){reveilCour();enLigne();appelle();toque();tientGrille();rappelOuverture();setTimeout(bilanLundi,900)}});
 let largeur=innerWidth;addEventListener('resize',()=>{if(innerWidth===largeur)return;largeur=innerWidth;$('goBande').dataset.k='';rendreDecor();if(BO.b){BO.b.taille();BO.b.dessine()}rendre()});
 setInterval(()=>{if(!document.hidden&&!$('seance').classList.contains('on'))reveilCour()},60000);
 setTimeout(rappelOuverture,1500);setTimeout(bilanLundi,1800);
 /* ceux qui jouaient déjà : une seule bulle pour montrer la nouveauté */
 if(E.moi.nom&&!E.neuf){E.neuf=1;ecrit();setTimeout(()=>bulle('On a tout repeint ! Choisis ta bille dans l\u2019album.'),2600)}
-if(lien&&E.moi.nom)ouvreRelier(lien);
+if(lien&&E.moi.nom)ouvreRelier(lien);if(grille&&E.moi.nom&&E.toc.some(x=>x.g===grille))toast('Toc, toc… On prévient '+hote+' que tu es là.');

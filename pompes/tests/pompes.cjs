@@ -18,8 +18,8 @@ let ok=0,ko=0;const vrai=(c,t)=>{c?ok++:ko++;console.log((c?'OK  ':'ÉCHEC ')+t)
    const out=[];for(let k=0;k<3;k++){for(const a of [170,170,80,80,80,170,170,170])out.push(P.analyse(pose(a)).n)}return {fin:out.at(-1),ang:P.angle(pt(0,0),pt(1,0),pt(1,1))}});
  vrai(r.fin===3&&Math.round(r.ang)===90,'comptage : trois descentes, trois pompes');
  // un code à six chiffres, et les deux applis se retrouvent
- await A.p.click('#etatPote');await A.p.click('#creerCode');await A.p.waitForFunction(()=>/Donne ce code/.test(document.getElementById('relierNote').textContent),null,{timeout:20000});
- const code=await A.p.textContent('#codeAff');vrai(/^\d{6}$/.test(code),'code à six chiffres');await B.p.click('#goRelier');await B.p.fill('#codeIn',code);await B.p.click('#rejoindre');
+ await A.p.click('#etatPote');await A.p.click('#voirCode');await A.p.click('#creerCode');await A.p.waitForFunction(()=>/Donne ce code/.test(document.getElementById('relierNote').textContent),null,{timeout:20000});
+ const code=await A.p.textContent('#codeAff');vrai(/^\d{6}$/.test(code),'code à six chiffres');await B.p.click('#goRelier');await B.p.click('#voirCode');await B.p.fill('#codeIn',code);await B.p.click('#rejoindre');
  await B.p.waitForFunction(()=>document.getElementById('etatPote').classList.contains('on'),null,{timeout:30000});
  await A.p.waitForFunction(()=>/Lucas/.test((document.querySelector('#copains .copain:not(.libre)')||{}).textContent),null,{timeout:30000});vrai(true,'Lucas apparaît dans la cour d’Adrien');
  vrai(await A.p.locator('#rang li').count()===2,'cahier d’appel : deux élèves');

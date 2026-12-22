@@ -27,6 +27,8 @@ for(const k of CASES)E.moi[k]=objet(E.moi[k]);if(!Array.isArray(E.moi.fil))E.moi
   delete E.pote;delete E.relie;E.v=3;
   if(E.moi.nom)E.guideVu=E.guideVu||1; // ancien joueur : pas de visite imposée (il peut la revoir dans Réglages)
 })();
+/* E.grille : mon lien d'invitation (identifiant à part, 30 jours). E.toc : les grilles devant lesquelles j'attends qu'on m'ouvre. */
+const GRILLE=/^[a-z2-9]{12}$/,MOIS=2592e6;E.toc=(Array.isArray(E.toc)?E.toc:[]).filter(x=>x&&GRILLE.test(x.g)&&Date.now()-x.t<MOIS).slice(0,5);if(E.grille&&!(GRILLE.test(E.grille.id)&&Date.now()-E.grille.t<MOIS))delete E.grille;
 /* la bande : un nom sur le mur et un pacte, les mêmes chez tout le monde (le plus récent gagne). L'ancien « gage » devient la ligne « Sinon ». */
 E.bande=objet(E.bande);if(!E.bande.sinon&&E.gage)E.bande.sinon=E.gage;
 function ecrit(){try{localStorage.setItem(K,JSON.stringify(E));return true}catch(e){toast('Plus de place ici : sauvegarde dans un fichier depuis les réglages');return false}}
@@ -249,7 +251,7 @@ const SY={lib:null,peer:null,co:{},tmp:null,live:{},envoi:{},pris:0,essai:{}};
 function monId(){if(!E.id){E.id='pompes-'+crypto.getRandomValues(new Uint32Array(2)).join('');ecrit()}return E.id}
 const cleAff=(id=monId())=>id.replace(/^pompes-/,'').replace(/(\d{4})(?=\d)/g,'$1 ');
 function pub(){return {v:5,id:monId(),nom:E.moi.nom,mod:E.moi.mod||0,debut:E.debut,gage:E.bande.sinon||'',heure:E.heure,unCoup:E.moi.unCoup||0,compagnon:E.compagnon||'braise',teinte:E.teinte||0,bille:E.moi.bille||'coccinelle',signe:E.moi.signe||0,soleil:E.moi.soleil||0,fil:E.moi.fil,bande:E.bande,...Object.fromEntries(CASES.map(k=>[k,E.moi[k]])),
-  amis:Object.values(E.amis).map(a=>({id:a.id,nom:a.nom||(a.e&&a.e.nom)||'',archive:a.archive||0,ajoute:a.ajoute||0}))}}
+  amis:Object.values(E.amis).map(a=>({id:a.id,nom:a.nom||(a.e&&a.e.nom)||'',archive:a.archive||0,ajoute:a.ajoute||0,b:a.b||0}))}}
 function lib(){if(!SY.lib)SY.lib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/peerjs.min.js';s.onload=ok;s.onerror=()=>{SY.lib=null;ko()};document.head.appendChild(s)});return SY.lib}
 const connecte=id=>!!(SY.co[id]&&SY.co[id].open);
 function envoieA(id,m){const c=SY.co[id];try{if(c&&c.open)c.send(m)}catch(e){}}
@@ -263,14 +265,14 @@ function brancher(c){const id=c.peer;
   c.on('open',()=>{const a=E.amis[id];if(a&&a.archive){c.close();return}SY.co[id]=c;delete SY.essai[id];try{c.send(etatPour('salut',id))}catch(e){}etatPill();rendre();envoieEnAttente(id)});
   c.on('data',m=>recoit(id,m));
   c.on('close',()=>{if(SY.co[id]===c){delete SY.co[id];delete SY.live[id];duelCoupe(id,'Connexion perdue avec '+nomDe(id)+'.')}etatPill();rendre()});c.on('error',()=>{})}
-async function enLigne(){if(SY.peer||(!amisActifs().length&&!E.restaure))return;try{await lib()}catch(e){return}if(SY.peer)return;
+async function enLigne(){if(SY.peer||(!amisActifs().length&&!E.restaure&&!E.toc.length))return;try{await lib()}catch(e){return}if(SY.peer)return;
   const p=new Peer(monId(),{debug:0});SY.peer=p;p.on('connection',brancher);
-  p.on('open',()=>{SY.pris=0;majRecup();appelle()});
+  p.on('open',()=>{SY.pris=0;majRecup();appelle();toque()});
   p.on('error',e=>{if(e.type==='peer-unavailable')return;if(e.type==='unavailable-id'){SY.pris=1;majRecup()}
     if(e.type==='unavailable-id'||p.destroyed){try{p.destroy()}catch(x){}if(SY.peer===p)SY.peer=null}});
   p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})}
 function appelle(){const p=SY.peer;if(!p||!p.open)return;const t=Date.now();for(const a of amisActifs())if(!connecte(a.id)&&!(SY.essai[a.id]>t-12000)){SY.essai[a.id]=t;brancher(p.connect(a.id,{serialization:'binary'}))}}
-setInterval(()=>{if(document.hidden)return;if(!SY.peer||SY.peer.destroyed){SY.peer=null;enLigne();return}if(!SY.peer.disconnected)appelle()},15000);
+setInterval(()=>{if(document.hidden)return;tientGrille();if(!SY.peer||SY.peer.destroyed){SY.peer=null;enLigne();return}if(!SY.peer.disconnected)appelle()},15000);
 /* ta copie gardée chez un ami revient : on fusionne sans jamais rien enlever */
 function fusionMoi(c,src){if(!c||typeof c!=='object')return 0;let ch=0;const vide=!Object.keys(E.moi.jours).length,rest=!!E.restaure;
   for(const [d,n] of Object.entries(c.jours||{}))if(JOUR.test(d)&&typeof n==='number'&&n>(E.moi.jours[d]||0)){E.moi.jours[d]=Math.min(n,5000);ch++}
@@ -290,7 +292,9 @@ function recoitEtat(id,m){if(!m.e||typeof m.e!=='object')return;let a=E.amis[id]
   if(!a){a=E.amis[id]={id,ajoute:Date.now(),archive:0,att:[]};if(!E.choix)E.choix=id} // il connaît ton identifiant : c'est un ami (ou ta clé)
   const e=m.e,av=a.e;a.e={nom:texte(e.nom,20),jours:PR.jours(e.jours),mod:+e.mod||0,debut:JOUR.test(e.debut)?e.debut:E.debut,gage:texte(e.gage,60),heure:/^\d\d:\d\d$/.test(e.heure)?e.heure:'',persos:propre(e.persos,/^[a-z]{1,12}$/,v=>typeof v==='string'?v.slice(0,10):undefined),unCoup:e.unCoup?texte(e.unCoup,10):0,
     duels:propre(e.duels,/^\d{1,20}$/,v=>v&&typeof v==='object'?{t:+v.t||0,id:texte(v.id,50),m:+v.m||0,l:+v.l||0,s:+v.s||0}:undefined),compagnon:PERSOS.some(p=>p.id===e.compagnon)?e.compagnon:'braise',teinte:COULEURS[+e.teinte]?+e.teinte:0,bille:BILLES.some(b=>b.id===e.bille)?e.bille:billeAttribuee(id),signe:+e.signe||0,soleil:+e.soleil||0,fil:PR.fil(e.fil),
-    pouces:PR.pouces(e.pouces),avis:PR.avis(e.avis),caps:PR.caps(e.caps),reps:PR.reps(e.reps),cocotte:PR.cocotte(e.cocotte),amis:(Array.isArray(e.amis)?e.amis.slice(0,200):[]).filter(x=>x&&LETTRE.test(x.id)).map(x=>({id:x.id,nom:texte(x.nom,20),archive:+x.archive||0,ajoute:+x.ajoute||0})),v:+e.v||2};
+    pouces:PR.pouces(e.pouces),avis:PR.avis(e.avis),caps:PR.caps(e.caps),reps:PR.reps(e.reps),cocotte:PR.cocotte(e.cocotte),amis:(Array.isArray(e.amis)?e.amis.slice(0,200):[]).filter(x=>x&&LETTRE.test(x.id)).map(x=>({id:x.id,nom:texte(x.nom,20),archive:+x.archive||0,ajoute:+x.ajoute||0,b:x.b?1:0})),v:+e.v||2};
+  /* entrer par la grille, c'est entrer dans toute la bande : on se présente à chacun, et chacun apprend ton arrivée */
+  const tous=a.tous;a.tous=0;for(const x of a.e.amis)if((tous||x.b)&&!x.archive&&x.id!==monId()&&!E.amis[x.id])ajouteAmi(x.id,x.nom,'bande');
   a.nom=a.e.nom||a.nom;a.vu=Date.now();if(e.bande)prendBande(e.bande);else if(a.e.gage&&!E.bande.sinon&&!E.bande.mod){E.bande.sinon=a.e.gage;E.gage=a.e.gage}
   const etaitRest=E.restaure,ch=fusionMoi(m.toi,a);
   if(etaitRest&&m.toi&&m.toi.jours){E.restaure=0;E.recupDe=a.nom;ecrit();toast('Tout est revenu, grâce à '+a.nom);envoieA(id,{t:'mesVideos'});recupOk();diffuse()}
@@ -323,29 +327,52 @@ async function envoieEnAttente(id){const a=E.amis[id];if(!a||!connecte(id)||!(a.
     a.att.splice(a.att.indexOf(vid),1);ecrit()}}finally{SY.envoi[id]=0}}
 /* un ami a perdu ses données : on lui renvoie ses propres vidéos que l'on garde */
 async function rendVideos(id){let l=[];try{l=await idbTout()}catch(e){}for(const [k,v] of l)if(v.qui==='ami'&&v.de===id){const ts=v.ts||+k.split(':').pop()||Date.now();if(!await envoieBlob(id,{id:'r'+ts,jour:v.jour,n:v.n,ts,toi:1},v.blob))break}}
-/* code d'appairage (une seule fois par ami) */
-/* code d'appairage (une seule fois par ami) */
+/* ================= faire entrer quelqu'un =================
+   La grille : un lien (ou un carré à viser) qui porte un identifiant à part, jamais ta clé. Il reste valable 30 jours : on l'ouvre quand on veut,
+   et vous êtes reliés dès que les deux applis sont ouvertes en même temps, sans rien taper. Qui entre par la grille rencontre toute la bande.
+   Le code à six chiffres reste là pour ceux qui préfèrent le dicter. */
 const adresse=()=>location.href.split('#')[0].split('?')[0];
-function ouvreRelier(code){$('relierNote').textContent='';$('codeAff').hidden=$('codeEnvoi').hidden=true;$('codeIn').value=typeof code==='string'?code:'';if(!$('dRelier').open)$('dRelier').showModal();if($('codeIn').value)$('rejoindre').click()}
-$('goRelier').onclick=$('goRelier2').onclick=()=>ouvreRelier();$('etatPote').onclick=()=>amisActifs().length?vaVers('reglages','amisCard'):ouvreRelier();
-$('codeEnvoi').onclick=()=>partageTxt('Viens dans ma bande sur Défi Pompes ! Une pompe le premier jour, une de plus chaque jour. Ton code : '+$('codeAff').textContent+' '+adresse()+'?code='+$('codeAff').textContent);
 const jeSuis=()=>({t:'je-suis',id:monId(),nom:E.moi.nom||''});
+function maGrille(){if(E.grille)E.grille.t=Date.now();else{const l='abcdefghjkmnpqrstuvwxyz23456789';E.grille={id:Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>l[x%31]).join(''),t:Date.now()}}ecrit();return E.grille}
+const lienGrille=()=>adresse()+'?'+new URLSearchParams({g:maGrille().id,de:E.moi.nom||'Un ami'});
+async function tientGrille(){if(!E.grille||SY.grille||document.hidden)return;try{await lib()}catch(e){return}if(!E.grille||SY.grille)return;const p=new Peer('pompes-grille-'+E.grille.id,{debug:0});SY.grille=p;
+  p.on('connection',c=>{c.on('error',()=>{});c.on('data',m=>{if(!m||m.t!=='je-suis'||!LETTRE.test(m.id)||m.id===monId())return;try{c.send(jeSuis())}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1500);ajouteAmi(m.id,m.nom,'entre')})});
+  p.on('error',e=>{if(e.type==='unavailable-id'||p.destroyed){try{p.destroy()}catch(x){}if(SY.grille===p)SY.grille=null}});p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})}
+/* devant la grille de quelqu'un : on toque jusqu'à ce qu'il ouvre son appli */
+function attends(g,nom){if(E.grille&&E.grille.id===g){toast('C\u2019est ton propre lien. Il est pour les autres.');return}E.toc=E.toc.filter(x=>x.g!==g).concat({g,nom:texte(nom,20)||'Ton ami',t:Date.now()}).slice(-5);ecrit()}
+function toque(){const p=SY.peer;if(!E.toc.length||!p||!p.open||!E.moi.nom)return;const t=Date.now();
+  for(const x of E.toc)if(!(SY.essai[x.g]>t-8000)){SY.essai[x.g]=t;const c=p.connect('pompes-grille-'+x.g,{serialization:'binary'});if(!c)continue;c.on('error',()=>{});c.on('open',()=>c.send(jeSuis()));
+    c.on('data',m=>{if(!m||m.t!=='je-suis'||!LETTRE.test(m.id)||!E.toc.some(y=>y.g===x.g))return;E.toc=E.toc.filter(y=>y.g!==x.g);setTimeout(()=>{try{c.close()}catch(e){}},500);if($('dToc').open)$('dToc').close();ajouteAmi(m.id,m.nom,'chez')})}}
+setInterval(()=>{if(!document.hidden&&E.toc.length){if(SY.peer)toque();else enLigne()}},4000);
+function ouvreToc(x){$('dToc').dataset.g=x.g;$('tocTxt').textContent=x.nom+' n\u2019a pas encore ouvert l\u2019appli. Dès que vous l\u2019aurez ouverte tous les deux, la grille s\u2019ouvrira toute seule.';$('tocGo').querySelector('span').textContent='Le dire à '+x.nom;$('dToc').showModal()}
+$('tocGo').onclick=()=>partageTxt('Toc, toc ! Je suis devant la grille de ta cour. Ouvre l\u2019appli et j\u2019entre : '+adresse());
+$('tocStop').onclick=()=>{E.toc=E.toc.filter(x=>x.g!==$('dToc').dataset.g);ecrit();$('dToc').close();rendre()};
+function ouvreRelier(code){const l=amisActifs().map(a=>amiP(a).nom),c=typeof code==='string'?code:'';$('relierNote').textContent='';$('codeAff').hidden=$('codeEnvoi').hidden=true;$('codeIn').value=c;$('reliCode').hidden=!c;$('voirCode').hidden=!!c;
+  $('reliSous').textContent=l.length?'Avec ton lien, on entre dans toute la bande : '+liste(['toi',...(l.length>4?[...l.slice(0,3),(l.length-3)+' autres']:l)])+'.':'Avec ton lien, on entre dans ta cour et on remplit le même bocal.';
+  const u=lienGrille();tientGrille();import('./lib/lean-qr-nano.mjs').then(({generate})=>{generate(u).toCanvas($('qr'),{on:[43,22,96],off:[255,255,255],pad:2});$('carre').hidden=false}).catch(()=>{$('carre').hidden=true});
+  if(!$('dRelier').open)$('dRelier').showModal();if(c)$('rejoindre').click()}
+$('goRelier').onclick=$('goRelier2').onclick=()=>ouvreRelier();$('etatPote').onclick=()=>amisActifs().length?vaVers('reglages','amisCard'):ouvreRelier();
+$('invEnvoi').onclick=()=>partageTxt('Viens dans ma bande'+(E.bande.nom?', '+E.bande.nom:'')+' ! Une pompe le premier jour, une de plus chaque jour, et un bocal à remplir ensemble avant dimanche soir. '+(E.bande.si?'Si on y arrive : '+E.bande.si.replace(/[.!\s]+$/,'')+'. ':'')+lienGrille());
+$('invCopie').onclick=async()=>{const u=lienGrille();try{await navigator.clipboard.writeText(u);$('relierNote').textContent='Lien copié. Il marche pendant 30 jours.'}catch(e){$('relierNote').textContent=u}};
+$('voirCode').onclick=()=>{$('reliCode').hidden=false;$('voirCode').hidden=true;$('creerCode').focus()};
+$('codeEnvoi').onclick=()=>partageTxt('Viens dans ma bande sur Défi Pompes ! Une pompe le premier jour, une de plus chaque jour. Ton code : '+$('codeAff').textContent+' '+adresse()+'?code='+$('codeAff').textContent);
 $('creerCode').onclick=async()=>{const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);$('codeAff').textContent=code;$('codeAff').hidden=$('codeEnvoi').hidden=false;$('relierNote').textContent='Un instant…';
   try{await lib()}catch(e){$('relierNote').textContent='Pas de connexion Internet.';return}if(SY.tmp)SY.tmp.destroy();const t=new Peer('pompes-code-'+code,{debug:0});SY.tmp=t;
   t.on('open',()=>$('relierNote').textContent='Donne ce code à ton ami et garde cette fenêtre ouverte.');
-  t.on('connection',c=>{c.on('data',m=>{if(m&&m.t==='je-suis'&&LETTRE.test(m.id)){c.send(jeSuis());setTimeout(()=>{t.destroy();if(SY.tmp===t)SY.tmp=null},800);ajouteAmi(m.id,m.nom)}})});t.on('error',e=>{if(e.type==='unavailable-id')$('relierNote').textContent='Ce code est déjà pris, redemandes-en un.'})};
+  t.on('connection',c=>{c.on('data',m=>{if(m&&m.t==='je-suis'&&LETTRE.test(m.id)){c.send(jeSuis());setTimeout(()=>{t.destroy();if(SY.tmp===t)SY.tmp=null},800);ajouteAmi(m.id,m.nom,'entre')}})});t.on('error',e=>{if(e.type==='unavailable-id')$('relierNote').textContent='Ce code est déjà pris, redemandes-en un.'})};
 $('rejoindre').onclick=async()=>{const code=$('codeIn').value.replace(/\D/g,'');if(code.length!==6){$('relierNote').textContent='Le code fait 6 chiffres.';return}$('relierNote').textContent='Un instant…';
   try{await lib()}catch(e){$('relierNote').textContent='Pas de connexion Internet.';return}const t=new Peer({debug:0});
-  t.on('open',()=>{const c=t.connect('pompes-code-'+code);c.on('open',()=>c.send(jeSuis()));c.on('data',m=>{if(m&&m.t==='je-suis'&&LETTRE.test(m.id)){setTimeout(()=>t.destroy(),800);ajouteAmi(m.id,m.nom)}})});
+  t.on('open',()=>{const c=t.connect('pompes-code-'+code);c.on('open',()=>c.send(jeSuis()));c.on('data',m=>{if(m&&m.t==='je-suis'&&LETTRE.test(m.id)){setTimeout(()=>t.destroy(),800);ajouteAmi(m.id,m.nom,'chez')}})});
   t.on('error',e=>$('relierNote').textContent=e.type==='peer-unavailable'?'Personne derrière ce code. Vérifie-le, et que ton ami a laissé sa fenêtre ouverte.':'La connexion a raté, réessaie.')};
-function ajouteAmi(id,nom){if(id===monId()||!LETTRE.test(id))return;let a=E.amis[id];const retour=a&&a.archive;
-  if(!a)a=E.amis[id]={id,nom:texte(nom,20),ajoute:Date.now(),archive:0,att:[],vu:0};a.archive=0;if(nom)a.nom=texte(nom,20);E.choix=id;ecrit();
-  if($('dRelier').open)$('dRelier').close();toast(retour?amiP(a).nom+' est de retour, avec tout son historique':(texte(nom,20)||'Ton ami')+' entre dans la cour !');protege();
-  delete SY.essai[id];if(SY.peer&&SY.peer.open)appelle();else enLigne();rendre();etatPill();verifiePersos();MA.joie()}
+/* q : « entre » = il est entré par ma grille, « chez » = on m'a ouvert, « bande » = présenté par un ami */
+function ajouteAmi(id,nom,q){if(id===monId()||!LETTRE.test(id))return;let a=E.amis[id];const retour=a&&a.archive,deja=a&&!a.archive;
+  if(!a)a=E.amis[id]={id,nom:texte(nom,20),ajoute:Date.now(),archive:0,att:[],vu:0};a.archive=0;if(nom)a.nom=texte(nom,20);if(q==='entre')a.b=1;if(q==='chez')a.tous=1;if(q!=='bande'||!E.choix)E.choix=id;ecrit();const n=amiP(a).nom;
+  if($('dRelier').open&&q!=='bande')$('dRelier').close();if(q!=='bande'||!deja)toast(deja?n+' et toi, vous êtes déjà reliés.':retour?n+' est de retour, avec tout son historique':q==='chez'?n+' t\u2019ouvre la grille. Bienvenue dans la cour !':q==='bande'?n+' est aussi de la bande.':n+' entre dans la cour !');if(!deja)[523,659,784].forEach((x,i)=>setTimeout(()=>bip(x,.12,.05),i*90));protege();
+  delete SY.essai[id];if(SY.peer&&SY.peer.open)appelle();else enLigne();rendre();etatPill();verifiePersos();if(q!=='bande')MA.joie()}
 function retireAmi(id){const a=E.amis[id];if(!a)return;a.archive=Date.now();if(E.choix===id)E.choix=(amisActifs()[0]||{}).id||null;const c=SY.co[id];if(c){delete SY.co[id];try{c.close()}catch(e){}}ecrit();toast(amiP(a).nom+' quitte la bande. On garde son historique.');rendre();etatPill();rendreAmis()}
 function rendreAmis(){const l=amisActifs(),r=amisRetires(),box=$('amisL');
   const ligne=(a,t,b)=>{const P=amiP(a);return '<div class="ami-l">'+billeHTML(a.e&&a.e.bille||billeAttribuee(a.id),30)+'<div class="q"><b>'+esc(P.nom)+'</b><small>'+t+'</small></div>'+b+'</div>'};
-  box.innerHTML=l.length?l.map(a=>ligne(a,(connecte(a.id)?'<span class="vert">en ligne</span>':a.vu?'vu '+depuis(a.vu):'jamais vu')+' · '+pl(total(amiP(a)),'pompe'),'<button type="button" data-retire="'+esc(a.id)+'" aria-label="Retirer '+esc(amiP(a).nom)+'">Retirer</button>')).join(''):'<p class="note">Personne pour l\u2019instant. Un code à six chiffres, et vous êtes reliés.</p>';
+  box.innerHTML=l.length?l.map(a=>ligne(a,(connecte(a.id)?'<span class="vert">en ligne</span>':a.vu?'vu '+depuis(a.vu):'jamais vu')+' · '+pl(total(amiP(a)),'pompe'),'<button type="button" data-retire="'+esc(a.id)+'" aria-label="Retirer '+esc(amiP(a).nom)+'">Retirer</button>')).join(''):'<p class="note">Personne pour l\u2019instant. Envoie ton lien, et vous êtes reliés.</p>';
   $('retiresL').innerHTML=r.map(a=>ligne(a,pl(total(amiP(a)),'pompe')+' gardées','<button type="button" data-rajoute="'+esc(a.id)+'">Rappeler</button>')).join('');
   $('retiresBox').hidden=!r.length;peintBilles($('amisCard'));
   box.querySelectorAll('[data-retire]').forEach(b=>b.onclick=()=>{const a=E.amis[b.dataset.retire];if(confirm('Retirer '+amiP(a).nom+' ? Son historique reste gardé, tu pourras le rappeler.'))retireAmi(a.id)});
@@ -471,6 +498,8 @@ function montreNouveau(){if(!FILE.length&&!SUITE.video||VI.on||$('seance').class
 $('pChoisir').onclick=()=>{choisitCompagnon($('pChoisir').dataset.id);$('dPerso').close()};
 function choisitCompagnon(id){E.compagnon=id;ecrit();dessineCompagnon();rendrePersos();diffuse();parle(persoDe(id).nom+', à ton service !')}
 function teinte(){const t=E.teinte||0;return COULEURS[t]&&total(moiP())>=COULEURS[t].pts?t:0}
+/* deux persos identiques dans la même cour ? Chez toi, l'autre prend une autre couleur, comme un contact dans un téléphone */
+function teinteDe(a){const pris=new Set([monPerso()+teinte()]);for(const x of amisActifs()){const e=x.e||{},p=e.compagnon||'braise',v=e.teinte||0,t=[v,1,3,2,0].find(t=>!pris.has(p+t))??v;pris.add(p+t);if(a&&x.id===a.id)return t}return (a&&a.e&&a.e.teinte)||0}
 function choisitCouleur(t){E.teinte=t;ecrit();dessineCompagnon();rendrePersos();diffuse();MA.joie()}
 
 /* ================= la mascotte vivante (moteur : mascotte.js) ================= */
@@ -489,10 +518,10 @@ function reagit(q,tout){if(!DIRE[q]||VI.on)return;const t=Date.now();if(!tout){i
 const COUCHE=matchMedia('(min-width:560px) and (max-height:500px)');
 const MA=vieMascotte($('compagnon'),$('coBtn'),$('coSvg'),{calme,dit:reagit,suit:(x,y)=>placeBulle(x,y),occupe:()=>$('seance').classList.contains('on')||!$('jeuPlein').hidden||!!document.querySelector('dialog[open]')&&!MA.perchee(),musique:()=>$('dMusique').open&&MU.active,lache:()=>descend(),arrive:()=>{const d=FENETRES[FENETRES.length-1];if(d&&DITF[d.id])grimpe.t=setTimeout(()=>{if(MA.perchee()&&d.open)bulle(choisit(d.id),true)},180)},sol:()=>COUCHE.matches?innerHeight-14:document.querySelector('nav').getBoundingClientRect().top,gauche:()=>COUCHE.matches?innerWidth*.54:0,bords:()=>document.querySelectorAll('main .vue.on [data-appui]')});
 /* une fenêtre s'ouvre ? elle saute dessus, s'assoit au bord et commente. Elle passe au-dessus grâce à la « couche du dessus » du navigateur (popover) ; sans ça, elle attend derrière. */
-const FENETRES=[],DITF={dRelier:['Plus on est de fous, plus on pousse.','Appelle quelqu\u2019un qui ne sait pas dire non.'],dMusique:['Mets du son, je danse.','Moi, j\u2019aime quand ça tape.'],dAmi:['Chut, on compte ses billes.','Il paraît que ça pousse, ici.'],dBande:['Un nom qui fait peur aux CM2.','Il va rester sur le mur, réfléchis bien.'],dPacte:['Moi, je vote crêpes.','C\u2019est écrit, donc c\u2019est vrai.'],dPouce:['Même les champions font pouce.','J\u2019ai déjà le tampon à la main.'],dSemaine:['Regarde-moi ce bocal !'],dInstall:['Comme ça, je dors dans ton téléphone.'],dVideo:['Quel profil !','Celle-là, il faut l\u2019envoyer.'],dPerso:['Enfin de la compagnie !'],dCap:['Cap ou pas cap ? Moi, je regarde.'],dRecup:['On va tout retrouver, respire.']};
+const FENETRES=[],DITF={dRelier:['Plus on est de fous, plus on pousse.','Appelle quelqu\u2019un qui ne sait pas dire non.'],dMusique:['Mets du son, je danse.','Moi, j\u2019aime quand ça tape.'],dAmi:['Chut, on compte ses billes.','Il paraît que ça pousse, ici.'],dBande:['Un nom qui fait peur aux CM2.','Il va rester sur le mur, réfléchis bien.'],dPacte:['Moi, je vote crêpes.','C\u2019est écrit, donc c\u2019est vrai.'],dPouce:['Même les champions font pouce.','J\u2019ai déjà le tampon à la main.'],dSemaine:['Regarde-moi ce bocal !'],dInstall:['Comme ça, je dors dans ton téléphone.'],dVideo:['Quel profil !','Celle-là, il faut l\u2019envoyer.'],dPerso:['Enfin de la compagnie !'],dCap:['Cap ou pas cap ? Moi, je regarde.'],dRecup:['On va tout retrouver, respire.'],dToc:['J\u2019ai toqué deux fois. Fort.','Il fait froid, devant une grille.']};
 function descend(){const c=$('compagnon');if(!c.showPopover||!c.hasAttribute('popover'))return;if(c.matches(':popover-open'))c.hidePopover();c.removeAttribute('popover');$('coBulle').classList.remove('on','cote')}
 function grimpe(){const c=$('compagnon'),d=FENETRES[FENETRES.length-1];clearTimeout(grimpe.t);descend();if(MA.perchee())MA.perche(null);if(!d||c.hidden||!c.showPopover||d.classList.contains('plein')||$('seance').classList.contains('on')||!$('jeuPlein').hidden)return;
-  grimpe.t=setTimeout(()=>{const r=d.getBoundingClientRect(),moi='/'+monPerso();if(!d.open||d!==FENETRES[FENETRES.length-1]||c.hidden||r.top<92||r.width<200||[...d.querySelectorAll('img.perso')].some(i=>i.offsetParent&&(i.getAttribute('src')||'').includes(moi)))return;
+  $('coBulle').classList.remove('on');grimpe.t=setTimeout(()=>{const r=d.getBoundingClientRect(),moi='/'+monPerso();if(!d.open||d!==FENETRES[FENETRES.length-1]||c.hidden||r.top<92||r.width<200||[...d.querySelectorAll('img.perso')].some(i=>i.offsetParent&&(i.getAttribute('src')||'').includes(moi)))return;
     c.setAttribute('popover','manual');c.showPopover();MA.perche(d)},calme?40:300)}
 new MutationObserver(l=>{let c=0;for(const x of l){const d=x.target,i=FENETRES.indexOf(d);if(d.tagName!=='DIALOG')continue;if(d.open&&i<0)c=FENETRES.push(d);else if(!d.open&&i>=0){FENETRES.splice(i,1);c=1}}if(c)grimpe()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 function dessineCompagnon(){const c=$('compagnon');if(E.sansCompagnon||!E.moi.nom){c.hidden=true;return}c.hidden=false;const id=monPerso();
@@ -566,7 +595,7 @@ function ticDuel(){if(!DU)return;const nw=Date.now(),gel=nw-(DU.tic||nw);DU.tic=
 function majDuel(){if(!DU||!$('seance').classList.contains('duel'))return;const n=nomDe(DU.id),t=(e,x)=>{x=String(x);if($(e).textContent!==x){$(e).textContent=x;return 1}};
   t('duelNM',E.moi.nom||'Moi');t('duelNL',n);if(t('duelM',S.n)&&S.n){saute($('duelM'));aCoup(0)}if(t('duelL',DU.lui)&&DU.lui){saute($('duelL'));aCoup(1)}
   /* les deux persos tirent pour de vrai : chaque pompe fait glisser la corde d'un cran */
-  const e=(E.amis[DU.id]||{}).e||{},k=[DU.d,monPerso(),teinte(),e.compagnon,e.teinte].join();if($('corde').dataset.k!==k){$('corde').dataset.k=k;$('corde').innerHTML=persoSVG(monPerso(),'effort',teinte())+'<span class="brin"><svg viewBox="0 0 24 40"><path d="M3 3h18v33l-9-8-9 8z" fill="#E32A24" stroke="#2B1660" stroke-width="3.5" stroke-linejoin="round"/></svg></span>'+persoSVG(PERSOS.some(p=>p.id===e.compagnon)?e.compagnon:'braise','effort',e.teinte||0)}
+  const e=(E.amis[DU.id]||{}).e||{},tl=teinteDe(E.amis[DU.id]),k=[DU.d,monPerso(),teinte(),e.compagnon,tl].join();if($('corde').dataset.k!==k){$('corde').dataset.k=k;$('corde').innerHTML=persoSVG(monPerso(),'effort',teinte())+'<span class="brin"><svg viewBox="0 0 24 40"><path d="M3 3h18v33l-9-8-9 8z" fill="#E32A24" stroke="#2B1660" stroke-width="3.5" stroke-linejoin="round"/></svg></span>'+persoSVG(PERSOS.some(p=>p.id===e.compagnon)?e.compagnon:'braise','effort',tl)}
   const top=DU.ph==='go'&&(DU.sec==null||DU.sec>=DU.s),I=$('corde').querySelectorAll('.perso');$('corde').style.setProperty('--d',Math.max(-1,Math.min(1,(DU.lui-S.n)/8)));$('seance').dataset.ph=top?'top':DU.ph;$('tire').dataset.fin=DU.bas?(S.n>DU.lui?'m':S.n<DU.lui?'l':'e'):'';
   if(DU.bas)[S.n>=DU.lui,DU.lui>=S.n].forEach((g,i)=>{if(g)I[i].src=I[i].getAttribute('src').replace('-effort','-joie')});
   t('duelT',DU.ph==='go'?mmss(DU.sec||DU.s):DU.ph==='fin'?'0:00':mmss(DU.s));$('duelT').classList.toggle('fin',DU.ph==='fin'||DU.ph==='go'&&DU.sec!=null&&DU.sec<=10);

@@ -212,7 +212,7 @@
         <div class="page">
           <div class="amis-l" id="amisL"></div>
           <button type="button" class="btn encre petit" id="goRelier2"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter un ami</button>
-          <div id="retiresBox" hidden><h3>Partis de la bande</h3><p class="note">On garde leur historique. Ils reviennent quand tu veux, sans code.</p><div class="amis-l" id="retiresL"></div></div>
+          <div id="retiresBox" hidden><h3>Partis de la bande</h3><p class="note">On garde leur historique. Ils reviennent quand tu veux.</p><div class="amis-l" id="retiresL"></div></div>
         </div>
       </div>
       <div class="bloc" id="donneesCard">
@@ -272,14 +272,26 @@
 
 <dialog id="dRelier" aria-labelledby="reliT">
   <h3 id="reliT">Faire venir quelqu’un</h3>
-  <p class="note">L’un donne un code, l’autre le tape. Une seule fois : après, vos applis se retrouvent toutes seules.</p>
-  <button type="button" class="btn soleil" id="creerCode">Donner un code</button>
-  <div class="code" id="codeAff" hidden></div>
-  <button type="button" class="btn craie petit" id="codeEnvoi" hidden><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Envoyer le code</button>
-  <label class="f" for="codeIn">J’ai reçu un code</label>
-  <div class="rangee colle"><input type="text" id="codeIn" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off"><button type="button" class="btn encre petit" id="rejoindre">Rejoindre</button></div>
+  <p class="note" id="reliSous"></p>
+  <div class="carre" id="carre" hidden><canvas id="qr" role="img" aria-label="Carré à viser avec un appareil photo pour ouvrir l’invitation"></canvas><p>À côté de toi ? Fais-lui scanner ce carré.</p></div>
+  <button type="button" class="btn soleil" id="invEnvoi"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Envoyer mon lien</button>
+  <div class="rangee centree"><button type="button" class="lien" id="invCopie">Copier le lien</button><button type="button" class="lien" id="voirCode">Avec un code</button></div>
   <p class="note" id="relierNote" role="status"></p>
+  <div id="reliCode" hidden>
+    <button type="button" class="btn encre petit" id="creerCode">Donner un code</button>
+    <div class="code" id="codeAff" hidden></div>
+    <button type="button" class="btn craie petit" id="codeEnvoi" hidden><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Envoyer le code</button>
+    <label class="f" for="codeIn">J’ai reçu un code</label>
+    <div class="rangee colle"><input type="text" id="codeIn" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off"><button type="button" class="btn encre petit" id="rejoindre">Rejoindre</button></div>
+  </div>
   <button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+
+<dialog id="dToc" aria-labelledby="tocT">
+  <h3 id="tocT">Toc, toc</h3>
+  <p id="tocTxt"></p>
+  <button type="button" class="btn soleil" id="tocGo"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg><span></span></button>
+  <div class="rangee centree"><button type="button" class="lien" id="tocStop">Ne plus attendre</button><button type="button" class="lien" data-close>Fermer</button></div>
 </dialog>
 
 <dialog id="dMusique" aria-labelledby="muTitre">
