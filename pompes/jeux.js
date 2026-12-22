@@ -169,7 +169,7 @@ const VISITE=[['accueil','#bocal','Une pompe, une bille','Toute la bande remplit
   ['accueil','#goCam','Et moi, je me balade','Attrape-moi, secoue-moi, lance-moi. Doucement, quand même. Allez, on commence ?']];
 const HORS=()=>[document.querySelector('main'),document.querySelector('nav'),document.querySelector('header')];
 function ouvreGuide(){if(VI.on)return;VI.on=1;VI.i=0;VI.avant=document.activeElement;document.body.classList.add('visite');HORS().forEach(x=>x.inert=true);$('coBulle').classList.remove('on');dessineCompagnon();$('compagnon').hidden=false;if(E.sansCompagnon)MA.habille('braise');$('visite').hidden=false;montreEtape()}
-function montreEtape(){const [v,q,t,x]=VISITE[VI.i];if(!$('v-'+v).classList.contains('on'))vaVers(v);$('gTitre').textContent=t;$('gTxt').textContent=x;
+function montreEtape(){const [v,q,t,x]=VISITE[VI.i];document.body.dataset.etape=VI.i;if(!$('v-'+v).classList.contains('on'))vaVers(v);$('gTitre').textContent=t;$('gTxt').textContent=x;
   $('gPoints').innerHTML=VISITE.map((_,i)=>'<i class="'+(i<=VI.i?'on':'')+'"></i>').join('');$('gPoints').setAttribute('aria-label','Étape '+(VI.i+1)+' sur '+VISITE.length);
   const fin=VI.i===VISITE.length-1;$('gSuiv').textContent=fin?'On y va !':'Suivant';$('gPasser').hidden=fin;$('gPrec').hidden=VI.i===0;
   const el=document.querySelector(q),p=$('vPan');VI.el=el;VI.fixe=!!el.closest('nav');if(!VI.fixe){const r=el.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top-120),behavior:'instant'})}
