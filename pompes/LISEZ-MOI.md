@@ -30,8 +30,7 @@ C'est une **appli** (pas un jeu) pour compter, garder les comptes et comparer, e
 - Données : `localStorage` `pompes.etat`, IndexedDB `pompes`/`videos`, `pompes.attente`. Ne pas renommer.
 - `mentions-legales.html` : page propre au défi (éditeur anonyme LCEN art. 1-1 II, hébergeur GitHub,
   santé, données, cookies, conditions, crédits et licences).
-- `persos.js` : branché en v3 (voir plus bas) — 8 persos à collectionner dessinés en SVG
-  (`persoSVG(id, humeur)`, humeurs `''`, `'joie'`, `'effort'`). Planche : `tests/persos.cjs`.
+- `persos.js` : catalogue des 8 persos, couleurs (`COULEURS`), images fixes (`persoSVG(id, humeur, couleur)`). Voir « Mascotte vivante ».
 
 ## Grande vérification du 22/12/2026 (tout passé)
 - Aucun appel à un serveur extérieur au chargement ni à la caméra (polices, MediaPipe, modèle, PeerJS
@@ -70,8 +69,7 @@ C'est une **appli** (pas un jeu) pour compter, garder les comptes et comparer, e
 - `mentions-legales.html` mis à jour (données échangées, copie chez les amis, clé, fichier, stockage persistant).
 
 ### Guide, persos, animations (fait)
-- Guide de départ en 5 étapes présenté par Braise (`dGuide`, `GUIDE`), une seule fois (`E.guideVu`), « Passer »,
-  « Revoir le guide » dans Réglages. Les anciens joueurs ne le voient pas imposé.
+- Visite guidée en 8 étapes (`#visite`, `VISITE`, `ouvreGuide` / `montreEtape` / `cadreVisite` / `fermeGuide`, `VI.on`) : la mascotte se rend sur chaque élément éclairé et explique. Une seule fois (`E.guideVu`), « Passer », Échap, « Refaire la visite » dans Réglages. Attention : `cadre()` tout court est la fonction de la caméra, ne pas la redéfinir.
 - Onglet **Persos** : collection (`rendrePersos`), conditions `OBJ` / `progresPersos()` (Nuage = `E.moi.unCoup`, Glaçon =
   jours réussis le même jour qu'au moins un ami), déblocage gardé dans `E.moi.persos` (sauvegardé chez les amis),
   fenêtre « Nouveau perso débloqué ! » (`dPerso`), choix du compagnon (`E.compagnon`).
@@ -89,7 +87,7 @@ C'est une **appli** (pas un jeu) pour compter, garder les comptes et comparer, e
   toutes les pompes comptent (celles en plus aussi, et la séance en cours d'un ami). Rappelle le gagnant de la semaine d'avant.
 - **Duel** (`DU`, `recoitDuel`, `ticDuel`) : bouton « Défier X en duel » ; 30 s, 1 ou 2 min ; chacun choisit caméra ou toucher.
   Invitation (30 s pour répondre) → les deux prêts → compte à rebours (10 s, ou 5 s si les deux touchent l'écran) → scores en grand
-  → résultat et revanche. Les pompes s'ajoutent à la journée. Abandon ou coupure (8 s sans signe de vie) : pompes gardées,
+  → résultat et revanche. Les pompes s'ajoutent à la journée. Abandon ou coupure (20 s sans signe de vie) : pompes gardées,
   duel non compté. Scores dans `E.moi.duels`, recopiés chez les amis comme le reste. La vidéo ne change pas (compteur du jour seul).
 - Les deux amis doivent avoir la nouvelle version (`pub().v` ≥ 4), sinon l'appli le dit.
 
@@ -123,9 +121,14 @@ remplace 0.peerjs.com par un serveur de mise en relation local, voir `liaison.cj
 Règles : il veut un design chaleureux, simple, intuitif, entre amis ; pas de « pote », « machin » ;
 textes ni trop longs ni trop courts ; tout gratuit et réversible se fait sans lui demander.
 
-## Mascotte vivante (22/12/2026)
-Demande d'Adrien, d'après sa vidéo de l'appli Flashring d'un ami (« Flash ring » sur son Drive) : une petite mascotte mignonne qui rend le site vivant. S'inspirer des gestes, jamais copier le personnage de Flashring (Flamy).
-- `persos.js` : un squelette commun (corps mou, bras et jambes souples, visage), huit habillages. Mêmes identifiants qu'avant (`braise`, `pepin`…) : les persos débloqués sont conservés. Six images 3D faites par IA ont été montrées puis refusées (« on dirait des trucs créés par IA »).
-- `mascotte.js` : marche, saute, s'accroche d'une main au bord des cartes, se balance, grimpe, tombe, fait des pompes, dort, salue ; on la touche (elle saute et parle), on l'attrape et on la lance. Les appuis sont les cartes visibles (`.card`, `.pc`) et la barre du bas. Arrêtée pendant une séance, une fenêtre ouverte ou un onglet caché ; immobile avec « réduire les animations ».
-- Test : `tests/mascotte.cjs` (`SORTIE=dossier` garde les images).
-- En attente : idée d'Adrien, des pièces gagnées avec les pompes pour changer les couleurs du site (avec ou sans animations). Pas de pub pour l'instant : la qualité d'abord.
+## Mascotte vivante (22/12/2026, refaite le soir même)
+Demandes d'Adrien : une mascotte qui rend le site vivant, inspirée des gestes de Flamy (appli Flash Ring d'un ami) puis de l'idée des Buffies de Brawl Stars (vidéo « Idée de petit perso » sur son Drive) : figurines simples, couleurs franches, contour sombre, une idée claire par perso, plusieurs couleurs. **S'inspirer, ne jamais copier** un personnage existant. Refusés : la première version SVG (« rendus d'enfants de 7 ans »), la version 3D orange → rose → violet (« la couleur est affreuse »), les images faites par IA.
+- Proportions des bras et des jambes : celles de Flamy, mesurées sur sa vidéo (demande d'Adrien, 22/12 au soir : « bras trop courts, jambes trop courtes ») ; membres en boudin arrondi.
+- Règles d'Adrien : chaque perso est logique ; bras et jambes toujours de longueur normale, même quand il se balance ; il bouge tout le temps (marche, sautille…) et parle peu.
+- `mascotte3d.js` : rendu WebGL sans bibliothèque (fonctions de distance). `PEAUX` = les 8 persos : Braise (flamme), Pépin (avocat), Bloc (kettlebell), Patate (bandeau de karaté), Nuage (éclair), Bulle (lapin boxeur), Glaçon (bonnet), Le Roi (lion). `BRAS` / `JAMBE` = longueur maximale, imposée au dessin quel que soit le geste. `TEINTES` = autres couleurs.
+- Couleurs : Origine, Menthe (50 pompes au total), Rubis (250), Cosmos (1 000). Choix `E.teinte`, vérifié par `teinte()`, sauvegardé chez les amis et dans le fichier. Seuils choisis par Claude, à valider par Adrien.
+- `mascotte.js` : la vie. Déplacements (marche, course, sautille, équilibre, saut, accroche, grimpe), gestes (pompes, boxe, jumping jacks, danse, pirouette, roulade, sieste…), attrapée / secouée / lancée / tombée de haut, répliques `DIRE` dans `index.html`. Arrêtée pendant une séance, une fenêtre ouverte ou un onglet caché ; immobile avec « réduire les animations ».
+- Sans vraie carte graphique : image fixe (`persos/*.webp`, générées par `tests/images.cjs`, à relancer après toute modification d'une peau) déplacée et penchée. `?perso3d=1` force la 3D pour tester. Jamais vu sur un vrai téléphone ni une vraie carte graphique.
+- Tests : `tests/mascotte.cjs` (3D) et `IMAGE=1 node mascotte.cjs` (secours) : gestes, longueur des membres, attrapée, secouée, énervée, les 8 étapes de la visite. `SORTIE=dossier` garde les images.
+- Design sombre (prune, braise en dégradé violet → rose → orange), sans `backdrop-filter` (Chromebook).
+- En attente : des pièces gagnées avec les pompes pour changer les couleurs du site. Pas de pub pour l'instant : la qualité d'abord.

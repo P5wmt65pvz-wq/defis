@@ -11,7 +11,7 @@ const A=async(nom)=>{await p.addScriptTag({content:axe});const r=await p.evaluat
   console.log('AXE',nom,r.violations.length?r.violations.map(v=>v.impact+' '+v.id+' ('+v.nodes.length+') '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | ')).join('\n   '):'OK')};
 await A('bienvenue');
 await p.click('#goRecup');await p.waitForTimeout(500);await A('recuperation');await p.click('#dRecup [data-close]');
-await p.fill('#bNom','Adrien');await p.click('#bGo');await p.waitForTimeout(600);await A('guide');await p.click('#gPasser');await p.waitForTimeout(500);await A('accueil');
+await p.fill('#bNom','Adrien');await p.click('#bGo');await p.waitForTimeout(1200);await A('visite');await p.click('#gPasser');await p.waitForTimeout(500);await A('accueil');
 await p.click('nav button[data-v=progres]');await p.waitForTimeout(1500);await A('stats');
 await p.click('nav button[data-v=persos]');await p.waitForTimeout(900);await A('persos');
 await p.evaluate(()=>{FILE.push('pepin');montreNouveau()});await p.waitForTimeout(900);await A('nouveau perso');await p.click('#dPerso [data-close]');

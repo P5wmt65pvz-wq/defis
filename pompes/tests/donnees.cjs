@@ -51,7 +51,7 @@ const URL_='http://localhost:8131/pompes/';let ok=0,ko=0;const vrai=(c,t)=>{c?ok
  const M=await b.newContext();const pm=await M.newPage();pm.on('pageerror',e=>errs.push('M '+e.message));
  await pm.addInitScript(()=>{if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('pompes.etat',JSON.stringify({moi:{nom:'Adrien',jours:{'2026-12-20':1,'2026-12-21':2}},pote:{nom:'Lucas',jours:{'2026-12-20':1},vu:1},debut:'2026-12-20',gage:'',heure:'18:30',id:'pompes-111',relie:'pompes-222'}));localStorage.setItem('pompes.attente','["moi:2026-12-21:5"]')}});
  await pm.goto(URL_);await pm.waitForTimeout(500);
- const mg=await pm.evaluate(()=>({a:E.amis['pompes-222'],j:E.moi.jours,v2:!!localStorage.getItem('pompes.etat.v2'),nom:document.getElementById('nomPote').textContent,guide:document.getElementById('dGuide').open}));
+ const mg=await pm.evaluate(()=>({a:E.amis['pompes-222'],j:E.moi.jours,v2:!!localStorage.getItem('pompes.etat.v2'),nom:document.getElementById('nomPote').textContent,guide:!document.getElementById('visite').hidden}));
  vrai(mg.a&&mg.a.e.jours['2026-12-20']===1&&mg.a.att.length===1&&mg.j['2026-12-21']===2&&mg.v2&&mg.nom==='Lucas'&&!mg.guide,'migration v2 → v3 : partenaire, pompes, vidéos en attente et copie de l\u2019ancien état gardés');
  console.log('ERREURS',errs.length?errs:'aucune');console.log(ok+' réussis, '+ko+' échecs');await b.close();process.exit(ko||errs.length?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
