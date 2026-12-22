@@ -83,6 +83,7 @@
         <i class="tamp" id="bocalPlein" style="--m:url(decor/t-plein.webp)" hidden></i>
       </div>
       <div class="chutes" id="chutes" aria-hidden="true"></div>
+      <b class="gain" id="gain" aria-hidden="true" hidden></b>
     </div>
 
     <div class="corps">
@@ -90,8 +91,8 @@
         <p class="billesN" id="billesN"></p>
         <p class="sous" id="billesT"></p>
         <div class="acts">
-          <button type="button" class="btn soleil grand" id="goCam"><span id="goCamT">Faire mes pompes</span></button>
-          <p class="petits"><button type="button" id="goTouch"><svg class="ic" aria-hidden="true"><use href="#i-doigt"/></svg>Compter au doigt</button><button type="button" id="goPouce"><svg class="ic" aria-hidden="true"><use href="#i-pouce"/></svg><span>Pouce !</span></button></p>
+          <button type="button" class="btn soleil grand" id="goCam"><span id="goCamT">Faire mes pompes</span></button><span class="fait-j" id="tampJour" aria-hidden="true" hidden><i class="tamp" style="--m:url(decor/t-fait.webp)"></i></span>
+          <p class="petits"><button type="button" id="goEncore" hidden><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>En faire encore</button><button type="button" id="goTouch"><svg class="ic" aria-hidden="true"><use href="#i-doigt"/></svg>Compter au doigt</button><button type="button" id="goPouce"><svg class="ic" aria-hidden="true"><use href="#i-pouce"/></svg><span>Pouce !</span></button></p>
         </div>
       </div>
 
@@ -256,9 +257,9 @@
   <div class="scene"><canvas id="vue"></canvas><canvas id="squel"></canvas>
     <div id="zone" role="button" aria-label="Touche l’écran avec ton nez à chaque pompe"></div>
     <div id="duelH"><div class="m"><div class="g" id="duelM">0</div><div class="nm" id="duelNM"></div></div><div id="duelT" aria-live="off">1:00</div><div class="l"><div class="g" id="duelL">0</div><div class="nm" id="duelNL"></div></div></div>
-    <div id="tire" aria-hidden="true"><div class="eq" id="corde"></div></div>
+    <div id="tire" aria-hidden="true"><div class="equipe" id="corde"></div></div>
     <div id="duelC" hidden><b id="duelCn"></b><span id="duelCt"></span></div>
-    <div id="soleilH" hidden><div class="mur" aria-hidden="true"><span id="soPerso"></span></div><div class="piste" aria-hidden="true"><i id="soPion"></i></div><b id="soMot"></b></div>
+    <div id="soleilH" hidden><div class="fond-s" aria-hidden="true"></div><div class="mur" aria-hidden="true"><span id="soPerso"></span></div><div class="piste" aria-hidden="true"><i id="soPion"></i></div><b id="soMot"></b></div>
   </div>
   <div class="haut"><button type="button" class="outil" id="stop" aria-label="Arrêter sans compter"><svg class="ic" aria-hidden="true"><use href="#i-croix"/></svg></button><button type="button" class="outil" id="muCoupe" aria-label="Couper la musique" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="barre" d="M3 3l18 18"/></svg></button><span class="rec" id="recTag" hidden><i></i>Ça filme</span><span class="pote" id="poteLive"></span></div>
   <div class="bas">
@@ -341,7 +342,7 @@
 </dialog>
 
 <dialog id="dScore" aria-labelledby="scT">
-  <div class="gperso" id="scPerso" aria-hidden="true"></div>
+  <div class="gperso" id="scPerso" aria-hidden="true"></div><i class="tamp" id="scFait" style="--m:url(decor/t-fait.webp)" aria-hidden="true" hidden></i>
   <h3 id="scT" class="centre"></h3>
   <p class="score" id="scN"></p>
   <p class="note centre" id="scTxt"></p>
@@ -397,8 +398,9 @@
 
 <dialog id="dBienvenue" class="plein" aria-labelledby="bT">
   <div class="accueilli">
+    <div class="foule" aria-hidden="true"><img class="perso" src="persos/nuage-joie.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/pepin.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/bloc-joie.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/glacon.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/bulle-joie.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/patate.webp" alt="" width="280" height="280" loading="lazy"></div>
     <h2 id="bT" tabindex="-1" autofocus>Défi <br>Pompes</h2>
-    <p class="promesse">Une pompe aujourd’hui, deux demain, trois après-demain. Chaque pompe est une bille dans le bocal de ta bande.</p>
+    <div class="hote" id="bHote"><img class="perso" src="persos/braise-joie.webp" alt="" width="280" height="280"><p class="promesse" id="bDit" aria-live="polite">Salut ! Une pompe aujourd’hui, deux demain, trois après-demain. Chaque pompe, c’est une bille dans le bocal de ta bande.</p></div>
     <div class="etiquette">
       <label for="bNom">Prénom</label><input type="text" id="bNom" maxlength="20" autocomplete="given-name" autocapitalize="words">
       <p class="f" id="bBilleL">Ma bille</p><div class="sac mini" id="bBille" role="group" aria-labelledby="bBilleL"></div>

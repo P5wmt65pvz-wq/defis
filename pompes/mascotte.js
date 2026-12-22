@@ -28,7 +28,8 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
   let decoEtat = ''; const decore = d => { if (d !== decoEtat) { decoEtat = d; deco.className = 'co-deco ' + d; [...deco.children].forEach((x, i) => x.textContent = d === 'zzz' ? 'z' : d === 'etoiles' ? '★' : '') } };
 
   const sol = () => { const y = opt.sol(); return y > innerHeight * .5 && y < innerHeight + 5 ? y - 2 : innerHeight - 8 };
-  const X = v => { const m = guide ? 52 : 34; return borne(v, m, innerWidth - m) };
+  const G0 = () => Math.max(34, opt.gauche ? opt.gauche() : 0); /* téléphone couché : elle reste à droite de la règle, là où il n'y a pas de texte */
+  const X = v => { const m = guide ? 52 : 34; return borne(v, guide ? m : G0(), innerWidth - m) };
   function bords() { const s = sol(), l = [];
     for (const el of opt.bords()) { const r = el.getBoundingClientRect(); if (r.width > 90 && r.top > HAUT * .7 && r.top < s - HAUT * .9) l.push({ el, g: r.left + 18, d: r.right - 18, y: r.top }) }
     return l }
@@ -45,7 +46,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
   function decide() {
     if (guide) return suitGuide();
     if (!sac.length) { sac = ['marche', 'sautille', 'saute', 'marche', 'course', 'saute', 'danse', 'sautille', 'marche', 'saute', 'equilibre', 'pompes', 'marche', 'pirouette', 'saute', 'course', 'roule', 'boxe', 'sautille', 'saute', 'jacks', 'marche', 'assis', 'cherche', 'saute', 'coucou']; if (Math.random() < .5) sac.push('dodo'); for (let i = sac.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[sac[i], sac[j]] = [sac[j], sac[i]] } }
-    const quoi = Math.random() < .22 ? tire(FAVORIS[id] || ['danse']) : sac.pop(), g = e.ap ? e.g : 34, dr = e.ap ? e.d : innerWidth - 34;
+    const quoi = Math.random() < .22 ? tire(FAVORIS[id] || ['danse']) : sac.pop(), g = e.ap ? e.g : G0(), dr = e.ap ? e.d : innerWidth - 34;
     if (['marche', 'sautille', 'course', 'equilibre'].includes(quoi)) { e.but = X(alea(g, dr)); if (Math.abs(e.but - e.x) < 70) e.but = X(e.x - g > dr - e.x ? g + alea(0, 20) : dr - alea(0, 20)); e.sens = e.but > e.x ? 1 : -1; e.pas0 = pas = 0; return va(quoi) }
     if (quoi === 'saute') { const l = bords().filter(b => b.el !== e.ap && Math.abs(b.y - e.y) > 40); if (l.length) return vise(tire(l)); return va('danse', 3) }
     if (quoi === 'roule') { const place = e.sens > 0 ? dr - e.x : e.x - g; if (place < 130) e.sens *= -1; if ((e.sens > 0 ? dr - e.x : e.x - g) < 130) return va('pirouette', .8); dit('roule'); return va('roule', .95) }
@@ -123,7 +124,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
       /* ---- le geste de chacun ---- */
       case 'flambe': { const k = Math.max(0, Math.sin(T * 5.2)); c.sy = .94 + k * .24; c.sx = 1.05 - k * .13; c.cy -= k * 5; c.yaw = s * 10 + Math.sin(T * 26) * 3; mains(1.15, .5 + k * 1.3, .2); h = k > .4 ? 'joie' : 'effort'; if (T > e.fin) va('repos', .8); break }
       case 'flotte': { const f = T < e.fin - .5; if (f) { e.h += (34 + Math.sin(T * 2.4) * 9 - e.h) * Math.min(1, dt * 3.4); e.vh = 0; e.x += s * 34 * dt; const x = X(e.x); if (x !== e.x || (e.ap && (e.x < e.g || e.x > e.d))) { e.x = e.ap ? borne(x, e.g, e.d) : x; e.sens *= -1 } } else { e.h = Math.max(0, e.h - 70 * dt); e.vh = 0 } c.yaw = s * 26; c.r = Math.sin(T * 2.4) * 7; const a = Math.sin(T * 6) * .16; mains(1.35, .95 + a, 0); pieds(.36, .12 + a * .4, -.25); h = 'joie'; if (T > e.fin && e.h <= 0) va('recu', .3); break }
-      case 'glisse': { const v = 250 * Math.max(0, 1 - T / e.fin), mur = e.ap ? [e.g, e.d] : [34, innerWidth - 34]; e.x += e.sens * v * dt; if (e.x < mur[0] || e.x > mur[1]) { e.x = borne(e.x, mur[0], mur[1]); e.sens *= -1 } c.yaw = s * 52; c.r = -s * 12 * (v / 250); c.cy += 2; mains(1.4, .95 + Math.sin(T * 13) * .14, 0); met('fl', -.42, .24, -.35); met('fr', .42, .24, .5); h = 'joie'; if (T > e.fin) va('repos', .8); break }
+      case 'glisse': { const v = 250 * Math.max(0, 1 - T / e.fin), mur = e.ap ? [e.g, e.d] : [G0(), innerWidth - 34]; e.x += e.sens * v * dt; if (e.x < mur[0] || e.x > mur[1]) { e.x = borne(e.x, mur[0], mur[1]); e.sens *= -1 } c.yaw = s * 52; c.r = -s * 12 * (v / 250); c.cy += 2; mains(1.4, .95 + Math.sin(T * 13) * .14, 0); met('fl', -.42, .24, -.35); met('fr', .42, .24, .5); h = 'joie'; if (T > e.fin) va('repos', .8); break }
       case 'rugit': { const k = borne((T - .35) / .15, 0, 1) * borne((e.fin - T) / .25, 0, 1); c.yaw = s * 12 + k * Math.sin(T * 44) * 3; c.pit = -k * 12; c.sy = 1 + k * .1 - (T < .35 ? .1 : 0); c.sx = 1 + k * .05; mains(1.2, .5 + k * 1.25, .3); pieds(.46, .24, .1); h = k > .3 ? 'rugit' : ''; if (T > e.fin) va('coucou', 1.1); break }
       case 'karate': { const n = T % 1.3, k = borne(n / .16, 0, 1) * borne((.62 - n) / .2, 0, 1); c.yaw = s * (34 - k * 22); c.r = -s * k * 20; met('hl', -.75, 1.05, .8); met('hr', .75, .95, .8); if (s > 0) met('fr', .5 + k * 1.2, .24 + k * .75, .15); else met('fl', -.5 - k * 1.2, .24 + k * .75, .15); h = k > .2 ? 'effort' : ''; if (T > e.fin) va('joie'); break }
       case 'etire2': { const k = Math.sin(borne(T / e.fin, 0, 1) * Math.PI); c.sy = 1 + k * .12; mains(1.1, .63 + k * 1.5, .1); h = 'joie'; if (T > e.fin) va('repos', 1.5); break }
@@ -160,7 +161,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
   }
   function place() { boite.style.transform = 'translate3d(' + (e.x - L / 2).toFixed(1) + 'px,' + (e.y - e.h - 104 * K).toFixed(1) + 'px,0)'; if (opt.suit) opt.suit(e.x, e.y - e.h) }
   function demande(ms) { if (rafle) return; rafle = 1; if (ms) setTimeout(() => { requestAnimationFrame(image) }, ms); else requestAnimationFrame(image) }
-  function immobile() { if (guide) { const r = guide.getBoundingClientRect(); e.x = X(r.right - 40); e.y = Math.min(sol(), Math.max(HAUT, r.top)) } else { e.x = 44; e.y = sol() } P = Object.assign({}, R0, { yaw: 14 }); peins('', 1, null); place() }
+  function immobile() { if (guide) { const r = guide.getBoundingClientRect(); e.x = X(r.right - 40); e.y = Math.min(sol(), Math.max(HAUT, r.top)) } else { e.x = X(opt.gauche && opt.gauche() ? innerWidth * .66 : 44); e.y = sol() } P = Object.assign({}, R0, { yaw: 14 }); peins('', 1, null); place() }
   function vit() { if (!id || boite.hidden) return; if (opt.calme) return immobile(); if (!vu) { vu = 1; e.x = X(innerWidth * .2); e.y = -10; va('chute') } demande() }
 
   /* ---- le doigt ---- */

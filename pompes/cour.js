@@ -24,10 +24,18 @@ function majBocal(){const c=$('cvBocal');if(!c.clientWidth)return;const W=semain
     BO.b.remplis(l)}
   /* ce qui a changé depuis la dernière fois tombe sous tes yeux */
   const plus=[];for(const g of W.gens){const av=BO.n[g.id]||0;if(av===g.n)continue;const a=jetons(av,R.ech),b=jetons(g.n,R.ech);for(const v of [100,10,1]){const x=b.filter(y=>y===v).length-a.filter(y=>y===v).length;if(x<0)BO.b.retire(z=>z.o===g.id&&z.v===v,-x);for(let i=0;i<x;i++)plus.push({id:g.bille,o:g.id,v,r:R.r(v)})}BO.n[g.id]=g.n}
-  if(plus.length){plus.sort(()=>Math.random()-.5);BO.b.verse(plus,Math.min(110,2400/plus.length))}
+  if(plus.length){plus.sort(()=>Math.random()-.5);const v=()=>BO.b.verse(plus,Math.min(110,2400/plus.length));BO.retard?setTimeout(v,BO.retard):v();BO.retard=0}
   if(JSON.stringify(vu)!==JSON.stringify(but)){E.vuB={s:W.s,n:but};ecrit()}
   const plein=W.o>0&&W.n>=W.o;if(plein&&$('bocalPlein').hidden&&dejaRendu)setTimeout(()=>BO.b.secoue(.5),900);$('bocalPlein').hidden=!plein;
   $('bocal').setAttribute('aria-label','Le bocal de la semaine : '+pl(W.n,'bille')+(W.o?' sur '+W.o:'')+'. '+W.gens.map(g=>g.nom+' '+g.n).join(', ')+'.');return W}
+/* ================= le grand moment : la série est finie, toute la cour réagit ================= */
+function compteur(el,a,b,ms){if(!el)return;const t0=performance.now(),f=t=>{if(!el.isConnected)return;const k=Math.max(0,Math.min(1,(t-t0)/ms));el.textContent=fr(Math.round(a+(b-a)*(1-(1-k)**2)));if(k<1)requestAnimationFrame(f);else{saute($('billesN'));[660,880].forEach((x,i)=>setTimeout(()=>bip(x,.12,.045),i*90))}};el.textContent=fr(a);requestAnimationFrame(f)}
+function fete(n,r,avant){scrollTo(0,0);const v=persoDe(monPerso()).voix,t=r.c<1?'':(r.ap<r.c?v.part:r.avant<r.c?v.fete:v.rab).replace('{r}',r.c-r.ap).replace('{n}',n),g=$('gain'),c=$('cour');
+  g.textContent='+'+n;g.classList.toggle('grand',n>99);if(calme){g.hidden=true}else{BO.retard=420;g.hidden=false;c.classList.remove('fete');void c.offsetWidth;c.classList.add('fete');if(navigator.vibrate)navigator.vibrate([18,60,18]);clearTimeout(fete.t);fete.t=setTimeout(()=>{c.classList.remove('fete');g.hidden=true},2600);
+    requestAnimationFrame(()=>{const W=semaineBocal();if(W.n!==avant)compteur($('billesN').querySelector('b'),avant,W.n,1900);
+      document.querySelectorAll('#copains .copain:not(.libre) .perso').forEach((im,i)=>{const s=im.getAttribute('src');im.src=s.replace(/(-joie|-effort)?(-c\d)?\.webp$/,'-joie$2.webp');setTimeout(()=>{if(im.isConnected)im.src=s},2500);
+        im.animate([{transform:'none'},{transform:'scale(1.12,.82)',offset:.14},{transform:'translateY(-52px) scale(.95,1.07)',offset:.44},{transform:'scale(1.12,.84)',offset:.78},{transform:'none'}],{duration:640,delay:260+i*140,iterations:3,easing:'ease-in-out'})})})}
+  if(t)setTimeout(()=>{if(!S.run&&!document.querySelector('dialog[open]'))bulle(t)},calme?0:2350)}
 /* on peut secouer le bocal, plonger le doigt dedans, et pencher le téléphone */
 (()=>{const b=$('bocal');let bas=null,penche=0;const p=e=>{const r=$('cvBocal').getBoundingClientRect(),k=236/r.width;return {x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k-FORME.haut}};
   const incline=e=>{if(!BO.b||performance.now()>penche)return removeEventListener('deviceorientation',incline);const g=Math.max(-50,Math.min(50,+e.gamma||0));BO.b.gravite(Math.sin(g*Math.PI/180),Math.max(.25,Math.cos(g*Math.PI/180)))};
@@ -151,9 +159,10 @@ $('goCompare').onclick=()=>{$('dAmi').close();vaVers('progres')};$('goCap').oncl
 /* ================= tout l'accueil ================= */
 function rendreHero(W){const f=fait(E.moi),c=cible(),n=numJour(),P=moiP(),A=amisActifs(),ok=fini(P),x=excuse(P),m=W.o-W.n,j=6-(new Date().getDay()+6)%7,quand=j>1?'avant dimanche soir':j?'avant demain soir':'avant ce soir minuit';
   const tous=A.length&&A.every(a=>{const Q=amiP(a);return fini(Q)||excuse(Q)||!cible(auj(),Q.debut)}),att=A.filter(a=>{const Q=amiP(a);return cible(auj(),Q.debut)&&!fini(Q)&&!excuse(Q)}).map(a=>amiP(a).nom),finis=A.filter(a=>fini(amiP(a))).map(a=>amiP(a).nom);
-  $('billesN').innerHTML=!W.o?(W.n?pl(W.n,'bille')+' pour du beurre':'Le bocal attend'):m<=0?'<b>'+fr(W.n)+'</b> billes, bocal plein !':'<b>'+fr(W.n)+'</b> billes sur '+fr(W.o);
+  pose($('billesN'),!W.o?(W.n?pl(W.n,'bille')+' pour du beurre':'Le bocal attend'):m<=0?'<b>'+fr(W.n)+'</b> billes, bocal plein !':'<b>'+fr(W.n)+'</b> billes sur '+fr(W.o));
   $('billesT').textContent=c<1?'Le défi commence dans '+pl(1-n,'jour')+'. D\u2019ici là, tout compte pour du beurre.':ok?(tous?'Toute la bande a fini. À demain !':att.length?'Ta journée est faite. On attend '+liste(att)+'.':m>0?'Ta journée est faite. Encore '+m+' '+quand+'.':'Ta journée est faite.'):x?'Pouce ! Pas de pompes aujourd\u2019hui, sauf si tu changes d\u2019avis.':f?'Plus que '+(c-f)+' et ta journée est faite.':finis.length?liste(finis)+(finis.length>1?' ont fini.':' a fini.')+' Toi, '+(c>1?'tes '+c+' pompes attendent.':'ta pompe attend.'):'Jour '+n+' : '+pl(c,'pompe')+' aujourd\u2019hui.';
-  $('goCamT').textContent=c<1?'M\u2019échauffer':ok?'En faire encore':f?'Finir mes '+pl(c-f,'pompe'):c>1?'Faire mes '+c+' pompes':'Faire ma pompe';$('hero').classList.toggle('ok',ok);
+  const inv=ok&&!A.length;$('goCam').dataset.inv=inv?1:'';$('goEncore').hidden=!inv;$('tampJour').hidden=!ok;
+  $('goCamT').textContent=c<1?'M\u2019échauffer':inv?'Faire venir quelqu\u2019un':ok?'En faire encore':f?'Finir mes '+pl(c-f,'pompe'):c>1?'Faire mes '+c+' pompes':'Faire ma pompe';$('hero').classList.toggle('ok',ok);
   const p=poucePossible(),b=$('goPouce');b.hidden=c<1||ok||(!p.ok&&p.auj);b.classList.toggle('usé',!p.ok);b.querySelector('span').textContent=p.ok?'Pouce !':'Pouce, dans '+p.dans+' j'}
 function rendreInvite(){const l=amisActifs(),connus=new Set([monId(),...Object.keys(E.amis)]),sug={};for(const a of l)for(const x of (a.e&&a.e.amis)||[])if(!x.archive&&!connus.has(x.id)&&x.nom)sug[x.id]={id:x.id,nom:x.nom,par:amiP(a).nom};
   $('inviteT').textContent=l.length?'Il reste de la place':'Une cour vide, c\u2019est long';$('inviteTxt').textContent=l.length?'Plus on est nombreux, plus le bocal est grand.':'À deux, on se surveille. À plusieurs, on remplit un bocal. Un code à six chiffres suffit, une seule fois.';

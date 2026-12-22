@@ -4,9 +4,9 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');con
 const Q=process.argv.slice(2),TOUS=['braise','pepin','bloc','patate','nuage','bulle','glacon','roi'],L=Q.length?TOUS.filter(x=>Q.includes(x)):TOUS;
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();p.on('pageerror',e=>console.log(e.message));
 await p.addScriptTag({path:R+'/mascotte3d.js'});fs.mkdirSync(R+'/persos',{recursive:true});let o=0;
-for(const id of L)for(const h of ['','joie','effort'])for(const t of [0,1,2,3]){
- const u=await p.evaluate(([id,h,t])=>{const g=document.createElement('canvas');g.width=g.height=840;const a=M3D.atelier(g,1);a.peau(id);a.colore(t);const q=Object.assign({},M3D.REPOS,h==='joie'?{yaw:12,r:-4,cy:55,hlx:4,hly:32,hrx:97,hry:28}:h==='effort'?{yaw:16,cy:63,sx:1.04,sy:.96,hlx:20,hly:62,hlz:26,hrx:84,hry:62,hrz:20}:{yaw:16});
-  a.dessine(q,h,1,[-5,0,110]);const c=document.createElement('canvas');c.width=c.height=280;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(g,0,0,280,280);return c.toDataURL('image/webp',.88)},[id,h,t]);
+for(const id of L)for(const h of ['','joie','effort','dos'])for(const t of [0,1,2,3]){
+ const u=await p.evaluate(([id,h,t])=>{const POSE={bulle:{hlx:12,hly:25,hrx:89,hry:21},nuage:{cy:58}};const g=document.createElement('canvas');g.width=g.height=840;const a=M3D.atelier(g,1);a.peau(id);a.colore(t);const q=h==='dos'?Object.assign({},M3D.REPOS,{yaw:188,cy:58,hlx:9,hly:40,hlz:-22,hrx:91,hry:40,hrz:-22}):Object.assign({},M3D.REPOS,h==='joie'?{yaw:12,r:-4,cy:55,hlx:4,hly:32,hrx:97,hry:28,...POSE[id]}:h==='effort'?{yaw:16,cy:63,sx:1.04,sy:.96,hlx:20,hly:62,hlz:26,hrx:84,hry:62,hrz:20}:{yaw:16});
+  a.dessine(q,h==='dos'?'':h,1,[-5,0,110]);const c=document.createElement('canvas');c.width=c.height=280;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(g,0,0,280,280);return c.toDataURL('image/webp',.88)},[id,h,t]);
  const d=Buffer.from(u.split(',')[1],'base64');o+=d.length;fs.writeFileSync(R+'/persos/'+id+(h?'-'+h:'')+(t?'-c'+t:'')+'.webp',d)}
 /* icônes de l'appli : Braise dans la cour (mur bleu, rond peint, sol corail) */
 if(!Q.length||Q.includes('icones'))for(const [n,t,m] of [['icone-180',180,.84],['icone-192',192,.84],['icone-512',512,.84],['icone-512-masque',512,.66]]){
@@ -25,4 +25,4 @@ if(!Q.length||Q.includes('partage')){const q=await b.newPage({viewport:{width:12
    +'<canvas id="pB" width="776" height="960" style="position:absolute;left:676px;top:112px;width:388px;height:480px"></canvas>'+perso('nuage','joie',0,782,2,178)+perso('braise','joie',0,560,352,250)+perso('glacon','joie',0,948,348,250);
   document.body.appendChild(v);const g=document.getElementById('pB').getContext('2d');g.scale(2,2);peintBocal(g,388/236,2,{o:250,n:190,gens:[{bille:'coccinelle',n:60},{bille:'lagon',n:54},{bille:'abeille',n:42},{bille:'grenouille',n:34}]})});
  await q.waitForTimeout(700);await q.screenshot({path:R+'/partage.jpg',type:'jpeg',quality:86});console.log('partage.jpg',Math.round(fs.statSync(R+'/partage.jpg').size/1024),'Ko')}
-console.log(L.length*12,'images,',Math.round(o/1024),'Ko');await b.close()})();
+console.log(L.length*16,'images,',Math.round(o/1024),'Ko');await b.close()})();

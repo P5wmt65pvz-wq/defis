@@ -5,7 +5,7 @@ const FICHIERS = ['./', 'index.html', 'mentions-legales.html', 'manifest.webmani
   ...['ciel.js', 'persos.js', 'billes.js', 'musique.js', 'mascotte3d.js', 'mascotte.js', 'app.js', 'cour.js', 'jeux.js', 'style.css'].map(f => f + N),
   ...['bagel', 'rubik', 'ecole'].map(f => `polices/${f}.woff2`),
   ...['batons', 'but', 'case', 'cercle', 'chat', 'coeur', 'couronne', 'etoile', 'fleche', 'fleur', 'fusee', 'lignes', 'lune', 'marelle', 'morpion', 'rature', 'rond', 'soleil', 'trait', 't-accepte', 't-encouragements', 't-fait', 't-felicitations', 't-gagne', 't-mieux', 't-plein', 't-rate', 't-refuse'].map(f => `decor/${f}.webp`),
-  ...['braise', 'pepin', 'bloc', 'patate', 'nuage', 'bulle', 'glacon', 'roi'].flatMap(p => ['', '-joie', '-effort'].map(h => `persos/${p}${h}.webp`))];
+  ...['braise', 'pepin', 'bloc', 'patate', 'nuage', 'bulle', 'glacon', 'roi'].flatMap(p => ['', '-joie', '-effort', '-dos'].map(h => `persos/${p}${h}.webp`))];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => /^pompes-v\d+$/.test(n) && n !== V).map(n => caches.delete(n))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

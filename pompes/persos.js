@@ -1,16 +1,25 @@
 /* Mascottes du Défi Pompes : le catalogue et les images fixes (dossier persos/, dessinées par mascotte3d.js : node tests/images.cjs).
    Humeurs : '' (calme), joie, effort. La mascotte qui bouge est dans mascotte.js. */
+/* mots : ce qu'il raconte quand on le touche ; voix : ce qu'il dit pendant la série et juste après ({r} = ce qui reste, {n} = ce qu'on vient de faire) */
 const PERSOS = [
-  { id: 'braise', nom: 'Braise', cond: 'Offert au départ', desc: 'Toujours chaud pour une série.', mots: ['Je pète le feu !', 'Ça chauffe, là !'] },
-  { id: 'pepin', nom: 'Pépin', cond: '3 jours d\u2019affilée', desc: 'Petit, mais avec un sacré noyau.', mots: ['Je suis mûr pour ta série !', 'Pas en toast, s’il te plaît.'] },
-  { id: 'bloc', nom: 'Bloc', cond: '7 jours d\u2019affilée', desc: 'La fonte, c\u2019est son truc.', mots: ['Je pèse lourd dans ce défi.', 'Soulève-moi si tu peux !'] },
-  { id: 'patate', nom: 'Patate', cond: '100 pompes au total', desc: 'Une patate qui pousse.', mots: ['J’ai la patate !', 'Ceinture noire de purée.'] },
-  { id: 'nuage', nom: 'Nuage', cond: 'Toutes les pompes du jour en une seule fois', desc: 'Léger, mais il pousse fort.', mots: ['Je suis sur un petit nuage.', 'Attention, coup de foudre !'] },
-  { id: 'bulle', nom: 'Bulle', cond: '500 pompes au total', desc: 'Elle ne lâche jamais.', mots: ['Au tapis, les pompes !', 'Round suivant !'] },
-  { id: 'glacon', nom: 'Glaçon', cond: '7 jours réussis à deux le même jour', desc: 'Garde la tête froide.', mots: ['Tu me fais fondre.', 'Reste cool, respire.'] },
-  { id: 'roi', nom: 'Le Roi', cond: '30 jours d\u2019affilée', desc: 'Le plus rare de tous.', mots: ['Incline-toi… et remonte. Ça compte !', 'La jungle te regarde.'] }
+  { id: 'braise', nom: 'Braise', cond: 'Offert au départ', desc: 'Toujours chaud pour une série.', mots: ['Je pète le feu !', 'Ça chauffe, là !'],
+    voix: { debut: 'Allumage. Trois, deux, un…', effort: ['Ça chauffe !', 'Continue, ça prend bien.', 'Encore {r}, tant que c\u2019est chaud.', 'Souffle, ça attise.'], moitie: 'La moitié. Tout flambe !', derniere: 'La dernière. Feu !', fini: 'C\u2019est plié. Brûlé, même.', rab: '{n} de rab. Tu fais des étincelles.', fete: '{n} d\u2019un coup ? Quelle flambée !', part: 'Bien parti. Encore {r}, tant que c\u2019est chaud.' } },
+  { id: 'pepin', nom: 'Pépin', cond: '3 jours d\u2019affilée', desc: 'Petit, mais avec un sacré noyau.', mots: ['Je suis mûr pour ta série !', 'Pas en toast, s’il te plaît.'],
+    voix: { debut: 'Quand tu veux. Enfin, si tu veux.', effort: ['C\u2019est drôlement bien.', 'Encore {r}, si ça ne te dérange pas.', 'Je t\u2019encourage tout bas.', 'Pardon, mais bravo.'], moitie: 'Oh, déjà la moitié !', derniere: 'Une dernière, s\u2019il te plaît ?', fini: 'Merci. Vraiment, merci.', rab: '{n} de plus ? Il ne fallait pas.', fete: 'J\u2019en ai rougi. Enfin, verdi.', part: 'Il en reste {r}. Sans vouloir insister.' } },
+  { id: 'bloc', nom: 'Bloc', cond: '7 jours d\u2019affilée', desc: 'La fonte, c\u2019est son truc.', mots: ['Je pèse lourd dans ce défi.', 'Soulève-moi si tu peux !'],
+    voix: { debut: 'Pousse.', effort: ['Bien.', 'Encore.', '{r}.', 'Lourd.'], moitie: 'Moitié.', derniere: 'Une.', fini: 'Fait.', rab: 'Costaud.', fete: 'Solide.', part: 'Reste {r}.' } },
+  { id: 'patate', nom: 'Patate', cond: '100 pompes au total', desc: 'Une patate qui pousse.', mots: ['J’ai la patate !', 'Ceinture noire de purée.'],
+    voix: { debut: 'On épluche la première ?', effort: ['Tu as la frite !', 'Encore {r} avant le dessert.', 'Ça sent la purée de triceps.', 'Garde la patate.'], moitie: 'Mi-cuit. On continue.', derniere: 'La dernière, bien croustillante.', fini: 'Et voilà, c\u2019est servi !', rab: '{n} de rab. Comme à la cantine.', fete: 'Belle fournée !', part: 'Encore {r}. On ne laisse rien dans l\u2019assiette.' } },
+  { id: 'nuage', nom: 'Nuage', cond: 'Toutes les pompes du jour en une seule fois', desc: 'Léger, mais il pousse fort.', mots: ['Je suis sur un petit nuage.', 'Attention, coup de foudre !'],
+    voix: { debut: 'J\u2019étais ailleurs. On y va ?', effort: ['Léger, léger…', 'On dirait que tu flottes.', 'Encore {r}, je crois.', 'Il fait beau, vu d\u2019ici.'], moitie: 'Tiens, déjà la moitié ?', derniere: 'Une dernière, et on plane.', fini: 'C\u2019est fini ? J\u2019étais bien, là.', rab: '{n} de plus, tombées du ciel.', fete: 'Il pleut des billes. J\u2019adore.', part: 'Encore {r}. Elles ne vont pas s\u2019envoler.' } },
+  { id: 'bulle', nom: 'Bulle', cond: '500 pompes au total', desc: 'Elle ne lâche jamais.', mots: ['Au tapis, les pompes !', 'Round suivant !'],
+    voix: { debut: 'Premier round. Dring !', effort: ['Gauche, droite, pousse !', 'Reste dans le match !', 'Encore {r} ! On lâche rien !', 'Le sol recule, continue !'], moitie: 'Mi-temps ! Non, pas de pause !', derniere: 'Dernier coup. Mets tout !', fini: 'K.-O. ! Le sol abandonne !', rab: 'Round bonus : {n} !', fete: 'Victoire ! Les gants en l\u2019air !', part: 'Fin du round. Il en reste {r} !' } },
+  { id: 'glacon', nom: 'Glaçon', cond: '7 jours réussis à deux le même jour', desc: 'Garde la tête froide.', mots: ['Tu me fais fondre.', 'Reste cool, respire.'],
+    voix: { debut: 'Tranquille. Personne ne court.', effort: ['Pas mal.', 'Je reste de glace, mais c\u2019est beau.', 'Encore {r}. Aucun stress.', 'Tu transpires, je fonds.'], moitie: 'La moitié. Je note.', derniere: 'Une dernière, à froid.', fini: 'Bon. C\u2019était propre.', rab: '{n} de plus. Je suis presque ému.', fete: 'Applaudissements polis.', part: 'Encore {r}. On a jusqu\u2019à minuit.' } },
+  { id: 'roi', nom: 'Le Roi', cond: '30 jours d\u2019affilée', desc: 'Le plus rare de tous.', mots: ['Incline-toi… et remonte. Ça compte !', 'La jungle te regarde.'],
+    voix: { debut: 'Que les pompes commencent.', effort: ['Nous approuvons.', 'Plus bas. On s\u2019incline devant son roi.', 'Encore {r}. Ordre royal.', 'Quelle allure !'], moitie: 'La moitié du royaume est à toi.', derniere: 'La dernière. Devant toute la cour.', fini: 'Par décret royal : c\u2019est fait.', rab: '{n} de plus. Je t\u2019anoblis.', fete: 'Qu\u2019on sonne les trompettes !', part: 'Il en reste {r}. Le roi patiente.' } }
 ];
 /* couleurs, comme des tenues : gagnées au total de pompes, portées par n'importe quel perso */
 const COULEURS = [{ nom: 'Origine', pts: 0, vue: '#ff5a1c,#ffd23c' }, { nom: 'Menthe', pts: 50, vue: '#1fcfa6,#ffd32a' }, { nom: 'Rubis', pts: 250, vue: '#ec1f3c,#ffcb2e' }, { nom: 'Cosmos', pts: 1000, vue: '#9a55ef,#4fdcff' }];
-const persoImg = (id, h, t) => 'persos/' + id + (h === 'joie' || h === 'effort' ? '-' + h : '') + (t ? '-c' + t : '') + '.webp';
+const persoImg = (id, h, t) => 'persos/' + id + (h === 'joie' || h === 'effort' || h === 'dos' ? '-' + h : '') + (t ? '-c' + t : '') + '.webp';
 const persoSVG = (id, h, t) => '<img class="perso" src="' + persoImg(id, h, t) + '" alt="" width="280" height="280" draggable="false">';
