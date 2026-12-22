@@ -3,531 +3,241 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Défi Pompes à deux</title>
-<meta name="description" content="Une pompe le 1er jour, une de plus chaque jour, à deux. La caméra compte et filme tes pompes.">
-<meta name="theme-color" content="#130c20">
+<title>Défi Pompes</title>
+<meta name="description" content="Une pompe le premier jour, une de plus chaque jour. Chaque pompe est une bille dans le bocal de ta bande.">
+<meta name="theme-color" content="#3E7BF2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pompes">
-<meta property="og:title" content="Défi Pompes à deux">
-<meta property="og:description" content="1 pompe le 1er jour, +1 chaque jour. Le premier qui rate un jour a perdu.">
+<meta property="og:title" content="Défi Pompes">
+<meta property="og:description" content="Une pompe le premier jour, une de plus chaque jour. Remplissez le bocal avant dimanche soir.">
 <meta property="og:image" content="https://p5wmt65pvz-wq.github.io/defis/pompes/partage.jpg">
-<link rel="preload" href="polices/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:"Bricolage Grotesque";src:url(polices/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:"Inter";src:url(polices/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:dark;--bg:#130c20;--ink:#fff6ee;--mute:#bcaecb;--line:rgba(255,255,255,.11);--card:#21163a;--card2:#2a1d47;--creux:rgba(255,255,255,.07);--fire:#ff8a3d;--hot:#ff3f6e;--gold:#ffc64d;--ok:#3ee0a0;--pote:#3ee0a0;--soft:rgba(255,150,70,.15);--braise:linear-gradient(135deg,#ffb14d,#ff5a5f 55%,#d63bd0);
-  --ease:cubic-bezier(.23,1,.32,1);--spring:cubic-bezier(.34,1.56,.64,1);--ressort:cubic-bezier(.2,1.25,.4,1);--r:26px;--safe-b:env(safe-area-inset-bottom,0px);--ombre:inset 0 1px 0 rgba(255,255,255,.09),0 18px 36px -22px #000}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100%}
-body{overflow-x:hidden;padding-bottom:calc(170px + var(--safe-b))}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(70% 42% at 12% 0%,rgba(150,60,255,.38),transparent 70%),radial-gradient(60% 38% at 100% 22%,rgba(255,63,110,.24),transparent 70%),radial-gradient(80% 40% at 50% 108%,rgba(255,138,61,.22),transparent 70%)}
-h1,h2,h3,.big{font-family:"Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.02em;margin:0}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--fire);outline-offset:3px}
-a{color:#ffb27a}
-#feu,.glow{display:none}
-main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.logo{display:flex;align-items:center;gap:12px;min-width:0}
-.logo img{width:44px;height:44px;border-radius:14px;box-shadow:0 6px 16px -6px rgba(255,80,20,.6)}
-.logo>div{min-width:0}.logo b{display:block;font-family:"Bricolage Grotesque";font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.logo small{display:block;color:var(--mute);font-size:13px;font-weight:600}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mute);min-height:42px;box-shadow:var(--ombre);flex-shrink:0}
-.pill i{width:9px;height:9px;border-radius:50%;background:#7d6f90;display:block}
-.pill.on{color:var(--ink)}.pill.on i{background:var(--ok);box-shadow:0 0 0 4px rgba(20,184,122,.18)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--ombre)}
-.hero{text-align:center;padding:22px 20px 22px;position:relative;overflow:hidden;background:linear-gradient(150deg,#6f1fb0 0%,#b81d66 52%,#c8430f 118%);border-color:rgba(255,255,255,.2)}
-.hero .jour{font-weight:700;color:#ffb27a;font-size:14px}
-.hero .streak{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:99px;background:var(--soft);color:#ffb27a;font-weight:800;font-size:14px}
-.ring{position:relative;width:min(220px,58vw);aspect-ratio:1;margin:14px auto 8px}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:16}
-.ring .bgc{stroke:rgba(255,255,255,.16)}
-.ring .fg{stroke:url(#grad);stroke-linecap:round;transition:stroke-dashoffset .9s var(--ease)}
-.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .n{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(56px,17vw,76px);line-height:.95;color:var(--ink)}
-.ring .s{color:var(--mute);font-size:14px;font-weight:600}
-.hero .msg{margin:6px auto 0;max-width:340px;color:#ddd0e6;font-size:15px}
-.hero .done{display:none;color:var(--ok);font-weight:800;margin-top:6px}
-.hero.fini .done{display:block}
-.acts{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
-.btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:12px 20px;border-radius:20px;font-weight:800;font-size:17px;transition:transform .12s var(--ease),box-shadow .12s var(--ease);text-align:left}
-.btn:active{transform:translateY(3px)}
-.btn.feu{background:linear-gradient(180deg,#ffc25e,#ff8f3f);color:#2c1006;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 0 #b4501a,0 16px 26px -12px rgba(255,120,40,.6)}
-.btn.feu:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 #b4501a}
-.btn.sec{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 0 rgba(0,0,0,.28);color:var(--ink)}
-.btn.sec:active{box-shadow:0 1px 0 rgba(0,0,0,.28)}
-.btn .ico{font-size:24px;line-height:1}
-.btn .txt{display:flex;flex-direction:column;line-height:1.2}.btn .txt small{font-weight:600;font-size:13px;opacity:.85;margin-top:2px}
-.btn.grand{justify-content:flex-start;padding:14px 14px;gap:11px}
-.btn.petit{min-height:46px;font-size:15px;padding:10px 14px;border-radius:16px}
-.duo-t{font-size:20px;margin-bottom:12px}
-.lien{display:block;margin:4px auto 0;min-height:44px;padding:8px 12px;color:#ffb27a;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
-#relance{width:100%;margin-top:12px}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.joueur{background:var(--creux);border:1px solid var(--line);border-radius:20px;padding:16px 12px 14px;text-align:center;position:relative;min-width:0}
-.ava{width:52px;height:52px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px;color:#fff;background:linear-gradient(135deg,#ffb347,#ff5a1f);box-shadow:0 0 0 3px var(--card),0 0 0 6px rgba(255,150,90,.35)}
-#jPote .ava{background:linear-gradient(135deg,#5ee3ad,#14b87a);box-shadow:0 0 0 3px var(--card),0 0 0 6px rgba(62,224,160,.35)}
-.joueur .nom{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.joueur .c{font-family:"Bricolage Grotesque";font-weight:800;font-size:30px;line-height:1.1;margin:2px 0}
-.joueur .c small{font-size:15px;color:var(--mute);font-weight:600}
-.joueur .serie{font-size:13px;color:#ffb27a;font-weight:700}
-.joueur .etat{display:inline-block;font-size:12px;font-weight:800;color:var(--mute);margin-top:8px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.1)}
-.joueur.ok .etat{background:rgba(62,224,160,.17);color:#5eebb4}
-.joueur .live{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;color:#fff;background:var(--hot);padding:3px 8px;border-radius:99px;display:none;animation:pulse 1.2s infinite}
-.joueur.direct .live{display:block}
-@keyframes pulse{50%{opacity:.55}}
-.duo>.vs{display:none}
-.encourage{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--soft);font-weight:600;font-size:15px;color:#ddd0e6}
-.gage{margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(255,63,110,.13);border:1px dashed rgba(255,120,150,.5);font-size:14px}
-.gage b{color:#ff9db2}
-.alerte{display:none;margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(255,198,77,.13);border:1px solid rgba(255,198,77,.4);font-size:14px;font-weight:600}
-.alerte.on{display:block}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
-.cal i{aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:var(--mute);position:relative;font-weight:600}
-.cal i.m{background:linear-gradient(135deg,#ff9a3d,#ff5a1f);color:#fff;font-weight:800}
-.cal i.p::after{content:"";position:absolute;bottom:4px;width:6px;height:6px;border-radius:50%;background:var(--pote);box-shadow:0 0 0 2px var(--card)}
-.cal i.rate{background:none;outline:2px dashed rgba(255,130,155,.55);outline-offset:-2px}
-.cal i.auj{outline:3px solid var(--gold);outline-offset:-1px}
-.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px}
-.leg span{display:flex;align-items:center;gap:6px}
-.leg em{width:12px;height:12px;border-radius:4px;display:inline-block}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));z-index:5;display:flex;gap:4px;padding:6px;border-radius:24px;background:rgba(32,21,56,.97);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 40px -12px #000}
-nav button{position:relative;z-index:1;min-width:76px;min-height:54px;border-radius:18px;font-size:12px;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:color .25s,transform .15s var(--ease)}
-nav button:active{transform:scale(.94)}
-nav .ind{position:absolute;top:6px;left:6px;height:54px;width:76px;border-radius:18px;background:var(--soft);z-index:0;box-shadow:inset 0 0 0 1px rgba(255,170,100,.3)}
-nav .ind.pret{transition:transform .55s var(--ressort),width .55s var(--ressort)}
-nav button.on span{animation:saute .5s var(--spring)}
-nav button span{font-size:21px;line-height:1}
-nav button.on{color:#ffb27a}
-.vue:not(.on){content-visibility:hidden}
-.vue.chauffe{content-visibility:visible;visibility:hidden;position:absolute;left:16px;right:16px;top:0;pointer-events:none}
-@supports not (content-visibility:hidden){.vue:not(.on){display:none}}
-.vue.on>*{animation:monte .6s var(--ressort) both;animation-delay:calc(var(--i,0) * 55ms)}
-@keyframes monte{from{opacity:0;transform:translateY(22px) scale(.97)}}
-.saute{animation:saute .5s var(--spring)}
-@keyframes saute{35%{transform:scale(1.16)}}
-label.f{display:block;margin:14px 0 6px;font-weight:700;font-size:14px;color:#ddd0e6}
-input[type=text],input[type=date],input[type=time]{width:100%;min-height:50px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--creux);color:var(--ink);font:inherit}
-input[type=radio]{accent-color:var(--fire);width:18px;height:18px}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
-.note{font-size:14px;color:var(--mute);margin-top:8px}
-h2{font-size:21px;margin-bottom:4px}
-.sous{color:var(--mute);font-size:14px;margin:0 0 12px}
-.duel .ligne{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin-bottom:12px}
-.duel .ligne>div{min-width:0}.duel .ligne>div:last-child{text-align:right}
-.duel .nm{font-size:14px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.duel .gros{font-family:"Bricolage Grotesque";font-weight:800;font-size:38px;line-height:1}
-.duel .ligne>div:last-child .gros{color:#5eebb4}.duel .ligne>div:first-child .gros{color:#ffa45c}
-.duel .vs{font-size:14px;color:var(--mute);padding-bottom:6px}
-.duel .split{display:flex;height:14px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.1);gap:3px}
-.duel .split i{display:block;background:linear-gradient(90deg,#ffb347,#ff5a1f);border-radius:99px}.duel .split i+i{background:linear-gradient(90deg,#5ee3ad,#14b87a)}
-.duel .verdict{margin-top:12px;font-weight:700;font-size:15px}
-.tab{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1fr;font-size:15px}
-.tab>*{padding:10px 4px;border-bottom:1px solid var(--line)}.tab>*:nth-child(3n+2),.tab>*:nth-child(3n){text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
-.tab .h{color:var(--mute);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
-.tab .mieux{color:#ffa45c}.tab>*:nth-child(3n).mieux{color:#5eebb4}
-.courbe svg{width:100%;height:auto;display:block}
-.barre{height:16px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.barre i{display:block;height:100%;width:0;min-width:16px;background:linear-gradient(90deg,#ffb347,#ff5a1f,#ff3d5a);border-radius:99px;transition:width .8s var(--ease)}
-
-.duelc{background:linear-gradient(145deg,#33205c,#21163a 70%);padding:22px 20px}
-.duel .face{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
-.duel .face .ava{margin-bottom:6px}.duel .face .p2 .ava{background:linear-gradient(135deg,#5ee3ad,#14b87a);box-shadow:0 0 0 3px var(--card),0 0 0 6px rgba(62,224,160,.35)}
-.duel .face .nm{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.duel .face .gros{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(34px,11vw,46px);line-height:1.05;font-variant-numeric:tabular-nums}
-.duel .face .p1 .gros{color:#ffa45c}.duel .face .p2 .gros{color:#5eebb4}
-.duel .face .u{font-size:13px;color:var(--mute);font-weight:600}
-.duel .vs{font-family:"Bricolage Grotesque";font-weight:800;font-size:18px;color:#21163a;background:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.duel .split{display:flex;height:16px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.1);gap:3px;margin-top:16px}
-.duel .split i{display:block;width:0;background:linear-gradient(90deg,#ffb347,#ff5a1f);border-radius:99px;transition:width 1s var(--ease)}.duel .split i+i{background:linear-gradient(90deg,#5ee3ad,#14b87a)}
-.duel .verdict{margin-top:14px;font-weight:700;font-size:16px;text-align:center}
-.faits{display:grid;gap:10px;margin-top:10px}
-.fait{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:var(--creux);border:1px solid var(--line);opacity:0;transform:translateY(8px)}
-.fait .e{font-size:24px;line-height:1;width:44px;height:44px;border-radius:14px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.fait p{margin:0;font-size:15px;color:#ddd0e6}.fait b{color:var(--ink)}
-.go .fait{opacity:1;transform:none;transition:opacity .5s var(--ease) var(--d),transform .5s var(--ease) var(--d)}
-.cmp .l{padding:14px 0;border-bottom:1px solid var(--line)}.cmp .l:last-child{border:0}
-.cmp .t{font-weight:800;font-size:16px}.cmp .x{font-size:13px;color:var(--mute);margin:1px 0 8px}
-.cmp .b{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;margin-top:6px}
-.cmp .mini{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffb347,#ff5a1f)}
-.cmp .b.p2 .mini{background:linear-gradient(135deg,#5ee3ad,#14b87a)}
-.cmp .tr{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
-.cmp .tr i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffb347,#ff5a1f);transition:width .9s var(--ease) var(--d)}
-.cmp .b.p2 .tr i{background:linear-gradient(90deg,#5ee3ad,#14b87a)}
-.cmp .v{font-weight:800;font-variant-numeric:tabular-nums;min-width:54px;text-align:right}
-.graph svg{width:100%;height:auto;display:block;overflow:visible}
-.graph .bb{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
-.go .graph .bb{transform:scaleY(1);transition:transform .7s var(--ease) var(--d)}
-.graph .trait{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
-.go .graph .trait{stroke-dashoffset:0;transition:stroke-dashoffset 1.4s var(--ease)}
-.graph .aire{opacity:0}.go .graph .aire{opacity:1;transition:opacity 1s .5s}
-.barre i{width:0}
-@media (prefers-reduced-motion:reduce){.fait,.graph .bb,.graph .trait,.graph .aire{opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
-/* séance caméra */
-#seance{position:fixed;inset:0;z-index:20;background:#000;display:none;color:#fff}
-#seance .btn.sec{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);box-shadow:none;color:#fff}
-#seance.on{display:block}
-#seance video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-#seance canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
-#seance.cam .compte{display:none}
-#seance.cam .hud{background:linear-gradient(180deg,transparent 62%,rgba(0,0,0,.7))}
-#seance .etat{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:99px;color:var(--mute)}
-#seance .etat i{width:9px;height:9px;border-radius:50%;background:#777}
-#seance .etat.ok{color:#fff}#seance .etat.ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-#seance .hud{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(16px,env(safe-area-inset-top)) 16px calc(18px + var(--safe-b));background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 30%,transparent 62%,rgba(0,0,0,.75))}
-#seance .hud{pointer-events:none}#seance .hud button{pointer-events:auto}
-#seance .haut{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-#seance .compte{text-align:center}
-#seance .compte .n{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(110px,34vw,190px);line-height:.9;text-shadow:0 0 40px rgba(255,90,20,.8),0 6px 0 rgba(0,0,0,.35)}
-#seance .compte .n.pop{animation:pop .35s var(--spring)}
-@keyframes pop{from{transform:scale(1.25)}}
-#seance .compte .reste{font-weight:700;font-size:18px}
-#seance .conseil.ok{color:#7dffb3}#seance .conseil.ko{color:#ff9aa8}#seance .conseil.ok::before{content:"● ";color:var(--ok)}#seance .conseil.ko::before{content:"● ";color:var(--hot)}
-#seance .conseil{text-align:center;font-weight:600;background:rgba(0,0,0,.5);border-radius:12px;padding:7px 12px;margin:0 auto;max-width:440px;width:max-content;font-size:14px}
-#seance .bas{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:10px auto 0;width:100%}
-#seance .rec{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:99px}
-#seance .rec i{width:9px;height:9px;border-radius:50%;background:var(--hot);animation:pulse 1s infinite}
-#seance .pote{font-size:14px;font-weight:700;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:99px;display:none}
-#seance .pote.on{display:block}
-#seance.toucher video,#seance.toucher canvas{display:none}
-#seance.toucher{background:radial-gradient(80% 60% at 50% 70%,#3a1208,#000)}
-#zone{position:absolute;inset:0;display:none}
-#seance.toucher #zone{display:block}
-/* fenêtres */
-dialog{border:1px solid rgba(255,255,255,.14);border-radius:28px;background:#251942;color:var(--ink);padding:22px;width:min(520px,calc(100vw - 32px));max-height:88vh;overflow:auto;box-shadow:0 30px 80px -20px #000}
-dialog::backdrop{background:rgba(8,4,16,.72)}
-dialog h3{font-size:24px;margin-bottom:8px}
-.code{font-family:"Bricolage Grotesque";font-weight:800;font-size:46px;letter-spacing:.12em;text-align:center;margin:10px 0;color:#ffa45c}
-.onglets{display:flex;gap:6px;margin:12px 0;padding:4px;background:rgba(255,255,255,.1);border-radius:16px}
-.onglets button{flex:1;min-height:44px;border-radius:12px;font-weight:800;font-size:14px;color:var(--mute)}
-.onglets button.on{background:#fff;color:#21163a;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
-.toast{width:max-content;position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translate(-50%,20px);opacity:0;z-index:30;background:#fff;color:#21163a;box-shadow:0 14px 34px -10px #000;font-weight:700;padding:12px 18px;border-radius:16px;transition:all .35s var(--ease);max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-.preuves{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
-.preuves video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover}
-.preuves>.note{grid-column:1/-1}
-.preuves p{margin:4px 0 0;font-size:12px;color:var(--mute);font-weight:600}
-.apercu{width:100%;max-height:52vh;border-radius:18px;background:#000;display:block;margin:6px 0}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (min-width:900px){main{max-width:620px}}
-
-/* amis */
-#muListe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
-.mu{min-width:0;display:flex;align-items:center;gap:10px;padding:9px 10px;min-height:64px;text-align:left;border-radius:18px;background:var(--creux);border:2px solid var(--line);color:var(--ink);transition:transform .12s var(--ease)}
-.mu:active{transform:scale(.97)}.mu.on{border-color:#ffb27a;background:rgba(255,150,80,.13)}
-.mu .q{min-width:0;flex:1}.mu b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;line-height:1.2;overflow:hidden;overflow-wrap:anywhere}.mu small{display:block;color:var(--mute);font-size:12.5px;line-height:1.25;margin-top:2px}
-#muChange{display:block;min-height:44px;margin:2px auto 0;padding:0 14px;font-weight:800;font-size:14px;color:#ffb27a;text-decoration:underline;text-underline-offset:3px}#muChange[hidden]{display:none}#muNote:empty{display:none}
-@media (max-width:359px){.mu{gap:7px;padding:8px 6px}.mu b{font-size:14px}.mu small{font-size:12px}.mu .eq{width:32px!important;height:32px!important;border-radius:10px!important}}
-.mu .eq{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:3px;flex-shrink:0;background:linear-gradient(145deg,var(--a),var(--b))}
-.mu .eq i{width:4px;height:20px;border-radius:3px;background:#fff;transform:scaleY(.35)}.mu .eq i:nth-child(2){transform:scaleY(.8)}.mu .eq i:nth-child(3){transform:scaleY(.55)}
-.mu.joue .eq i{animation:muEq .55s ease-in-out infinite alternate}.mu.joue .eq i:nth-child(2){animation-duration:.4s}.mu.joue .eq i:nth-child(3){animation-duration:.7s}
-@keyframes muEq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
-@media (prefers-reduced-motion:reduce){.mu.joue .eq i{animation:none;transform:scaleY(.9)}}
-#muVolBox[hidden]{display:none}#muVolBox{display:flex;align-items:center;gap:14px;margin:10px 2px 0;font-size:14px;font-weight:700}#muVolBox input{flex:1;min-width:0;height:44px;accent-color:#ff9a4a}
-#muCoupe{padding:10px 12px}#muCoupe svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#muCoupe .barre{display:none}#muCoupe[aria-pressed=true]{opacity:.75}#muCoupe[aria-pressed=true] .barre{display:inline}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 2px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:5px 14px 5px 5px;border-radius:99px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;color:var(--ink);transition:transform .35s var(--spring),background .2s,border-color .2s}
-.chip:active{transform:scale(.95)}
-.chip .mini,.ami-l .mini{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800;background:linear-gradient(135deg,#5ee3ad,#14b87a);flex-shrink:0}
-.ami-l .mini.gris{background:linear-gradient(135deg,#cbbab0,#9c877c)}
-.chip[aria-pressed=true]{background:rgba(62,224,160,.16);border-color:#14b87a}
-.chip .ok{color:#7ff0c2}
-.chip i{width:8px;height:8px;border-radius:50%;background:#7d6f90}.chip i.on{background:var(--ok)}
-.amis-l{display:grid;gap:8px;margin-top:6px}
-.ami-l{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:16px;background:var(--creux);border:1px solid var(--line)}
-.ami-l .q{flex:1;min-width:0}.ami-l b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ami-l small{color:var(--mute);font-size:13px}.ami-l .vert{color:#7ff0c2;font-weight:700}
-.ami-l button{min-height:44px;padding:0 12px;border-radius:12px;font-weight:800;font-size:14px;color:#ffb27a;flex-shrink:0}
-.h3p{font-size:17px;margin:18px 0 2px}
-.statut{display:grid;gap:8px;margin:8px 0 4px}
-.statut div{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:10px 12px;border-radius:14px;background:var(--creux);border:1px solid var(--line)}
-.statut span:first-child{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;color:#fff}
-.statut .v{background:#5eebb4}.statut .x{background:#ffb27a}
-.cle{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(20px,6.4vw,28px);letter-spacing:.04em;text-align:center;padding:14px 10px;border-radius:18px;background:var(--soft);color:#ffd3ad;word-spacing:.15em;user-select:all;-webkit-user-select:all;margin:8px 0 10px}
-.row.trois>*{flex:1 1 100px}
-.bandeau{background:linear-gradient(135deg,#3b2263,#21163a);border-color:rgba(255,170,100,.35)}.bandeau h2{font-size:19px}.bandeau p{margin:6px 0 12px;font-size:15px;color:#ddd0e6}
-.interr{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;font-size:15px;min-height:44px}.interr input{width:22px;height:22px;accent-color:var(--fire)}
-.lien.inline{display:inline;margin:0;padding:0;min-height:0;font-size:inherit}
-.attente{display:flex;gap:8px;justify-content:center;margin:12px 0}.attente i{width:12px;height:12px;border-radius:50%;background:var(--fire);animation:attend 1.2s ease-in-out infinite}.attente i:nth-child(2){animation-delay:.15s}.attente i:nth-child(3){animation-delay:.3s}
-@keyframes attend{40%{transform:translateY(-10px);opacity:.5}}
-/* persos */
-.collec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.pc{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:12px 12px 14px;text-align:center;box-shadow:var(--ombre);transition:transform .4s var(--spring),box-shadow .4s var(--ease);animation:monte .6s var(--ressort) both;animation-delay:calc(var(--i,0) * 50ms)}
-.pc .perso{width:124px;height:124px;display:block;margin:0 auto}
-.pc.verrou{background:var(--creux)}.pc.verrou .perso{filter:brightness(0);opacity:.45}
-.pc b{display:block;font-family:"Bricolage Grotesque";font-size:18px;line-height:1.2}
-.pc p{margin:2px 0 10px;font-size:13px;color:var(--mute);min-height:2.6em;line-height:1.3}
-.pc small{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-top:6px}
-.pc .barre{height:10px}.pc .barre i{min-width:10px}
-.pc .choisir{width:100%;min-height:44px}
-.pc .badge{display:inline-block;padding:8px 12px;border-radius:99px;background:rgba(255,150,70,.2);color:#ffd3ad;font-weight:800;font-size:13px}
-.pc.moi{border:2px solid #ff9a55;box-shadow:0 0 0 3px var(--card)0e0,var(--ombre)}
-.pc.moi .perso{animation:respire 3s ease-in-out infinite}
-@keyframes respire{50%{transform:translateY(-4px) scale(1.03)}}
-@media (hover:hover){.pc:hover,.card.bandeau:hover{transform:translateY(-3px)}.btn:hover{filter:brightness(1.04)}.chip:hover{border-color:rgba(255,170,100,.55)}}
-#v-persos .collec-t .barre i{transition:width 1s var(--ressort)}
-.coul{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
-.coul button{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:12px 2px;border:2px solid transparent;border-radius:18px;background:rgba(255,255,255,.07);color:inherit;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;cursor:pointer;transition:transform .18s var(--ressort)}
-.coul button:active{transform:scale(.95)}.coul button[aria-pressed=true]{border-color:#ffa04a;background:rgba(255,150,70,.16)}
-.coul i{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 3px #150a24}
-.coul button:disabled{cursor:default;transform:none}.coul button:disabled i{filter:grayscale(.75) brightness(.55)}.coul small{font-weight:600;font-size:12px;color:#c9bbdc}
-/* compagnon : boîte de 84 × 88 (pieds en bas), le dessin 3D déborde autour */
-#compagnon{position:fixed;left:0;top:0;z-index:4;width:84px;height:88px;pointer-events:none;will-change:transform}
-#compagnon[hidden]{display:none}
-#coBtn{position:absolute;left:8px;top:14px;width:68px;height:76px;padding:0;pointer-events:auto;border-radius:34px;touch-action:none;cursor:grab;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-#coBtn.tenu{cursor:grabbing}
-#coSvg{position:absolute;left:-24.8px;top:-30.8px;width:117.6px;height:117.6px;pointer-events:none}
-#coSvg canvas,#coSvg img{position:absolute;inset:0;width:100%;height:100%}
-#coSvg img{left:15.1px;top:23.5px;width:87.4px;height:87.4px;inset:auto;transform-origin:50% 60%}
-.co-deco{position:absolute;left:50%;top:4px;width:0;height:0;font-weight:800;color:#ffd35c;text-shadow:0 1px 4px rgba(0,0,0,.6);display:none}
-.co-deco.etoiles,.co-deco.zzz{display:block}.co-deco i{position:absolute;font-style:normal;font-size:15px;line-height:1}
-.co-deco.etoiles i{animation:orbite 1.1s linear infinite}.co-deco.etoiles i:nth-child(2){animation-delay:-.37s}.co-deco.etoiles i:nth-child(3){animation-delay:-.74s}
-@keyframes orbite{0%{transform:translate(20px,0) scale(1)}25%{transform:translate(-7px,7px) scale(1.25)}50%{transform:translate(-34px,0) scale(1)}75%{transform:translate(-7px,-7px) scale(.7);opacity:.6}100%{transform:translate(20px,0) scale(1)}}
-.co-deco.zzz{color:#cbbcff}.co-deco.zzz i{animation:ronfle 2.6s ease-out infinite;opacity:0}.co-deco.zzz i:nth-child(2){animation-delay:.85s}.co-deco.zzz i:nth-child(3){animation-delay:1.7s}
-@keyframes ronfle{0%{transform:translate(8px,36px) scale(.6);opacity:0}25%{opacity:1}100%{transform:translate(28px,-8px) scale(1.3);opacity:0}}
-.bulle{position:absolute;bottom:calc(100% + 4px);left:0;max-width:min(240px,calc(100vw - 32px));width:max-content;background:#fff;box-shadow:0 12px 26px -8px rgba(0,0,0,.7);padding:9px 13px;border-radius:18px 18px 18px 5px;font-weight:700;font-size:14px;line-height:1.35;color:#21163a;opacity:0;transform:translateY(6px) scale(.7);transform-origin:0 100%;transition:opacity .2s,transform .4s var(--spring);pointer-events:none}
-.bulle.droite{left:auto;right:0;border-radius:16px 16px 4px 16px;transform-origin:100% 100%}
-.bulle.bas{bottom:auto;top:calc(100% + 6px);border-radius:16px}
-.bulle.on{opacity:1;transform:none}
-/* coach pendant la séance (hors vidéo) */
-#seance .coach{display:flex;align-items:flex-end;gap:8px;max-width:520px;margin:0 auto 10px;width:100%}
-#seance .coach .cp{width:70px;height:82px;flex-shrink:0;animation:respire 1.6s ease-in-out infinite}
-#seance .coach .cp img{width:100%;height:100%;display:block;object-fit:contain}
-#seance .coach .cb{background:#fff;color:#21163a;font-weight:800;font-size:16px;padding:9px 14px;border-radius:16px 16px 16px 4px;margin-bottom:26px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
-#seance.toucher .coach{margin-bottom:16px}
-/* visite guidée : la mascotte va se poser sur ce qu'elle explique */
-.gperso{width:150px;height:150px;margin:0 auto 4px}.gperso img{width:100%;height:100%;display:block}
-#visite{position:fixed;inset:0;z-index:8}#visite[hidden]{display:none}
-#vTrou{position:absolute;left:0;top:0;border-radius:26px;box-shadow:0 0 0 200vmax rgba(10,5,20,.74);outline:3px solid #ffc64d;outline-offset:3px;transition:transform .5s var(--ease),width .5s var(--ease),height .5s var(--ease)}
-#vPan{position:absolute;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));background:#fff;color:#21163a;border-radius:26px;padding:16px 18px 14px;box-shadow:0 24px 50px -14px #000}
-#vPan h3{font-size:21px}#vPan p{margin:4px 0 12px;font-size:15.5px;line-height:1.45;color:#4b3f61}
-#vPan.entre{animation:panneau .4s var(--ressort)}@keyframes panneau{from{opacity:0;transform:translate(-50%,14px) scale(.97)}}
-#vPan .bas{display:flex;align-items:center;gap:10px}#vPan .points{flex:1;margin:0;justify-content:flex-start}
-#vPan .btn{white-space:nowrap;min-height:46px;font-size:15px;padding:10px 16px;border-radius:16px}#vPan .btn.sec{background:#efe9f8;border-color:#ded3ee;color:#21163a;box-shadow:0 4px 0 #d3c6e6}
-#vPan .lien{margin:6px auto 0;color:#5b3a94}
-.points{display:flex;gap:6px;justify-content:center;margin:16px 0}.points i{width:8px;height:8px;border-radius:99px;background:#d8cde8;transition:width .4s var(--ressort),background .3s}.points i.on{width:22px;background:#e0561b}
-body.visite #compagnon{z-index:9}
-/* nouveau perso */
-.nouveau{position:relative;width:180px;height:190px;margin:0 auto}
-.nouveau .rayons{position:absolute;inset:-20px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,180,80,.35) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:tourne 8s linear infinite}
-@keyframes tourne{to{transform:rotate(1turn)}}
-#pNouv{position:relative;width:150px;height:170px;margin:0 auto;animation:arrive .8s var(--spring) both}#pNouv img{width:100%;height:100%;object-fit:contain}
-@keyframes arrive{from{transform:scale(.2) rotate(-25deg);opacity:0}}
-.eyebrow{text-align:center;font-weight:800;color:#ffb27a;margin:4px 0 0;font-size:14px;text-transform:uppercase;letter-spacing:.08em}
-dialog[open]{animation:fen .45s var(--ressort)}
-@keyframes fen{from{opacity:0;transform:translateY(24px) scale(.96)}}
-/* classement de la semaine */
-.rang{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.rang li{display:grid;grid-template-columns:30px 36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--creux);border:1px solid var(--line)}
-.rang li.moi{background:rgba(255,150,70,.17);border-color:rgba(255,170,100,.55)}
-.rang .pos{font-family:"Bricolage Grotesque";font-weight:800;font-size:20px;text-align:center;color:var(--mute)}
-.rang .mini{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#5ee3ad,#14b87a)}
-.rang .moi .mini{background:linear-gradient(135deg,#ffb347,#ff5a1f)}
-.rang .q{min-width:0}.rang .q b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
-.rang .tr{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px}
-.rang .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5ee3ad,#14b87a)}
-.rang .moi .tr i{background:linear-gradient(90deg,#ffb347,#ff5a1f)}
-.rang .v{font-family:"Bricolage Grotesque";font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
-#goDuel{width:100%;margin-top:12px}
-/* duel en direct */
-#duelH{display:none}
-#seance.duel #duelH{display:grid;position:absolute;left:16px;right:16px;top:calc(max(16px,env(safe-area-inset-top)) + 26vw);grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;text-align:center;padding:12px 8px;border-radius:24px;background:rgba(10,7,8,.66);pointer-events:none}
-#duelH .nm{color:#fff;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#duelH>div{min-width:0}
-#duelH .g{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(64px,24vw,130px);line-height:.95;font-variant-numeric:tabular-nums}
-#duelH .m .g{color:#ffa24d}#duelH .l .g{color:#5ee3ad}
-#duelT{font-family:"Bricolage Grotesque";font-weight:800;font-size:24px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.14);font-variant-numeric:tabular-nums;min-width:66px}
-#duelT.fin{background:var(--hot)}
-#duelC{display:none}
-#seance.duel #duelC:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;left:0;right:0;top:46%;text-align:center;pointer-events:none;font-weight:800;font-size:18px;text-shadow:0 2px 12px #000;padding:0 20px}
-#duelC b{font-family:"Bricolage Grotesque";font-size:clamp(90px,34vw,170px);line-height:1}
-#seance.duel .compte,#seance.duel .pote,#seance.duel #fin{display:none!important}
-#seance.duel .bas{grid-template-columns:1fr;max-width:220px}
-@media (orientation:landscape){#seance.duel #duelH{right:auto;width:min(58vw,720px);top:calc(max(16px,env(safe-area-inset-top)) + 56px);padding:6px 10px}#duelH .g{font-size:clamp(48px,17vh,130px)}#seance.duel #duelC:not([hidden]){right:36vw;top:44%}#duelC b{font-size:clamp(60px,24vh,170px)}}
-.res{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;margin:10px 0}
-.res>div{min-width:0}.res .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.res .g{font-family:"Bricolage Grotesque";font-weight:800;font-size:64px;line-height:1;color:#ffa45c}.res .l .g{color:#5eebb4}
-.res .t{font-weight:800;color:var(--mute)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* héros en dégradé : texte blanc partout */
-.hero .jour{display:inline-block;color:#fff;font-size:15px;font-weight:800;padding:5px 14px;border-radius:99px;background:rgba(20,5,35,.32)}
-.hero .ring .n,.hero .ring .s,.hero .msg{color:#fff}.hero .ring .n{font-size:clamp(64px,20vw,88px)}
-.hero .ring{filter:drop-shadow(0 14px 26px rgba(20,0,30,.4))}
-.hero .streak{background:rgba(20,5,35,.36);color:#ffe1b0}.hero .done{color:#b6ffdf}
-.hero .lien{color:#fff}.hero .msg{font-weight:600;margin-top:12px}
-.semaine{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 0;padding:12px 10px 10px;border-radius:20px;background:rgba(20,5,35,.32)}
-.semaine span{display:grid;gap:5px;justify-items:center;font-size:12px;font-weight:700;color:#fff}
-.semaine i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;background:rgba(255,255,255,.16);color:#fff}
-.semaine .f i{background:linear-gradient(180deg,#ffd76a,#ff9b3d);color:#3a1405}.semaine .a i{outline:2.5px solid #fff;outline-offset:2px}.semaine .r i{background:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
-nav button svg,.btn .ico svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.btn .ico svg{width:28px;height:28px}
-nav button.on{color:#2c1006}nav .ind{background:linear-gradient(180deg,#ffc25e,#ff8f3f);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px -6px rgba(255,130,50,.7)}
-.logo img{box-shadow:0 0 0 1px rgba(255,255,255,.2),0 8px 18px -6px rgba(214,59,208,.7)}
-.pc{border-color:rgba(255,255,255,.12)}.pc b{font-size:19px}
-input[type=date],input[type=time]{color-scheme:dark}
-</style>
+<link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/rubik.woff2" as="font" type="font/woff2" crossorigin>
+<script src="ciel.js"></script>
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="feu" width="120" height="90" aria-hidden="true"></canvas><div class="glow"></div>
-<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffd24d"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs></svg>
-<main>
-  <h1 class="sr">Défi pompes à deux</h1>
-  <div class="top">
-    <div class="logo"><img src="icone-192.png" alt=""><div><b id="salut">Salut 👋</b><small>Défi pompes à deux</small></div></div>
-    <button type="button" class="pill" id="etatPote" aria-label="Inviter un ami"><i></i><span>Inviter</span></button>
+<body data-vue="accueil">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-cour" viewBox="0 0 24 24"><path d="M7 4.5h10M8 4.5c0 3.2-3 3.4-3 6.5v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7c0-3.1-3-3.3-3-6.5"/><g fill="currentColor" stroke="none"><circle cx="9.4" cy="17.2" r="1.9"/><circle cx="14.2" cy="17.5" r="1.9"/><circle cx="12" cy="13.7" r="1.9"/></g></symbol>
+  <symbol id="i-jeux" viewBox="0 0 24 24"><path d="M12 2.8V6M4.5 9.5C4.5 7 7.5 6 12 6s7.5 1 7.5 3.5C19.5 14 13 16.5 12 21.2 11 16.5 4.5 14 4.5 9.5ZM5.2 11.8c3.8 1.7 9.8 1.7 13.6 0"/></symbol>
+  <symbol id="i-bulletin" viewBox="0 0 24 24"><path d="M5 3h10.5L19 6.5V21H5zM8.5 10h7M8.5 13.7h7M8.5 17.4h4"/></symbol>
+  <symbol id="i-album" viewBox="0 0 24 24"><path d="M3 5c3.5-1 6.5-.6 9 1 2.5-1.6 5.5-2 9-1v14c-3.5-1-6.5-.6-9 1-2.5-1.6-5.5-2-9-1zM12 6v14"/><circle cx="7.3" cy="11.3" r="1.5" fill="currentColor" stroke="none"/><circle cx="16.8" cy="13.3" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-regles" viewBox="0 0 24 24"><path d="M3 7h9.5M19.5 7H21M3 17h1.5M11.5 17H21"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+  <symbol id="i-bande" viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="3.7"/><path d="M2 20c.4-4 3-6 6.5-6s6.1 2 6.5 6M15.5 5.3a3.5 3.5 0 0 1 0 6.6M17.5 14.5c2.6.7 4.2 2.5 4.5 5.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="3.5"/><path d="M15.5 10.7l6-3.2v9l-6-3.2"/></symbol>
+  <symbol id="i-doigt" viewBox="0 0 24 24"><path d="M9 13.5V5.2a1.7 1.7 0 0 1 3.4 0V11M12.4 10.3a1.6 1.6 0 0 1 3.2 0v1.2M15.6 11.3a1.6 1.6 0 0 1 3.2 0V15c0 4-2.3 6.5-6 6.5-2.8 0-4.3-1-5.6-3.2l-2.5-4.2c-.9-1.6 1.1-3 2.4-1.7L9 14.5"/></symbol>
+  <symbol id="i-pouce" viewBox="0 0 24 24"><path d="M7.5 11l3.7-7.7c1.9 0 2.9 1.3 2.6 3L13.2 9.5h4.900a2.2 2.2 0 0 1 2.2 2.6l-1.1 5.800a2.7 2.7 0 0 1-2.7 2.2h-9zM3.5 11h4v9.100h-4z"/></symbol>
+  <symbol id="i-partage" viewBox="0 0 24 24"><path d="M12 3.2V15M7.5 7.5L12 3l4.5 4.5M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5"/></symbol>
+  <symbol id="i-descend" viewBox="0 0 24 24"><path d="M12 3v12M7.5 10.7L12 15.2l4.5-4.5M4.5 17v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-dossier" viewBox="0 0 24 24"><path d="M3 18.5v-12A1.5 1.5 0 0 1 4.5 5h4.7l2.3 2.8h8A1.5 1.5 0 0 1 21 9.3v9.200a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></symbol>
+  <symbol id="i-cle" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.7"/><path d="M11.5 12L20 3.5M16.3 7.2l3 3"/></symbol>
+  <symbol id="i-agenda" viewBox="0 0 24 24"><path d="M4 6h16v14.5H4zM4 10.5h16M8.5 3v5M15.5 3v5"/></symbol>
+  <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M5 17.5c1.5-1.5 1.5-3.7 1.5-6.5 0-3.7 2.2-6 5.5-6s5.5 2.3 5.5 6c0 2.8 0 5 1.5 6.5zM10 20.5h4M12 2.500V5"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7v7M9 11.2l3 3 3-3"/></symbol>
+  <symbol id="i-copier" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></symbol>
+  <symbol id="i-main" viewBox="0 0 24 24"><path d="M7 13V7.2a1.5 1.5 0 0 1 3 0V11 4.7a1.5 1.5 0 0 1 3 0V11 5.7a1.5 1.5 0 0 1 3 0V12 9a1.5 1.5 0 0 1 3 0v5.5c0 4-2.5 6.8-6.3 6.8-3 0-4.6-1.3-5.9-3.8l-2.2-4c-.8-1.6 1-2.7 2.1-1.5z"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19zM14 6.5l3.5 3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 7"/></symbol>
+  <symbol id="i-couronne" viewBox="0 0 24 24"><path d="M4 18.5L2.8 7.5l5 4L12 4.5l4.2 7 5-4L20 18.5z"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+</defs></svg>
+
+<header class="tete">
+  <p class="salut" id="salut">Défi Pompes</p>
+  <div class="outils">
+    <button type="button" class="outil" id="etatPote" aria-label="Inviter un ami"><svg class="ic" aria-hidden="true"><use href="#i-bande"/></svg><span></span></button>
+    <button type="button" class="outil" data-v="reglages" aria-label="Réglages"><svg class="ic" aria-hidden="true"><use href="#i-regles"/></svg></button>
   </div>
+</header>
 
-  <section class="vue on" id="v-accueil">
-    <div class="card hero" id="hero">
-      <div class="jour" id="jourTxt">Jour 1</div>
-      <div class="ring" role="img" id="ringLbl"><svg viewBox="0 0 200 200"><circle class="bgc" cx="100" cy="100" r="84"/><circle class="fg" id="ringFg" cx="100" cy="100" r="84" stroke-dasharray="527.79" stroke-dashoffset="527.79"/></svg>
-        <div class="in"><div class="n" id="faitN">0</div><div class="s" id="cibleTxt">sur 1 pompe</div></div></div>
-      <div class="streak" id="streak">🔥 Série : 0 jour</div>
-      <div class="semaine" id="semJours" role="img"></div>
-      <p class="msg" id="heroMsg"></p>
-      <div class="done">✓ Tes pompes du jour sont faites. À demain !</div>
-      <div class="acts">
-        <button type="button" class="btn feu grand" id="goCam"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.500" y="6" width="13" height="12" rx="3"/><path d="M15.500 10.500l6-3v9l-6-3"/></svg></span><span class="txt">Filmer mes pompes<small>La caméra compte et enregistre la vidéo</small></span></button>
-        <button type="button" class="lien" id="goTouch">Pas de caméra ? Compter en touchant l'écran</button>
+<main>
+  <h1 class="sr">Défi Pompes</h1>
+
+  <section class="vue on" id="v-accueil" aria-label="La cour">
+    <div class="cour" id="cour">
+      <div class="rond" aria-hidden="true"></div>
+      <div class="guirlande" id="guirlande" aria-hidden="true" hidden></div>
+      <div class="craies" id="craies" aria-hidden="true">
+        <img class="g g-soleil" src="decor/soleil.webp" alt="" width="300" height="300"><img class="g g-lune" src="decor/lune.webp" alt="" width="260" height="260">
+        <img class="g g-morpion" src="decor/morpion.webp" alt="" width="320" height="320"><img class="g g-coeur" src="decor/coeur.webp" alt="" width="280" height="260">
+        <img class="g g-batons" src="decor/batons.webp" alt="" width="300" height="180"><img class="g g-chat" src="decor/chat.webp" alt="" width="340" height="340">
+        <img class="g g-fusee" src="decor/fusee.webp" alt="" width="240" height="380"><img class="g g-but" src="decor/but.webp" alt="" width="640" height="432">
+        <img class="g g-fleur" src="decor/fleur.webp" alt="" width="260" height="340"><img class="g g-etoile" src="decor/etoile.webp" alt="" width="260" height="260">
       </div>
-    </div>
-
-    <div class="card">
-      <h2 class="duo-t" id="duoT">Vous deux aujourd'hui</h2>
-      <div class="chips" id="amisChips" role="group" aria-label="Choisir l'ami à comparer" hidden></div>
-      <div class="duo">
-        <div class="joueur" id="jMoi"><span class="live">EN DIRECT</span><div class="ava" id="avaMoi">?</div><div class="nom" id="nomMoi">Moi</div><div class="c" id="cMoi">0<small>/1</small></div><div class="serie" id="sMoi">🔥 0 jour</div><div class="etat" id="eMoi"></div></div>
-        <div class="vs">VS</div>
-        <div class="joueur" id="jPote"><span class="live">EN DIRECT</span><div class="ava" id="avaPote">+</div><div class="nom" id="nomPote">Ton ami</div><div class="c" id="cPote">–</div><div class="serie" id="sPote"></div><div class="etat" id="ePote">Pas encore d'ami</div></div>
+      <h2 class="bande"><button type="button" id="goBande"></button></h2>
+      <div class="sol0" aria-hidden="true"></div>
+      <span class="appui" id="solCour" data-appui></span>
+      <div class="copains" id="copains"></div>
+      <div class="bocal" id="bocal" role="img" aria-label="Le bocal de la semaine">
+        <span class="appui" id="couvercle" data-appui></span>
+        <svg viewBox="0 0 236 292" aria-hidden="true"><ellipse cx="122" cy="284" rx="122" ry="11" fill="#2B1660" opacity=".28"/><path d="M168 36C206 2 236 18 230 40C222 66 180 62 164 50Z" fill="#D7E8FF" stroke="#2B1660" stroke-width="4"/><path d="M186 36C202 22 218 22 220 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="verre" d="M52 44C52 62 14 66 14 104V236C14 268 34 284 66 284H170C202 284 222 268 222 236V104C222 66 184 62 184 44Z"/></svg>
+        <canvas id="cvBocal" aria-hidden="true"></canvas>
+        <svg viewBox="0 0 236 292" aria-hidden="true"><path d="M52 44C52 62 14 66 14 104V236C14 268 34 284 66 284H170C202 284 222 268 222 236V104C222 66 184 62 184 44" fill="none" stroke="#2B1660" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M29 112C29 98 36 90 44 84M27 134V196" stroke-width="8"/><path d="M209 214V240" stroke-width="6" opacity=".8"/></g><rect x="44" y="30" width="148" height="17" rx="8" fill="#FF6A2B" stroke="#2B1660" stroke-width="4"/><path d="M56 37H120" stroke="#FFC09C" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <i class="tamp" id="bocalPlein" style="--m:url(decor/t-plein.webp)" hidden></i>
       </div>
-      <p class="encourage" id="encourage"></p>
-      <div class="alerte" id="alerte"></div>
-      <div class="gage" id="gageBox" hidden>Gage du perdant : <b id="gageTxt"></b></div>
-      <button type="button" class="btn feu petit" id="relance" hidden></button>
-      <button type="button" class="btn sec petit" id="goDuel" hidden></button>
-      <div class="acts" id="relierBox"><button type="button" class="btn sec petit" id="goRelier">➕ Inviter quelqu'un à faire le défi avec toi</button></div>
-    </div>
-    <div class="card" id="semaineBox" hidden>
-      <h2>🏆 La semaine</h2>
-      <p class="sous">Le plus de pompes d'ici dimanche soir gagne. Celles en plus comptent aussi.</p>
-      <ol class="rang" id="rang"></ol>
-      <p class="encourage" id="semVerdict"></p>
-      <p class="note" id="semAvant" hidden></p>
-    </div>
-    <div class="card bandeau" id="conseilEcran" hidden>
-      <h2>📲 Garde tout, pour toujours</h2>
-      <p id="conseilTxt"></p>
-      <div class="row"><button type="button" class="btn feu petit" id="conseilVoir">Ajouter à l'écran d'accueil</button><button type="button" class="btn sec petit" id="conseilPlus">Plus tard</button></div>
+      <div class="chutes" id="chutes" aria-hidden="true"></div>
     </div>
 
-  </section>
+    <div class="corps">
+      <div class="bloc b-jour" id="hero">
+        <p class="billesN" id="billesN"></p>
+        <p class="sous" id="billesT"></p>
+        <div class="acts">
+          <button type="button" class="btn soleil grand" id="goCam"><span id="goCamT">Faire mes pompes</span></button>
+          <p class="petits"><button type="button" id="goTouch"><svg class="ic" aria-hidden="true"><use href="#i-doigt"/></svg>Compter au doigt</button><button type="button" id="goPouce"><svg class="ic" aria-hidden="true"><use href="#i-pouce"/></svg><span>Pouce !</span></button></p>
+        </div>
+      </div>
 
-  <section class="vue" id="v-progres">
-    <div class="chips" id="amisChipsS" role="group" aria-label="Choisir l'ami à comparer" hidden></div>
-    <div class="card duelc">
-      <div class="duel" id="duel"></div>
-    </div>
-    <div class="card">
-      <h2>À retenir</h2>
-      <div class="faits" id="faits"></div>
-    </div>
-    <div class="card">
-      <h2>Face à face</h2>
-      <p class="sous">Chaque ligne compare vos deux résultats. 👑 = le meilleur des deux.</p>
-      <div class="cmp" id="cmp"></div>
-    </div>
-    <div class="card">
-      <h2>Les 14 derniers jours</h2>
-      <p class="sous">Pompes faites chaque jour. La ligne en pointillés est l'objectif du jour.</p>
-      <div class="graph" id="barres"></div>
-      <div class="leg" id="leg1"></div>
-    </div>
-    <div class="card">
-      <h2>Total depuis le début</h2>
-      <p class="sous">Les pompes additionnées jour après jour.</p>
-      <div class="graph" id="courbe"></div>
-      <div class="leg" id="leg2"></div>
-    </div>
-    <div class="card">
-      <h2>Objectif de l'année</h2>
-      <p class="sous">365 jours tenus, c'est 66 795 pompes au total.</p>
-      <div class="barre"><i id="barAn"></i></div>
-      <p class="note" id="projection"></p>
-    </div>
-    <div class="card">
-      <h2>Calendrier</h2>
-      <p class="sous">Chaque case est un jour du défi.</p>
-      <div class="cal" id="cal"></div>
-      <div class="leg"><span><em style="background:linear-gradient(135deg,#ff9a3d,#ff5a1f)"></em>moi : fait</span><span><em style="background:var(--pote);border-radius:50%;width:8px;height:8px"></em>ami : fait</span><span><em style="outline:2px dashed #ffc2cc;outline-offset:-2px"></em>manqué</span></div>
-    </div>
-    <div class="card">
-      <h2>Preuves vidéo</h2>
-      <p class="sous">Les vidéos de vos séances. Elles restent sur vos téléphones et ne passent par aucun serveur.</p>
-      <div class="preuves" id="preuves"></div>
+      <div class="bloc b-marelle">
+        <div class="marelle" id="marelle" role="img"></div>
+        <p class="serie" id="streak"></p>
+      </div>
+
+      <div class="bloc b-fil" id="filBox">
+        <h2 id="filT">Vu dans la cour</h2>
+        <div class="page" data-appui>
+          <p class="alerte" id="alerte" hidden></p>
+          <ol class="fil" id="fil"></ol>
+        </div>
+      </div>
+
+      <div class="bloc b-pacte" id="pacteBox">
+        <h2>Le pacte</h2>
+        <div class="post" id="pacte" data-appui></div>
+      </div>
+
+      <div class="bloc b-appel" id="semaineBox">
+        <h2>Le cahier d’appel</h2>
+        <div class="seyes" data-appui>
+          <div class="appel tetes" aria-hidden="true"><span></span><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span><span></span></div>
+          <ol class="rang" id="rang"></ol>
+        </div>
+        <p class="verdict" id="semVerdict"></p>
+        <p class="verdict petit" id="semAvant" hidden></p>
+      </div>
+
+      <div class="bloc b-invite" id="relierBox">
+        <h2 id="inviteT">Il reste de la place</h2>
+        <p class="sous" id="inviteTxt"></p>
+        <div class="propose" id="propose"></div>
+        <button type="button" class="btn craie" id="goRelier" data-appui><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Faire venir quelqu’un</button>
+      </div>
+
+      <div class="bloc b-conseil" id="conseilEcran" hidden>
+        <div class="page">
+          <h2>Garde l’appli sous la main</h2>
+          <p id="conseilTxt"></p>
+          <div class="rangee"><button type="button" class="btn encre petit" id="conseilVoir">Sur mon écran d’accueil</button><button type="button" class="lien" id="conseilPlus">Plus tard</button></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="vue" id="v-persos">
-    <div class="card collec-t">
-      <h2>Ta collection</h2>
-      <p class="sous">Chaque exploit débloque un perso. Touche « Choisir » pour qu'il te suive partout et t'encourage pendant tes pompes.</p>
-      <div class="barre" role="img" aria-label="Persos débloqués"><i id="collecBar"></i></div>
-      <p class="note"><b id="collecN"></b> débloqués</p>
+  <section class="vue" id="v-jeux" aria-label="Les jeux">
+    <div class="entete e-jeux"><h2>À quoi on joue ?</h2></div>
+    <div class="corps">
+      <div class="combien" id="combien" role="group" aria-label="On est combien ?"><button type="button" data-n="0">Tout</button><button type="button" data-n="1">En solo</button><button type="button" data-n="2">À deux</button><button type="button" data-n="3">En bande</button></div>
+      <ul class="jeux" id="jeux"></ul>
+      <div class="bloc" id="capsBox" hidden><h2>Cap ou pas cap ?</h2><ol class="caps" id="caps"></ol></div>
     </div>
-    <div class="collec" id="collec"></div>
-    <div class="card" id="carteCouleurs"><h2>Ses couleurs</h2><p class="sous">Plus tu fais de pompes, plus tu en gagnes. Elles vont à tous tes persos.</p><div class="coul" id="couleurs" role="group" aria-label="Couleur de ton perso"></div></div>
   </section>
 
-  <section class="vue" id="v-reglages">
-    <div class="card">
-      <h2>Réglages</h2>
-      <label class="f" for="rNom">Ton prénom</label><input type="text" id="rNom" maxlength="20" autocomplete="given-name">
-      <label class="f" for="rDebut">Premier jour du défi</label><input type="date" id="rDebut">
-      <p class="note">Jour 1 = 1 pompe, jour 2 = 2 pompes… Le 365e jour, c'est 365 pompes, et 66 795 sur l'année.</p>
-      <label class="f" for="rGage">Le gage du perdant</label><input type="text" id="rGage" maxlength="60">
-      <div class="row">
-        <div><label class="f" for="rHeure">Heure du rappel</label><input type="time" id="rHeure" value="18:30"></div>
+  <section class="vue" id="v-progres" aria-label="Le bulletin">
+    <div class="entete e-bulletin"><h2>Le bulletin</h2></div>
+    <div class="corps">
+      <div class="puces" id="amisChipsS" role="group" aria-label="Choisir l’ami à comparer" hidden></div>
+      <div class="bloc b-bulletin"><div class="seyes bulletin" id="bulletin"></div></div>
+      <div class="bloc b-tableau">
+        <h2>Au tableau</h2>
+        <div class="tableau">
+          <div class="onglets" id="tabChoix" role="group" aria-label="Choisir le graphique"><button type="button" data-g="barres" class="on" aria-pressed="true">Ces 14 jours</button><button type="button" data-g="courbe" aria-pressed="false">Depuis le début</button></div>
+          <div class="graph" id="barres"></div><div class="graph" id="courbe" hidden></div>
+          <p class="leg" id="leg1"></p>
+          <p class="mot" id="faits"></p>
+        </div>
       </div>
-      <div class="acts">
-        <button type="button" class="btn sec petit" id="goIcs">📅 Ajouter le rappel quotidien à mon agenda</button>
-        <button type="button" class="btn sec petit" id="goNotif">🔔 Activer les notifications</button>
-        <button type="button" class="btn sec petit" id="goInstall">📲 Installer l'appli sur l'écran d'accueil</button>
-        <button type="button" class="btn sec petit" id="goGuide">👋 Refaire la visite avec ma mascotte</button>
+      <div class="bloc b-etagere" id="etagereBox"><h2>L’étagère</h2><p class="sous">Un bocal par semaine. On garde aussi les ratés.</p><div class="etagere" id="etagere"></div></div>
+      <div class="bloc b-cal"><h2>Le calendrier</h2><p class="sous" id="projection"></p><div class="page"><div class="cal" id="cal"></div></div></div>
+      <div class="bloc b-preuves"><h2>Les preuves</h2><p class="sous">Vos vidéos restent sur vos téléphones. Elles ne passent par aucun serveur.</p><div class="preuves" id="preuves"></div></div>
+    </div>
+  </section>
+
+  <section class="vue" id="v-persos" aria-label="L’album">
+    <div class="entete e-album"><h2>L’album</h2></div>
+    <div class="corps">
+      <div class="bloc"><h2>Les vignettes <span class="nb" id="collecN"></span></h2><p class="sous">Un exploit, une vignette. Celle que tu choisis te suit partout.</p><div class="collec" id="collec"></div></div>
+      <div class="bloc" id="carteBilles"><h2>Ta bille</h2><p class="sous" id="billeTxt"></p><div class="sac" id="sac" role="group" aria-label="Choisir ta bille"></div></div>
+      <div class="bloc" id="carteCouleurs"><h2>Ses couleurs</h2><p class="sous">Elles se gagnent en faisant des pompes, et vont à toutes tes vignettes.</p><div class="coul" id="couleurs" role="group" aria-label="Couleur de ton perso"></div></div>
+    </div>
+  </section>
+
+  <section class="vue" id="v-reglages" aria-label="Réglages">
+    <div class="entete e-reglages"><h2>Réglages</h2></div>
+    <div class="corps deux">
+      <div class="bloc">
+        <h2>Toi</h2>
+        <div class="page">
+          <label class="f" for="rNom">Ton prénom</label><input type="text" id="rNom" maxlength="20" autocomplete="given-name">
+          <label class="f" for="rDebut">Ton premier jour</label><input type="date" id="rDebut">
+          <p class="note">Jour 1, une pompe. Jour 2, deux pompes. Le 365e jour, 365 pompes, et 66 795 sur l’année.</p>
+          <label class="f" for="rHeure">La cloche sonne à</label><input type="time" id="rHeure" value="18:30">
+          <div class="liste">
+            <button type="button" id="goIcs"><svg class="ic" aria-hidden="true"><use href="#i-agenda"/></svg>Mettre la cloche dans mon agenda</button>
+            <button type="button" id="goNotif"><svg class="ic" aria-hidden="true"><use href="#i-cloche"/></svg>Activer les notifications</button>
+            <button type="button" id="goInstall"><svg class="ic" aria-hidden="true"><use href="#i-tel"/></svg>Installer l’appli</button>
+            <button type="button" id="goGuide"><svg class="ic" aria-hidden="true"><use href="#i-main"/></svg>Refaire la visite</button>
+          </div>
+          <p class="note" id="notifNote" role="status"></p>
+        </div>
       </div>
-      <p class="note" id="notifNote"></p>
-      <label class="interr"><input type="checkbox" id="rCompagnon"> Mon perso se balade à l'écran</label>
-    </div>
-    <div class="card" id="amisCard">
-      <h2>Mes amis</h2>
-      <p class="sous">Reliés une fois pour toutes : vos applis se retrouvent toutes seules dès qu'elles sont ouvertes.</p>
-      <div class="amis-l" id="amisL"></div>
-      <div class="acts"><button type="button" class="btn sec petit" id="goRelier2">➕ Ajouter un ami</button></div>
-      <div id="retiresBox" hidden><h3 class="h3p">Amis retirés</h3><p class="sous">Leur historique est gardé. Rajoute-les quand tu veux, sans code.</p><div class="amis-l" id="retiresL"></div></div>
-    </div>
-    <div class="card" id="donneesCard">
-      <h2>Mes données en sécurité</h2>
-      <p class="sous">Tout reste sur ton téléphone, et chaque ami en garde une copie.</p>
-      <div class="statut" id="statut"></div>
-      <div class="acts" id="goInstall2Box"><button type="button" class="btn feu petit" id="goInstall2">📲 Ajouter l'appli à l'écran d'accueil</button></div>
-      <h3 class="h3p">Ta clé de récupération</h3>
-      <p class="sous">Garde-la précieusement. Si tu perds ton téléphone ou vides le navigateur, elle permet de tout récupérer auprès d'un de tes amis.</p>
-      <div class="cle" id="cleTxt"></div>
-      <div class="row trois"><button type="button" class="btn sec petit" id="cleEnvoyer">📤 Me l'envoyer</button><button type="button" class="btn sec petit" id="cleEnreg">💾 Enregistrer</button><button type="button" class="btn sec petit" id="cleCopier">📋 Copier</button></div>
-      <h3 class="h3p">Sauvegarde dans un fichier</h3>
-      <p class="sous">Un fichier avec toutes tes pompes, tes amis et tes vidéos, à garder où tu veux (Drive, iCloud, clé USB).</p>
-      <div class="row"><button type="button" class="btn sec petit" id="fSauve">💾 Sauvegarder</button><button type="button" class="btn sec petit" id="fCharge">📂 Restaurer</button></div>
-      <div class="acts"><button type="button" class="btn sec petit" id="goRecup2">🔑 Récupérer mes données avec ma clé</button></div>
-    </div>
-    <div class="card">
-      <h2>Comment ça marche</h2>
-      <p class="note">Pose ton téléphone par terre, à environ 2 mètres, pour qu'il te voie <b>de profil</b>, tout le corps dans l'image. La caméra repère tes épaules, coudes et poignets : une pompe compte quand tu descends (bras pliés) puis remontes (bras tendus). Rien n'est envoyé sur Internet : l'image est analysée dans ton téléphone.</p>
-      <p class="note">Les deux appareils sont reliés directement. Les scores s'échangent quand les deux applis sont ouvertes ; pendant une séance, le compteur s'affiche en direct chez l'autre.</p>
-      <p class="note"><a href="mentions-legales.html">Mentions légales, confidentialité et crédits</a></p>
+      <div class="bloc">
+        <h2>La cour</h2>
+        <div class="page">
+          <p class="f" id="rLumL">La lumière</p>
+          <div class="onglets" id="rLumiere" role="group" aria-labelledby="rLumL"><button type="button" data-l="auto">Comme dehors</button><button type="button" data-l="jour">Jour</button><button type="button" data-l="nuit">Nuit</button></div>
+          <label class="interr"><input type="checkbox" id="rCompagnon"><span>Mon perso se balade à l’écran</span></label>
+          <label class="interr"><input type="checkbox" id="rSons"><span>Le bruit des billes</span></label>
+        </div>
+      </div>
+      <div class="bloc" id="amisCard">
+        <h2>Ta bande</h2>
+        <div class="page">
+          <div class="amis-l" id="amisL"></div>
+          <button type="button" class="btn encre petit" id="goRelier2"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter un ami</button>
+          <div id="retiresBox" hidden><h3>Partis de la bande</h3><p class="note">On garde leur historique. Ils reviennent quand tu veux, sans code.</p><div class="amis-l" id="retiresL"></div></div>
+        </div>
+      </div>
+      <div class="bloc" id="donneesCard">
+        <h2>Ne rien perdre</h2>
+        <div class="page">
+          <p class="note">Tout reste sur ton téléphone, et chaque ami en garde une copie.</p>
+          <div class="statut" id="statut"></div>
+          <button type="button" class="btn encre petit" id="goInstall2"><svg class="ic" aria-hidden="true"><use href="#i-tel"/></svg>Mettre l’appli sur l’écran d’accueil</button>
+          <h3>Ta clé</h3>
+          <p class="note">Téléphone perdu, navigateur vidé ? Avec cette clé et un ami, tu retrouves tout.</p>
+          <div class="cle" id="cleTxt"></div>
+          <div class="rangee"><button type="button" class="btn craie petit" id="cleEnvoyer"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Me l’envoyer</button><button type="button" class="btn craie petit" id="cleCopier"><svg class="ic" aria-hidden="true"><use href="#i-copier"/></svg>Copier</button><button type="button" class="btn craie petit" id="cleEnreg"><svg class="ic" aria-hidden="true"><use href="#i-descend"/></svg>Enregistrer</button></div>
+          <h3>Dans un fichier</h3>
+          <p class="note">Tes pompes, tes amis et tes vidéos, à garder où tu veux.</p>
+          <div class="rangee"><button type="button" class="btn craie petit" id="fSauve"><svg class="ic" aria-hidden="true"><use href="#i-descend"/></svg>Sauvegarder</button><button type="button" class="btn craie petit" id="fCharge"><svg class="ic" aria-hidden="true"><use href="#i-dossier"/></svg>Restaurer</button></div>
+          <button type="button" class="lien" id="goRecup2"><svg class="ic" aria-hidden="true"><use href="#i-cle"/></svg>J’ai une clé, je récupère mes données</button>
+        </div>
+      </div>
+      <div class="bloc">
+        <h2>Comment ça compte</h2>
+        <div class="page">
+          <p class="note">Pose ton téléphone par terre, à 2 mètres, pour qu’il te voie <b>de profil</b>, tout entier. Tu descends bras pliés, tu remontes bras tendus : ça fait une pompe. L’image est lue dans ton téléphone et n’en sort pas.</p>
+          <p class="note">Vos appareils se parlent directement. Les scores s’échangent quand vos applis sont ouvertes, et pendant une séance les autres voient tes billes tomber.</p>
+          <p class="note"><a href="mentions-legales.html">Mentions légales, confidentialité et crédits</a></p>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -535,783 +245,213 @@ input[type=date],input[type=time]{color-scheme:dark}
 <div id="compagnon" hidden><button type="button" id="coBtn"><span id="coSvg"></span></button><div class="bulle" id="coBulle" role="status"></div></div>
 
 <nav aria-label="Navigation">
-  <span class="ind" id="navInd" aria-hidden="true"></span>
-  <button type="button" class="on" data-v="accueil" aria-current="page"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0C6.500 11 8 9.500 8.500 8c1.500.5 2 1.500 2 2.500C12 9 12.500 6 12 3z"/></svg></span>Aujourd'hui</button>
-  <button type="button" data-v="progres"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></span>Stats</button>
-  <button type="button" data-v="persos"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.500"/><path d="M12 5.500c-.5-1.500.5-3 2-3.500M9.500 12v1.200M14.500 12v1.200M10 16.200c1.200 1 2.800 1 4 0"/></svg></span>Persos</button>
-  <button type="button" data-v="reglages"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.300"/><circle cx="9" cy="17" r="2.300"/></svg></span>Réglages</button>
+  <button type="button" class="on" data-v="accueil" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cour"/></svg>La cour</button>
+  <button type="button" data-v="jeux"><svg class="ic" aria-hidden="true"><use href="#i-jeux"/></svg>Jeux<i class="pastille" id="navJeux" hidden></i></button>
+  <button type="button" data-v="progres"><svg class="ic" aria-hidden="true"><use href="#i-bulletin"/></svg>Bulletin</button>
+  <button type="button" data-v="persos"><svg class="ic" aria-hidden="true"><use href="#i-album"/></svg>Album</button>
 </nav>
 
 <div id="seance" aria-live="polite">
-  <video id="cam" playsinline muted></video><canvas id="vue"></canvas><canvas id="squel"></canvas>
-  <div id="zone" role="button" aria-label="Touche l'écran avec ton nez à chaque pompe"></div>
-  <div id="duelH"><div class="m"><div class="nm" id="duelNM"></div><div class="g" id="duelM">0</div></div><div id="duelT" aria-live="off">1:00</div><div class="l"><div class="nm" id="duelNL"></div><div class="g" id="duelL">0</div></div></div>
-  <div id="duelC" hidden><b id="duelCn"></b><span id="duelCt"></span></div>
-  <div class="hud">
-    <div class="haut" style="justify-content:flex-start"><button type="button" class="btn sec petit" id="stop" aria-label="Annuler">✕</button><button type="button" class="btn sec petit" id="muCoupe" aria-label="Couper la musique" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="barre" d="M3 3l18 18"/></svg></button><span class="rec" id="recTag" hidden><i></i>REC</span><span class="pote" id="poteLive"></span></div>
-    <div class="compte"><div class="n" id="sN">0</div><div class="reste" id="sReste"></div></div>
-    <div>
-      <div class="coach" id="coach" aria-hidden="true"><div class="cp" id="coachP"></div><div class="cb" id="coachB"></div></div>
-      <div class="conseil" id="conseil">Préparation de la caméra…</div>
-      <div class="bas"><button type="button" class="btn sec" id="moins">− 1</button><button type="button" class="btn feu" id="fin">Terminer</button></div>
-    </div>
+  <video id="cam" playsinline muted></video>
+  <div class="scene"><canvas id="vue"></canvas><canvas id="squel"></canvas>
+    <div id="zone" role="button" aria-label="Touche l’écran avec ton nez à chaque pompe"></div>
+    <div id="duelH"><div class="m"><div class="g" id="duelM">0</div><div class="nm" id="duelNM"></div></div><div id="duelT" aria-live="off">1:00</div><div class="l"><div class="g" id="duelL">0</div><div class="nm" id="duelNL"></div></div><div class="corde" id="corde" aria-hidden="true"><i></i></div></div>
+    <div id="duelC" hidden><b id="duelCn"></b><span id="duelCt"></span></div>
+    <div id="soleilH" hidden><div class="mur" aria-hidden="true"><span id="soPerso"></span></div><div class="piste" aria-hidden="true"><i id="soPion"></i></div><b id="soMot"></b></div>
+  </div>
+  <div class="haut"><button type="button" class="outil" id="stop" aria-label="Arrêter sans compter"><svg class="ic" aria-hidden="true"><use href="#i-croix"/></svg></button><button type="button" class="outil" id="muCoupe" aria-label="Couper la musique" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="barre" d="M3 3l18 18"/></svg></button><span class="rec" id="recTag" hidden><i></i>Ça filme</span><span class="pote" id="poteLive"></span></div>
+  <div class="bas">
+    <div class="coach" id="coach" aria-hidden="true"><div class="cp" id="coachP"></div><div class="cb" id="coachB"></div></div>
+    <div class="conseil" id="conseil">Préparation de la caméra…</div>
+    <div class="touches"><button type="button" class="btn craie" id="moins" aria-label="Enlever une pompe">− 1</button><button type="button" class="btn soleil" id="fin">J’ai fini</button></div>
+    <span class="sr" id="sN">0</span><span class="sr" id="sReste"></span>
   </div>
 </div>
 
-<dialog id="dRelier" aria-label="Ajouter un ami">
-  <h3>Ajouter un ami</h3>
-  <p class="note">Une seule fois : l'un crée un code, l'autre le tape. Ensuite vos applis se retrouvent toutes seules, et chacun garde une copie des pompes de l'autre.</p>
-  <div class="acts"><button type="button" class="btn feu petit" id="creerCode">Créer un code</button></div>
+<dialog id="dRelier" aria-labelledby="reliT">
+  <h3 id="reliT">Faire venir quelqu’un</h3>
+  <p class="note">L’un donne un code, l’autre le tape. Une seule fois : après, vos applis se retrouvent toutes seules.</p>
+  <button type="button" class="btn soleil" id="creerCode">Donner un code</button>
   <div class="code" id="codeAff" hidden></div>
-  <label class="f" for="codeIn">Ou saisis son code</label>
-  <div class="row"><input type="text" id="codeIn" inputmode="numeric" maxlength="6" placeholder="123456"><button type="button" class="btn sec petit" id="rejoindre" style="flex:0 0 auto">Relier</button></div>
-  <p class="note" id="relierNote"></p>
-  <div class="acts"><button type="button" class="btn sec petit" data-close>Fermer</button></div>
+  <button type="button" class="btn craie petit" id="codeEnvoi" hidden><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Envoyer le code</button>
+  <label class="f" for="codeIn">J’ai reçu un code</label>
+  <div class="rangee colle"><input type="text" id="codeIn" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off"><button type="button" class="btn encre petit" id="rejoindre">Rejoindre</button></div>
+  <p class="note" id="relierNote" role="status"></p>
+  <button type="button" class="lien" data-close>Fermer</button>
 </dialog>
 
 <dialog id="dMusique" aria-labelledby="muTitre">
   <h3 id="muTitre">Une musique ?</h3>
-  <p class="note">Tu l'entends pendant ta série et elle reste dans ta vidéo. Touche pour écouter.</p>
+  <p class="note">Tu l’entends pendant ta série et elle reste dans ta vidéo. Touche pour écouter.</p>
   <div id="muListe" role="group" aria-label="Choisir la musique"></div>
-  <button type="button" id="muChange" hidden>Changer mon fichier</button>
+  <button type="button" class="lien" id="muChange" hidden>Changer mon fichier</button>
   <input type="file" id="muFich" accept="audio/*" hidden>
   <p class="note" id="muNote" role="status"></p>
   <div id="muVolBox"><label for="muVol">Volume du téléphone</label><input type="range" id="muVol" min="0" max="100" step="5"></div>
-  <div class="acts"><button type="button" class="btn feu petit" id="muGo">C'est parti</button><button type="button" class="btn sec petit" data-close>Fermer</button></div>
+  <button type="button" class="btn soleil" id="muGo">C’est parti</button><button type="button" class="lien" data-close>Fermer</button>
 </dialog>
 
-<dialog id="dDuel" aria-label="Duel en direct">
+<dialog id="dDuel" aria-labelledby="duTitre">
   <h3 id="duTitre"></h3>
   <p class="note" id="duTxt"></p>
   <div id="duChoix">
-    <div id="duDureeBox"><p class="h3p" id="duDureeL"><b>Durée</b></p>
+    <div id="duDureeBox"><p class="f" id="duDureeL">Durée</p>
     <div class="onglets" id="duDuree" role="group" aria-labelledby="duDureeL"><button type="button" data-s="30">30 s</button><button type="button" data-s="60">1 min</button><button type="button" data-s="120">2 min</button></div></div>
-    <p class="h3p" id="duModeL"><b>Comment compter tes pompes</b></p>
-    <div class="onglets" id="duMode" role="group" aria-labelledby="duModeL"><button type="button" data-m="cam">Caméra</button><button type="button" data-m="toucher">Toucher l'écran</button></div>
+    <p class="f" id="duModeL">Comment compter tes pompes</p>
+    <div class="onglets" id="duMode" role="group" aria-labelledby="duModeL"><button type="button" data-m="cam">Caméra</button><button type="button" data-m="toucher">Au doigt</button></div>
   </div>
   <div class="attente" id="duAtt" aria-hidden="true" hidden><i></i><i></i><i></i></div>
-  <div class="acts"><button type="button" class="btn feu petit" id="duGo"></button><button type="button" class="btn sec petit" id="duNon"></button></div>
+  <button type="button" class="btn soleil" id="duGo"></button><button type="button" class="lien" id="duNon"></button>
 </dialog>
-<dialog id="dResultat" aria-label="Résultat du duel">
+<dialog id="dResultat" aria-labelledby="reTitre">
   <div class="gperso" id="rePerso" aria-hidden="true"></div>
-  <h3 id="reTitre" style="text-align:center"></h3>
+  <h3 id="reTitre" class="centre"></h3>
   <div class="res"><div><div class="nm" id="reNM"></div><div class="g" id="reM"></div></div><div class="t">à</div><div class="l"><div class="nm" id="reNL"></div><div class="g" id="reL"></div></div></div>
-  <p class="note" id="reTxt" style="text-align:center"></p>
-  <div class="acts"><button type="button" class="btn feu petit" id="reRevanche">Revanche</button><button type="button" class="btn sec petit" id="reVideo" hidden>Voir ma vidéo</button><button type="button" class="btn sec petit" data-close>Fermer</button></div>
-</dialog>
-<dialog id="dInstall" aria-label="Installer l'appli">
-  <h3>Installer l'appli</h3>
-  <p class="note">Elle s'ouvre alors en plein écran depuis ton écran d'accueil, comme une vraie appli, même sans connexion.</p>
-  <div class="acts" id="installDirect" hidden><button type="button" class="btn feu petit" id="installBtn">📲 Installer maintenant</button></div>
-  <div class="onglets"><button type="button" class="on" data-o="ios">iPhone</button><button type="button" data-o="and">Android</button><button type="button" data-o="pc">Ordi / Chromebook</button></div>
-  <ol class="etapes" data-o="ios"><li>Ouvre ce site dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre l'appli depuis sa nouvelle icône, puis active les notifications dans Réglages.</li></ol>
-  <ol class="etapes" data-o="and" hidden><li>Ouvre ce site dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l'application</b> (ou <b>Ajouter à l'écran d'accueil</b>).</li></ol>
-  <ol class="etapes" data-o="pc" hidden><li>Ouvre ce site dans <b>Chrome</b> (ou Edge).</li><li>Clique sur l'icône <b>Installer</b> à droite de la barre d'adresse (un écran avec une flèche).</li><li>Clique sur <b>Installer</b>.</li></ol>
-  <div class="acts"><button type="button" class="btn sec petit" data-close>Fermer</button></div>
+  <p class="note centre" id="reTxt"></p>
+  <button type="button" class="btn soleil" id="reRevanche">Revanche</button><button type="button" class="btn craie petit" id="reVideo" hidden>Voir ma vidéo</button><button type="button" class="lien" data-close>Fermer</button>
 </dialog>
 
-<dialog id="dBienvenue" aria-label="Le défi des pompes">
-  <div class="gperso"><img src="persos/braise-joie.webp" alt="" width="280" height="280"></div>
-  <h3 style="text-align:center;margin-top:4px;outline:0" tabindex="-1" autofocus>Le défi des pompes</h3>
-  <p class="note" style="text-align:center">1 pompe le premier jour, 2 le deuxième… une de plus chaque jour. Le premier qui rate un jour a perdu.</p>
-  <p class="note" style="text-align:center;font-size:13px">Écoute ton corps : arrête en cas de douleur, et demande l’avis d’un médecin en cas de doute. Tout reste sur ton téléphone. <a href="mentions-legales.html">En savoir plus</a></p>
-  <label class="f" for="bNom">Ton prénom</label><input type="text" id="bNom" maxlength="20" autocomplete="given-name">
-  <label class="f">Quand commencer ?</label>
-  <div class="row"><label class="btn sec petit"><input type="radio" name="bq" id="bAuj" checked> Aujourd'hui</label><label class="btn sec petit" id="bJanL"><input type="radio" name="bq" id="bJan"> Le 1er janvier</label></div>
-  <input type="hidden" id="bDebut">
-  <div class="acts"><button type="button" class="btn feu" id="bGo">🔥 C'est parti</button></div>
-  <button type="button" class="lien" id="goRecup">Tu as déjà commencé sur un autre téléphone ? Récupérer mes données</button>
+<dialog id="dAmi" aria-labelledby="amT">
+  <div class="fiche"><div id="amP"></div><div><h3 id="amT"></h3><p class="note" id="amEtat"></p></div></div>
+  <p class="amBilan" id="amBilan"></p>
+  <div class="liste" id="amListe">
+    <button type="button" id="goDuel"><svg class="ic" aria-hidden="true"><use href="#i-jeux"/></svg><span></span></button>
+    <button type="button" id="goCap"><svg class="ic" aria-hidden="true"><use href="#i-main"/></svg>Cap ou pas cap ?</button>
+    <button type="button" id="relance"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg><span></span></button>
+    <button type="button" id="goCompare"><svg class="ic" aria-hidden="true"><use href="#i-bulletin"/></svg>Comparer nos bulletins</button>
+  </div>
+  <button type="button" class="lien" data-close>Fermer</button>
 </dialog>
-<dialog id="dRecup" aria-label="Récupérer mes données">
-  <h3>Récupérer mes données</h3>
+
+<dialog id="dJeu" aria-labelledby="jeT">
+  <div id="jeIll" class="jeu"></div>
+  <h3 id="jeT"></h3><p class="q" id="jeQ"></p><p id="jeD"></p><div class="paire" id="jeB"></div><button type="button" class="lien" data-close>Une autre fois</button></dialog>
+<dialog id="dChoix" aria-labelledby="chT">
+  <h3 id="chT"></h3>
+  <div class="liste" id="chListe"></div>
+  <button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+
+<dialog id="dCap" aria-labelledby="capT">
+  <h3 id="capT"></h3>
+  <label class="f" for="capX">Cap de…</label><input type="text" id="capX" maxlength="80" autocomplete="off">
+  <div class="idees" id="capIdees"></div>
+  <button type="button" class="btn soleil" id="capGo">Lancer</button><button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+
+<dialog id="dScore" aria-labelledby="scT">
+  <div class="gperso" id="scPerso" aria-hidden="true"></div>
+  <h3 id="scT" class="centre"></h3>
+  <p class="score" id="scN"></p>
+  <p class="note centre" id="scTxt"></p>
+  <button type="button" class="btn soleil" id="scEncore">Encore une</button><button type="button" class="btn craie petit" id="scVideo" hidden>Voir ma vidéo</button><button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+
+<dialog id="dBande" aria-labelledby="baT">
+  <h3 id="baT">Le nom de la bande</h3>
+  <p class="note">Il est peint sur le mur, chez tout le monde.</p>
+  <input type="text" id="baNom" maxlength="26" aria-labelledby="baT">
+  <div class="idees" id="baIdees"></div>
+  <button type="button" class="btn soleil" id="baGo">Peindre</button><button type="button" class="lien" data-close>Laisser comme ça</button>
+</dialog>
+
+<dialog id="dPacte" aria-labelledby="paT">
+  <h3 id="paT">Le pacte</h3>
+  <label class="f" for="paSi">Si le bocal est plein dimanche soir</label><input type="text" id="paSi" maxlength="60">
+  <div class="idees" id="paIdeesSi"></div>
+  <label class="f" for="paSinon">Sinon</label><input type="text" id="paSinon" maxlength="60">
+  <div class="idees" id="paIdeesNon"></div>
+  <button type="button" class="btn soleil" id="paGo">Écrire le pacte</button><button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+
+<dialog id="dPouce" aria-labelledby="poT" class="carnet">
+  <h3 id="poT">Mot d’excuse</h3>
+  <div id="poForm">
+    <p class="ligne">Je, soussigné(e) <b id="poNom"></b>, demande à être excusé(e) de pompes <b id="poJour"></b>.</p>
+    <label class="f" for="poMotif">Motif</label><input type="text" id="poMotif" maxlength="60" autocomplete="off">
+    <div class="idees" id="poIdees"></div>
+    <p class="note" id="poNote"></p>
+    <button type="button" class="btn soleil" id="poGo">Pouce !</button>
+  </div>
+  <button type="button" class="lien" data-close>Finalement, je les fais</button>
+</dialog>
+
+<dialog id="dSemaine" aria-labelledby="seT">
+  <h3 id="seT" class="centre"></h3>
+  <canvas id="seCarte" width="540" height="675" role="img"></canvas>
+  <p class="note centre" id="seTxt"></p>
+  <button type="button" class="btn soleil" id="sePartage"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Envoyer à la bande</button><button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+
+<dialog id="dInstall" aria-labelledby="inT">
+  <h3 id="inT">Installer l’appli</h3>
+  <p class="note">Elle s’ouvre en plein écran depuis son icône, même sans connexion.</p>
+  <div id="installDirect" hidden><button type="button" class="btn soleil" id="installBtn">Installer maintenant</button></div>
+  <div class="onglets"><button type="button" class="on" data-o="ios">iPhone</button><button type="button" data-o="and">Android</button><button type="button" data-o="pc">Ordi</button></div>
+  <ol class="etapes" data-o="ios"><li>Ouvre ce site dans <b>Safari</b>.</li><li>Touche <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre l’appli depuis son icône, puis active les notifications dans les réglages.</li></ol>
+  <ol class="etapes" data-o="and" hidden><li>Ouvre ce site dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.</li></ol>
+  <ol class="etapes" data-o="pc" hidden><li>Ouvre ce site dans <b>Chrome</b> ou <b>Edge</b>.</li><li>Clique sur l’icône <b>Installer</b>, à droite de la barre d’adresse.</li><li>Clique sur <b>Installer</b>.</li></ol>
+  <button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+
+<dialog id="dBienvenue" class="plein" aria-labelledby="bT">
+  <div class="accueilli">
+    <h2 id="bT" tabindex="-1" autofocus>Défi<br>Pompes</h2>
+    <p class="promesse">Une pompe aujourd’hui, deux demain, trois après-demain. Chaque pompe est une bille dans le bocal de ta bande.</p>
+    <div class="etiquette">
+      <label for="bNom">Prénom</label><input type="text" id="bNom" maxlength="20" autocomplete="given-name" autocapitalize="words">
+      <p class="f" id="bBilleL">Ma bille</p><div class="sac mini" id="bBille" role="group" aria-labelledby="bBilleL"></div>
+      <p class="f" id="bQuandL">Je commence</p>
+      <div class="onglets" id="bQuand" role="group" aria-labelledby="bQuandL"><label><input type="radio" name="bq" id="bAuj" checked><span>Aujourd’hui</span></label><label id="bJanL"><input type="radio" name="bq" id="bJan"><span>Le 1er janvier</span></label></div>
+    </div>
+    <input type="hidden" id="bDebut">
+    <button type="button" class="btn soleil grand" id="bGo">Entrer dans la cour</button>
+    <button type="button" class="lien" id="goRecup">J’ai déjà commencé sur un autre téléphone</button>
+    <p class="fin">Arrête si tu as mal, et demande à un médecin en cas de doute. Rien ne quitte ton téléphone sans toi. <a href="mentions-legales.html">En savoir plus</a></p>
+  </div>
+</dialog>
+<dialog id="dRecup" aria-labelledby="rcT">
+  <h3 id="rcT">Récupérer mes données</h3>
   <div id="recupForm">
-    <p class="note">Tape ta clé de récupération (elle est dans Réglages, sur ton ancien téléphone, ou dans le message que tu t'es envoyé).</p>
+    <p class="note">Ta clé est dans les réglages de ton ancien téléphone, ou dans le message que tu t’es envoyé.</p>
     <label class="f" for="recupIn">Ta clé</label><input type="text" id="recupIn" inputmode="numeric" autocomplete="off" placeholder="1234 5678 9012 3456 7890">
-    <div class="acts"><button type="button" class="btn feu petit" id="recupGo">🔑 Récupérer</button></div>
+    <button type="button" class="btn soleil" id="recupGo">Récupérer</button>
     <p class="note" id="recupNote" role="status"></p>
-    <p class="note">Tu as un fichier de sauvegarde ? <button type="button" class="lien inline" id="fCharge2">Restaurer un fichier</button></p>
+    <button type="button" class="lien" id="fCharge2">J’ai plutôt un fichier de sauvegarde</button>
   </div>
   <div id="recupAtt" hidden>
     <div class="attente" aria-hidden="true"><i></i><i></i><i></i></div>
     <p class="note" id="recupEtat" role="status"></p>
-    <div class="acts"><button type="button" class="btn sec petit" id="recupStop">Annuler</button></div>
+    <button type="button" class="btn craie petit" id="recupStop">Annuler</button>
   </div>
-  <div class="acts"><button type="button" class="btn sec petit" data-close>Fermer</button></div>
+  <button type="button" class="lien" data-close>Fermer</button>
 </dialog>
 <div id="visite" hidden><div id="vTrou"></div>
   <div id="vPan" role="dialog" aria-modal="true" aria-labelledby="gTitre" aria-describedby="gTxt" tabindex="-1"><h3 id="gTitre"></h3><p id="gTxt"></p>
-    <div class="bas"><div class="points" id="gPoints" role="img"></div><button type="button" class="btn sec" id="gPrec">Retour</button><button type="button" class="btn feu" id="gSuiv">Suivant</button></div>
+    <div class="bas"><div class="points" id="gPoints" role="img"></div><button type="button" class="lien" id="gPrec">Retour</button><button type="button" class="btn soleil petit" id="gSuiv">Suivant</button></div>
     <button type="button" class="lien" id="gPasser">Passer la visite</button></div></div>
-<dialog id="dPerso" aria-label="Nouveau perso débloqué">
+<dialog id="dPerso" aria-labelledby="pNom">
   <div class="nouveau"><div class="rayons" aria-hidden="true"></div><div id="pNouv"></div></div>
-  <p class="eyebrow">Nouveau perso débloqué !</p>
-  <h3 id="pNom" style="text-align:center"></h3>
-  <p class="note" id="pDesc" style="text-align:center"></p>
-  <div class="acts"><button type="button" class="btn feu petit" id="pChoisir">En faire mon compagnon</button><button type="button" class="btn sec petit" data-close>Plus tard</button></div>
+  <h3 id="pNom" class="centre"></h3>
+  <p class="note centre" id="pDesc"></p>
+  <button type="button" class="btn soleil" id="pChoisir">Il vient avec moi</button><button type="button" class="lien" data-close>Coller la vignette</button>
 </dialog>
 <input type="file" id="fIn" accept="application/json,.json" hidden>
-<dialog id="dVideo" aria-label="Ta vidéo">
+<dialog id="dVideo" aria-labelledby="vTitre">
   <h3 id="vTitre">Ta vidéo</h3>
   <video class="apercu" id="vApercu" controls playsinline></video>
-  <div class="acts"><button type="button" class="btn feu petit" id="vEnvoyer">Envoyer</button><button type="button" class="btn sec petit" id="vEnreg">Enregistrer</button><button type="button" class="btn sec petit" data-close>Fermer</button></div>
+  <button type="button" class="btn soleil" id="vEnvoyer">Envoyer</button><button type="button" class="btn craie petit" id="vEnreg">Enregistrer</button><button type="button" class="lien" data-close>Fermer</button>
 </dialog>
-<div class="toast" id="toast"></div>
+<div id="jeuPlein" hidden></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="persos.js"></script>
+<script src="billes.js"></script>
 <script src="musique.js"></script>
 <script src="mascotte3d.js"></script>
 <script src="mascotte.js"></script>
-<script>
-'use strict';
-/* ================= données ================= */
-const $=id=>document.getElementById(id);
-const K='pompes.etat';
-const jourISO=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
-const auj=()=>jourISO(new Date());
-const nbJ=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
-function charge(){try{return JSON.parse(localStorage.getItem(K))||null}catch(e){return null}}
-let E=charge()||{moi:{nom:'',jours:{}},debut:auj(),gage:'',heure:'18:30',id:null};
-E.moi.jours=E.moi.jours||{};E.moi.persos=E.moi.persos||{};E.moi.duels=E.moi.duels||{};if(E.gage==='il paie le resto')E.gage='';
-/* v3 : plusieurs amis (E.amis), chacun garde une copie complète de l'autre. Migration de l'ancien E.pote / E.relie sans rien perdre. */
-(function migre(){if(E.v>=3){E.amis=E.amis||{};return}
-  try{const brut=localStorage.getItem(K);if(brut&&!localStorage.getItem('pompes.etat.v2'))localStorage.setItem('pompes.etat.v2',brut)}catch(e){}
-  E.amis=E.amis||{};
-  if(E.relie){const P=E.pote||{},a=E.amis[E.relie]={id:E.relie,nom:P.nom||'',vu:P.vu||0,ajoute:Date.now(),archive:0,att:[],
-      e:{nom:P.nom||'',jours:P.jours||{},mod:P.mod||0,debut:E.debut}};
-    try{const att=JSON.parse(localStorage.getItem('pompes.attente')||'[]');if(Array.isArray(att))a.att=att}catch(e){}
-    E.choix=E.relie;E.ancien=E.relie}
-  delete E.pote;delete E.relie;E.v=3;
-  if(E.moi.nom)E.guideVu=E.guideVu||1; // ancien joueur : pas de guide imposé (il peut le revoir dans Réglages)
-})();
-function ecrit(){try{localStorage.setItem(K,JSON.stringify(E));return true}catch(e){toast('Stockage plein : sauvegarde dans un fichier depuis Réglages');return false}}
-function sauve(){E.moi.mod=Date.now();ecrit();pourSW();}
-const debOf=j=>(j&&j.debut)||E.debut;
-const numJour=(d=auj(),deb=E.debut)=>nbJ(deb,d)+1;
-const cible=(d=auj(),deb=E.debut)=>Math.max(0,numJour(d,deb));
-const fait=(j,d=auj())=>(j&&j.jours&&j.jours[d])||0;
-const moiP=()=>({nom:E.moi.nom||'Moi',jours:E.moi.jours,debut:E.debut});
-const amiP=a=>a?{nom:(a.e&&a.e.nom)||a.nom||'Ami',jours:(a.e&&a.e.jours)||{},debut:(a.e&&a.e.debut)||E.debut}:null;
-const amisActifs=()=>Object.values(E.amis).filter(a=>!a.archive).sort((x,y)=>(x.ajoute||0)-(y.ajoute||0));
-const amisRetires=()=>Object.values(E.amis).filter(a=>a.archive);
-function amiChoisi(){const l=amisActifs();return l.find(a=>a.id===E.choix)||l[0]||null}
-function serie(j){if(!j)return 0;const db=debOf(j);let n=0,d=new Date(auj()+'T12:00');if(fait(j,auj())<cible(auj(),db))d.setDate(d.getDate()-1);
-  for(;;){const k=jourISO(d);if(nbJ(db,k)<0)break;if(fait(j,k)>=cible(k,db)&&cible(k,db)>0){n++;d.setDate(d.getDate()-1)}else break}return n}
-function premierRate(j){if(!j)return null;const db=debOf(j);for(let k=new Date(db+'T12:00');jourISO(k)<auj();k.setDate(k.getDate()+1)){const s=jourISO(k);if(fait(j,s)<cible(s,db))return s}return null}
-function total(j){return j?Object.values(j.jours||{}).reduce((a,b)=>a+b,0):0}
-const pl=(n,m)=>n+' '+m+(n>1?'s':'');
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
-
-/* ================= affichage ================= */
-function ini(n){return (String(n||'?').trim()[0]||'?').toUpperCase()}
-const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-function puces(box,quand){const l=amisActifs(),ch=amiChoisi();box.hidden=l.length<2;if(l.length<2){box.innerHTML='';return}
-  box.innerHTML=l.map(a=>{const P=amiP(a),ok=fait(P)>=cible(auj(),P.debut)&&cible(auj(),P.debut)>0;return '<button type="button" class="chip" data-id="'+esc(a.id)+'" aria-pressed="'+(a===ch)+'"><span class="mini" aria-hidden="true">'+esc(ini(P.nom))+'</span>'+esc(P.nom)+(ok?' <span class="ok">✓</span>':'')+'<i class="'+(connecte(a.id)?'on':'')+'" aria-hidden="true"></i></button>'}).join('');
-  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{E.choix=b.dataset.id;ecrit();rendre();quand&&quand()})}
-let dejaRendu=0,PRET={stats:0,persos:''};
-const inactif=window.requestIdleCallback||(f=>setTimeout(f,200));
-function plusTard(){PRET.stats=0;clearTimeout(plusTard.t);plusTard.t=setTimeout(()=>inactif(()=>{if(!PRET.stats)rendreProgres();const g=sigPersos();if(PRET.persos!==g)rendrePersos()},{timeout:2000}),300)}
-function rendre(){
-  const n=numJour(),c=cible(),f=fait(E.moi);
-  $('jourTxt').textContent=n<1?'Le défi commence dans '+pl(1-n,'jour'):'Jour '+n+' · '+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  compteur($('faitN'),f);$('cibleTxt').textContent=c?'sur '+pl(c,'pompe'):'pas encore commencé';
-  const p=c?Math.min(1,f/c):0;$('ringFg').style.strokeDashoffset=527.79*(1-p);
-  $('ringLbl').setAttribute('aria-label',f+' pompes faites sur '+c);
-  $('hero').classList.toggle('fini',c>0&&f>=c);
-  $('nomMoi').textContent=E.moi.nom||'Moi';
-  majTxt($('cMoi'),f+'<small>/'+c+'</small>');$('sMoi').textContent='🔥 '+pl(serie(E.moi),'jour');
-  $('jMoi').classList.toggle('ok',c>0&&f>=c);$('eMoi').textContent=c>0&&f>=c?'✓ fait':'à faire';
-  const A=amiChoisi(),P=amiP(A),cp=P?cible(auj(),P.debut):0,L=A&&SY.live[A.id];
-  puces($('amisChips'));
-  $('duoT').textContent=amisActifs().length>1?'Avec tes amis aujourd\u2019hui':A?'Vous deux aujourd\u2019hui':'Le défi à plusieurs';
-  $('jPote').classList.toggle('direct',!!(L&&L.on));
-  if(P){$('nomPote').textContent=P.nom;const fp=fait(P);majTxt($('cPote'),L&&L.on?L.n+'<small>/'+L.c+'</small>':fp+'<small>/'+cp+'</small>');$('sPote').textContent='🔥 '+pl(serie(P),'jour');
-    $('jPote').classList.toggle('ok',cp>0&&fp>=cp);$('ePote').textContent=cp>0&&fp>=cp?'✓ fait':(connecte(A.id)?'à faire':'vu '+depuis(A.vu));}
-  else{$('nomPote').textContent='Ton ami';$('cPote').textContent='–';$('sPote').textContent='';$('ePote').textContent='Pas encore d\u2019ami';$('jPote').classList.remove('ok')}
-  $('avaPote').textContent=P?ini(P.nom):'+';
-  $('goRelier').innerHTML=A?'➕ Ajouter un autre ami':'➕ Inviter quelqu\u2019un à faire le défi avec toi';
-  $('gageTxt').textContent=E.gage||'';$('gageBox').hidden=!E.gage;
-  const rm=premierRate(moiP()),rp=premierRate(P);let a='';
-  if(rm&&(!rp||rm<=rp))a='Jour '+numJour(rm)+' manqué.'+(E.gage?' Gage : '+E.gage+'.':'');
-  else if(rp)a=P.nom+' a manqué son jour '+numJour(rp,P.debut)+'.';
-  $('alerte').textContent=a;$('alerte').classList.toggle('on',!!a);
-  feuForce=c?0.45+0.55*p:0.5;
-  const nm=E.moi.nom||'',sm=serie(E.moi),h=new Date().getHours();$('salut').textContent=(h<18?'Salut':'Bonsoir')+(nm?' '+nm:'')+' 👋';
-  $('avaMoi').textContent=ini(nm);
-  {const J=[],l=new Date(auj()+'T12:00');l.setDate(l.getDate()-(l.getDay()+6)%7);let ok=0;for(let i=0;i<7;i++){const d=new Date(l);d.setDate(l.getDate()+i);const k=jourISO(d),cj=cible(k),fj=fait(E.moi,k),fj2=cj>0&&fj>=cj,passe=k<auj();if(fj2)ok++;J.push('<span class="'+(fj2?'f':'')+(k===auj()?' a':'')+(passe&&cj>0&&!fj2?' r':'')+'">'+'LMMJVSD'[i]+'<i>'+(fj2?'✓':passe&&cj>0?'✕':cj>0?cj:'·')+'</i></span>')}majTxt($('semJours'),J.join(''));$('semJours').setAttribute('aria-label',pl(ok,'jour')+(ok>1?' réussis':' réussi')+' cette semaine')}
-  $('streak').textContent=sm?'🔥 '+pl(sm,'jour')+' d\u2019affilée':'🔥 Lance ta série aujourd\u2019hui';
-  $('heroMsg').textContent=c<1?'Le défi n\u2019a pas encore commencé. Prépare-toi !':f>=c?'':f>0?'Plus que '+pl(c-f,'pompe')+'. Tu peux les faire en plusieurs fois dans la journée.':'Aujourd\u2019hui, c\u2019est '+pl(c,'pompe')+'. Une de plus qu\u2019hier, tu y es presque habitué.';
-  const fp=P?fait(P):0,np=P?P.nom:'Ton ami',pf=P&&cp>0&&fp>=cp;
-  const rl=$('relance');rl.hidden=!A||c<1||(f>=c&&pf);rl.textContent=pf?'💪 Dire à '+np+' que je m\u2019y mets':f>=c?'👋 Relancer '+np:'👋 Proposer à '+np+' de les faire ensemble';
-  $('encourage').textContent=!A?'Le défi est plus facile à plusieurs : chacun voit les pompes des autres, jour après jour.':(f>=c&&pf)?'Vous avez tous les deux fini. Belle journée, à demain !':pf?np+' a déjà fini ses pompes. À toi de jouer !':f>=c?'Tu as fini. '+np+' doit encore faire les siennes.':'Aucun de vous deux n\u2019a encore fini. Qui commence ?';
-  const gd=$('goDuel'),bl=A?bilan(A.id):null;gd.hidden=!A;if(A)gd.textContent='⚔️ Défier '+np+' en duel'+(bl.m||bl.l?' ('+bl.m+' à '+bl.l+')':'');
-  rendreSemaine();conseilEcran();
-  if($('v-progres').classList.contains('on'))rendreProgres();else plusTard();
-  if(dejaRendu)verifiePersos();dejaRendu=1;
-}
-/* ================= classement de la semaine (du lundi au dimanche) ================= */
-function lundi(dec=0){const d=new Date(auj()+'T12:00');d.setDate(d.getDate()-(d.getDay()+6)%7-7*dec);return d}
-function totSemaine(j,dec=0){let t=0;const d=lundi(dec);for(let i=0;i<7;i++){t+=+fait(j,jourISO(d))||0;d.setDate(d.getDate()+1)}return t}
-function classement(dec=0){const l=[{moi:1,nom:E.moi.nom||'Moi',n:totSemaine(moiP(),dec)}];
-  for(const a of amisActifs()){const P=amiP(a),L=SY.live[a.id];l.push({nom:P.nom,n:totSemaine(P,dec)+(!dec&&L&&L.on?Math.max(0,L.n-fait(P)):0)})} // une séance en cours compte déjà
-  l.sort((a,b)=>b.n-a.n||(b.moi||0)-(a.moi||0));l.forEach(x=>x.r=1+l.filter(y=>y.n>x.n).length);return l}
-const liste=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l[l.length-1];
-function rendreSemaine(){const box=$('semaineBox');box.hidden=!amisActifs().length;if(box.hidden)return;
-  const l=classement(),mx=Math.max(1,l[0].n),h=l.map(x=>'<li'+(x.moi?' class="moi"':'')+'><span class="pos">'+(x.n?['','🥇','🥈','🥉'][x.r]||x.r:'–')+'</span><span class="mini" aria-hidden="true">'+esc(ini(x.nom))+'</span><span class="q"><b>'+esc(x.nom)+'</b><span class="tr"><i style="width:'+x.n*100/mx+'%"></i></span></span><span class="v">'+x.n+'</span></li>').join('');
-  if(rendreSemaine.h!==h){rendreSemaine.h=h;$('rang').innerHTML=h}
-  const moi=l.find(x=>x.moi),tete=l.filter(x=>x.r===1&&!x.moi),dev=l.filter(x=>x.n>moi.n).pop(),suiv=l.find(x=>x.n<moi.n),j=6-(new Date().getDay()+6)%7;
-  $('semVerdict').textContent=(!l[0].n?'Personne n\u2019a encore marqué : la première pompe prend la tête.':dev?'Encore '+pl(dev.n-moi.n+1,'pompe')+' et tu passes devant '+dev.nom+'.':tete.length?'Égalité avec '+liste(tete.map(x=>x.nom))+' : une pompe de plus et tu passes devant.':'Tu es en tête, avec '+pl(moi.n-suiv.n,'pompe')+' d\u2019avance sur '+suiv.nom+'.')+' '+(j>1?'Fin dans '+pl(j,'jour')+'.':j?'Fin demain soir.':'Ça se termine ce soir !');
-  const av=classement(1),g=av.filter(x=>x.r===1);$('semAvant').hidden=!av[0].n;if(av[0].n)$('semAvant').textContent='👑 Semaine dernière : '+liste(g.map(x=>x.nom))+(g.length>1?', à égalité':'')+' avec '+pl(av[0].n,'pompe')+'.'}
-/* chiffres qui défilent (ressort) quand ils changent */
-function compteur(el,n){const av=+(el.dataset.v||0);el.dataset.v=n;if(calme||av===n||!dejaRendu&&!n){el.textContent=n;return}
-  const t0=performance.now(),d=Math.min(900,300+Math.abs(n-av)*40);const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(av+(n-av)*e);if(k<1)requestAnimationFrame(f);else saute(el)};requestAnimationFrame(f)}
-function saute(el){if(calme)return;el.classList.remove('saute');void el.offsetWidth;el.classList.add('saute')}
-function majTxt(el,h){if(el.innerHTML===h)return;el.innerHTML=h;if(dejaRendu)saute(el)}
-function depuis(t){if(!t)return 'jamais';const m=Math.round((Date.now()-t)/6e4);return m<2?"à l'instant":m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'}
-function joursEcoules(deb=E.debut){return Math.max(0,Math.min(365,numJour(auj(),deb)))}
-function dateJ(i,deb=E.debut){const d=new Date(deb+'T12:00');d.setDate(d.getDate()+i);return jourISO(d)}
-function reussis(j){const db=debOf(j);let n=0;for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(fait(j,k)>=cible(k,db))n++}return n}
-function meilleure(j){const db=debOf(j);let b=0,c=0;for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(fait(j,k)>=cible(k,db)){c++;b=Math.max(b,c)}else if(k<auj())c=0}return b}
-function semaine(j,dec){let t=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i-7*dec);t+=fait(j,jourISO(d))}return t}
-function stats(j){const jo=joursEcoules(debOf(j)),r=reussis(j),tot=total(j);return {tot,auj:fait(j),serie:serie(j),best:meilleure(j),rec:Math.max(0,...Object.values(j.jours||{})),reussis:r,taux:jo?Math.round(r*100/jo):0,moy:jo?Math.round(tot/jo):0,sem:semaine(j,0),semP:semaine(j,1)}}
-function animNombre(el,n){const fr=x=>Math.round(x).toLocaleString('fr-FR');if(calme){el.textContent=fr(n);return}const t0=performance.now(),d=900;
-  const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fr(n*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function lisse(p){if(p.length<3)return 'M'+p.map(q=>q.join(',')).join('L');let d='M'+p[0].join(',');for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
-  d+='C'+(b[0]+(c[0]-a[0])/6).toFixed(1)+','+(b[1]+(c[1]-a[1])/6).toFixed(1)+' '+(c[0]-(e[0]-b[0])/6).toFixed(1)+','+(c[1]-(e[1]-b[1])/6).toFixed(1)+' '+c[0].toFixed(1)+','+c[1].toFixed(1)}return d}
-function longueurs(){$('v-progres').querySelectorAll('.trait').forEach(p=>{try{p.style.setProperty('--len',p.getTotalLength())}catch(e){}})}
-function lancerAnim(){const v=$('v-progres'),raf=requestAnimationFrame;raf(()=>raf(()=>{v.querySelectorAll('[data-n]').forEach(e=>animNombre(e,+e.dataset.n));v.querySelector('.duelc').querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
-  raf(()=>{v.classList.add('go');raf(()=>raf(()=>v.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')))})}))}
-function rangeAnim(){const v=$('v-progres');if(v.classList.contains('on'))return;v.classList.remove('go');v.querySelectorAll('[data-w]').forEach(e=>e.style.width='');v.querySelectorAll('[data-n]').forEach(e=>e.textContent='0')}
-function rendreProgres(){PRET.stats=1;
-  const fr=n=>n.toLocaleString('fr-FR'),MJ=moiP(),PJ=amiP(amiChoisi()),M=stats(MJ),P=PJ?stats(PJ):null,nm=E.moi.nom||'Moi',np=PJ?PJ.nom:'Ton ami';puces($('amisChipsS'),lancerAnim);
-  const iM=(nm[0]||'?').toUpperCase(),iP=(np[0]||'+').toUpperCase(),v=$('v-progres');v.classList.remove('go');
-  /* duel */
-  const tt=M.tot+(P?P.tot:0)||1;
-  $('duel').innerHTML='<div class="face"><div class="p1"><div class="ava">'+esc(iM)+'</div><div class="nm">'+esc(nm)+'</div><div class="gros" data-n="'+M.tot+'">0</div><div class="u">pompes</div></div><div class="vs">VS</div><div class="p2"><div class="ava">'+(P?esc(iP):'+')+'</div><div class="nm">'+(P?esc(np):'Personne')+'</div><div class="gros" data-n="'+(P?P.tot:0)+'">'+(P?'0':'–')+'</div><div class="u">pompes</div></div></div>'+
-    '<div class="split"><i data-w="'+(P?M.tot*100/tt:100)+'"></i>'+(P?'<i data-w="'+P.tot*100/tt+'"></i>':'')+'</div><div class="verdict"></div>';
-  $('duel').querySelector('.verdict').textContent=!P?'Invite un ami depuis l\u2019accueil pour comparer vos chiffres.':M.tot===P.tot?'Égalité parfaite ! '+fr(M.tot+P.tot)+' pompes à vous deux.':(M.tot>P.tot?nm:np)+' a '+pl(Math.abs(M.tot-P.tot),'pompe')+' d\u2019avance. '+fr(M.tot+P.tot)+' pompes à vous deux.';
-  /* faits marquants */
-  const F=[];const dS=M.sem-M.semP;
-  F.push(['📅','Cette semaine, tu as fait <b>'+pl(M.sem,'pompe')+'</b>'+(M.semP?', soit <b>'+(dS>=0?pl(dS,'pompe')+' de plus':pl(-dS,'pompe')+' de moins')+'</b> que la semaine dernière.':'.')]);
-  F.push(['🔥',M.serie?'Tu enchaînes <b>'+pl(M.serie,'jour')+'</b> sans en rater un.'+(M.best>M.serie?' Ton record est de '+pl(M.best,'jour')+'.':' C\u2019est ton record !'):'Pas de série en cours. Fais tes pompes aujourd\u2019hui pour en lancer une.']);
-  F.push(['🎯','Tu as réussi <b>'+M.reussis+' jour'+(M.reussis>1?'s':'')+' sur '+joursEcoules()+'</b> ('+M.taux+' %). En moyenne, <b>'+pl(M.moy,'pompe')+'</b> par jour.']);
-  if(P)F.push(['🤝','À vous deux : <b>'+fr(M.tot+P.tot)+' pompes</b> depuis le début. '+(P.serie>M.serie?esc(np)+' a la plus longue série en cours ('+pl(P.serie,'jour')+').':M.serie>P.serie?'Tu as la plus longue série en cours.':'Vos séries sont à égalité.')]);
-  $('faits').innerHTML=F.map((f,i)=>'<div class="fait" style="--d:'+(i*90)+'ms"><div class="e">'+f[0]+'</div><p>'+f[1]+'</p></div>').join('');
-  /* face à face */
-  const L=[['Aujourd\u2019hui','Pompes faites aujourd\u2019hui','auj',''],['Série en cours','Jours d\u2019affilée sans en rater un','serie',' j'],['Meilleure série','La plus longue série depuis le début','best',' j'],['Record en un jour','Le plus de pompes faites en une journée','rec',''],['Jours réussis','Jours où l\u2019objectif a été atteint','reussis',' j'],['Moyenne par jour','Pompes par jour, en moyenne','moy',''],['Cette semaine','Pompes faites ces 7 derniers jours','sem','']];
-  $('cmp').innerHTML=L.map(([t,x,k,u],i)=>{const a=M[k],b=P?P[k]:0,mx=Math.max(1,a,b),ca=P&&a>b?' 👑':'',cb=P&&b>a?' 👑':'';
-    return '<div class="l"><div class="t">'+t+'</div><div class="x">'+x+'</div><div class="b"><span class="mini">'+esc(iM)+'</span><div class="tr"><i style="--d:'+i*60+'ms" data-w="'+a*100/mx+'"></i></div><span class="v">'+fr(a)+u+ca+'</span></div>'+
-      (P?'<div class="b p2"><span class="mini">'+esc(iP)+'</span><div class="tr"><i style="--d:'+(i*60+30)+'ms" data-w="'+b*100/mx+'"></i></div><span class="v">'+fr(b)+u+cb+'</span></div>':'')+'</div>'}).join('');
-  /* 14 derniers jours : barres groupées */
-  {const W=340,H=190,g=30,bas=H-24,nb=14,jours=[];for(let i=nb-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);jours.push(jourISO(d))}
-    const vals=jours.map(k=>[fait(MJ,k),P?fait(PJ,k):0,Math.max(0,cible(k))]),mx=Math.max(1,...vals.flat())*1.1,y=v=>bas-v*(bas-14)/mx,cw=(W-g)/nb,bw=P?cw*.32:cw*.55;
-    let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pompes des 14 derniers jours">';
-    for(const t of [0,.5,1]){const v=Math.round(mx/1.1*t),yy=y(v);o+='<line x1="'+g+'" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="#fff" stroke-opacity=".12"/><text x="'+(g-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10" fill="#bcaecb">'+v+'</text>'}
-    vals.forEach(([a,b,c],i)=>{const x0=g+i*cw+(cw-(P?bw*2+2:bw))/2,dl=i*35;
-      o+='<rect class="bb" style="--d:'+dl+'ms" x="'+x0+'" y="'+y(a)+'" width="'+bw+'" height="'+Math.max(0,bas-y(a))+'" rx="'+Math.min(4,bw/2)+'" fill="url(#gM)"/>';
-      if(P)o+='<rect class="bb" style="--d:'+(dl+20)+'ms" x="'+(x0+bw+2)+'" y="'+y(b)+'" width="'+bw+'" height="'+Math.max(0,bas-y(b))+'" rx="'+Math.min(4,bw/2)+'" fill="url(#gP)"/>';
-      if(c>0)o+='<line x1="'+(g+i*cw+2)+'" x2="'+(g+(i+1)*cw-2)+'" y1="'+y(c)+'" y2="'+y(c)+'" stroke="#fff" stroke-opacity=".6" stroke-dasharray="3 3" stroke-width="1.5"/>';
-      if(i%2===nb%2||i===nb-1){const d=new Date(jours[i]+'T12:00');o+='<text x="'+(g+i*cw+cw/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="'+(i===nb-1?'#ffb27a':'#bcaecb')+'" font-weight="'+(i===nb-1?700:400)+'">'+(i===nb-1?'auj.':d.getDate()+'/'+(d.getMonth()+1))+'</text>'}});
-    $('barres').innerHTML=o+'<defs><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2e"/><stop offset="1" stop-color="#ffb347"/></linearGradient><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b87a"/><stop offset="1" stop-color="#5ee3ad"/></linearGradient></defs></svg>'}
-  /* courbe cumulée lissée */
-  {const n=Math.max(2,joursEcoules()),W=340,H=190,g=34,bas=H-22,cum=j=>{let s=0;return Array.from({length:n},(_,i)=>s+=fait(j,dateJ(i)))};
-    const a=cum(MJ),b=P?cum(PJ):null,mx=Math.max(1,...a,...(b||[]))*1.12,X=i=>g+i*(W-g-12)/(n-1),Y=v=>bas-v*(bas-12)/mx;
-    let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Total cumulé"><defs><linearGradient id="aM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2e" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></linearGradient><linearGradient id="aP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b87a" stop-opacity=".28"/><stop offset="1" stop-color="#14b87a" stop-opacity="0"/></linearGradient></defs>';
-    for(const t of [0,.5,1]){const v=Math.round(mx/1.12*t),yy=Y(v);o+='<line x1="'+g+'" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="#fff" stroke-opacity=".12"/><text x="'+(g-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10" fill="#bcaecb">'+fr(v)+'</text>'}
-    const trace=(arr,c,ar)=>{const p=arr.map((v,i)=>[X(i),Y(v)]),d=lisse(p);return '<path class="aire" d="'+d+'L'+X(n-1)+','+bas+'L'+X(0)+','+bas+'Z" fill="url(#'+ar+')"/><path class="trait" style="--len:2000" d="'+d+'" fill="none" stroke="'+c+'" stroke-width="3.5" stroke-linecap="round"/><circle cx="'+X(n-1)+'" cy="'+Y(arr[n-1])+'" r="5.5" fill="#21163a" stroke="'+c+'" stroke-width="3"/>'};
-    if(b)o+=trace(b,'#3ee0a0','aP');o+=trace(a,'#ff8a3d','aM');
-    o+='<text x="'+g+'" y="'+(H-4)+'" font-size="10" fill="#bcaecb">jour 1</text><text x="'+W+'" y="'+(H-4)+'" text-anchor="end" font-size="10" fill="#bcaecb">jour '+n+'</text>';
-    $('courbe').innerHTML=o+'</svg>'}
-  const lg='<span><em style="background:#ff8a3d"></em>'+esc(nm)+'</span>'+(P?'<span><em style="background:#3ee0a0"></em>'+esc(np)+'</span>':'');$('leg1').innerHTML=lg+'<span><em style="border-top:2px dashed #fff;height:0;border-radius:0;opacity:.5"></em>objectif</span>';$('leg2').innerHTML=lg;
-  const pc=M.tot*100/66795;$('barAn').dataset.w=Math.min(100,pc);
-  $('projection').textContent=fr(M.tot)+' pompes sur 66 795 ('+pc.toFixed(1).replace('.',',')+' %). Jour '+joursEcoules()+' sur 365 : encore '+fr(Math.max(0,66795-M.tot))+' pompes à faire.';
-  longueurs();if(v.classList.contains('on'))lancerAnim();
-  const n=Math.max(1,numJour());const cal=$('cal');cal.innerHTML='';const deb=new Date(E.debut+'T12:00');const fin=Math.max(28,Math.min(365,n+6));
-  for(let i=Math.max(0,n-28);i<fin;i++){const d=new Date(deb);d.setDate(d.getDate()+i);const k=jourISO(d),e=document.createElement('i');e.textContent=i+1;
-    if(fait(E.moi,k)>=cible(k))e.classList.add('m');else if(k<auj())e.classList.add('rate');
-    if(PJ&&fait(PJ,k)>=cible(k,PJ.debut)&&cible(k,PJ.debut)>0)e.classList.add('p');if(k===auj())e.classList.add('auj');e.title=k;cal.appendChild(e)}
-}
-function vaVers(v,cible){const b=document.querySelector('nav button[data-v="'+v+'"]');document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);x.toggleAttribute('aria-current',x===b)});
-  if(v!=='progres'&&$('v-progres').classList.contains('on'))setTimeout(rangeAnim,400);
-  document.querySelectorAll('.vue').forEach(x=>{const on=x.id==='v-'+v;if(on&&!x.classList.contains('on'))[...x.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,7)));x.classList.toggle('on',on)});navInd();
-  if(v==='progres'){if(!PRET.stats)rendreProgres();else lancerAnim();setTimeout(montrePreuves,700)}if(v==='persos'){if(PRET.persos!==sigPersos())rendrePersos();else requestAnimationFrame(()=>document.querySelectorAll('#v-persos [data-w]').forEach(e=>e.style.width=e.dataset.w+'%'))}if(v==='reglages'){rendreAmis();etatStockage()}
-  if(cible)setTimeout(()=>$(cible).scrollIntoView({behavior:calme?'auto':'smooth',block:'start'}),60);else scrollTo(0,0)}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>vaVers(b.dataset.v));
-function navInd(){const b=document.querySelector('nav button.on'),i=$('navInd');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform='translateX('+(b.offsetLeft-6)+'px)'}
-
-/* ================= flammes (feu à l'ancienne, 120×90, agrandi) ================= */
-let feuForce=.6;const FW=120,FH=90,fc=$('feu'),fx=fc.getContext('2d'),fi=fx.createImageData(FW,FH),px=new Uint8Array(FW*FH);
-const PAL=[];for(let i=0;i<37;i++){const t=i/36;PAL.push([Math.min(255,t*3*255),Math.min(255,Math.max(0,(t-.33)*1.6*255)),Math.min(255,Math.max(0,(t-.75)*4*255)),Math.min(255,t*4*255)])}
-function feuPas(){const base=Math.round(36*feuForce);for(let x=0;x<FW;x++)px[(FH-1)*FW+x]=Math.random()<.85?base:Math.max(0,base-12);
-  for(let y=1;y<FH;y++)for(let x=0;x<FW;x++){const s=y*FW+x,v=px[s];if(!v){px[s-FW]=0;continue}const r=Math.round(Math.random()*3)&3,d=s-r+1;px[(d-FW+FW*FH)%(FW*FH)]=Math.max(0,v-(r&1))}
-  const D=fi.data;for(let i=0;i<px.length;i++){const c=PAL[px[i]];D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];D[i*4+3]=c[3]}fx.putImageData(fi,0,0)}
-const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;let derFeu=0;
-function boucleFeu(t){if(!document.hidden&&!$('seance').classList.contains('on')&&t-derFeu>33){derFeu=t;feuPas()}requestAnimationFrame(boucleFeu)}
-
-
-/* ================= son ================= */
-let AC=null;function bip(f=660,d=.09,v=.08){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-
-/* ================= séance ================= */
-let S={n:0,mode:'cam',stream:null,rec:null,morceaux:[],lm:null,run:false,etat:'haut',ang:null,base:null};
-function majCompte(pop){const c=cible(),deja=fait(E.moi),tot=deja+S.n;$('sN').textContent=S.n;if(pop){$('sN').classList.remove('pop');void $('sN').offsetWidth;$('sN').classList.add('pop')}
-  $('sReste').textContent=tot>=c?(c?'Objectif atteint · '+tot+'/'+c:''):'Reste '+(c-tot);envoieTous({t:'live',n:tot,c,on:true});if(DU&&DU.ph==='go')dMsg('n',{n:S.n});majDuel();coach()}
-function plus(){if(DU&&DU.ph!=='go')return;S.n++;S.flash=1;majCompte(true);bip(S.n+fait(E.moi)>=cible()?990:660);if(navigator.vibrate)navigator.vibrate(30)}
-$('moins').onclick=()=>{if(S.n>0&&!(DU&&DU.ph!=='go')){S.n--;majCompte()}};
-$('goTouch').onclick=()=>ouvrir('toucher');$('goCam').onclick=choixMusique;
-/* musique de fond : on la choisit juste avant de se filmer, le dernier choix est retenu */
-const MUC={aucune:['#7a6a96','#4b3d68'],energie:['#ffc24a','#ff5a3c'],rap:['#b06bff','#5a2be0'],epique:['#ff6f8d','#c01f4f'],chill:['#5ee3ad','#1590b8'],mienne:['#6fc3ff','#3a62f0']};
-let muNom='',muPart=false;
-function muRang(){const joue=MU.active?E.musique:'';$('muListe').innerHTML='';
-  for(const m of [{id:'aucune',nom:'Aucune',mot:'Vidéo muette'},...MU.STYLES,{id:'mienne',nom:muNom||'Ma musique',mot:muNom?'Ma musique':'Un fichier à toi'}]){
-    const b=document.createElement('button'),on=E.musique===m.id;b.className='mu'+(on?' on':'')+(joue===m.id?' joue':'');b.style.cssText='--a:'+MUC[m.id][0]+';--b:'+MUC[m.id][1];
-    b.type='button';b.dataset.m=m.id;b.setAttribute('aria-pressed',on);b.innerHTML='<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="q"><b></b><small></small></span>';b.querySelector('b').textContent=m.nom;b.querySelector('small').textContent=m.mot;$('muListe').appendChild(b)}
-  $('muChange').hidden=!(muNom&&E.musique==='mienne');$('muVolBox').hidden=E.musique==='aucune'}
-async function muChoisit(id){E.musique=id;ecrit();$('muNote').textContent='';MU.stop();muRang();$('muListe').querySelector('[data-m="'+id+'"]').focus();
-  try{AC=AC||new AudioContext();AC.resume();if(id!=='aucune')await MU.joue(id,AC)}catch(e){$('muNote').textContent='Cette musique ne se lance pas sur cet appareil.'}
-  if($('dMusique').open&&E.musique===id)$('muListe').querySelectorAll('.mu').forEach(d=>d.classList.toggle('joue',MU.active&&d.classList.contains('on')))}
-async function choixMusique(){try{AC=AC||new AudioContext();AC.resume()}catch(e){}const m=await MU.mienne();muNom=m?m.nom:'';if(!MUC[E.musique]||(E.musique==='mienne'&&!m))E.musique='aucune';if(typeof E.musVol!=='number')E.musVol=.6;
-  MU.volume(E.musVol);$('muVol').value=Math.round(E.musVol*100);$('muNote').textContent='';muPart=false;muRang();if(!$('dMusique').open)$('dMusique').showModal();$('muGo').focus();if(AC)MU.prepare(E.musique,AC)}
-$('muListe').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='mienne'&&!muNom)$('muFich').click();else muChoisit(b.dataset.m)};
-$('muChange').onclick=()=>$('muFich').click();
-$('muFich').onchange=async()=>{const f=$('muFich').files[0];$('muFich').value='';if(!f)return;MU.stop();$('muNote').textContent='Un instant…';
-  try{muNom=await MU.garde(f);if($('dMusique').open)muChoisit('mienne')}catch(e){const m=await MU.mienne();muNom=m?m.nom:'';if(!m&&E.musique==='mienne')E.musique='aucune';muRang();$('muNote').textContent=e.message==='trop gros'?'Ce fichier est trop lourd (60 Mo au maximum).':'Ce fichier ne se lit pas ici. Essaie un MP3 ou un M4A.'}};
-$('muVol').oninput=()=>{E.musVol=$('muVol').value/100;MU.volume(E.musVol)};$('muVol').onchange=()=>ecrit();
-$('muGo').onclick=()=>{MU.stop();if(E.musique==='mienne')MU.arme();muPart=true;$('dMusique').close();ouvrir('cam')};
-$('dMusique').addEventListener('close',()=>{if(!muPart)MU.stop()});
-function muLance(){const m=E.musique;if(!MUC[m]||m==='aucune'||!AC)return;MU.volume(typeof E.musVol==='number'?E.musVol:.6);MU.muet(false);$('muCoupe').hidden=false;$('muCoupe').setAttribute('aria-pressed','false');
-  MU.joue(m,AC).then(ok=>{if(!ok&&S.run)$('muCoupe').hidden=true}).catch(()=>{$('muCoupe').hidden=true})}
-$('muCoupe').onclick=()=>{const m=$('muCoupe').getAttribute('aria-pressed')!=='true';$('muCoupe').setAttribute('aria-pressed',m);MU.muet(m)};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.run&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
-$('zone').addEventListener('pointerdown',e=>{e.preventDefault();plus()});
-let WL=null;async function ouvrir(mode){try{WL=await navigator.wakeLock?.request('screen')}catch(e){}S.n=0;S.mode=mode;S.etat='haut';S.ang=null;S.base=null;S.morceaux=[];S.flash=0;
-  $('seance').className='on '+(mode==='toucher'?'toucher':'cam')+(DU?' duel':'');$('conseil').className='conseil';majCompte();
-  $('conseil').textContent=mode==='toucher'?'Touche l\u2019écran à chaque pompe.':'Ouverture de la caméra…';
-  try{AC=AC||new AudioContext();AC.resume()}catch(e){}
-  if(mode==='cam')demarreCam();else duelPret()}
-/* image composée : la vidéo enregistrée = caméra (effet miroir) + compteur en haut à droite */
-function taille(){const cv=$('vue'),r=innerWidth/innerHeight,L=720;const W=r<1?Math.round(L*r):L,H=r<1?L:Math.round(L/r);
-  for(const c of [$('vue'),$('squel')])if(c.width!==W||c.height!==H){c.width=W;c.height=H}return [W,H]}
-function cadre(v,W,H){const vw=v.videoWidth||640,vh=v.videoHeight||480,k=Math.max(W/vw,H/vh);return {k,ox:(W-vw*k)/2,oy:(H-vh*k)/2,vw,vh}}
-function compose(){const v=$('cam'),cv=$('vue'),[W,H]=taille(),g=cv.getContext('2d');if(v.readyState<2)return;const f=cadre(v,W,H);
-  g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(v,f.ox,f.oy,f.vw*f.k,f.vh*f.k);g.restore();
-  const c=cible(),tot=fait(E.moi)+S.n,u=W/360;S.flash=Math.max(0,S.flash-.06);
-  const bw=118*u,bh=82*u,x=W-bw-14*u,y=14*u;g.fillStyle='rgba(10,7,8,.72)';g.beginPath();g.roundRect(x,y,bw,bh,18*u);g.fill();
-  if(S.flash>0){g.strokeStyle='rgba(255,106,26,'+S.flash+')';g.lineWidth=4*u;g.stroke()}
-  g.textAlign='right';g.fillStyle='#fff';g.font='800 '+48*u+'px "Bricolage Grotesque",sans-serif';g.fillText(String(tot),x+bw-14*u,y+52*u);
-  g.fillStyle='#ffc53d';g.font='700 '+13*u+'px Inter,sans-serif';g.fillText('/ '+c+' · Jour '+numJour(),x+bw-14*u,y+72*u);}
-async function demarreCam(){
-  try{S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}
-  catch(e){$('conseil').textContent='Caméra indisponible : mode sans caméra.';muLance();return ouvrir('toucher')}
-  const v=$('cam');v.srcObject=S.stream;await v.play().catch(()=>{});
-  S.run=true;requestAnimationFrame(boucleCam);
-  /* avec une musique, sa piste part dans la vidéo ; si l'appareil refuse, on filme sans le son */
-  let piste=null;if(MUC[E.musique]&&E.musique!=='aucune'&&AC){try{piste=MU.sortie(AC)}catch(e){}}
-  const film=son=>{try{const t=(son?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.42E01F,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm']:['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']).find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
-    if(!t||!$('vue').captureStream)return false;const fl=$('vue').captureStream(30);if(son)fl.addTrack(son);const rec=new MediaRecorder(fl,{mimeType:t,videoBitsPerSecond:1200000,...(son?{audioBitsPerSecond:128000}:{})});rec.ondataavailable=e=>e.data.size&&S.morceaux.push(e.data);rec.start(1000);S.rec=rec;$('recTag').hidden=false;return true}catch(e){return false}};
-  if(!(piste&&film(piste)))film(null);muLance();
-  $('conseil').textContent='Chargement…';
-  try{await chargePose()}catch(e){$('conseil').textContent='Comptage auto indisponible : touche l\u2019écran à chaque pompe.';$('zone').style.display='block';duelPret();return}
-  msg('Place-toi de profil, corps entier visible',false);duelPret()}
-let PL=null;
-async function chargePose(){if(PL)return;const V=await import('./lib/vision_bundle.mjs');
-  const f=await V.FilesetResolver.forVisionTasks(new URL('lib/wasm',location.href).href);
-  const opt=d=>({baseOptions:{modelAssetPath:new URL('lib/pose_landmarker_lite.task',location.href).href,delegate:d},runningMode:'VIDEO',numPoses:1});
-  try{PL=await V.PoseLandmarker.createFromOptions(f,opt('GPU'))}catch(e){PL=await V.PoseLandmarker.createFromOptions(f,opt('CPU'))}}
-let derT=0,derC=0;
-function boucleCam(t){if(!S.run)return;const v=$('cam');if(t-derC>30){derC=t;compose()}
-  if(PL&&v.readyState>=2&&t-derT>45){derT=t;const r=PL.detectForVideo(v,performance.now());const L=r.landmarks&&r.landmarks[0];dessine(L);if(L)analyse(L);else msg('On ne te voit pas · recule',false)}requestAnimationFrame(boucleCam)}
-function msg(t,ok){const c=$('conseil');S.ok=ok;if(c.textContent!==t)c.textContent=t;c.className='conseil '+(ok?'ok':'ko')}
-/* logique de comptage, exposée pour les tests */
-function angle(a,b,c){const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];const d=Math.hypot(...v1)*Math.hypot(...v2)||1;return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/d)))*180/Math.PI}
-function analyse(L){const vis=i=>L[i].visibility??1;const g=vis(11)+vis(13)+vis(15),d=vis(12)+vis(14)+vis(16);const [e,c,p,h]=g>=d?[11,13,15,23]:[12,14,16,24];
-  if(vis(e)<.5||vis(c)<.5||vis(p)<.5){msg('Bras caché · mets-toi de profil',false);return}
-  const a=angle(L[e],L[c],L[p]);S.ang=S.ang==null?a:S.ang*.5+a*.5;
-  const corps=Math.abs(L[e].y-L[h].y)<Math.abs(L[e].x-L[h].x)*1.2; // épaule et hanche à peu près à l'horizontale
-  if(!corps){msg('Mets-toi en position de pompe',false);return}
-  if(S.etat==='haut'&&S.ang<100){S.etat='bas';msg('Bien cadré · remonte',true)}
-  else if(S.etat==='bas'&&S.ang>150){S.etat='haut';msg('Bien cadré · descends',true);plus()}
-  else msg('Bien cadré · '+(S.etat==='haut'?'descends':'remonte'),true)}
-function dessine(L){const cv=$('squel'),v=$('cam'),W=cv.width,H=cv.height,g=cv.getContext('2d');g.clearRect(0,0,W,H);if(!L)return;const f=cadre(v,W,H),P=q=>[W-(f.ox+q.x*f.vw*f.k),f.oy+q.y*f.vh*f.k];
-  g.lineWidth=5;g.lineCap='round';g.strokeStyle=S.ok?'rgba(61,220,132,.9)':'rgba(255,90,90,.85)';[[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]].forEach(([a,b])=>{if((L[a].visibility??1)<.4||(L[b].visibility??1)<.4)return;const A=P(L[a]),B=P(L[b]);g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()});g.fillStyle='#fff';[0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>{if((L[i].visibility??1)<.4)return;const A=P(L[i]);g.beginPath();g.arc(A[0],A[1],i?5:8,0,7);g.fill()})}
-window.__pompes={duel:()=>DU,plus:()=>plus(),angle,analyse:L=>{analyse(L);return {n:S.n,etat:S.etat}},reset:()=>{S.n=0;S.etat='haut';S.ang=null}};
-$('stop').onclick=()=>DU?quitteDuel():fermer(false);$('fin').onclick=()=>fermer(true);
-async function fermer(garder,duel){S.run=false;try{WL&&WL.release();WL=null}catch(e){}const n=S.n;
-  const vid=await new Promise(ok=>{if(S.rec&&S.rec.state!=='inactive'){S.rec.onstop=()=>ok(new Blob(S.morceaux,{type:S.rec.mimeType}));S.rec.stop()}else ok(null)});MU.stop();$('muCoupe').hidden=true;
-  if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;S.rec=null;$('recTag').hidden=true;$('zone').style.display='';$('seance').className='';if(garder&&vid&&vid.size>2e4){montreVideo(vid,n,duel);if(duel)$('reVideo').hidden=false}
-  if(garder&&n>0){const d=auj(),avant=fait(E.moi);E.moi.jours[d]=avant+n;if(!avant&&cible()>0&&n>=cible())E.moi.unCoup=E.moi.unCoup||d;sauve();protege();rendre();toast(fait(E.moi)>=cible()?'Journée validée':'+'+pl(n,'pompe'));
-    if(vid&&vid.size>2e4){const ts=Date.now(),id='moi:'+d+':'+ts;await idbMet(id,{qui:'moi',jour:d,n,ts,blob:vid});nouvelleVideo(id)}}
-  envoieTous({t:'live',on:false});diffuse();compagnonReprend()}
-
-function nomVideo(b,n){return 'pompes-jour'+numJour()+'-'+n+(b.type.includes('mp4')?'.mp4':'.webm')}
-let VID=null;function montreVideo(b,n,cache){VID={b,n};const v=$('vApercu');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(b);$('vTitre').textContent='Jour '+numJour()+' · '+pl(n,'pompe');
-  const f=new File([b],nomVideo(b,n),{type:b.type});$('vEnvoyer').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}));if(!cache)$('dVideo').showModal()}
-$('vEnvoyer').onclick=async()=>{if(!VID)return;const f=new File([VID.b],nomVideo(VID.b,VID.n),{type:VID.b.type});try{await navigator.share({files:[f],title:'Pompes · jour '+numJour()})}catch(e){}};
-$('vEnreg').onclick=()=>{if(!VID)return;const a=document.createElement('a');a.href=URL.createObjectURL(VID.b);a.download=nomVideo(VID.b,VID.n);a.click()};
-$('dVideo').addEventListener('close',()=>$('vApercu').pause());
-/* ================= vidéos (IndexedDB) ================= */
-let DB=null;function idb(){return DB||(DB=new Promise((ok,ko)=>{const r=indexedDB.open('pompes',1);r.onupgradeneeded=()=>r.result.createObjectStore('videos');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}))}
-async function idbMet(k,v){const d=await idb();return new Promise(ok=>{const t=d.transaction('videos','readwrite');t.objectStore('videos').put(v,k);t.oncomplete=ok})}
-async function idbTout(){const d=await idb();return new Promise(ok=>{const t=d.transaction('videos'),s=t.objectStore('videos'),out=[];s.openCursor().onsuccess=e=>{const c=e.target.result;if(c){out.push([c.key,c.value]);c.continue()}else ok(out)}})}
-async function idbSuppr(k){const d=await idb();return new Promise(ok=>{const t=d.transaction('videos','readwrite');t.objectStore('videos').delete(k);t.oncomplete=ok})}
-function auteurVideo(v){if(v.qui==='moi')return E.moi.nom||'Moi';const a=E.amis[v.de||E.ancien];return a?amiP(a).nom:'Un ami'}
-async function montrePreuves(){const box=$('preuves');let l=[];try{l=await idbTout()}catch(e){}l.sort((a,b)=>(b[1].ts||+String(b[0]).split(':').pop()||0)-(a[1].ts||+String(a[0]).split(':').pop()||0));box.innerHTML=l.length?'':'<p class="note">Pas encore de vidéo : elles s\u2019enregistrent quand tu te filmes.</p>';
-  l.slice(0,24).forEach(([k,v])=>{const d=document.createElement('div'),vi=document.createElement('video');vi.src=URL.createObjectURL(v.blob);vi.controls=true;vi.playsInline=true;vi.preload='metadata';
-    const p=document.createElement('p');p.textContent=auteurVideo(v)+' · '+new Date(v.jour+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+pl(v.n,'pompe');d.append(vi,p);box.appendChild(d)})}
-
-/* ================= liaison entre amis (PeerJS) =================
-   Chaque appareil a un identifiant fixe (E.id) = sa clé de récupération. Une fois relié par code, on se reconnecte tout seul à chaque ami.
-   Sauvegarde croisée : chaque ami garde une copie complète de tes données (E.amis[id].e chez lui) et te la renvoie à chaque connexion. */
-const SY={lib:null,peer:null,co:{},tmp:null,live:{},envoi:{},pris:0,essai:{}};
-function monId(){if(!E.id){E.id='pompes-'+crypto.getRandomValues(new Uint32Array(2)).join('');ecrit()}return E.id}
-const cleAff=(id=monId())=>id.replace(/^pompes-/,'').replace(/(\d{4})(?=\d)/g,'$1 ');
-function pub(){return {v:4,id:monId(),nom:E.moi.nom,jours:E.moi.jours,mod:E.moi.mod||0,debut:E.debut,gage:E.gage,heure:E.heure,persos:E.moi.persos||{},unCoup:E.moi.unCoup||0,duels:E.moi.duels,compagnon:E.compagnon||'braise',teinte:E.teinte||0,
-  amis:Object.values(E.amis).map(a=>({id:a.id,nom:a.nom||(a.e&&a.e.nom)||'',archive:a.archive||0,ajoute:a.ajoute||0}))}}
-function lib(){if(!SY.lib)SY.lib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/peerjs.min.js';s.onload=ok;s.onerror=()=>{SY.lib=null;ko()};document.head.appendChild(s)});return SY.lib}
-const connecte=id=>!!(SY.co[id]&&SY.co[id].open);
-function envoieA(id,m){const c=SY.co[id];try{if(c&&c.open)c.send(m)}catch(e){}}
-function envoieTous(m){for(const a of amisActifs())envoieA(a.id,m)}
-const etatPour=(t,id)=>({t,id:monId(),e:pub(),toi:(E.amis[id]&&E.amis[id].e)||null});
-function diffuse(){for(const a of amisActifs())envoieA(a.id,etatPour('etat',a.id))}
-function etatPill(){const l=amisActifs(),on=l.filter(a=>connecte(a.id)).length,b=$('etatPote');b.classList.toggle('on',on>0);
-  b.querySelector('span').textContent=!l.length?'Inviter':l.length===1?amiP(l[0]).nom:pl(l.length,'ami');b.title=on?pl(on,'ami')+' en ligne':'Hors ligne';
-  b.setAttribute('aria-label',!l.length?'Inviter un ami':pl(l.length,'ami')+', '+(on?on+' en ligne':'hors ligne'));if($('v-reglages').classList.contains('on'))rendreAmis()}
-function brancher(c){const id=c.peer;
-  c.on('open',()=>{const a=E.amis[id];if(a&&a.archive){c.close();return}SY.co[id]=c;delete SY.essai[id];try{c.send(etatPour('salut',id))}catch(e){}etatPill();rendre();envoieEnAttente(id)});
-  c.on('data',m=>recoit(id,m));
-  c.on('close',()=>{if(SY.co[id]===c){delete SY.co[id];delete SY.live[id];duelCoupe(id,'Connexion perdue avec '+nomDe(id)+'.')}etatPill();rendre()});c.on('error',()=>{})}
-async function enLigne(){if(SY.peer||(!amisActifs().length&&!E.restaure))return;try{await lib()}catch(e){return}if(SY.peer)return;
-  const p=new Peer(monId(),{debug:0});SY.peer=p;p.on('connection',brancher);
-  p.on('open',()=>{SY.pris=0;majRecup();appelle()});
-  p.on('error',e=>{if(e.type==='peer-unavailable')return;if(e.type==='unavailable-id'){SY.pris=1;majRecup()}
-    if(e.type==='unavailable-id'||p.destroyed){try{p.destroy()}catch(x){}if(SY.peer===p)SY.peer=null}});
-  p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})}
-function appelle(){const p=SY.peer;if(!p||!p.open)return;const t=Date.now();for(const a of amisActifs())if(!connecte(a.id)&&!(SY.essai[a.id]>t-12000)){SY.essai[a.id]=t;brancher(p.connect(a.id,{serialization:'binary'}))}}
-setInterval(()=>{if(document.hidden)return;if(!SY.peer||SY.peer.destroyed){SY.peer=null;enLigne();return}if(!SY.peer.disconnected)appelle()},15000);
-/* ta copie gardée chez un ami revient : on fusionne sans jamais rien enlever */
-function fusionMoi(c,src){if(!c||typeof c!=='object')return 0;let ch=0;const vide=!Object.keys(E.moi.jours).length,rest=!!E.restaure;
-  for(const [d,n] of Object.entries(c.jours||{}))if(/^\d{4}-\d\d-\d\d$/.test(d)&&typeof n==='number'&&n>(E.moi.jours[d]||0)){E.moi.jours[d]=Math.min(n,5000);ch++}
-  if(!E.moi.nom&&c.nom){E.moi.nom=String(c.nom).slice(0,20);ch++}
-  if((vide||rest)&&c.debut&&c.debut!==E.debut){E.debut=c.debut;ch++}
-  if(rest){if(c.gage&&!E.gage)E.gage=c.gage;if(c.heure)E.heure=c.heure;if(c.compagnon)E.compagnon=c.compagnon;if(c.teinte)E.teinte=+c.teinte||0}
-  for(const [k,v] of Object.entries(c.persos||{}))if(!E.moi.persos[k]){E.moi.persos[k]=v;ch++}
-  for(const [k,v] of Object.entries(c.duels||{}))if(/^\d{1,20}$/.test(k)&&v&&typeof v==='object'&&!E.moi.duels[k]){E.moi.duels[k]={t:+v.t||0,id:String(v.id||''),m:+v.m||0,l:+v.l||0,s:+v.s||0};ch++}
-  if(c.unCoup&&!E.moi.unCoup){E.moi.unCoup=c.unCoup;ch++}
-  for(const x of c.amis||[]){if(!x||!x.id||x.id===monId()||E.amis[x.id])continue;E.amis[x.id]={id:x.id,nom:x.nom||'',ajoute:x.ajoute||Date.now(),archive:x.archive||0,att:[],vu:0};ch++}
-  if(ch)E.moi.mod=Date.now();return ch}
-function recoitEtat(id,m){if(!m.e||typeof m.e!=='object')return;let a=E.amis[id];
-  if(a&&a.archive)return;
-  if(!a){a=E.amis[id]={id,ajoute:Date.now(),archive:0,att:[]};if(!E.choix)E.choix=id} // il connaît ton identifiant : c'est un ami (ou ta clé)
-  const e=m.e;a.e={nom:String(e.nom||'').slice(0,20),jours:e.jours||{},mod:e.mod||0,debut:e.debut||E.debut,gage:e.gage||'',heure:e.heure||'',persos:e.persos||{},unCoup:e.unCoup||0,duels:e.duels||{},compagnon:e.compagnon||'',amis:Array.isArray(e.amis)?e.amis.slice(0,200):[],v:e.v||2};
-  a.nom=a.e.nom||a.nom;a.vu=Date.now();
-  const etaitRest=E.restaure,ch=fusionMoi(m.toi,a);
-  if(etaitRest&&m.toi&&m.toi.jours){E.restaure=0;E.recupDe=a.nom;ecrit();toast('Données récupérées grâce à '+a.nom+' 🎉');envoieA(id,{t:'mesVideos'});recupOk();diffuse()}
-  else if(ch&&m.t==='salut'){toast('Données complétées grâce à '+a.nom)}
-  ecrit();pourSW();rendre();etatPill();if(m.t==='salut')envoieA(id,etatPour('etat',id))}
-const recu={};
-function recoit(id,m){if(!m||typeof m!=='object')return;
-  if(m.t==='salut'||m.t==='etat')recoitEtat(id,m);
-  else if(m.t==='live'){SY.live[id]={n:+m.n||0,c:+m.c||0,on:!!m.on};majLiveSeance();rendre()}
-  else if(m.t==='duel')recoitDuel(id,m);
-  else if(m.t==='mesVideos')rendVideos(id);
-  else if(m.t==='vid'){recu[id+'|'+m.id]={meta:m,parts:[]}}
-  else if(m.t==='vpart'){const r=recu[id+'|'+m.id];if(r)r.parts.push(m.b)}
-  else if(m.t==='vfin'){const k=id+'|'+m.id,r=recu[k];if(!r)return;delete recu[k];const blob=new Blob(r.parts,{type:r.meta.type}),M=r.meta,ts=+M.ts||Date.now(),jour=/^\d{4}-\d\d-\d\d$/.test(M.jour)?M.jour:auj();
-    if(M.toi)idbMet('moi:'+jour+':'+ts,{qui:'moi',jour,n:+M.n||0,ts,blob});
-    else{idbMet('ami:'+id+':'+jour+':'+ts,{qui:'ami',de:id,jour,n:+M.n||0,ts,blob});toast('🎥 Nouvelle preuve de '+amiP(E.amis[id]||{nom:'ton ami'}).nom)}
-    if($('v-progres').classList.contains('on'))montrePreuves()}}
-async function envoieBlob(id,meta,blob){const buf=await blob.arrayBuffer();envoieA(id,Object.assign({t:'vid',type:blob.type},meta));for(let i=0;i<buf.byteLength;i+=65536){if(!connecte(id))return false;envoieA(id,{t:'vpart',id:meta.id,b:buf.slice(i,i+65536)});await new Promise(r=>setTimeout(r,15))}envoieA(id,{t:'vfin',id:meta.id});return true}
-function nouvelleVideo(vid){for(const a of amisActifs()){a.att=a.att||[];if(!a.att.includes(vid))a.att.push(vid)}ecrit();for(const a of amisActifs())envoieEnAttente(a.id)}
-async function envoieEnAttente(id){const a=E.amis[id];if(!a||!connecte(id)||!(a.att&&a.att.length)||SY.envoi[id])return;SY.envoi[id]=1;
-  try{const tout=new Map(await idbTout());for(const vid of a.att.slice()){const v=tout.get(vid);if(v){const ts=v.ts||+vid.split(':')[2]||Date.now();if(!await envoieBlob(id,{id:vid,jour:v.jour,n:v.n,ts},v.blob))break}
-    a.att.splice(a.att.indexOf(vid),1);ecrit()}}finally{SY.envoi[id]=0}}
-/* un ami a perdu ses données : on lui renvoie ses propres vidéos que l'on garde */
-async function rendVideos(id){let l=[];try{l=await idbTout()}catch(e){}for(const [k,v] of l)if(v.qui==='ami'&&v.de===id){const ts=v.ts||+k.split(':').pop()||Date.now();if(!await envoieBlob(id,{id:'r'+ts,jour:v.jour,n:v.n,ts,toi:1},v.blob))break}}
-/* code d'appairage (une seule fois par ami) */
-function ouvreRelier(){$('relierNote').textContent='';$('codeAff').hidden=true;$('codeIn').value='';$('dRelier').showModal()}
-$('goRelier').onclick=$('goRelier2').onclick=ouvreRelier;$('etatPote').onclick=()=>amisActifs().length?vaVers('reglages','amisCard'):ouvreRelier();
-const jeSuis=()=>({t:'je-suis',id:monId(),nom:E.moi.nom||''});
-$('creerCode').onclick=async()=>{const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);$('codeAff').textContent=code;$('codeAff').hidden=false;$('relierNote').textContent='Connexion…';
-  try{await lib()}catch(e){$('relierNote').textContent='Pas de connexion Internet.';return}if(SY.tmp)SY.tmp.destroy();const t=new Peer('pompes-code-'+code,{debug:0});SY.tmp=t;
-  t.on('open',()=>$('relierNote').textContent='Donne ce code à ton ami et garde cette fenêtre ouverte.');
-  t.on('connection',c=>{c.on('data',m=>{if(m&&m.t==='je-suis'&&/^pompes-\d+$/.test(m.id)){c.send(jeSuis());setTimeout(()=>{t.destroy();if(SY.tmp===t)SY.tmp=null},800);ajouteAmi(m.id,m.nom)}})});t.on('error',e=>{if(e.type==='unavailable-id')$('relierNote').textContent='Code déjà pris, recommence.'})};
-$('rejoindre').onclick=async()=>{const code=$('codeIn').value.replace(/\D/g,'');if(code.length!==6){$('relierNote').textContent='Le code fait 6 chiffres.';return}$('relierNote').textContent='Connexion…';
-  try{await lib()}catch(e){$('relierNote').textContent='Pas de connexion Internet.';return}const t=new Peer({debug:0});
-  t.on('open',()=>{const c=t.connect('pompes-code-'+code);c.on('open',()=>c.send(jeSuis()));c.on('data',m=>{if(m&&m.t==='je-suis'&&/^pompes-\d+$/.test(m.id)){setTimeout(()=>t.destroy(),800);ajouteAmi(m.id,m.nom)}})});
-  t.on('error',e=>$('relierNote').textContent=e.type==='peer-unavailable'?'Code introuvable : vérifie-le.':'Erreur de connexion.')};
-function ajouteAmi(id,nom){if(id===monId())return;let a=E.amis[id];const retour=a&&a.archive;
-  if(!a)a=E.amis[id]={id,nom:String(nom||'').slice(0,20),ajoute:Date.now(),archive:0,att:[],vu:0};a.archive=0;if(nom)a.nom=String(nom).slice(0,20);E.choix=id;ecrit();
-  if($('dRelier').open)$('dRelier').close();toast(retour?amiP(a).nom+' est de retour, avec tout son historique':(nom||'Ton ami')+' est ajouté');protege();
-  delete SY.essai[id];if(SY.peer&&SY.peer.open)appelle();else enLigne();rendre();etatPill();verifiePersos()}
-function retireAmi(id){const a=E.amis[id];if(!a)return;a.archive=Date.now();if(E.choix===id)E.choix=(amisActifs()[0]||{}).id||null;const c=SY.co[id];if(c){delete SY.co[id];try{c.close()}catch(e){}}ecrit();toast(amiP(a).nom+' est retiré. Son historique reste gardé.');rendre();etatPill();rendreAmis()}
-function rendreAmis(){const l=amisActifs(),r=amisRetires(),box=$('amisL');
-  box.innerHTML=l.length?l.map(a=>{const P=amiP(a);return '<div class="ami-l"><span class="mini" aria-hidden="true">'+esc(ini(P.nom))+'</span><div class="q"><b>'+esc(P.nom)+'</b><small>'+(connecte(a.id)?'<span class="vert">● en ligne</span>':a.vu?'vu '+depuis(a.vu):'jamais connecté')+' · '+pl(total(P),'pompe')+'</small></div><button type="button" data-retire="'+esc(a.id)+'">Retirer</button></div>'}).join(''):'<p class="note">Pas encore d\u2019ami. Invite quelqu\u2019un avec un code.</p>';
-  $('retiresL').innerHTML=r.map(a=>{const P=amiP(a);return '<div class="ami-l"><span class="mini gris" aria-hidden="true">'+esc(ini(P.nom))+'</span><div class="q"><b>'+esc(P.nom)+'</b><small>retiré · '+pl(total(P),'pompe')+' gardées</small></div><button type="button" data-rajoute="'+esc(a.id)+'">Rajouter</button></div>'}).join('');
-  $('retiresBox').hidden=!r.length;
-  box.querySelectorAll('[data-retire]').forEach(b=>b.onclick=()=>{const a=E.amis[b.dataset.retire];if(confirm('Retirer '+amiP(a).nom+' ? Son historique reste gardé : tu pourras le rajouter.'))retireAmi(a.id)});
-  $('retiresL').querySelectorAll('[data-rajoute]').forEach(b=>b.onclick=()=>{const a=E.amis[b.dataset.rajoute];ajouteAmi(a.id,a.nom)});
-  majDonnees()}
-
-$('relance').onclick=async()=>{const c=cible(),f=fait(E.moi),P=amiP(amiChoisi()),fp=P?fait(P):0,cp=P?cible(auj(),P.debut):0,np=P?P.nom:'';
-  const t=cp&&fp>=cp?'J\u2019y vais, je fais mes '+c+' pompes du jour 💪':f>=c?'J\u2019ai fait mes '+c+' pompes du jour ✅ À toi '+np+' !':'On fait nos pompes du jour ? 🔥';const u=location.href.split('#')[0].split('?')[0];
-  partageTxt(t+' '+u)};
-async function partageTxt(t){if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
-
-/* ================= ne jamais perdre ses données ================= */
-const DON={persiste:null};
-async function protege(){try{if(navigator.storage&&navigator.storage.persist){DON.persiste=await navigator.storage.persisted()||await navigator.storage.persist()}}catch(e){}majDonnees()}
-async function etatStockage(){try{if(navigator.storage&&navigator.storage.persisted)DON.persiste=await navigator.storage.persisted()}catch(e){}majDonnees()}
-const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const estIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function majDonnees(){if(!$('statut'))return;const l=amisActifs(),sauv=l.filter(a=>a.vu).length;
-  const L=[[DON.persiste,DON.persiste?'Stockage protégé : le navigateur ne l\u2019effacera pas pour faire de la place.':'Stockage pas encore protégé par le navigateur.'+(DON.persiste===null?'':' Installer l\u2019appli aide.')],
-    [installee(),installee()?'Appli installée sur l\u2019écran d\u2019accueil.':estIOS()?'Pas encore sur l\u2019écran d\u2019accueil : Safari efface les données d\u2019un site pas ouvert depuis 7 jours.':'Pas encore installée sur l\u2019écran d\u2019accueil.'],
-    [sauv>0,sauv?'Copie de sauvegarde chez '+(sauv===1?amiP(l.find(a=>a.vu)).nom:pl(sauv,'ami'))+'.':'Aucune copie chez un ami pour l\u2019instant : ajoute un ami.']];
-  $('statut').innerHTML=L.map(([ok,t])=>'<div><span class="'+(ok?'v':'x')+'" aria-hidden="true">'+(ok?'✓':'!')+'</span><span>'+esc(t)+'</span></div>').join('');
-  $('cleTxt').textContent=cleAff();$('goInstall2').hidden=installee()}
-const texteCle=()=>'Ma clé de récupération du Défi Pompes : '+cleAff()+'\nSi je perds mon téléphone ou vide le navigateur : ouvrir l\u2019appli, « Récupérer mes données », taper cette clé, et un ami ouvre son appli.\n'+location.href.split('#')[0].split('?')[0];
-$('cleCopier').onclick=async()=>{try{await navigator.clipboard.writeText(cleAff());toast('Clé copiée')}catch(e){toast('Sélectionne la clé pour la copier')}};
-$('cleEnvoyer').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Ma clé Défi Pompes',text:texteCle()});return}catch(e){if(e.name==='AbortError')return}}location.href='mailto:?subject='+encodeURIComponent('Ma clé Défi Pompes')+'&body='+encodeURIComponent(texteCle())};
-$('cleEnreg').onclick=()=>telecharge(new Blob([texteCle()],{type:'text/plain'}),'cle-defi-pompes.txt');
-function telecharge(b,nom){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-/* récupération avec la clé : on reprend son identifiant, et le premier ami qui ouvre l'appli renvoie tout */
-function ouvreRecup(){$('recupNote').textContent='';$('recupIn').value='';majRecup();$('dRecup').showModal()}
-$('goRecup').onclick=$('goRecup2').onclick=ouvreRecup;
-$('recupGo').onclick=()=>{const d=$('recupIn').value.replace(/\D/g,'');if(d.length<10){$('recupNote').textContent='La clé fait une vingtaine de chiffres : vérifie-la.';return}
-  const id='pompes-'+d;if(id!==E.id){E.ancienId=E.id||E.ancienId;E.id=id;if(SY.peer){try{SY.peer.destroy()}catch(e){}SY.peer=null}for(const k in SY.co){try{SY.co[k].close()}catch(e){}}SY.co={}}
-  E.restaure=Date.now();ecrit();majRecup();enLigne();protege()};
-$('recupStop').onclick=()=>{E.restaure=0;ecrit();majRecup()};
-function majRecup(){const att=!!E.restaure;$('recupForm').hidden=att;$('recupAtt').hidden=!att;
-  $('recupEtat').textContent=SY.pris?'Cette clé est ouverte sur un autre appareil. Ferme l\u2019appli là-bas : je réessaie toutes les 15 secondes.':'Demande à un de tes amis d\u2019ouvrir l\u2019appli Défi Pompes. Dès qu\u2019il est en ligne, il te renvoie tout : tes pompes, tes persos, tes amis et tes vidéos.'}
-function recupOk(){majRecup();if($('dRecup').open)$('dRecup').close();if($('dBienvenue').open)$('dBienvenue').close();remplirReglages();rendre();appelle()}
-/* sauvegarde dans un fichier (avec les vidéos) */
-const enB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.readAsDataURL(b)});
-$('fSauve').onclick=async()=>{toast('Préparation de la sauvegarde…');let l=[];try{l=await idbTout()}catch(e){}
-  const parts=['{"app":"defi-pompes","v":3,"date":'+Date.now()+',"etat":'+JSON.stringify(E)+',"videos":['];
-  for(let i=0;i<l.length;i++){const [k,v]=l[i];parts.push((i?',':'')+JSON.stringify({k,qui:v.qui,de:v.de||'',jour:v.jour,n:v.n,ts:v.ts||0,type:v.blob.type}).slice(0,-1)+',"b64":"',await enB64(v.blob),'"}')}
-  parts.push(']}');telecharge(new Blob(parts,{type:'application/json'}),'sauvegarde-defi-pompes-'+auj()+'.json');E.fichier=Date.now();ecrit();toast('Sauvegarde enregistrée')};
-$('fCharge').onclick=$('fCharge2').onclick=()=>$('fIn').click();
-$('fIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){toast('Ce fichier n\u2019est pas une sauvegarde du défi');return}
-  if(!d||d.app!=='defi-pompes'||!d.etat||!d.etat.moi){toast('Ce fichier n\u2019est pas une sauvegarde du défi');return}
-  const n=await restaureFichier(d);toast('Sauvegarde restaurée'+(n?' · '+pl(n,'vidéo'):''));recupOk()};
-async function restaureFichier(d){const x=d.etat;
-  if(x.id&&x.id!==E.id&&(!amisActifs().length||!Object.keys(E.moi.jours).length)){E.ancienId=E.id||E.ancienId;E.id=x.id;if(SY.peer){try{SY.peer.destroy()}catch(e){}SY.peer=null}SY.co={}}
-  const vide=!Object.keys(E.moi.jours).length;E.restaure=vide?Date.now():0;
-  fusionMoi(Object.assign({},x.moi,{debut:x.debut,gage:x.gage,heure:x.heure,compagnon:x.compagnon,teinte:x.teinte,amis:[]}));E.restaure=0;
-  for(const a of Object.values(x.amis||{})){if(!a||!a.id||a.id===E.id)continue;const b=E.amis[a.id];if(!b)E.amis[a.id]=Object.assign({att:[]},a);else if(a.e&&(!b.e||(a.e.mod||0)>(b.e.mod||0)))b.e=a.e}
-  if(!E.choix)E.choix=x.choix;if(!E.ancien&&x.ancien)E.ancien=x.ancien;E.guideVu=E.guideVu||x.guideVu;sauve();
-  let n=0,deja=new Set();try{deja=new Set((await idbTout()).map(v=>v[0]))}catch(e){}
-  for(const v of d.videos||[]){if(!v||!v.k||deja.has(v.k)||!v.b64)continue;const blob=await (await fetch('data:'+(v.type||'video/mp4')+';base64,'+v.b64)).blob();await idbMet(v.k,{qui:v.qui,de:v.de||undefined,jour:v.jour,n:v.n,ts:v.ts||0,blob});n++}
-  enLigne();return n}
-/* conseil : ajouter à l'écran d'accueil (Safari efface sinon après 7 jours sans visite) */
-function conseilEcran(){const b=$('conseilEcran');const non=installee()||!E.moi.nom||(E.conseilVu&&Date.now()-E.conseilVu<7*864e5);b.hidden=non;
-  if(!non)$('conseilTxt').textContent=estIOS()?'Sur iPhone, Safari efface les données d\u2019un site que tu n\u2019ouvres pas pendant 7 jours. Installée sur l\u2019écran d\u2019accueil, l\u2019appli garde tout.':'L\u2019appli s\u2019ouvre en un geste, même sans connexion, et le navigateur protège mieux tes données.'}
-$('conseilPlus').onclick=()=>{E.conseilVu=Date.now();ecrit();conseilEcran()};$('conseilVoir').onclick=()=>$('goInstall').click();
-/* ================= réglages ================= */
-function remplirReglages(){$('rCompagnon').checked=!E.sansCompagnon;$('rNom').value=E.moi.nom||'';$('rDebut').value=E.debut;$('rGage').value=E.gage||'';$('rHeure').value=E.heure||'18:30'}
-$('rNom').onchange=e=>{E.moi.nom=e.target.value.trim().slice(0,20);sauve();rendre();diffuse()};
-$('rDebut').onchange=e=>{if(e.target.value){E.debut=e.target.value;sauve();rendre();diffuse()}};
-$('rGage').onchange=e=>{E.gage=e.target.value.trim()||'';sauve();rendre();diffuse()};
-$('rHeure').onchange=e=>{E.heure=e.target.value;sauve()};
-$('rCompagnon').onchange=e=>{E.sansCompagnon=!e.target.checked;ecrit();compagnonReprend()};
-$('goInstall2').onclick=()=>$('goInstall').click();
-$('goIcs').onclick=()=>{const [h,m]=(E.heure||'18:30').split(':'),d=auj().replace(/-/g,''),u=location.href.split('#')[0];
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Defi Pompes//FR','BEGIN:VEVENT','UID:defi-pompes-'+monId()+'@memoclass','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+d+'T'+h+m+'00','DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:🔥 Défi pompes : tes pompes du jour','DESCRIPTION:Ouvre l\'appli : '+u,'URL:'+u,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Tes pompes du jour !','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='rappel-defi-pompes.ics';a.click();toast('Ouvre le fichier pour l\u2019ajouter à ton agenda')};
-$('goNotif').onclick=async()=>{if(!('Notification' in window)){$('notifNote').textContent='Ce navigateur ne gère pas les notifications. Sur iPhone : installe d\u2019abord l\u2019appli sur l\u2019écran d\u2019accueil. Le rappel par agenda marche partout.';return}
-  const r=await Notification.requestPermission();if(r!=='granted'){$('notifNote').textContent='Notifications refusées. Le rappel par agenda marche quand même.';return}
-  const reg=await navigator.serviceWorker?.ready;try{if(reg&&reg.periodicSync)await reg.periodicSync.register('rappel',{minInterval:6*3600e3})}catch(e){}
-  reg&&reg.showNotification('Défi pompes 🔥',{body:'Notifications activées : je te préviens si tu n\u2019as pas fait tes pompes.',icon:'icone-192.png'});
-  $('notifNote').textContent='Activées. Le téléphone décide quand l\u2019appli peut se réveiller : pour un rappel à heure fixe garanti, ajoute aussi le rappel à ton agenda.'};
-/* rappel à l'ouverture si l'heure est passée */
-function rappelOuverture(){const [h,m]=(E.heure||'18:30').split(':').map(Number),n=new Date();if(window.Notification?.permission==='granted'&&n.getHours()*60+n.getMinutes()>=h*60+m&&fait(E.moi)<cible()&&localStorage.getItem('pompes.rappel')!==auj()){
-  localStorage.setItem('pompes.rappel',auj());navigator.serviceWorker?.ready.then(r=>r.showNotification('Défi pompes 🔥',{body:'Il te reste '+pl(cible()-fait(E.moi),'pompe')+' aujourd\u2019hui !',icon:'icone-192.png'}))}}
-/* état partagé avec le service worker (rappel en arrière-plan) */
-function pourSW(){try{caches.open('pompes-etat').then(c=>c.put('etat.json',new Response(JSON.stringify({debut:E.debut,heure:E.heure,jours:E.moi.jours}))))}catch(e){}}
-
-/* ================= installation ================= */
-let promptInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e;$('installDirect').hidden=false});
-$('installBtn').onclick=async()=>{if(!promptInstall)return;promptInstall.prompt();await promptInstall.userChoice;promptInstall=null;$('installDirect').hidden=true};
-$('goInstall').onclick=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),and=/android/i.test(navigator.userAgent);ongletInst(ios?'ios':and?'and':'pc');$('dInstall').showModal()};
-function ongletInst(o){document.querySelectorAll('#dInstall .onglets button').forEach(b=>b.classList.toggle('on',b.dataset.o===o));document.querySelectorAll('#dInstall ol').forEach(l=>l.hidden=l.dataset.o!==o)}
-document.querySelectorAll('#dInstall .onglets button').forEach(b=>b.onclick=()=>ongletInst(b.dataset.o));
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-
-/* ================= persos à collectionner ================= */
-const OBJ={braise:1,pepin:3,bloc:7,patate:100,nuage:1,bulle:500,glacon:7,roi:30};
-function progresPersos(){const M=stats(moiP());let duo=0;const db=E.debut,l=amisActifs().map(amiP);
-  for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(cible(k)>0&&fait(E.moi,k)>=cible(k)&&l.some(P=>fait(P,k)>=cible(k,P.debut)&&cible(k,P.debut)>0))duo++}
-  return {braise:1,pepin:M.best,bloc:M.best,patate:M.tot,nuage:E.moi.unCoup?1:0,bulle:M.tot,glacon:duo,roi:M.best}}
-const aPerso=id=>id==='braise'||!!E.moi.persos[id];
-const FILE=[];
-function verifiePersos(){if(!E.moi.nom)return;const v=progresPersos();let neuf=0;
-  for(const p of PERSOS){if(p.id==='braise'&&!E.moi.persos.braise){E.moi.persos.braise=auj();neuf=1;continue}if(!E.moi.persos[p.id]&&v[p.id]>=OBJ[p.id]){E.moi.persos[p.id]=auj();FILE.push(p.id);neuf=1}}
-  if(neuf){ecrit();diffuse()}montreNouveau();if($('v-persos').classList.contains('on')&&neuf)rendrePersos()}
-function montreNouveau(){if(!FILE.length||VI.on||$('dPerso').open||$('seance').classList.contains('on')||document.querySelector('dialog[open]'))return;const id=FILE.shift(),p=PERSOS.find(x=>x.id===id);
-  $('pNouv').innerHTML=persoSVG(id,'joie',teinte());$('pNom').textContent=p.nom;$('pDesc').textContent=p.desc+' Débloqué : '+p.cond.toLowerCase()+'.';$('pChoisir').dataset.id=id;$('dPerso').showModal();bip(880,.12,.05);setTimeout(()=>bip(1320,.16,.05),120)}
-$('pChoisir').onclick=()=>{choisitCompagnon($('pChoisir').dataset.id);$('dPerso').close()};
-$('dPerso').addEventListener('close',()=>setTimeout(montreNouveau,400));
-function choisitCompagnon(id){E.compagnon=id;ecrit();dessineCompagnon();rendrePersos();diffuse();parle(PERSOS.find(x=>x.id===id).nom+' te suit partout !')}
-function teinte(){const t=E.teinte||0;return COULEURS[t]&&progresPersos().patate>=COULEURS[t].pts?t:0}
-function choisitCouleur(t){E.teinte=t;ecrit();dessineCompagnon();rendrePersos();diffuse();MA.joie()}
-function sigPersos(){return JSON.stringify([progresPersos(),E.moi.persos,E.compagnon,E.teinte||0])}
-function rendrePersos(){PRET.persos=sigPersos();const v=progresPersos(),n=PERSOS.filter(p=>aPerso(p.id)).length,cp=E.compagnon||'braise',tn=teinte();
-  $('couleurs').innerHTML=COULEURS.map((c,i)=>{const ok=v.patate>=c.pts,[a,b]=c.vue.split(',');return '<button type="button" data-t="'+i+'" aria-pressed="'+(i===tn)+'"'+(ok?'':' disabled')+' style="--a:'+a+';--b:'+b+'"><i></i>'+c.nom+'<small>'+(ok?(i===tn?'portée':'gagnée'):c.pts.toLocaleString('fr-FR')+' pompes')+'</small></button>'}).join('');document.querySelectorAll('#couleurs button').forEach(b=>b.onclick=()=>choisitCouleur(+b.dataset.t));
-  $('collecN').textContent=n+' sur '+PERSOS.length;$('collecBar').dataset.w=n*100/PERSOS.length;
-  $('collec').innerHTML=PERSOS.map((p,i)=>{const ok=aPerso(p.id),val=Math.min(v[p.id],OBJ[p.id]);
-    return '<div class="pc'+(ok?'':' verrou')+(p.id===cp?' moi':'')+'" style="--i:'+i+'">'+persoSVG(p.id,p.id===cp?'joie':'',ok?tn:0)+'<b>'+(ok?esc(p.nom):'???')+'</b><p>'+(ok?esc(p.desc):esc(p.cond))+'</p>'+
-      (ok?(p.id===cp?'<span class="badge">Ton compagnon</span>':'<button type="button" class="btn sec petit choisir" data-c="'+p.id+'">Choisir</button>'):(OBJ[p.id]>1?'<div class="barre" role="img" aria-label="'+val+' sur '+OBJ[p.id]+'"><i data-w="'+(val*100/OBJ[p.id])+'"></i></div><small>'+val.toLocaleString('fr-FR')+' / '+OBJ[p.id].toLocaleString('fr-FR')+'</small>':'<small>Pas encore</small>'))+'</div>'}).join('');
-  $('collec').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choisitCompagnon(b.dataset.c));
-  requestAnimationFrame(()=>document.querySelectorAll('#v-persos [data-w]').forEach(e=>e.style.width=e.dataset.w+'%'))}
-
-/* ================= mascotte vivante (moteur : mascotte.js) ================= */
-const CO={parle:null,der:{},libre:0,taps:[]};
-const PHRASES=['On s’y met ?','Tu gères !','Une pompe après l’autre.','Je crois en toi !','Hop hop hop !','Pense à boire de l’eau.','Ta série compte sur toi !','Petit à petit…','Moi j’ai pas de coudes et je me plains pas.','T’as vu mes muscles ? Moi non plus.'];
-/* ce qu'elle dit selon ce qui lui arrive */
-const DIRE={tenu:['Hé ! Pose-moi !','Waouh, je vole !','Doucement, je suis fragile !','Oh non, pas le vide…','On va où ?'],
-  secoue:['Arrêêête, j’ai la tête qui tourne !','Je vais être malaaade !','Stop ! Stop ! Stop !'],lance:['Aaaaaaah !','Youhouuu !','Je suis un oiseau !'],
-  mal:['Aïe ! Ma tête…','Ouille, mes fesses !','Même pas mal. Bon, si.','Ça va laisser un bleu.','Qui a éteint la lumière ?'],encore:['T’as fini, oui ?!','Je le dirai à tes amis !','Encore ?! Fais plutôt des pompes !','C’est pas un ballon, c’est moi !'],
-  vertige:['Tout tourne…','Je vois trois écrans.','Attends, le sol bouge.'],ouf:['Atterrissage parfait !','Et hop !','Facile.','Note : 10 sur 10.'],mur:['Boing !','Aïe, le bord !'],
-  reveille:['Hein ? Quoi ? Je dormais pas !','Mon rêve avait des pompes…'],reveil:['Bien dormi !','J’ai raté quelque chose ?'],dodo:['Petite sieste…','Je ferme juste un œil.'],
-  pend:['Regarde, sans les pieds !','Faut que je muscle mes bras.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Jolie vue d’ici.'],cherche:['Ils sont où, tes amis ?','Il y a quelqu’un ?'],flambe:['Regarde cette flamme !'],flotte:['Je plane…'],glisse:['Ça glisse !'],rugit:['Rooooaar !'],karate:['Haïïï-ya !'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
-  chatouille:['Hihi, ça chatouille !','Arrête, je vais tomber !'],enerve:['Bon, ça suffit !','Garde tes doigts pour les pompes !']};
-function choisit(q){const l=DIRE[q].filter(x=>x!==CO.der[q]);return CO.der[q]=l[Math.floor(Math.random()*l.length)]}
-/* tout = réaction à un geste (toujours) ; sinon elle ne parle seule que de temps en temps */
-function reagit(q,tout){if(!DIRE[q]||VI.on)return;const t=Date.now();if(!tout){if(t<CO.libre||$('coBulle').classList.contains('on'))return;CO.libre=t+60000+Math.random()*60000}bulle(choisit(q),!tout)}
-const MA=vieMascotte($('compagnon'),$('coBtn'),$('coSvg'),{calme,dit:reagit,suit:(x,y)=>placeBulle(x,y),occupe:()=>$('seance').classList.contains('on')||!!document.querySelector('dialog[open]'),sol:()=>document.querySelector('nav').getBoundingClientRect().top,bords:()=>document.querySelectorAll('main .vue.on .card,main .vue.on .pc')});
-function dessineCompagnon(){const c=$('compagnon');if(E.sansCompagnon||!E.moi.nom){c.hidden=true;return}c.hidden=false;const id=aPerso(E.compagnon||'braise')?(E.compagnon||'braise'):'braise';
-  MA.habille(id,teinte());$('coBtn').setAttribute('aria-label',PERSOS.find(p=>p.id===id).nom+', ta mascotte : touche pour qu\u2019elle te parle')}
-function placeBulle(x,y){const b=$('coBulle');if(!b.classList.contains('on'))return;b.classList.toggle('droite',x>innerWidth/2);b.classList.toggle('bas',y<170)}
-function bulle(t,seule){if($('compagnon').hidden)return;const b=$('coBulle'),o=MA.ou();b.setAttribute('aria-live',seule?'off':'polite');b.textContent=t;b.classList.add('on');placeBulle(o.x,o.y);const ms=Math.max(1700,900+t.length*55);MA.parle(Math.min(ms-300,t.length*62));
-  clearTimeout(CO.parle);CO.parle=setTimeout(()=>b.classList.remove('on'),ms)}
-function parle(t){bulle(t);MA.joie()}
-$('coBtn').onclick=()=>{if(MA.glisse())return;const t=Date.now();CO.taps=CO.taps.filter(x=>t-x<2600);CO.taps.push(t);if(CO.taps.length>=7){CO.taps=[];bulle(choisit('enerve'));MA.fache();return}if(CO.taps.length>=4)return parle(choisit('chatouille'));
-  const f=fait(E.moi),c=cible();parle(c>0&&f<c&&Math.random()<.5?'Encore '+pl(c-f,'pompe')+' aujourd’hui !':c>0&&f>=c&&Math.random()<.5?'Bravo pour aujourd’hui !':motDe())};
-/* une fois sur deux, une réplique propre au perso */
-function motDe(){const p=PERSOS.find(x=>x.id===(aPerso(E.compagnon||'braise')?E.compagnon||'braise':'braise')),l=Math.random()<.5?p.mots:PHRASES;return l[Math.floor(Math.random()*l.length)]}
-function compagnonReprend(){dessineCompagnon();MA.vit()}
-/* pendant la séance : le perso encourage (hors de la vidéo : il est dans l'interface, pas dans l'image enregistrée) */
-function coach(){const el=$('coach');if(!el)return;const c=cible(),tot=fait(E.moi)+S.n,r=c-tot,id=aPerso(E.compagnon||'braise')?(E.compagnon||'braise'):'braise';
-  let t,h='effort';if(DU){const e=S.n-DU.lui,nl=nomDe(DU.id);if(DU.ph!=='go'){t='Prépare-toi !';h=''}else if(e>0){t='Tu mènes !';h='joie'}else t=e<0?nl+' a '+pl(-e,'pompe')+' d\u2019avance !':S.n?'Égalité, accroche-toi !':'C\u2019est parti !'}else if(c<1){t='Entraîne-toi, ça compte pour demain !';h=''}else if(r<=0){t=r===0||S.n===0?'Objectif atteint ! 🎉':'Bonus ! '+pl(-r,'pompe')+' en plus';h='joie'}else if(r===1)t='Plus qu\u2019une !';else if(r<=3)t='Plus que '+r+' !';else if(S.n===0){t='Je compte avec toi !';h=''}else t=['Allez !','Tu gères !','Continue comme ça !','Respire, et on remonte !'][S.n%4];
-  if(S.joie)h='joie';const k=id+h;if(el.dataset.k!==k){el.dataset.k=k;$('coachP').innerHTML=persoSVG(id,h,teinte())}
-  if($('coachB').textContent!==t){$('coachB').textContent=t;saute($('coachB'))}}
-function majLiveSeance(){const l=amisActifs().filter(a=>SY.live[a.id]&&SY.live[a.id].on),e=$('poteLive');e.classList.toggle('on',l.length>0);e.textContent=l.map(a=>'🔥 '+amiP(a).nom+' : '+SY.live[a.id].n+'/'+SY.live[a.id].c).join(' · ')}
-
-/* ================= duel en direct =================
-   DU = le duel en cours. ph : attend (j'ai invité) · invite (on m'invite) · prep (caméra, installation) · cpt (compte à rebours) · go · fin (on attend le score de l'autre).
-   Messages {t:'duel', a, d} : defi, oui, non, occupe, annule, pret, go, n (score), fin, quitte. L'hôte (celui qui invite) donne le départ. */
-let DU=null;
-const nomDe=id=>amiP(E.amis[id]||{nom:'Ton ami'}).nom;
-const dMsg=(a,x)=>{if(DU)envoieA(DU.id,Object.assign({t:'duel',a,d:DU.d},x))};
-const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const dureeTxt=s=>s===30?'30 secondes':s===120?'2 minutes':'1 minute';
-function bilan(id){let m=0,l=0;for(const x of Object.values(E.moi.duels))if(x.id===id){if(x.m>x.l)m++;else if(x.l>x.m)l++}return {m,l}}
-function finiDU(){if(DU){clearInterval(DU.t);clearTimeout(DU.exp)}DU=null}
-function choixDuel(){E.duelS=[30,60,120].includes(E.duelS)?E.duelS:60;E.duelM=E.duelM==='toucher'?'toucher':'cam';
-  const m=(box,k,v)=>$(box).querySelectorAll('button').forEach(b=>{const on=b.dataset[k]===String(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});m('duDuree','s',E.duelS);m('duMode','m',E.duelM)}
-$('duDuree').onclick=e=>{const b=e.target.closest('button');if(b){E.duelS=+b.dataset.s;ecrit();choixDuel()}};
-$('duMode').onclick=e=>{const b=e.target.closest('button');if(b){E.duelM=b.dataset.m;ecrit();choixDuel()}};
-function fenDuel(v,titre,txt,go,non){choixDuel();$('duTitre').textContent=titre;$('duTxt').textContent=txt;$('duChoix').hidden=v!=='choix'&&v!=='invite';$('duDureeBox').hidden=v==='invite';$('duAtt').hidden=v!=='attend';
-  $('duGo').hidden=!go;$('duGo').textContent=go||'';$('duNon').textContent=non;$('dDuel').dataset.v=v;if(!$('dDuel').open)$('dDuel').showModal()}
-function ouvreDuel(id){const n=nomDe(id),a=E.amis[id];$('dDuel').dataset.ami=id;
-  if(!connecte(id))fenDuel('loin','Duel avec '+n,n+' n\u2019est pas en ligne. Pour un duel, vous devez avoir l\u2019appli ouverte tous les deux.','Prévenir '+n,'Fermer');
-  else if(a.e&&a.e.v<4)fenDuel('vieux','Duel avec '+n,n+' a une ancienne version de l\u2019appli. Demande-lui de la fermer puis de la rouvrir.','','Fermer');
-  else fenDuel('choix','Duel avec '+n,'Vous partez en même temps. Celui qui fait le plus de pompes gagne, et elles comptent dans ta journée.','Lancer le défi','Annuler')}
-$('goDuel').onclick=()=>{const a=amiChoisi();if(a)ouvreDuel(a.id)};
-function lanceDuel(id){if(DU||!connecte(id)){ouvreDuel(id);return}
-  DU={id,d:String(Date.now())+Math.floor(Math.random()*1e4),s:E.duelS,hote:1,ph:'attend',lui:0};dMsg('defi',{s:DU.s});
-  fenDuel('attend','On attend '+nomDe(id),'Dès que ton ami accepte, le duel de '+dureeTxt(DU.s)+' se prépare.','','Annuler');
-  DU.exp=setTimeout(()=>{if(DU&&DU.ph==='attend'){const n=nomDe(DU.id);dMsg('annule');finiDU();$('dDuel').close();toast(n+' n\u2019a pas répondu')}},30000)}
-$('duGo').onclick=()=>{const v=$('dDuel').dataset.v,id=$('dDuel').dataset.ami;try{AC=AC||new AudioContext();AC.resume()}catch(e){}
-  if(v==='choix')lanceDuel(id);
-  else if(v==='loin')partageTxt('Je te défie en duel de pompes ⚔️ Ouvre l\u2019appli, je t\u2019attends ! '+location.href.split('#')[0].split('?')[0]);
-  else if(v==='invite'&&DU&&DU.ph==='invite'){dMsg('oui');entreDuel()}};
-$('duNon').onclick=()=>$('dDuel').close();
-$('dDuel').addEventListener('close',()=>{if(DU&&DU.ph==='attend'){dMsg('annule');finiDU()}else if(DU&&DU.ph==='invite'){dMsg('non');finiDU()}});
-function entreDuel(){clearTimeout(DU.exp);DU.ph='prep';$('dDuel').close();document.querySelectorAll('dialog[open]').forEach(d=>d.close());DU.t=setInterval(ticDuel,100);ouvrir(E.duelM)}
-function duelPret(){if(!DU||DU.ph!=='prep'||DU.moi)return;DU.moi=S.mode;dMsg('pret',{m:S.mode});departDuel();majDuel()}
-function departDuel(){if(DU.hote&&DU.ph==='prep'&&DU.moi&&DU.pret){const c=DU.moi==='toucher'&&DU.pret==='toucher'?5:10;dMsg('go',{c});compteDuel(c)}}
-function compteDuel(c){DU.ph='cpt';DU.vu=Date.now();DU.a=Date.now()+c*1000;DU.sec=null;majDuel()}
-function ticDuel(){if(!DU)return;const nw=Date.now(),gel=nw-(DU.tic||nw);DU.tic=nw;if(gel>1000)DU.vu+=gel; // appareil figé (démarrage de la caméra) : ce temps-là ne compte pas comme un silence de l’ami
-  if(DU.ph==='cpt'||DU.ph==='go'){if(nw-(DU.bat||0)>1000){DU.bat=nw;dMsg('n',{n:S.n})}if(nw-DU.vu>20000){const id=DU.id,c=SY.co[id];duelCoupe(id,'Connexion perdue avec '+nomDe(id)+'.');try{c&&c.close()}catch(e){}return}} // signe de vie chaque seconde
-  const r=Math.ceil((DU.a-Date.now())/1000);
-  if(DU.ph==='cpt'){if(r<=0){DU.ph='go';DU.a+=DU.s*1000;DU.sec=null;S.n=0;S.etat='haut';bip(990,.25);majCompte()}else if(r!==DU.sec){DU.sec=r;if(r<=3)bip(520);majDuel()}}
-  else if(DU.ph==='go'){if(r<=0){DU.ph='fin';dMsg('fin',{n:S.n});DU.a=Date.now()+6000;bip(440,.35);majDuel();if(DU.fini)resultatDuel()}else if(r!==DU.sec){DU.sec=r;if(r<=3)bip(520);majDuel()}}
-  else if(DU.ph==='fin'&&r<=0)resultatDuel()}
-function majDuel(){if(!DU||!$('seance').classList.contains('duel'))return;const n=nomDe(DU.id),t=(e,x)=>{x=String(x);if($(e).textContent!==x){$(e).textContent=x;return 1}};
-  t('duelNM',E.moi.nom||'Moi');t('duelNL',n);if(t('duelM',S.n)&&S.n)saute($('duelM'));if(t('duelL',DU.lui)&&DU.lui)saute($('duelL'));
-  t('duelT',DU.ph==='go'?mmss(DU.sec||DU.s):DU.ph==='fin'?'0:00':mmss(DU.s));$('duelT').classList.toggle('fin',DU.ph==='fin'||DU.ph==='go'&&DU.sec!=null&&DU.sec<=10);
-  $('duelC').hidden=DU.ph==='go';t('duelCn',DU.ph==='cpt'?DU.sec||'':'');t('duelCt',DU.ph==='cpt'?'Mets-toi en place !':DU.ph==='fin'?'Terminé !':DU.moi?'On attend que '+n+' soit prêt…':'Préparation…')}
-function quitteDuel(){dMsg('quitte');finiDU();fermer(S.n>0,true)}
-function duelCoupe(id,t){if(!DU||DU.id!==id||DU.ph==='fin')return;const av=DU.ph;finiDU();toast(t);if(av==='attend'||av==='invite'){if($('dDuel').open)$('dDuel').close()}
-  else fermer(S.n>0,true).then(()=>toast(t+(S.n?' Tes pompes sont gardées.':'')))}
-function recoitDuel(id,m){const a=E.amis[id];if(!a||a.archive||!/^\d{1,20}$/.test(m.d))return;const n=nomDe(id);
-  if(m.a==='defi'){const croise=DU&&DU.ph==='attend'&&DU.id===id;
-    if(croise&&monId()<id)return; // on s'invite en même temps : une seule invitation reste
-    if((DU&&!croise)||$('seance').classList.contains('on')||!E.moi.nom){envoieA(id,{t:'duel',a:'occupe',d:m.d});return}
-    finiDU();if($('dResultat').open)$('dResultat').close();DU={id,d:m.d,s:[30,60,120].includes(m.s)?m.s:60,hote:0,ph:'invite',lui:0};
-    fenDuel('invite',n+' te défie !','Un duel de '+dureeTxt(DU.s)+' : celui qui fait le plus de pompes gagne.','J\u2019accepte','Pas maintenant');bip(660);setTimeout(()=>bip(880),130);
-    if(document.hidden&&window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(n+' te défie en duel ⚔️',{body:'Ouvre l\u2019appli pour répondre.',icon:'icone-192.png',tag:'duel'})).catch(()=>{});
-    return}
-  if(!DU||DU.id!==id||DU.d!==m.d)return;DU.vu=Date.now();const sc=()=>Math.max(0,Math.min(999,Math.floor(+m.n)||0));
-  if(m.a==='oui'){if(DU.ph==='attend')entreDuel()}
-  else if(m.a==='non'||m.a==='occupe'||m.a==='annule'){if(DU.ph==='attend'||DU.ph==='invite'){finiDU();if($('dDuel').open)$('dDuel').close();toast(m.a==='occupe'?n+' est déjà en séance':m.a==='non'?n+' ne peut pas maintenant':n+' a annulé le duel')}}
-  else if(m.a==='pret'){DU.pret=m.m==='toucher'?'toucher':'cam';departDuel()}
-  else if(m.a==='go'){if(!DU.hote&&DU.ph==='prep')compteDuel(m.c===5?5:10)}
-  else if(m.a==='n'){if(!DU.fini){DU.lui=sc();majDuel();coach()}}
-  else if(m.a==='fin'){DU.lui=sc();DU.fini=1;majDuel();if(DU.ph==='fin')resultatDuel()}
-  else if(m.a==='quitte')duelCoupe(id,n+' a quitté le duel.')}
-function resultatDuel(){const d=DU,n=S.n,l=d.lui,nl=nomDe(d.id);finiDU();E.moi.duels[d.d]={t:Date.now(),id:d.id,m:n,l,s:d.s};sauve();
-  const b=bilan(d.id),id=aPerso(E.compagnon||'braise')?(E.compagnon||'braise'):'braise';
-  $('rePerso').innerHTML=persoSVG(id,n>=l?'joie':'effort',teinte());$('reTitre').textContent=n>l?'Tu as gagné ! 🏆':n<l?nl+' gagne ce duel':'Égalité !';
-  $('reNM').textContent=E.moi.nom||'Moi';$('reNL').textContent=nl;$('reM').textContent=n;$('reL').textContent=l;
-  $('reTxt').textContent=(n?(n>1?'Tes '+n+' pompes sont ajoutées':'Ta pompe est ajoutée')+' à ta journée. ':'')+(b.m||b.l?'Duels gagnés : toi '+b.m+', '+nl+' '+b.l+'.':'');
-  $('reVideo').hidden=true;$('reRevanche').onclick=()=>{$('dResultat').close();if(connecte(d.id)){E.duelS=d.s;$('dDuel').dataset.ami=d.id;lanceDuel(d.id)}else ouvreDuel(d.id)};
-  $('dResultat').showModal();if(n>l){bip(880,.14,.06);setTimeout(()=>bip(1320,.2,.06),140)}fermer(true,true)}
-$('reVideo').onclick=()=>{$('dResultat').close();$('dVideo').showModal()};
-$('dResultat').addEventListener('close',()=>setTimeout(montreNouveau,400));
-
-/* ================= visite guidée : la mascotte se pose sur chaque élément et l'explique ================= */
-const VI={on:0,i:0,avant:null};
-const VISITE=[['accueil','#hero','Salut, je suis ta mascotte !','Le défi : 1 pompe le premier jour, 2 le deuxième… une de plus chaque jour. Suis-moi, je te montre tout en une minute.'],
-  ['accueil','#ringLbl','Tes pompes du jour','Le grand chiffre, c’est ce que tu as fait. Remplis l’anneau avant minuit pour garder ta série. En dessous, tu vois ta semaine.'],
-  ['accueil','#goCam','Filme-toi, je compte','Pose ton téléphone par terre, à 2 mètres, pour qu’il te voie de profil, puis touche ce bouton. Pas de caméra ? Touche l’écran avec ton nez, juste en dessous.'],
-  ['accueil','#relierBox','Invite tes amis','Crée un code à 6 chiffres et donne-le à ton ami : c’est à faire une seule fois. Après, vous voyez vos pompes en direct et vous pouvez vous défier en duel.'],
-  ['progres','nav [data-v=progres]','Tes stats','Qui mène, tes meilleurs jours, ton calendrier et tes preuves vidéo : tout est rangé ici.'],
-  ['persos','nav [data-v=persos]','Mes copains','Chaque exploit débloque un nouveau perso : 3 jours d’affilée, 100 pompes… Choisis celui qui te suivra partout.'],
-  ['reglages','#donneesCard','Ne perds jamais rien','Garde bien ta clé de récupération. Avec elle et un ami, tu retrouves tout si tu changes de téléphone.'],
-  ['accueil','#goCam','À toi de jouer !','Tu peux aussi m’attraper, me secouer ou me lancer. Doucement, quand même. Allez, on commence ?']];
-const HORS=()=>[document.querySelector('main'),document.querySelector('nav')];
-function ouvreGuide(){if(VI.on)return;VI.on=1;VI.i=0;VI.avant=document.activeElement;document.body.classList.add('visite');HORS().forEach(x=>x.inert=true);$('coBulle').classList.remove('on');dessineCompagnon();$('compagnon').hidden=false;if(E.sansCompagnon)MA.habille('braise');$('visite').hidden=false;montreEtape()}
-function montreEtape(){const [v,q,t,x]=VISITE[VI.i];if(!$('v-'+v).classList.contains('on'))document.querySelector('nav [data-v='+v+']').click();$('gTitre').textContent=t;$('gTxt').textContent=x;
-  $('gPoints').innerHTML=VISITE.map((_,i)=>'<i class="'+(i===VI.i?'on':'')+'"></i>').join('');$('gPoints').setAttribute('aria-label','Étape '+(VI.i+1)+' sur '+VISITE.length);
-  const fin=VI.i===VISITE.length-1;$('gSuiv').textContent=fin?'C’est parti !':'Suivant';$('gPasser').hidden=fin;$('gPrec').hidden=VI.i===0;
-  const el=document.querySelector(q),p=$('vPan');if(!el.closest('nav')){const r=el.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top-110),behavior:'instant'})}
-  VI.el=el;VI.recale=performance.now()+700;cadreVisite();MA.guide(el);MA.parle(Math.min(4200,x.length*38));p.classList.remove('entre');void p.offsetWidth;p.classList.add('entre');p.focus({preventScroll:true})}
-function cadreVisite(){if(!VI.on)return;if(performance.now()<VI.recale&&!VI.el.closest('nav')){const d=VI.el.getBoundingClientRect().top-110;if(scrollY>0||d>0){if(Math.abs(d)>6)scrollBy({top:d,behavior:'instant'})}}const r=VI.el.getBoundingClientRect(),t=$('vTrou'),p=$('vPan'),h=p.offsetHeight,max=Math.min(r.height,Math.max(120,innerHeight-h-r.top-34));
-  t.style.width=r.width+'px';t.style.height=(VI.el.closest('nav')?r.height:max)+'px';t.style.transform='translate('+r.left+'px,'+r.top+'px)';
-  /* le panneau passe sous l'élément s'il y a la place, sinon au-dessus de la mascotte */
-  const dessous=r.top+max+16+h<innerHeight-8;p.style.top=(dessous?Math.max(r.top+max+16,innerHeight-h-Math.max(16,innerHeight*.12)):Math.max(12,r.top-h-120))+'px';VI.raf=requestAnimationFrame(()=>setTimeout(cadreVisite,120))}
-function fermeGuide(){if(!VI.on)return;VI.on=0;cancelAnimationFrame(VI.raf);$('visite').hidden=true;document.body.classList.remove('visite');HORS().forEach(x=>x.inert=false);MA.guide(null);if(!$('v-accueil').classList.contains('on'))document.querySelector('nav [data-v=accueil]').click();scrollTo({top:0,behavior:'instant'});
-  if(!E.guideVu){E.guideVu=Date.now();ecrit()}compagnonReprend();VI.avant&&VI.avant.isConnected&&VI.avant.offsetParent&&VI.avant.focus({preventScroll:true});setTimeout(()=>parle('C’est parti, '+(E.moi.nom||'champion')+' !'),600);montreNouveau()}
-$('gSuiv').onclick=()=>{if(VI.i<VISITE.length-1){VI.i++;montreEtape()}else fermeGuide()};
-$('gPrec').onclick=()=>{if(VI.i>0){VI.i--;montreEtape()}};
-$('gPasser').onclick=fermeGuide;
-$('visite').addEventListener('keydown',e=>{if(e.key==='Escape')fermeGuide();else if(e.key==='Tab'){const l=[...$('vPan').querySelectorAll('button:not([hidden])')],i=l.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();l[l.length-1].focus()}else if(!e.shiftKey&&i===l.length-1){e.preventDefault();l[0].focus()}}});
-$('goGuide').onclick=ouvreGuide;
-
-/* ================= démarrage ================= */
-if(!E.moi.nom){$('bDebut').value=E.debut;$('dBienvenue').showModal();if(E.restaure)ouvreRecup()}
-$('bJanL').lastChild.textContent=' Le 1er janvier '+(new Date().getFullYear()+(new Date().getMonth()===0&&new Date().getDate()===1?0:1));
-$('bGo').onclick=()=>{const n=$('bNom').value.trim().slice(0,20);if(!n){$('bNom').focus();return}E.moi.nom=n;const an=new Date().getFullYear()+(auj().endsWith('-01-01')?0:1);E.debut=$('bJan').checked?an+'-01-01':auj();
-  sauve();protege();remplirReglages();rendre();$('dBienvenue').close();diffuse();if(!E.guideVu)ouvreGuide();else compagnonReprend()};
-/* préchauffe les onglets cachés pendant un temps mort : le premier passage dessus ne fait plus d'à-coup */
-function prechauffe(){const l=[...document.querySelectorAll('.vue:not(.on)')];const un=()=>{const v=l.shift();if(!v)return;if(v.classList.contains('on'))return inactif(un);
-  if(v.id==='v-reglages')rendreAmis();v.classList.add('chauffe');void v.offsetHeight;requestAnimationFrame(()=>{v.classList.remove('chauffe');setTimeout(()=>inactif(un,{timeout:3000}),120)})};setTimeout(()=>inactif(un,{timeout:3000}),1200)}
-remplirReglages();sauve();rendre();etatPill();prechauffe();navInd();document.fonts&&document.fonts.ready.then(()=>{navInd();requestAnimationFrame(()=>$('navInd').classList.add('pret'))});enLigne();etatStockage();dessineCompagnon();if(E.moi.nom&&!document.querySelector('dialog[open]'))MA.vit();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();enLigne();appelle();rappelOuverture()}});
-addEventListener('resize',()=>navInd());
-setTimeout(rappelOuverture,1500);
-</script>
+<script src="app.js"></script>
+<script src="cour.js"></script>
+<script src="jeux.js"></script>
 </body>
 </html>
