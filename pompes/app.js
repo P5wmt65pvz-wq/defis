@@ -55,7 +55,8 @@ const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const liste=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l[l.length-1];
 /* « de » devant un prénom : d'Emma, de Lucas */
 const de=n=>(/^[aeiouyhàâäéèêëîïôöùûü]/i.test(n)?'d\u2019':'de ')+n;
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),Math.max(2600,t.length*62))}
+/* un petit mot en bas de l'écran ; avec un bouton, il laisse huit secondes pour revenir en arrière */
+function toast(t,nom,f){const e=$('toast');e.textContent=t;if(nom){const b=document.createElement('button');b.type='button';b.textContent=nom;b.onclick=()=>{e.classList.remove('on');f()};e.append(b)}e.classList.toggle('agit',!!nom);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),nom?8000:Math.max(2600,t.length*62))}
 const ic=n=>'<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
 function saute(el){if(calme)return;el.classList.remove('saute');void el.offsetWidth;el.classList.add('saute')}
 function depuis(t){if(!t)return 'jamais';const m=Math.round((Date.now()-t)/6e4);return m<2?"à l\u2019instant":m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+pl(Math.round(m/1440),'jour')}
@@ -149,7 +150,7 @@ $('muCoupe').onclick=()=>{const m=$('muCoupe').getAttribute('aria-pressed')!=='t
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.run&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
 $('zone').addEventListener('pointerdown',e=>{e.preventDefault();plus()});
 let WL=null;async function ouvrir(mode){try{WL=await navigator.wakeLock?.request('screen')}catch(e){}S.n=0;S.mode=mode;S.etat='haut';S.ang=null;S.base=null;S.morceaux=[];S.flash=0;SC.sig='';SC.base=0;SC.tampon=0;SC.fond=null;S.run=true;
-  $('seance').className='on '+(mode==='toucher'?'toucher':'cam')+(DU?' duel':'')+(S.jeu?' jeu':'');$('conseil').className='conseil';majCompte();
+  $('seance').className='on '+(mode==='toucher'?'toucher':'cam')+(DU?' duel':'')+(S.jeu?' jeu':'');$('conseil').className='conseil';$('fin').textContent=S.jeu?'J\u2019arrête là':'J\u2019ai fini';$('moins').hidden=!!S.jeu;$('stop').setAttribute('aria-label',S.jeu?'Arrêter le jeu':DU?'Lâcher la corde':'Annuler cette série');majCompte();
   $('conseil').textContent=mode==='toucher'?'Une touche, une pompe : le nez marche très bien.':'Ouverture de la caméra…';
   try{AC=AC||new AudioContext();AC.resume()}catch(e){}
   if(mode==='cam')demarreCam();else{requestAnimationFrame(boucleCam);duelPret();if(S.jeu)S.jeu.pret()}}
@@ -213,7 +214,8 @@ function analyse(L){const vis=i=>L[i].visibility??1;const g=vis(11)+vis(13)+vis(
 function dessine(L){const cv=$('squel'),v=$('cam'),W=cv.width,H=cv.height,g=cv.getContext('2d');g.clearRect(0,0,W,H);if(!L)return;const f=cadre(v,W,H),P=q=>[W-(f.ox+q.x*f.vw*f.k),f.oy+q.y*f.vh*f.k];
   g.lineWidth=6;g.lineCap='round';g.strokeStyle=S.ok?'rgba(255,249,234,.95)':'rgba(255,122,89,.95)';[[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]].forEach(([a,b])=>{if((L[a].visibility??1)<.4||(L[b].visibility??1)<.4)return;const A=P(L[a]),B=P(L[b]);g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()});g.fillStyle='#FFC928';[0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>{if((L[i].visibility??1)<.4)return;const A=P(L[i]);g.beginPath();g.arc(A[0],A[1],i?5:8,0,7);g.fill()})}
 window.__pompes={duel:()=>DU,plus:()=>plus(),angle,analyse:L=>{analyse(L);return {n:S.n,etat:S.etat}},reset:()=>{S.n=0;S.etat='haut';S.ang=null}};
-$('stop').onclick=()=>DU?quitteDuel():fermer(false);$('fin').onclick=()=>fermer(true);
+/* la croix : dans un jeu, les pompes faites comptent toujours ; dans une série, elle annule, et on peut se raviser */
+$('stop').onclick=()=>{if(DU)return quitteDuel();const n=S.n;if(S.jeu)return fermer(n>0);fermer(false);if(n>0)toast('Série annulée.','Garder mes '+pl(n,'pompe'),()=>{ajoutePompes(n);protege();rendre();diffuse();MA.joie();toast(pl(n,'bille')+' de plus dans le bocal.')})};$('fin').onclick=()=>fermer(true);
 async function fermer(garder,duel){S.run=false;const piste=MU.active?E.musique:'';try{WL&&WL.release();WL=null}catch(e){}const n=S.n,jeu=S.jeu;S.jeu=null;
   const vid=await new Promise(ok=>{if(S.rec&&S.rec.state!=='inactive'){S.rec.onstop=()=>ok(new Blob(S.morceaux,{type:S.rec.mimeType}));S.rec.stop()}else ok(null)});MU.stop();$('muCoupe').hidden=true;
   if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;S.rec=null;SC.b=null;SC.sig='';$('recTag').hidden=true;$('zone').style.display='';$('seance').className='';$('soleilH').hidden=true;$('seance').classList.remove('gele');
@@ -474,7 +476,7 @@ const DIRE={tenu:['Hé ! Pose-moi !','Waouh, je vole !','Doucement, je suis f
   mal:['Aïe ! Ma tête…','Ouille, mes fesses !','Même pas mal. Bon, si.','Ça va laisser un bleu.','Qui a éteint la lumière ?'],encore:['T’as fini, oui ?!','Je vais tout cafter !','Encore ?! Fais plutôt des pompes !','C’est pas un ballon, c’est moi !'],
   vertige:['Tout tourne…','Je vois trois écrans.','Attends, le sol bouge.'],ouf:['Atterrissage parfait !','Et hop !','Facile.','Note : 10 sur 10.'],mur:['Boing !','Aïe, le bord !'],
   reveille:['Hein ? Quoi ? Je dormais pas !','Mon rêve avait des pompes…'],reveil:['Bien dormi !','J’ai raté quelque chose ?'],dodo:['Petite sieste…','Je ferme juste un œil.'],
-  pend:['Regarde, sans les pieds !','Faut que je muscle mes bras.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Jolie vue d’ici.'],cherche:['Ils sont où, tes amis ?','Il y a quelqu’un ?'],flambe:['Regarde cette flamme !'],flotte:['Je plane…'],glisse:['Ça glisse !'],rugit:['Rooooaar !'],karate:['Haïïï-ya !'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
+  pend:['Regarde, sans les pieds !','Faut que je muscle mes bras.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Jolie vue d’ici.'],cherche:['J’ai perdu une bille par là.','Il y a quelqu’un ?'],flambe:['Regarde cette flamme !'],flotte:['Je plane…'],glisse:['Ça glisse !'],rugit:['Rooooaar !'],karate:['Haïïï-ya !'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
   chatouille:['Hihi, ça chatouille !','Arrête, je vais tomber !'],enerve:['Bon, ça suffit !','Garde tes doigts pour les pompes !']};
 function choisit(q){const l=DIRE[q].filter(x=>x!==CO.der[q]);return CO.der[q]=l[Math.floor(Math.random()*l.length)]}
 /* tout = réaction à un geste (toujours) ; sinon elle ne parle seule que de temps en temps */
@@ -497,7 +499,7 @@ function coach(){const el=$('coach');if(!el)return;const c=cible(),tot=fait(E.mo
   else if(DU){const e=S.n-DU.lui,nl=nomDe(DU.id);if(DU.ph!=='go'){t='En place…';h=''}else if(e>0){t='La corde vient vers toi !';h='joie'}else t=e<0?nl+' a '+pl(-e,'pompe')+' d\u2019avance.':S.n?'Personne ne lâche.':'Tire !'}
   else if(c<1){t='Avant le jour 1, ça compte pour du beurre.';h=''}
   else if(r<=0){t=r===0||S.n===0?'C\u2019est fait. Le reste, c\u2019est cadeau.':pl(-r,'bille')+' de rab pour la bande.';h='joie'}
-  else if(r===1)t='La dernière.';else if(r<=3)t='Plus que '+r+'.';else if(S.n===0){t='Je compte, toi tu pousses.';h=''}
+  else if(r===1)t=c===1?'Une seule, et c\u2019est fait.':'La dernière.';else if(r<=3)t='Plus que '+r+'.';else if(S.n===0){t='Je compte, toi tu pousses.';h=''}
   else if(tot===Math.ceil(c/2))t='Déjà la moitié.';else t=['Souffle en remontant.','Encore '+r+'.','Le dos bien droit.','Elles sont belles, tes billes.','Je ne regarde pas l\u2019heure.','Encore '+r+'.'][S.n%6];
   const k=id+h;if(el.dataset.k!==k){el.dataset.k=k;$('coachP').innerHTML=persoSVG(id,h,teinte())}
   if($('coachB').textContent!==t){$('coachB').textContent=t;saute($('coachB'))}}

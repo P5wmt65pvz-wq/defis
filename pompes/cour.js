@@ -92,7 +92,7 @@ function raconte(e,q,f){const N=f(q.nom),x=e.x?'« '+f(e.x)+' »':'',a=e.nom?(e
     case 'pacte':return m?'Tu as réécrit le pacte.':N+' a réécrit le pacte.';
     case 'signe':return m?'Tu as signé le pacte.':N+' a signé le pacte.';
     case 'rienhier':return m?'Hier, il a manqué '+pl(n,'bille')+' à toi.':'Hier, il a manqué '+pl(n,'bille')+' '+de(N)+'.';
-    case 'attend':return 'Il est '+heure(Date.now())+', et '+(m?'tu n\u2019as toujours rien fait.':N+' n\u2019a toujours rien fait.')}return ''}
+    case 'attend':if(m&&cible()===1)return 'Premier jour : une seule pompe, avant minuit.';return 'Il est '+heure(Date.now())+', et '+(m?'tu n\u2019as toujours rien fait.':N+' n\u2019a toujours rien fait.')}return ''}
 function potins(){const l=[],d=auj(),lim=Date.now()-2592e5,hier=(()=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return jourISO(x)})(),duels={},brut=x=>x,gras=x=>'<b>'+esc(x)+'</b>',h=new Date().getHours();
   const voir=(fil,q,P,vieux)=>{for(const e of fil){if(e.t<lim)continue;if(e.k==='duel'&&e.d){if(duels[e.d])continue;duels[e.d]=1}if(e.k==='rep'&&!q.moi&&E.moi.caps&&!e.id)continue;l.push({t:e.t,k:e.k,q,e})}
     if(vieux&&fini(P)&&!l.some(x=>x.q===q&&x.k==='fait'&&jourISO(x.t)===d))l.push({t:new Date(d+'T00:01').getTime(),k:'fait',q,sans:1,e:{k:'fait',n:fait(P),t:3}});
