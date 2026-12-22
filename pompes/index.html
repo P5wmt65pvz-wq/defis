@@ -260,16 +260,14 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
 @media (hover:hover){.pc:hover,.card.bandeau:hover{transform:translateY(-3px)}.btn:hover{filter:brightness(1.04)}.chip:hover{border-color:#ffc79a}}
 #v-persos .collec-t .barre i{transition:width 1s var(--ressort)}
 /* compagnon */
-#compagnon{position:fixed;left:0;bottom:calc(86px + var(--safe-b));z-index:4;width:60px;height:70px;transform:translateX(var(--x,12px));transition:transform var(--dur,2s) linear;pointer-events:none;will-change:transform}
+#compagnon{position:fixed;left:0;top:0;z-index:4;width:76px;height:84px;pointer-events:none;will-change:transform}
 #compagnon[hidden]{display:none}
-#compagnon .saut{width:60px;height:70px}
-#compagnon.marche .saut{animation:pas .45s ease-in-out infinite}
-@keyframes pas{50%{transform:translateY(-6px)}}
-#coBtn{display:block;width:60px;height:70px;padding:0;pointer-events:auto;border-radius:20px;transition:transform .25s var(--ease)}
-#compagnon.gauche #coBtn{transform:scaleX(-1)}
-#coSvg,#coSvg svg{display:block;width:100%;height:100%}
+#coBtn{display:block;width:76px;height:84px;padding:0;pointer-events:auto;border-radius:30px;touch-action:none;cursor:grab;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#coBtn.tenu{cursor:grabbing}
+#coSvg,#coSvg svg{display:block;width:100%;height:100%;overflow:visible}
 .bulle{position:absolute;bottom:calc(100% + 6px);left:0;max-width:min(240px,calc(100vw - 32px));width:max-content;background:#fff;border:1px solid var(--line);box-shadow:0 10px 24px -10px rgba(120,60,20,.45);padding:8px 12px;border-radius:16px 16px 16px 4px;font-weight:700;font-size:14px;color:var(--ink);opacity:0;transform:translateY(6px) scale(.7);transform-origin:0 100%;transition:opacity .2s,transform .4s var(--spring);pointer-events:none}
 .bulle.droite{left:auto;right:0;border-radius:16px 16px 4px 16px;transform-origin:100% 100%}
+.bulle.bas{bottom:auto;top:calc(100% + 6px);border-radius:16px}
 .bulle.on{opacity:1;transform:none}
 /* coach pendant la séance (hors vidéo) */
 #seance .coach{display:flex;align-items:flex-end;gap:8px;max-width:520px;margin:0 auto 10px;width:100%}
@@ -456,7 +454,7 @@ dialog[open]{animation:fen .45s var(--ressort)}
         <button type="button" class="btn sec petit" id="goGuide">🔥 Revoir le guide</button>
       </div>
       <p class="note" id="notifNote"></p>
-      <label class="interr"><input type="checkbox" id="rCompagnon"> Mon perso se balade à l'écran</label>
+      <label class="interr"><input type="checkbox" id="rCompagnon"> Mon perso se MA.vit à l'écran</label>
     </div>
     <div class="card" id="amisCard">
       <h2>Mes amis</h2>
@@ -488,7 +486,7 @@ dialog[open]{animation:fen .45s var(--ressort)}
   </section>
 </main>
 
-<div id="compagnon" hidden><div class="saut"><button type="button" id="coBtn" class="sens"><span id="coSvg"></span></button></div><div class="bulle" id="coBulle" role="status"></div></div>
+<div id="compagnon" hidden><button type="button" id="coBtn"><span id="coSvg"></span></button><div class="bulle" id="coBulle" role="status"></div></div>
 
 <nav aria-label="Navigation">
   <span class="ind" id="navInd" aria-hidden="true"></span>
@@ -605,6 +603,7 @@ dialog[open]{animation:fen .45s var(--ressort)}
 <div class="toast" id="toast"></div>
 
 <script src="persos.js"></script>
+<script src="mascotte.js"></script>
 <script>
 'use strict';
 /* ================= données ================= */
@@ -1077,20 +1076,16 @@ function rendrePersos(){PRET.persos=sigPersos();const v=progresPersos(),n=PERSOS
   $('collec').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choisitCompagnon(b.dataset.c));
   requestAnimationFrame(()=>document.querySelectorAll('#v-persos [data-w]').forEach(e=>e.style.width=e.dataset.w+'%'))}
 
-/* ================= compagnon qui se balade ================= */
-const CO={x:12,t:null,dir:1,parle:null};
+/* ================= mascotte vivante (moteur : mascotte.js) ================= */
+const CO={parle:null};
 const PHRASES=['On s\u2019y met ?','Tu gères !','Une pompe après l\u2019autre.','Je crois en toi !','Hop hop hop !','Pense à boire de l\u2019eau.','Ta série compte sur toi !','Petit à petit…'];
-function dessineCompagnon(h=''){const c=$('compagnon');if(E.sansCompagnon||!E.moi.nom){c.hidden=true;return}c.hidden=false;const id=aPerso(E.compagnon||'braise')?(E.compagnon||'braise'):'braise';
-  if(c.dataset.id!==id+h){c.dataset.id=id+h;$('coSvg').innerHTML=persoSVG(id,h)}$('coBtn').setAttribute('aria-label',PERSOS.find(p=>p.id===id).nom+', ton compagnon : touche pour qu\u2019il te parle')}
-function balade(){clearTimeout(CO.t);const c=$('compagnon');if(c.hidden||document.hidden||$('seance').classList.contains('on')){CO.t=setTimeout(balade,3000);return}
-  if(calme){c.style.setProperty('--x','12px');return}
-  const max=Math.max(12,innerWidth-76),nx=Math.round(12+Math.random()*(max-12)),d=Math.abs(nx-CO.x),dur=Math.max(.8,d/55);
-  c.classList.toggle('gauche',nx<CO.x);c.style.setProperty('--dur',dur+'s');c.style.setProperty('--x',nx+'px');c.classList.add('marche');CO.x=nx;
-  CO.t=setTimeout(()=>{c.classList.remove('marche');CO.t=setTimeout(balade,2500+Math.random()*5000)},dur*1000)}
-function parle(t,h='joie'){const c=$('compagnon');if(c.hidden)return;const b=$('coBulle');b.textContent=t;b.classList.toggle('droite',CO.x>innerWidth/2);b.classList.add('on');dessineCompagnon(h);saute($('coBtn'));
-  clearTimeout(CO.parle);CO.parle=setTimeout(()=>{b.classList.remove('on');dessineCompagnon()},2600)}
-$('coBtn').onclick=()=>{const f=fait(E.moi),c=cible();parle(c>0&&f<c&&Math.random()<.5?'Encore '+pl(c-f,'pompe')+' aujourd\u2019hui !':c>0&&f>=c&&Math.random()<.5?'Bravo pour aujourd\u2019hui !':PHRASES[Math.floor(Math.random()*PHRASES.length)])};
-function compagnonReprend(){dessineCompagnon();balade()}
+const MA=vieMascotte($('compagnon'),$('coBtn'),$('coSvg'),{calme,occupe:()=>$('seance').classList.contains('on')||!!document.querySelector('dialog[open]'),sol:()=>document.querySelector('nav').getBoundingClientRect().top,bords:()=>document.querySelectorAll('main .vue.on .card,main .vue.on .pc')});
+function dessineCompagnon(){const c=$('compagnon');if(E.sansCompagnon||!E.moi.nom){c.hidden=true;return}c.hidden=false;const id=aPerso(E.compagnon||'braise')?(E.compagnon||'braise'):'braise';
+  MA.habille(id);$('coBtn').setAttribute('aria-label',PERSOS.find(p=>p.id===id).nom+', ta mascotte : touche pour qu\u2019elle te parle')}
+function parle(t){const c=$('compagnon');if(c.hidden)return;const b=$('coBulle'),r=$('coBtn').getBoundingClientRect();b.textContent=t;b.classList.toggle('droite',r.left>innerWidth/2);b.classList.toggle('bas',r.top<70);b.classList.add('on');MA.joie();
+  clearTimeout(CO.parle);CO.parle=setTimeout(()=>b.classList.remove('on'),2600)}
+$('coBtn').onclick=()=>{if(MA.glisse())return;const f=fait(E.moi),c=cible();parle(c>0&&f<c&&Math.random()<.5?'Encore '+pl(c-f,'pompe')+' aujourd\u2019hui !':c>0&&f>=c&&Math.random()<.5?'Bravo pour aujourd\u2019hui !':PHRASES[Math.floor(Math.random()*PHRASES.length)])};
+function compagnonReprend(){dessineCompagnon();MA.vit()}
 /* pendant la séance : le perso encourage (hors de la vidéo : il est dans l'interface, pas dans l'image enregistrée) */
 function coach(){const el=$('coach');if(!el)return;const c=cible(),tot=fait(E.moi)+S.n,r=c-tot,id=aPerso(E.compagnon||'braise')?(E.compagnon||'braise'):'braise';
   let t,h='effort';if(DU){const e=S.n-DU.lui,nl=nomDe(DU.id);if(DU.ph!=='go'){t='Prépare-toi !';h=''}else if(e>0){t='Tu mènes !';h='joie'}else t=e<0?nl+' a '+pl(-e,'pompe')+' d\u2019avance !':S.n?'Égalité, accroche-toi !':'C\u2019est parti !'}else if(c<1){t='Entraîne-toi, ça compte pour demain !';h=''}else if(r<=0){t=r===0||S.n===0?'Objectif atteint ! 🎉':'Bonus ! '+pl(-r,'pompe')+' en plus';h='joie'}else if(r===1)t='Plus qu\u2019une !';else if(r<=3)t='Plus que '+r+' !';else if(S.n===0){t='Je compte avec toi !';h=''}else t=['Allez !','Tu gères !','Continue comme ça !','Respire, et on remonte !'][S.n%4];
@@ -1133,8 +1128,8 @@ function entreDuel(){clearTimeout(DU.exp);DU.ph='prep';$('dDuel').close();docume
 function duelPret(){if(!DU||DU.ph!=='prep'||DU.moi)return;DU.moi=S.mode;dMsg('pret',{m:S.mode});departDuel();majDuel()}
 function departDuel(){if(DU.hote&&DU.ph==='prep'&&DU.moi&&DU.pret){const c=DU.moi==='toucher'&&DU.pret==='toucher'?5:10;dMsg('go',{c});compteDuel(c)}}
 function compteDuel(c){DU.ph='cpt';DU.vu=Date.now();DU.a=Date.now()+c*1000;DU.sec=null;majDuel()}
-function ticDuel(){if(!DU)return;const nw=Date.now();
-  if(DU.ph==='cpt'||DU.ph==='go'){if(nw-(DU.bat||0)>1000){DU.bat=nw;dMsg('n',{n:S.n})}if(nw-DU.vu>8000){const id=DU.id,c=SY.co[id];duelCoupe(id,'Connexion perdue avec '+nomDe(id)+'.');try{c&&c.close()}catch(e){}return}} // signe de vie chaque seconde
+function ticDuel(){if(!DU)return;const nw=Date.now(),gel=nw-(DU.tic||nw);DU.tic=nw;if(gel>1000)DU.vu+=gel; // appareil figé (démarrage de la caméra) : ce temps-là ne compte pas comme un silence de l’ami
+  if(DU.ph==='cpt'||DU.ph==='go'){if(nw-(DU.bat||0)>1000){DU.bat=nw;dMsg('n',{n:S.n})}if(nw-DU.vu>20000){const id=DU.id,c=SY.co[id];duelCoupe(id,'Connexion perdue avec '+nomDe(id)+'.');try{c&&c.close()}catch(e){}return}} // signe de vie chaque seconde
   const r=Math.ceil((DU.a-Date.now())/1000);
   if(DU.ph==='cpt'){if(r<=0){DU.ph='go';DU.a+=DU.s*1000;DU.sec=null;S.n=0;S.etat='haut';bip(990,.25);majCompte()}else if(r!==DU.sec){DU.sec=r;if(r<=3)bip(520);majDuel()}}
   else if(DU.ph==='go'){if(r<=0){DU.ph='fin';dMsg('fin',{n:S.n});DU.a=Date.now()+6000;bip(440,.35);majDuel();if(DU.fini)resultatDuel()}else if(r!==DU.sec){DU.sec=r;if(r<=3)bip(520);majDuel()}}
@@ -1198,9 +1193,9 @@ $('bGo').onclick=()=>{const n=$('bNom').value.trim().slice(0,20);if(!n){$('bNom'
 /* préchauffe les onglets cachés pendant un temps mort : le premier passage dessus ne fait plus d'à-coup */
 function prechauffe(){const l=[...document.querySelectorAll('.vue:not(.on)')];const un=()=>{const v=l.shift();if(!v)return;if(v.classList.contains('on'))return inactif(un);
   if(v.id==='v-reglages')rendreAmis();v.classList.add('chauffe');void v.offsetHeight;requestAnimationFrame(()=>{v.classList.remove('chauffe');setTimeout(()=>inactif(un,{timeout:3000}),120)})};setTimeout(()=>inactif(un,{timeout:3000}),1200)}
-remplirReglages();sauve();rendre();etatPill();prechauffe();navInd();document.fonts&&document.fonts.ready.then(()=>{navInd();requestAnimationFrame(()=>$('navInd').classList.add('pret'))});enLigne();etatStockage();dessineCompagnon();if(E.moi.nom&&!document.querySelector('dialog[open]'))balade();
+remplirReglages();sauve();rendre();etatPill();prechauffe();navInd();document.fonts&&document.fonts.ready.then(()=>{navInd();requestAnimationFrame(()=>$('navInd').classList.add('pret'))});enLigne();etatStockage();dessineCompagnon();if(E.moi.nom&&!document.querySelector('dialog[open]'))MA.vit();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();enLigne();appelle();rappelOuverture()}});
-addEventListener('resize',()=>{navInd();if(CO.x>innerWidth-76){CO.x=Math.max(12,innerWidth-76);$('compagnon').style.setProperty('--x',CO.x+'px')}});
+addEventListener('resize',()=>navInd());
 setTimeout(rappelOuverture,1500);
 </script>
 </body>

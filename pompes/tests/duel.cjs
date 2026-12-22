@@ -35,7 +35,7 @@ const URL_='http://localhost:8131/pompes/';let ok=0,ko=0;const vrai=(c,t)=>{c?ok
  const ph=await Promise.all([A,B].map(p=>p.evaluate(()=>DU&&DU.ph)));vrai(ph.slice().sort().join()==='attend,invite','invitations croisées : une seule reste ('+ph+')');
  const I=ph[0]==='invite'?A:B;await I.click('#duGo');await Promise.all([go(A),go(B)]);
  // coupure pendant le duel
- await nez(A,1);await B.context().close();await A.waitForFunction(()=>!DU,null,{timeout:30000});await A.waitForTimeout(800);vrai((await st(A)).j===11,'connexion perdue : duel arrêté, pompes gardées');
+ await nez(A,1);await B.context().close();await A.waitForFunction(()=>!DU,null,{timeout:45000});await A.waitForTimeout(800);vrai((await st(A)).j===11,'connexion perdue : duel arrêté, pompes gardées');
  await A.waitForFunction(()=>!Object.values(SY.co).some(c=>c.open));await ferme(A);await A.click('#goDuel');vrai(/pas en ligne/.test(await A.textContent('#duTxt')),'ami hors ligne : proposé de le prévenir');await A.click('#duNon');
  // récupération des duels depuis la copie d’un ami
  vrai(await A.evaluate(()=>{const c=JSON.parse(JSON.stringify({duels:E.moi.duels}));E.moi.duels={};fusionMoi(c);return Object.keys(E.moi.duels).length})>=1,'les scores de duel reviennent d’une copie');

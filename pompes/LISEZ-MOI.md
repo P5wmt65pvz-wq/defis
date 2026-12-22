@@ -122,3 +122,10 @@ remplace 0.peerjs.com par un serveur de mise en relation local, voir `liaison.cj
 
 Règles : il veut un design chaleureux, simple, intuitif, entre amis ; pas de « pote », « machin » ;
 textes ni trop longs ni trop courts ; tout gratuit et réversible se fait sans lui demander.
+
+## Mascotte vivante (22/12/2026)
+Demande d'Adrien, d'après sa vidéo de l'appli Flashring d'un ami (« Flash ring » sur son Drive) : une petite mascotte mignonne qui rend le site vivant. S'inspirer des gestes, jamais copier le personnage de Flashring (Flamy).
+- `persos.js` : un squelette commun (corps mou, bras et jambes souples, visage), huit habillages. Mêmes identifiants qu'avant (`braise`, `pepin`…) : les persos débloqués sont conservés. Six images 3D faites par IA ont été montrées puis refusées (« on dirait des trucs créés par IA »).
+- `mascotte.js` : marche, saute, s'accroche d'une main au bord des cartes, se balance, grimpe, tombe, fait des pompes, dort, salue ; on la touche (elle saute et parle), on l'attrape et on la lance. Les appuis sont les cartes visibles (`.card`, `.pc`) et la barre du bas. Arrêtée pendant une séance, une fenêtre ouverte ou un onglet caché ; immobile avec « réduire les animations ».
+- Test : `tests/mascotte.cjs` (`SORTIE=dossier` garde les images).
+- En attente : idée d'Adrien, des pièces gagnées avec les pompes pour changer les couleurs du site (avec ou sans animations). Pas de pub pour l'instant : la qualité d'abord.
