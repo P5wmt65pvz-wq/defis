@@ -392,7 +392,7 @@
 </dialog>
 
 <dialog id="dCap" aria-labelledby="capT">
-  <h3 id="capT"></h3>
+  <h3 id="capT" tabindex="-1" autofocus></h3>
   <label class="f" for="capX">Cap de…</label><input type="text" id="capX" maxlength="80" autocomplete="off">
   <div class="idees" id="capIdees"></div>
   <button type="button" class="btn soleil" id="capGo">Lancer</button><button type="button" class="lien" data-close>Fermer</button>
@@ -422,7 +422,7 @@
   <button type="button" class="btn craie petit" data-close>Compris</button>
 </dialog>
 <dialog id="dMienne" aria-labelledby="miT">
-  <h3 id="miT">Ta séance</h3>
+  <h3 id="miT" tabindex="-1" autofocus>Ta séance</h3>
   <div id="miDeja" hidden></div>
   <label class="f" for="miN">C’est quoi ?</label><input type="text" id="miN" maxlength="40" autocomplete="off" placeholder="Jambes, foot, muscu…">
   <div class="idees" id="miIdees"></div>
@@ -432,7 +432,7 @@
   <button type="button" class="lien" data-close>Fermer</button>
 </dialog>
 <dialog id="dRdv" aria-labelledby="rvT">
-  <h3 id="rvT">Je la fais à quelle heure ?</h3>
+  <h3 id="rvT" tabindex="-1" autofocus>Je la fais à quelle heure ?</h3>
   <p class="note" id="rvTxt"></p>
   <div class="onglets" role="group" aria-label="Quel jour"><label><input type="radio" name="rv" id="rvAuj" checked><span>Aujourd’hui</span></label><label><input type="radio" name="rv" id="rvDem"><span>Demain</span></label></div>
   <label class="sr" for="rvH">Heure</label><input type="time" id="rvH" class="gros-h">
@@ -451,7 +451,7 @@
   <button type="button" class="btn soleil" id="fsPhoto"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg>Prendre la photo</button><button type="button" class="lien" data-close>Pas aujourd’hui</button>
 </dialog>
 <dialog id="dSortie" aria-labelledby="soT">
-  <h3 id="soT"></h3>
+  <h3 id="soT" tabindex="-1" autofocus></h3>
   <label class="sr" for="soX">La sortie</label><input type="text" id="soX" maxlength="60" autocomplete="off" placeholder="Patinoire, soirée crêpes…">
   <div class="idees" id="soIdees"></div>
   <p class="f" id="soQ">Quand ?</p>
@@ -468,7 +468,7 @@
   <button type="button" class="btn soleil" id="soaPhoto"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg>Ajouter une photo</button><button type="button" class="lien" data-close>Plus tard</button>
 </dialog>
 <dialog id="dPhoto" aria-labelledby="phT">
-  <h3 id="phT" class="sr">Ta photo</h3>
+  <h3 id="phT" tabindex="-1" autofocus class="sr">Ta photo</h3>
   <canvas id="phC" width="1080" height="1350" role="img"></canvas>
   <label class="sr" for="phX">La légende</label><input type="text" id="phX" maxlength="60" autocomplete="off" placeholder="Une légende">
   <div class="idees" id="phIdees"></div>
@@ -481,7 +481,7 @@
   <div class="rangee centree"><button type="button" class="btn soleil petit" id="voPart"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Partager</button><button type="button" class="lien" id="voSuppr">Décrocher</button><button type="button" class="lien" data-close>Fermer</button></div>
 </dialog>
 <dialog id="dAide" aria-labelledby="aiT">
-  <h3 id="aiT" class="sr">Chercher, poser une question</h3>
+  <h3 id="aiT" tabindex="-1" autofocus class="sr">Chercher, poser une question</h3>
   <div class="hote"><span id="aiP" aria-hidden="true"></span><p class="promesse" id="aiD" role="status"></p></div>
   <form id="aiForm" role="search"><label class="sr" for="aiX">Ta question</label><input type="search" id="aiX" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Pas envie, squats, il pleut…"><svg class="ic" aria-hidden="true"><use href="#i-loupe"/></svg></form>
   <div class="reponses" id="aiL"></div>
@@ -490,7 +490,7 @@
 </dialog>
 
 <dialog id="dBande" aria-labelledby="baT">
-  <h3 id="baT">Le nom de la bande</h3>
+  <h3 id="baT" tabindex="-1" autofocus>Le nom de la bande</h3>
   <p class="note">Il est peint sur le mur, chez tout le monde.</p>
   <input type="text" id="baNom" maxlength="26" aria-labelledby="baT">
   <div class="idees" id="baIdees"></div>
@@ -498,7 +498,7 @@
 </dialog>
 
 <dialog id="dPacte" aria-labelledby="paT">
-  <h3 id="paT">Le pacte</h3>
+  <h3 id="paT" tabindex="-1" autofocus>Le pacte</h3>
   <label class="f" for="paSi">Si le bocal est plein dimanche soir</label><input type="text" id="paSi" maxlength="60">
   <div class="idees" id="paIdeesSi"></div>
   <label class="f" for="paSinon">Sinon</label><input type="text" id="paSinon" maxlength="60">
@@ -507,7 +507,7 @@
 </dialog>
 
 <dialog id="dPouce" aria-labelledby="poT" class="carnet">
-  <h3 id="poT">Mot d’excuse</h3>
+  <h3 id="poT" tabindex="-1" autofocus>Mot d’excuse</h3>
   <div id="poForm">
     <p class="ligne">Je, soussigné(e) <b id="poNom"></b>, demande à être excusé(e) de pompes <b id="poJour"></b>.</p>
     <label class="f" for="poMotif">Motif</label><input type="text" id="poMotif" maxlength="60" autocomplete="off">
@@ -562,7 +562,7 @@
   </div>
 </dialog>
 <dialog id="dRecup" aria-labelledby="rcT">
-  <h3 id="rcT">Récupérer mes données</h3>
+  <h3 id="rcT" tabindex="-1" autofocus>Récupérer mes données</h3>
   <div id="recupForm">
     <p class="note">Ta clé est dans les réglages de ton ancien téléphone, ou dans le message que tu t’es envoyé.</p>
     <label class="f" for="recupIn">Ta clé</label><input type="text" id="recupIn" inputmode="numeric" autocomplete="off" placeholder="1234 5678 9012 3456 7890">

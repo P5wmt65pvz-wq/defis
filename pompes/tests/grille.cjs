@@ -1,11 +1,11 @@
 /* L'invitation par lien : l'invité l'ouvre quand il veut, on est reliés dès que les deux applis sont ouvertes, et on rencontre toute la bande.
    Servir la racine du dépôt sur 8131, puis PEER_LOCAL=1 PEER_PORT=9134 node grille.cjs */
-const {contexte}=require('./liaison.cjs');const {chromium}=require('playwright');const fs=require('fs');const OUT=__dirname+'/sorties/';fs.mkdirSync(OUT,{recursive:true});
+const entrer=require('./entrer.cjs');const {contexte}=require('./liaison.cjs');const {chromium}=require('playwright');const fs=require('fs');const OUT=__dirname+'/sorties/';fs.mkdirSync(OUT,{recursive:true});
 const URL_='http://localhost:8131/pompes/';let ok=0,ko=0;const vrai=(c,t)=>{c?ok++:ko++;console.log((c?'OK  ':'ÉCHEC ')+t)};
 (async()=>{const b=await chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns']}),errs=[];
  const ctx=async(w=390,h=844)=>contexte(b,{viewport:{width:w,height:h},locale:'fr-FR',timezoneId:'Europe/Paris'});
  const page=async(c,nom,url=URL_)=>{const p=await c.newPage();p.on('pageerror',e=>errs.push(nom+' '+e.message));p.on('dialog',d=>d.accept());await p.goto(url);await p.waitForTimeout(700);return p};
- const entre=async(p,nom)=>{await p.fill('#bNom',nom);await p.click('#bGo');await p.click('#gPasser')},toast=p=>p.textContent('#toast');
+ const entre=entrer,toast=p=>p.textContent('#toast');
  const relies=(p,n)=>p.waitForFunction(n=>amisActifs().length===n&&amisActifs().every(a=>connecte(a.id)&&a.e),n,{timeout:30000}).then(()=>true).catch(()=>false);
  const ca=await ctx(),cb=await ctx(),cc=await ctx(360,640);
  /* A prépare son lien, puis FERME son appli */

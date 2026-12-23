@@ -163,7 +163,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
   function place() { boite.style.transform = 'translate3d(' + (e.x - L / 2).toFixed(1) + 'px,' + (e.y - e.h - 104 * K).toFixed(1) + 'px,0)'; if (opt.suit) opt.suit(e.x, e.y - e.h) }
   function demande(ms) { if (rafle) return; rafle = 1; if (ms) setTimeout(() => { requestAnimationFrame(image) }, ms); else requestAnimationFrame(image) }
   function immobile() { if (guide) { const r = guide.getBoundingClientRect(); e.x = X(r.right - 40); e.y = Math.min(sol(), Math.max(HAUT, r.top)) } else { e.x = X(opt.gauche && opt.gauche() ? innerWidth * .66 : 44); e.y = sol() } P = Object.assign({}, R0, { yaw: 14 }); peins('', 1, null); place() }
-  function vit() { if (!id || boite.hidden) return; if (opt.calme) return immobile(); if (!vu) { vu = 1; e.x = X(innerWidth * .2); e.y = -10; va('chute') } demande() }
+  function vit() { if (!id || boite.hidden) return; if (opt.calme) return immobile(); if (!vu) { vu = 1; e.x = X(opt.depart ? opt.depart() : innerWidth * .2); e.y = -10; va('chute') } demande() }
 
   /* ---- le doigt ---- */
   bouton.addEventListener('pointerdown', ev => { if (opt.calme || ev.button) return; aGlisse = false; oy = { x: ev.clientX, y: ev.clientY }; bouton.setPointerCapture(ev.pointerId) });

@@ -1,13 +1,13 @@
 /* Le parcours principal à deux téléphones : arrivée, comptage, code à six chiffres, direct, caméra et vidéo, onglets, ordinateur.
    Servir la racine du dépôt sur 8131, puis PEER_LOCAL=1 node pompes.cjs */
-const {contexte,aller}=require('./liaison.cjs');const {chromium}=require('playwright');const fs=require('fs');const OUT=__dirname+'/sorties/';fs.mkdirSync(OUT,{recursive:true});
+const entrer=require('./entrer.cjs');const {contexte,aller}=require('./liaison.cjs');const {chromium}=require('playwright');const fs=require('fs');const OUT=__dirname+'/sorties/';fs.mkdirSync(OUT,{recursive:true});
 let ok=0,ko=0;const vrai=(c,t)=>{c?ok++:ko++;console.log((c?'OK  ':'ÉCHEC ')+t)};
 (async()=>{
  const b=await chromium.launch({proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'}:undefined,args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--disable-features=WebRtcHideLocalIpsWithMdns']});
  const mk=async(w,h)=>{const c=await contexte(b,{viewport:{width:w,height:h},permissions:['camera']});const p=await c.newPage();const errs=[];p.on('console',m=>m.type()==='error'&&errs.push(m.text()));p.on('pageerror',e=>errs.push('PAGE '+e.message));await p.goto('http://localhost:8131/pompes/');return {p,errs}};
  const ferme=p=>p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
  const A=await mk(390,844),B=await mk(390,844);
- for(const [X,n] of [[A,'Adrien'],[B,'Lucas']]){vrai(await X.p.isVisible('#dBienvenue'),n+' : écran d’arrivée');await X.p.fill('#bNom',n);await X.p.click('#bGo');await X.p.click('#gPasser')}
+ for(const [X,n] of [[A,'Adrien'],[B,'Lucas']]){vrai(await X.p.isVisible('#dBienvenue'),n+' : écran d’arrivée');await entrer(X.p,n)}
  await A.p.waitForTimeout(300);await A.p.screenshot({path:OUT+'pp-accueil.png'});
  vrai(await A.p.textContent('#goCamT')==='Faire ma pompe','jour 1 : une seule pompe');
  // comptage synthétique : trois pompes, vues par les angles du coude
@@ -37,8 +37,8 @@ let ok=0,ko=0;const vrai=(c,t)=>{c?ok++:ko++;console.log((c?'OK  ':'ÉCHEC ')+t)
  fs.writeFileSync(OUT+'rec.'+(vb[0].includes('mp4')?'mp4':'webm'),Buffer.from(vb[1],'base64'));vrai(vb[1].length>3e4,'vidéo de la série : '+vb[0]+', '+Math.round(vb[1].length*.75/1024)+' Ko');await A.p.click('#dVideo [data-close]');
  vrai(await A.p.evaluate(()=>E.moi.jours[auj()])===4,'les 4 pompes filmées sont comptées');
  // les autres onglets, puis l'ordinateur
- await A.p.waitForTimeout(500);await ferme(A.p);await A.p.evaluate(()=>FILE.length=0);for(const v of ['jeux','progres','persos','reglages']){await aller(A.p,v);await A.p.waitForTimeout(500);await A.p.screenshot({path:OUT+'pp-'+v+'.png',fullPage:true});vrai(await A.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),v+' : rien ne dépasse')}
+ await A.p.waitForTimeout(500);await ferme(A.p);await A.p.evaluate(()=>FILE.length=0);for(const v of ['sorties','jeux','progres','persos','reglages']){await aller(A.p,v);await A.p.waitForTimeout(500);await A.p.screenshot({path:OUT+'pp-'+v+'.png',fullPage:true});vrai(await A.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),v+' : rien ne dépasse')}
  await A.p.click('#goInstall');await A.p.waitForTimeout(300);vrai(await A.p.isVisible('#dInstall'),'installer l’appli : la marche à suivre');await A.p.screenshot({path:OUT+'pp-install.png'});
- const D=await mk(1280,800);await D.p.fill('#bNom','Test');await D.p.click('#bGo');await D.p.click('#gPasser');await D.p.waitForTimeout(600);await D.p.screenshot({path:OUT+'pp-bureau.png'});
+ const D=await mk(1280,800);await entrer(D.p,'Test');await D.p.waitForTimeout(600);await D.p.screenshot({path:OUT+'pp-bureau.png'});
  const errs=[...A.errs,...B.errs,...D.errs];console.log('ERREURS',errs.length?errs:'aucune');console.log(ok+' réussis, '+ko+' échecs');await b.close();process.exit(ko||errs.length?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

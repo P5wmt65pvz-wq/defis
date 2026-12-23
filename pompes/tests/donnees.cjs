@@ -1,12 +1,12 @@
 /* Ne jamais perdre les données : plusieurs amis, sauvegarde croisée, clé de récupération, retrait/rajout, fichier, migration v2.
    Lancer : servir la racine du dépôt sur 8131, puis node donnees.cjs (contacte 0.peerjs.com pour la liaison). */
-const {contexte,aller}=require('./liaison.cjs');const {chromium}=require('playwright');const fs=require('fs');const OUT=__dirname+'/sorties/';fs.mkdirSync(OUT,{recursive:true});
+const entrer=require('./entrer.cjs');const {contexte,aller}=require('./liaison.cjs');const {chromium}=require('playwright');const fs=require('fs');const OUT=__dirname+'/sorties/';fs.mkdirSync(OUT,{recursive:true});
 const URL_='http://localhost:8131/pompes/';let ok=0,ko=0;const vrai=(c,t)=>{c?ok++:ko++;console.log((c?'OK  ':'ÉCHEC ')+t)};
 (async()=>{
  const b=await chromium.launch({proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'}:undefined,args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--disable-features=WebRtcHideLocalIpsWithMdns']});
  const errs=[];
  const mk=async(nom)=>{const c=await contexte(b,{viewport:{width:390,height:844},permissions:['camera'],acceptDownloads:true});const p=await c.newPage();p.on('pageerror',e=>errs.push(nom+' '+e.message));p.on('console',m=>m.type()==='error'&&errs.push(nom+' '+m.text()));p.on('dialog',d=>d.accept());await p.goto(URL_);return p};
- const debut=async(p,n)=>{await p.fill('#bNom',n);await p.click('#bGo');await p.click('#gPasser')};
+ const debut=entrer;
  const ferme=p=>p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
  const relie=async(X,Y)=>{await ferme(X);await X.click('#etatPote');if(await X.isVisible('#v-reglages'))await X.click('#goRelier2');await X.click('#voirCode');await X.click('#creerCode');await X.waitForFunction(()=>/Donne ce code/.test(document.getElementById('relierNote').textContent),null,{timeout:30000});
    const code=await X.textContent('#codeAff');await ferme(Y);await Y.click('#etatPote');if(await Y.isVisible('#v-reglages'))await Y.click('#goRelier2');await Y.click('#voirCode');await Y.fill('#codeIn',code);await Y.click('#rejoindre');await Y.waitForFunction(()=>!document.getElementById('dRelier').open,null,{timeout:30000});await X.waitForFunction(()=>!document.getElementById('dRelier').open,null,{timeout:30000})};

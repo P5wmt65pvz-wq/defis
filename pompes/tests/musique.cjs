@@ -1,11 +1,11 @@
 /* Musique de fond : choix, écoute, dernier choix retenu, fichier perso, couper/remettre, et son bien présent dans la vidéo (vérifié avec ffmpeg). */
-const { chromium } = require('playwright'); const fs = require('fs'), { spawnSync, execFileSync } = require('child_process');
+const { chromium } = require('playwright'), entrer = require('./entrer.cjs'); const fs = require('fs'), { spawnSync, execFileSync } = require('child_process');
 const O = __dirname + '/sorties/', U = 'http://localhost:8131/pompes/'; let ko = 0; const ok = (n, v, d = '') => { console.log(v ? 'ok ' : 'RATÉ', n, d); if (!v) ko++ };
 (async () => {
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const c = await b.newContext({ viewport: { width: 390, height: 780 }, permissions: ['camera'], serviceWorkers: 'block' }), p = await c.newPage(), er = []; p.on('pageerror', e => er.push(e.message)); p.on('console', m => m.type() === 'error' && !/peerjs|ERR_/.test(m.text()) && er.push(m.text()));
   const ouvre = async () => { await p.click('#goCam'); await p.waitForFunction(() => document.getElementById('dMusique').open) };
-  await p.goto(U); await p.fill('#bNom', 'Test'); await p.click('#bGo'); await p.click('#gPasser');
+  await p.goto(U); await entrer(p, 'Test');
   const joue = () => p.evaluate(() => MU.active), mus = () => p.evaluate(() => JSON.parse(localStorage.getItem('pompes.etat')).musique);
   const video = async (nom, de = 0) => { const d = await p.evaluate(async () => { const x = new Uint8Array(await (await (await fetch(document.getElementById('vApercu').src)).blob()).arrayBuffer()); let s = ''; for (let i = 0; i < x.length; i += 8190) s += btoa(String.fromCharCode.apply(null, x.subarray(i, i + 8190))); return s }); fs.writeFileSync(O + nom, Buffer.from(d, 'base64'));
     const t = spawnSync('ffmpeg', ['-hide_banner', '-ss', String(de), '-i', O + nom, '-af', 'astats=metadata=0:measure_perchannel=none', '-f', 'null', '-']).stderr.toString(); return { son: /Audio:/.test(t), img: /Video:/.test(t), rms: +(t.match(/RMS level dB: (-?[\d.]+|-inf)/) || [])[1], codec: (t.match(/Audio: (\w+)/) || [])[1] } };
