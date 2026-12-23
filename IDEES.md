@@ -1,0 +1,83 @@
+# Les idées de monsieur
+
+Ici, rien ne s'efface. Une idée faite, reportée ou écartée reste écrite, avec sa date et la raison.
+Dernière mise à jour : 23 décembre 2026.
+
+## L'idée principale
+
+**Ne pas lâcher sa séance, parce que les autres comptent dessus. Et à la fin de la semaine, sortir ensemble.**
+
+La boucle, toujours la même :
+1. Je fais ma séance (la mienne, ou une que le site propose).
+2. Chaque minute de sport est une bille à ma couleur. Elle tombe dans le bocal de la bande.
+3. Le bocal est plein avant dimanche soir ? On a gagné une sortie. On choisit l'idée, le jour, et chacun répond.
+4. On y va, on accroche la photo au mur, et ma créature grandit.
+
+Toute nouvelle idée passe cette question : est-ce qu'elle aide quelqu'un à faire sa séance, ou la bande à se voir ?
+
+## Déjà dans le site
+
+| Idée | Date | Où la voir |
+|---|---|---|
+| Un endroit pour se retrouver entre amis, pas seulement des pompes | 23/12 | Tout le site ; le défi pompes se prend ou se laisse |
+| Tenir sa séance parce qu'on est en défi avec quelqu'un | 23/12 | Le bocal, la promesse de la semaine, « En rang par deux » |
+| Taper sa propre séance, avec ses exercices | 23/12 | Bouger, « Faire la mienne » |
+| Se faire proposer une séance selon ce qu'on veut travailler | 23/12 | Bouger : 6 zones, 3 durées, 3 niveaux |
+| Des sorties entre amis, à la Snitch | 23/12 | Sorties : des idées, un vote, une date, l'agenda |
+| Partager une photo quand on a réussi | 23/12 | Fin de séance et Sorties : le mur des souvenirs |
+| Un onglet pour chercher et être aidé | 23/12 | La loupe, en haut |
+| Un accueil chaleureux qui guide | 23/12 | L'arrivée en trois temps, puis la visite |
+| Le design de Snitch : sympa, familier, on s'amuse | 22/12 | Partout : contours épais, aplats vifs, bocal |
+| Bien placer les choses (gratos.app) | 22/12 | Une phrase par écran, un gros bouton, la barre du bas |
+| Une âme derrière chaque chose | 22/12 | La cour de récré : billes, craie, bulletin, mot d'excuse, petit mot plié |
+| Des créatures mignonnes, dans l'esprit des Buffies | 22/12 | Album : 8 créatures, chacune son caractère |
+| Des évolutions de plus en plus fortes (Clash of Critters) | 23/12 | 3 formes par créature |
+| Les débloquer avec des défis, en voyant ses amis, en sortant | 23/12 | La dernière forme demande une vraie sortie |
+| Plusieurs couleurs, un petit nom | 22 et 23/12 | Album, la fiche de la créature |
+| Un personnage qui se balade, comme dans Pokémon Go | 23/12 | Il marche, saute, s'assoit sur les fenêtres |
+| L'attraper, le lâcher, et qu'il râle | 22/12 | Essaie de le faire tomber |
+| Bras et jambes toujours de la même taille | 22/12 | Le squelette des créatures |
+| Un guide au premier passage | 22/12 | La visite, à refaire dans les réglages |
+| Tous les types de défis : seul, à deux, à trois et plus | 22/12 | Bouger, « Et on joue » : 8 jeux |
+| Se défier à distance | 22/12 | Tir à la corde, Cap ou pas cap ? |
+| Une pompe de plus chaque jour, le premier qui rate a perdu | 22/12 | Le défi pompes |
+| La caméra qui compte, et la vidéo à envoyer | 22/12 | « Faire mes pompes » |
+| Choisir une musique au lancement | 22/12 | Avant de filmer : 4 morceaux, ou le sien |
+| Le classement de la semaine | 22/12 | Le cahier d'appel |
+| Un joker quand on ne peut pas | 22/12 | « Pouce ! », une fois par semaine, à faire accepter |
+| Un défi surprise chaque jour | 22/12 | La cocotte |
+| Ne jamais perdre ses données | 22/12 | Clé, fichier, copie chez les amis |
+
+## Pour plus tard
+
+| Idée | Pourquoi attendre |
+|---|---|
+| Des accessoires et la couleur du bandana | Il faut redessiner les 24 formes. À faire quand les créatures sont validées |
+| D'autres créatures (piste ajoutée) | La fabrique est prête (`outils/creatures/`). Mieux vaut 8 réussies que 30 moyennes |
+| Une boutique avec des pièces | Finch, l'appli au petit oiseau, est critiquée pour ça : on finit par nourrir l'appli. À n'ajouter que si le bocal lasse |
+| Aider celui qui est derrière (ses billes comptent double) | Peut vexer autant qu'aider. À essayer avec une vraie bande |
+| Des trophées entre amis | L'étagère des bocaux et les bons points commencent le travail |
+| Gagner de l'argent avec le site | Demandé « plus tard » par monsieur. Il faut d'abord des gens qui reviennent |
+| Lancer le site avec des vidéos « défi » début janvier (« commente DÉFI », lien en bio) | Le bon moment existe. Dépend de la mise en ligne |
+| Se balader dehors avec sa créature, sur une carte (piste ajoutée) | Demande la position des gens : lourd, et délicat pour des mineurs |
+| Chat ! Celui qui « l'a » le repasse en bougeant (piste ajoutée) | Jeu de cour, facile à ajouter |
+
+## À décider avec monsieur
+
+1. **Mettre cette version en ligne.** Rien n'est publié sans son accord.
+2. **Le nom du site.** « Défis entre amis » est provisoire. Pistes : Les Bras Cassés, La Bande, À toute pompe, Le Bocal, La Récré.
+3. **De vrais comptes.** Aujourd'hui, les téléphones se parlent directement : gratuit et privé, mais il faut avoir ouvert l'appli en même temps pour s'échanger les nouvelles. Avec un serveur, tout arrive tout de suite. En échange : un compte à ouvrir par un adulte, des données à protéger, des mentions à refaire.
+
+## Écarté, et pourquoi
+
+- **Recopier Clash of Critters.** Leurs personnages appartiennent à leur éditeur : le site pourrait être retiré. On garde le principe (des familles, des évolutions) avec des créatures à nous.
+- **Les premiers personnages** (dessinés par du code, puis en 3D) : jugés moches, enfantins, sans vie. Remplacés le 23/12.
+- **Humilier celui qui rate**, comme au début de Snitch : la honte s'use en deux semaines, l'enjeu commun tient. D'où le bocal.
+- **Une intelligence artificielle qui répond dans l'aide** : impossible sans serveur. L'aide cherche dans des réponses écrites à l'avance.
+
+## Ce qui appuie l'idée principale
+
+- **Une étude sur 774 abonnés d'une salle de sport** (*Management Science*, 2025) : récompensés seulement s'ils venaient avec un ami, ils sont venus environ 35 % plus souvent. Et plus de 80 % auraient préféré ne pas avoir à se coordonner : c'est donc au site de rendre ça facile. [Résumé de Berkeley](https://newsroom.haas.berkeley.edu/research/friends-with-health-benefits-how-the-buddy-system-pays-off-when-pursuing-goals/), [article](https://ideas.repec.org/a/inm/ormnsc/v71y2025i1p584-594.html).
+- **Snitch** : le même groupe, un seul compteur commun, du temps d'écran économisé qui devient des sorties. [Leur site](https://getsnitch.co.uk/howitworks), [leur graphiste](https://www.jwgarside.com/snitch).
+- **L'Organisation mondiale de la santé** (2020) : de 5 à 17 ans, 60 minutes d'activité par jour en moyenne ; adultes, 150 à 300 minutes modérées par semaine. [Lignes directrices](https://www.who.int/fr/news/item/25-11-2020-every-move-counts-towards-better-health-says-who).
+- **Finch**, critiqué parce qu'on finit par nourrir l'appli : [Slate, septembre 2026](https://slate.com/technology/2026/09/finch-app-self-care-wellness-review.html).

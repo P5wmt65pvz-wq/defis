@@ -17,8 +17,8 @@
 <meta property="og:image" content="https://p5wmt65pvz-wq.github.io/defis/pompes/partage.jpg">
 <link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/rubik.woff2" as="font" type="font/woff2" crossorigin>
-<script src="ciel.js?v=12"></script>
-<link rel="stylesheet" href="style.css?v=12">
+<script src="ciel.js?v=13"></script>
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body data-vue="accueil">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -113,7 +113,7 @@
       </div>
 
       <div class="bloc b-fil" id="filBox">
-        <h2 id="filT">Quoi de neuf ?</h2>
+        <h2 id="filT">Quoi de neuf ?</h2>
         <div class="page" data-appui>
           <p class="alerte" id="alerte" hidden></p>
           <ol class="fil" id="fil"></ol>
@@ -157,17 +157,17 @@
     <div class="corps">
       <div class="bloc b-gagne"><div class="so-bocal" id="soBocal"></div></div>
       <div class="bloc b-prevu"><h2>C’est prévu</h2><div class="billets" id="soListe"></div><button type="button" class="btn soleil grand" id="soProp">Proposer une sortie</button></div>
-      <div class="bloc b-idees"><h2>Plutôt ça ?</h2><p class="sous">Touche une idée, choisis un jour, et la bande répond.</p><div class="combien" id="soFiltres" role="group" aria-label="Trier les idées"></div><div class="so-cartes" id="soCartes"></div><button type="button" class="btn craie petit" id="soAutres">D’autres idées</button></div>
+      <div class="bloc b-idees"><h2>Plutôt ça ?</h2><p class="sous">Touche une idée, choisis un jour, et la bande répond.</p><div class="combien" id="soFiltres" role="group" aria-label="Trier les idées"></div><div class="so-cartes" id="soCartes"></div><button type="button" class="btn craie petit" id="soAutres">D’autres idées</button></div>
       <div class="bloc b-souv" id="soSouv"><h2>Les souvenirs</h2><p class="sous">Vos photos restent sur vos téléphones. Elles ne passent par aucun serveur.</p><div class="souv" id="souv"></div><button type="button" class="btn craie" id="goPhoto"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg>Ajouter une photo</button></div>
     </div>
   </section>
 
   <section class="vue" id="v-jeux" aria-label="Bouger">
-    <div class="entete e-jeux"><h2>On bouge ?</h2></div>
+    <div class="entete e-jeux"><h2>On bouge ?</h2></div>
     <div class="corps">
       <div class="bloc" id="reprise" hidden><div class="page reprise"><p id="repriseT"></p><button type="button" class="btn soleil petit" id="repriseGo">Reprendre</button></div></div>
       <div class="bloc b-promesse"><h2>Ma promesse</h2><div class="page" id="promesse"></div></div>
-      <div class="bloc b-zones" id="zonesBox"><h2>Propose-moi une séance</h2><p class="sous">Tu veux travailler quoi ?</p><div class="zones" id="zones"></div><button type="button" class="btn craie" id="goMienne"><svg class="ic" aria-hidden="true"><use href="#i-crayon"/></svg>J’ai déjà la mienne</button></div>
+      <div class="bloc b-zones" id="zonesBox"><h2>Propose-moi une séance</h2><p class="sous">Tu veux travailler quoi ?</p><div class="zones" id="zones"></div><button type="button" class="btn craie" id="goMienne"><svg class="ic" aria-hidden="true"><use href="#i-crayon"/></svg>J’ai déjà la mienne</button></div>
       <div class="bloc b-pompes"><div class="defi-p" id="pompesBox"></div></div>
       <h2 class="t-jeux">Et on joue</h2>
       <div class="combien" id="combien" role="group" aria-label="On est combien ?"><button type="button" data-n="0">Tout</button><button type="button" data-n="1">En solo</button><button type="button" data-n="2">À deux</button><button type="button" data-n="3">En bande</button></div>
@@ -253,7 +253,7 @@
           <div class="cle" id="cleTxt"></div>
           <div class="rangee"><button type="button" class="btn craie petit" id="cleEnvoyer"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Me l’envoyer</button><button type="button" class="btn craie petit" id="cleCopier"><svg class="ic" aria-hidden="true"><use href="#i-copier"/></svg>Copier</button><button type="button" class="btn craie petit" id="cleEnreg"><svg class="ic" aria-hidden="true"><use href="#i-descend"/></svg>Enregistrer</button></div>
           <h3>Dans un fichier</h3>
-          <p class="note">Tes séances, tes photos, tes amis : à garder où tu veux.</p>
+          <p class="note">Tes séances, tes photos, tes amis : à garder où tu veux.</p>
           <div class="rangee"><button type="button" class="btn craie petit" id="fSauve"><svg class="ic" aria-hidden="true"><use href="#i-descend"/></svg>Sauvegarder</button><button type="button" class="btn craie petit" id="fCharge"><svg class="ic" aria-hidden="true"><use href="#i-dossier"/></svg>Restaurer</button></div>
           <button type="button" class="lien" id="goRecup2"><svg class="ic" aria-hidden="true"><use href="#i-cle"/></svg>J’ai une clé, je récupère mes données</button>
         </div>
@@ -425,7 +425,7 @@
 <dialog id="dMienne" aria-labelledby="miT">
   <h3 id="miT" tabindex="-1" autofocus>Ta séance</h3>
   <div id="miDeja" hidden></div>
-  <label class="f" for="miN">C’est quoi ?</label><input type="text" id="miN" maxlength="40" autocomplete="off" placeholder="Jambes, foot, muscu…">
+  <label class="f" for="miN">C’est quoi ?</label><input type="text" id="miN" maxlength="40" autocomplete="off" placeholder="Jambes, foot, muscu…">
   <div class="idees" id="miIdees"></div>
   <label class="f" for="miX">Tes exercices, un par ligne</label><textarea id="miX" rows="4" maxlength="900" placeholder="Si tu veux. Par exemple :&#10;Squats 4 × 12&#10;Presse 3 × 10"></textarea>
   <div id="miFait" hidden><label class="f" for="miMin">Elle a duré <b id="miMinT"></b></label><input type="range" id="miMin" min="5" max="180" step="5"><button type="button" class="btn soleil" id="miOk">La noter</button></div>
@@ -433,7 +433,7 @@
   <button type="button" class="lien" data-close>Fermer</button>
 </dialog>
 <dialog id="dRdv" aria-labelledby="rvT">
-  <h3 id="rvT" tabindex="-1" autofocus>Je la fais à quelle heure ?</h3>
+  <h3 id="rvT" tabindex="-1" autofocus>Je la fais à quelle heure ?</h3>
   <p class="note" id="rvTxt"></p>
   <div class="onglets" role="group" aria-label="Quel jour"><label><input type="radio" name="rv" id="rvAuj" checked><span>Aujourd’hui</span></label><label><input type="radio" name="rv" id="rvDem"><span>Demain</span></label></div>
   <label class="sr" for="rvH">Heure</label><input type="time" id="rvH" class="gros-h">
@@ -455,10 +455,10 @@
   <h3 id="soT" tabindex="-1" autofocus></h3>
   <label class="sr" for="soX">La sortie</label><input type="text" id="soX" maxlength="60" autocomplete="off" placeholder="Patinoire, soirée crêpes…">
   <div class="idees" id="soIdees"></div>
-  <p class="f" id="soQ">Quand ?</p>
+  <p class="f" id="soQ">Quand ?</p>
   <div class="idees choix" id="soJours" role="group" aria-labelledby="soQ"></div>
   <div class="rangee deux-ch"><div><label class="sr" for="soJ">Un autre jour</label><input type="date" id="soJ"></div><div><label class="sr" for="soH">À quelle heure</label><input type="time" id="soH"></div></div>
-  <label class="f" for="soL">On se retrouve où ?</label><input type="text" id="soL" maxlength="40" autocomplete="off" placeholder="Si tu sais déjà">
+  <label class="f" for="soL">On se retrouve où ?</label><input type="text" id="soL" maxlength="40" autocomplete="off" placeholder="Si tu sais déjà">
   <button type="button" class="btn soleil" id="soGo"></button>
   <button type="button" class="lien" id="soOff">Annuler cette sortie</button><button type="button" class="lien" data-close>Fermer</button>
 </dialog>
@@ -541,7 +541,7 @@
   <div class="accueilli">
     <div class="foule" aria-hidden="true"><img class="perso" src="persos/nuage-joie.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/pepin.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/bloc-joie.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/glacon.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/bulle-joie.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/patate.webp" alt="" width="280" height="280" loading="lazy"></div>
     <h2 id="bT" tabindex="-1" autofocus>Défis <br>entre amis</h2>
-    <div class="hote" id="bHote"><img class="perso" src="persos/braise-joie.webp" alt="" width="280" height="280"><p class="promesse" id="bDit" aria-live="polite">Salut, bienvenue ici ! Tu vas voir : on se lance des défis entre amis, on tient nos séances ensemble, et on gagne des sorties.</p></div>
+    <div class="hote" id="bHote"><img class="perso" src="persos/braise-joie.webp" alt="" width="280" height="280"><p class="promesse" id="bDit" aria-live="polite">Salut, bienvenue ici ! Tu vas voir : on se lance des défis entre amis, on tient nos séances ensemble, et on gagne des sorties.</p></div>
     <div class="etiquette p1">
       <label for="bNom">Moi, c’est</label><input type="text" id="bNom" maxlength="20" autocomplete="given-name" autocapitalize="words" placeholder="ton prénom">
     </div>
@@ -607,18 +607,18 @@
 <div class="toast" id="toast" role="status"></div>
 
 <input type="file" id="phFich" accept="image/*" hidden>
-<script src="persos.js?v=12"></script>
-<script src="billes.js?v=12"></script>
-<script src="musique.js?v=12"></script>
-<script src="pantins.js?v=12"></script>
-<script src="pantin.js?v=12"></script>
-<script src="mascotte.js?v=12"></script>
-<script src="app.js?v=12"></script>
-<script src="cour.js?v=12"></script>
-<script src="mots.js?v=12"></script>
-<script src="seances.js?v=12"></script>
-<script src="sorties.js?v=12"></script>
-<script src="aide.js?v=12"></script>
-<script src="jeux.js?v=12"></script>
+<script src="persos.js?v=13"></script>
+<script src="billes.js?v=13"></script>
+<script src="musique.js?v=13"></script>
+<script src="pantins.js?v=13"></script>
+<script src="pantin.js?v=13"></script>
+<script src="mascotte.js?v=13"></script>
+<script src="app.js?v=13"></script>
+<script src="cour.js?v=13"></script>
+<script src="mots.js?v=13"></script>
+<script src="seances.js?v=13"></script>
+<script src="sorties.js?v=13"></script>
+<script src="aide.js?v=13"></script>
+<script src="jeux.js?v=13"></script>
 </body>
 </html>

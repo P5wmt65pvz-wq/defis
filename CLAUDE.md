@@ -10,12 +10,16 @@ Dépôt de tout ce qui concerne les défis sportifs d'Adrien (créé le 22/12/20
 - Périmètre strict : ne pas retoucher ce qui est validé.
 
 ## Ce qu'il y a ici
-- `pompes/` : Défi Pompes entre amis. Lire `pompes/LISEZ-MOI.md` avant d'y toucher (état, décisions, tests, demandes en attente).
-- Le grand site de défis (vision d'Adrien, 22/12/2026) : Défi Pompes n'est qu'un premier défi. On arrive, on se connecte, puis on choisit parmi plein de types de défis : défis perso, à deux, en groupe de trois ou plus, en multijoueur. Il trouve le site actuel « assez vide », sans options. Ordre fixé par lui : finir les persos, puis voir l'aménagement **avec lui**. Attention : « se connecter » (comptes) demande un serveur, le site actuel n'en a pas ; à décider avec lui.
-- `index.html` : simple renvoi vers `pompes/` en attendant le deuxième site.
+- `IDEES.md` : toutes ses idées, triées (faites, plus tard, à décider, écartées). Il y tient beaucoup : ne jamais en effacer une, y ajouter chaque nouvelle.
+- `pompes/` : le site, « Défis entre amis » (nom provisoire). Lire `pompes/LISEZ-MOI.md` avant d'y toucher (idée, fichiers, données, essais, décisions). Le dossier garde son nom : l'adresse et les données des gens en dépendent.
+- `outils/creatures/` : la fabrique des créatures (du dessin au squelette animé). Pas publié.
+- `index.html` : simple renvoi vers `pompes/`.
+
+L'idée principale (23/12/2026) : tenir sa séance grâce aux autres, et gagner des sorties ensemble. Le défi pompes n'est plus qu'un défi parmi d'autres.
+« Se connecter » avec de vrais comptes demande un serveur, le site n'en a pas : à décider avec lui.
 
 ## Mise en ligne
-GitHub Pages à chaque arrivée sur `main` (`.github/workflows/pages.yml`) : https://p5wmt65pvz-wq.github.io/defis/pompes/
+**Rien ne part sur `main` sans son accord explicite.** GitHub Pages à chaque arrivée sur `main` (`.github/workflows/pages.yml`) : https://p5wmt65pvz-wq.github.io/defis/pompes/
 L'ancienne adresse (`/memoclass/pompes/`) est sur le même domaine : les données du navigateur (`pompes.etat`, base
 `pompes`) sont donc partagées entre les deux, rien n'est perdu en changeant d'adresse. Ne jamais renommer ces clés.
 Ne jamais mettre d'identifiant de modèle dans un commit.

@@ -106,7 +106,7 @@ input[type=text],input[type=search],input[type=date],input[type=time],textarea{w
 input::placeholder,textarea::placeholder{color:#7467A0;opacity:1}textarea{display:block;resize:vertical;min-height:120px;line-height:1.4;font-family:inherit}
 .colle{flex-wrap:nowrap}.colle input{flex:1;min-width:0}
 .interr{display:flex;align-items:center;gap:14px;min-height:54px;font-weight:600;cursor:pointer}
-.interr:first-of-type{margin-top:12px}
+.interr:first-of-type{margin-top:12px}.interr b{display:block}.page .interr{line-height:1.35}
 .interr input{appearance:none;-webkit-appearance:none;flex:none;width:58px;height:34px;margin:0;border:3px solid var(--encre);border-radius:99px;background:#D9D2EC;position:relative;cursor:pointer;transition:background .2s}
 .interr input::before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 12%,#FF7B72 16%,#E32A24 58%,#A50F1D);transition:transform .28s var(--bond)}
 .interr input:checked{background:var(--soleil)}.interr input:checked::before{transform:translateX(24px) rotate(160deg)}

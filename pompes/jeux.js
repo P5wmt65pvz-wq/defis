@@ -164,8 +164,8 @@ function rendreCaps(){const l=tousCaps();$('capsBox').hidden=!l.length;const h=l
 /* ================= la visite : la mascotte se pose sur chaque chose et l'explique ================= */
 const VI={on:0,i:0,avant:null};
 const VISITE=[['accueil','#bocal','Le bocal de la bande','Une pompe, une bille. Une minute de sport, une bille aussi. Plein avant dimanche soir, vous gagnez une sortie.'],
-  ['jeux','#promesse','Ta promesse','Combien de séances cette semaine ? Ta bande le voit. C\u2019est tout l\u2019intérêt.'],
-  ['jeux','#zones','Je te propose une séance','Bras, jambes, abdos… Choisis, et je fais les gestes avec toi. Tu as déjà la tienne ? Tape-la, elle compte pareil.'],
+  ['jeux','#promesse','Ta promesse','Combien de séances cette semaine ? Ta bande le voit. C\u2019est tout l\u2019intérêt.'],
+  ['jeux','#zones','Je te propose une séance','Bras, jambes, abdos… Choisis, et je fais les gestes avec toi. Tu as déjà la tienne ? Tape-la, elle compte pareil.'],
   ['sorties','#soProp','On se voit pour de vrai','Une idée, un jour, et chacun répond. On en ramène une photo pour le mur.'],
   ['accueil','#goRelier','Fais venir ta bande','Un lien à envoyer, ou un carré à viser. Après, vous voyez les billes tomber en direct.'],
   ['accueil','#hero .btn:not([hidden])','Et moi, je me balade','Attrape-moi, secoue-moi, lance-moi. Doucement, quand même. Et si tu as une question, touche la loupe, en haut.']];
@@ -188,6 +188,19 @@ $('gPasser').onclick=fermeGuide;
 $('visite').addEventListener('keydown',e=>{if(e.key==='Escape')fermeGuide();else if(e.key==='Tab'){const l=[...$('vPan').querySelectorAll('button:not([hidden])')],i=l.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();l[l.length-1].focus()}else if(!e.shiftKey&&i===l.length-1){e.preventDefault();l[0].focus()}}});
 $('goGuide').onclick=ouvreGuide;
 
+/* ================= le bouton « retour » du téléphone =================
+   Il ferme ce qui est ouvert, puis ramène à la bande ; seulement ensuite, il quitte l'appli. Une seule marche est ajoutée à l'historique
+   tant que quelque chose est ouvert, et elle est retirée dès que tout est refermé. */
+(()=>{let descend=0;try{history.scrollRestoration='manual'}catch(e){}
+const marche=()=>!!(history.state&&history.state.g);
+function dessus(){const d=[...document.querySelectorAll('dialog[open]')].pop();
+  if(d)return d.id==='dBienvenue'&&pasB<2?null:()=>{if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()};
+  if(!$('visite').hidden)return fermeGuide;if($('seance').classList.contains('on'))return ()=>$('stop').click();
+  if(!$('jeuPlein').hidden)return ()=>($('seX')||$('jeuPlein').querySelector('.quitte')).click();return $('v-accueil').classList.contains('on')?null:()=>vaVers('accueil')}
+function tientRetour(){const o=!!dessus();try{if(o&&!marche())history.pushState({g:1},'');else if(!o&&marche()&&!descend){descend=1;history.back()}}catch(e){}}
+addEventListener('popstate',()=>{if(descend)descend=0;else if(!marche()){const f=dessus();if(f)f()}setTimeout(tientRetour,80)});
+document.addEventListener('click',()=>setTimeout(tientRetour,80));document.addEventListener('close',()=>setTimeout(tientRetour,80),true);})();
+
 /* ================= démarrage ================= */
 const Q=new URLSearchParams(location.search),lien=(Q.get('code')||'').replace(/\D/g,'').slice(0,6);
 const grille=GRILLE.test(Q.get('g')||'')?Q.get('g'):'',hote=texte(Q.get('de'),20)||'Ton ami';if(grille)attends(grille,hote);
@@ -202,14 +215,14 @@ let pasB=1,hoteB='braise',butB=2;
 function dit(t,h='joie'){const p=$('bDit'),i=$('bHote').querySelector('img'),s=persoImg(hoteB,h,0);if(!p.style.minHeight)p.style.minHeight=p.offsetHeight+'px';if(p.textContent===t&&i.getAttribute('src')===s)return;p.textContent=t;i.src=s;if(calme)return;saute(p);i.animate([{transform:'none'},{transform:'scale(1.08,.88)'},{transform:'translateY(-14px) scale(.96,1.06)'},{transform:'scale(1.05,.94)'},{transform:'none'}],{duration:460,easing:'ease-out'})}
 function lache(id){if(calme)return;const x=document.createElement('span');x.className='lachee';x.innerHTML='<span>'+billeHTML(id,42)+'</span>';$('dBienvenue').querySelector('.accueilli').append(x);peintBilles(x);x.addEventListener('animationend',e=>{if(e.target===x)x.remove()})}
 const motBut=()=>butB?'C\u2019est promis':$('bPompes').checked?'C\u2019est promis':'Je regarde d\u2019abord';
-function pasBienvenue(n){pasB=n;$('dBienvenue').dataset.p=n;$('bGo').textContent=n<2?'C\u2019est moi':n<3?'On y va ensemble':motBut();$('bRetour').hidden=n<2;$('goRecup').hidden=n>1;if(n===2)dit(E.moi.nom+' ! Joli prénom. Choisis qui vient avec toi : à chaque séance, ça grandit.');if(n===3)dit('Alors, tu promets quoi à ta bande ? Vise petit : ce qui compte, c\u2019est de tenir.');if(n>1){scrollTo(0,0);$('dBienvenue').scrollTop=0;$('bP'+n).focus({preventScroll:true})}if(!calme)$('dBienvenue').querySelector('.p'+n).animate([{opacity:0,transform:'translateX(34px) rotate(1.5deg)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.9,.3,1.2)'})}
-if(!E.moi.nom){if(E.toc.length){const t=E.toc[E.toc.length-1].nom+' t\u2019attend dans la cour ! Dis-moi ton prénom, et je toque pour toi.';$('bDit').textContent=t}$('bDebut').value=E.debut;sac($('bBille'),E.moi.bille,id=>{E.moi.bille=id;lache(id);dit(BVN[id]||'Bien choisi.')});
+function pasBienvenue(n){pasB=n;$('dBienvenue').dataset.p=n;$('bGo').textContent=n<2?'C\u2019est moi':n<3?'On y va ensemble':motBut();$('bRetour').hidden=n<2;$('goRecup').hidden=n>1;if(n===2)dit(E.moi.nom+' ! Joli prénom. Choisis qui vient avec toi : à chaque séance, ça grandit.');if(n===3)dit('Alors, tu promets quoi à ta bande ? Vise petit : ce qui compte, c\u2019est de tenir.');if(n>1){scrollTo(0,0);$('dBienvenue').scrollTop=0;$('bP'+n).focus({preventScroll:true})}if(!calme)$('dBienvenue').querySelector('.p'+n).animate([{opacity:0,transform:'translateX(34px) rotate(1.5deg)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.9,.3,1.2)'})}
+if(!E.moi.nom){if(E.toc.length){const t=E.toc[E.toc.length-1].nom+' t\u2019attend dans la cour ! Dis-moi ton prénom, et je toque pour toi.';$('bDit').textContent=t}$('bDebut').value=E.debut;sac($('bBille'),E.moi.bille,id=>{E.moi.bille=id;lache(id);dit(BVN[id]||'Bien choisi.')});
   $('bCrea').innerHTML=Object.keys(NEES).map((id,i)=>'<label><input type="radio" name="bc" value="'+id+'"'+(i?'':' checked')+'><span>'+persoSVG(id,'',0)+'<b>'+persoDe(id).nom+'</b></span></label>').join('');
   $('bCrea').addEventListener('change',e=>{hoteB=e.target.value;dit(NEES[hoteB]);const im=e.target.nextElementSibling.querySelector('img');im.src=persoImg(hoteB,'joie',0);setTimeout(()=>im.src=persoImg(im.closest('label').querySelector('input').value,'',0),1500);if(!calme)saute(im);bip(660,.12,.05)});
-  const but=d=>{butB=Math.max(0,Math.min(7,butB+d));$('bBut').textContent=butB;$('bMoins').disabled=!butB;$('bPlus').disabled=butB>6;$('bGo').textContent=motBut();tinte(.8,9);if(!calme)saute($('bBut'));dit(['Zéro ? D\u2019accord. On en reparle quand tu veux.','Une. C\u2019est déjà une de plus que rien.','Deux par semaine. Ça, ça se tient.','Trois ! Là, ça commence à se voir.','Quatre. Tu as bien réfléchi ?','Cinq ? Garde un jour pour les copains.','Six… Et tu dors quand ?','Sept sur sept. Je te surveille.'][butB],butB>4?'effort':'joie')};$('bMoins').onclick=()=>but(-1);$('bPlus').onclick=()=>but(1);
-  $('bPompes').onchange=()=>{const o=$('bPompes').checked;$('bQuandBox').hidden=!o;$('bGo').textContent=motBut();dit(o?'Le défi pompes ! Une aujourd\u2019hui, deux demain. Au bout de l\u2019année, on en reparle.':'Pas de pompes. Tu pourras changer d\u2019avis.')};
-  $('bQuand').addEventListener('change',()=>dit($('bJan').checked?departPlusTard[0]+' ? D\u2019accord. D\u2019ici là, on s\u2019échauffe.':'Aujourd\u2019hui ? J\u2019adore. Une seule pompe, et c\u2019est lancé.'));$('bRetour').onclick=()=>pasBienvenue(pasB-1);$('dBienvenue').addEventListener('cancel',e=>{if(pasB>1){e.preventDefault();pasBienvenue(pasB-1)}});$('dBienvenue').showModal();if(E.restaure)ouvreRecup()}
-$('bGo').onclick=()=>{const n=texte($('bNom').value,20);if(!n){if(pasB>1)pasBienvenue(1);dit('Il me faut un prénom, sinon je vais crier « hé, toi ! » dans toute la cour.','effort');$('bNom').focus();return}
+  const but=d=>{butB=Math.max(0,Math.min(7,butB+d));$('bBut').textContent=butB;$('bMoins').disabled=!butB;$('bPlus').disabled=butB>6;$('bGo').textContent=motBut();tinte(.8,9);if(!calme)saute($('bBut'));dit(['Zéro ? D\u2019accord. On en reparle quand tu veux.','Une. C\u2019est déjà une de plus que rien.','Deux par semaine. Ça, ça se tient.','Trois ! Là, ça commence à se voir.','Quatre. Tu as bien réfléchi ?','Cinq ? Garde un jour pour les copains.','Six… Et tu dors quand ?','Sept sur sept. Je te surveille.'][butB],butB>4?'effort':'joie')};$('bMoins').onclick=()=>but(-1);$('bPlus').onclick=()=>but(1);
+  $('bPompes').onchange=()=>{const o=$('bPompes').checked;$('bQuandBox').hidden=!o;$('bGo').textContent=motBut();dit(o?'Le défi pompes ! Une aujourd\u2019hui, deux demain. Au bout de l\u2019année, on en reparle.':'Pas de pompes. Tu pourras changer d\u2019avis.')};
+  $('bQuand').addEventListener('change',()=>dit($('bJan').checked?departPlusTard[0]+' ? D\u2019accord. D\u2019ici là, on s\u2019échauffe.':'Aujourd\u2019hui ? J\u2019adore. Une seule pompe, et c\u2019est lancé.'));$('bRetour').onclick=()=>pasBienvenue(pasB-1);$('dBienvenue').addEventListener('cancel',e=>{if(pasB>1){e.preventDefault();pasBienvenue(pasB-1)}});$('dBienvenue').showModal();if(E.restaure)ouvreRecup()}
+$('bGo').onclick=()=>{const n=texte($('bNom').value,20);if(!n){if(pasB>1)pasBienvenue(1);dit('Il me faut un prénom, sinon je vais crier « hé, toi ! » dans toute la cour.','effort');$('bNom').focus();return}
   if(pasB===1){E.moi.nom=n;pasBienvenue(2);E.moi.nom='';return}if(pasB===2)return pasBienvenue(3);
   E.moi.nom=n;E.compagnon=hoteB;if(hoteB!=='braise')E.moi.persos[hoteB]=auj();E.moi.but=butB;E.moi.sp=$('bPompes').checked?0:1;E.debut=$('bPompes').checked&&$('bJan').checked&&departPlusTard?departPlusTard[1]:auj();E.neuf=2;
   sauve();protege();remplirReglages();$('dBienvenue').close();rendre();diffuse();enLigne();if(!E.guideVu)ouvreGuide();else compagnonReprend();if(lien)ouvreRelier(lien)};
@@ -224,5 +237,5 @@ let largeur=innerWidth;addEventListener('resize',()=>{if(innerWidth===largeur)re
 setInterval(()=>{if(!document.hidden&&!$('seance').classList.contains('on')){reveilCour();SPORT.heure()}},60000);setTimeout(SPORT.heure,4200);
 setTimeout(rappelOuverture,1500);setTimeout(bilanLundi,1800);setTimeout(MOTS.annonce,3200);
 /* ceux qui jouaient déjà : une seule bulle pour montrer la nouveauté */
-if(E.moi.nom&&(E.neuf||0)<2){E.neuf=2;ecrit();setTimeout(()=>bulle('Du nouveau ! Des séances de sport, des sorties, et des créatures qui grandissent.'),2600)}
+if(E.moi.nom&&(E.neuf||0)<2){E.neuf=2;ecrit();setTimeout(()=>bulle('Du nouveau ! Des séances de sport, des sorties, et des créatures qui grandissent.'),2600)}
 if(lien&&E.moi.nom)ouvreRelier(lien);if(grille&&E.moi.nom&&E.toc.some(x=>x.g===grille))toast('Toc, toc… On prévient '+hote+' que tu es là.');

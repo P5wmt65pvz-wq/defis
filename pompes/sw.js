@@ -1,6 +1,6 @@
-/* Défi Pompes : fonctionne hors connexion (fichiers du site seulement) et sonne en arrière-plan quand le téléphone l'autorise.
+/* Défis entre amis : fonctionne hors connexion (fichiers du site seulement) et sonne en arrière-plan quand le téléphone l'autorise.
    À chaque mise en ligne : node tests/version.cjs (le même numéro ici et dans index.html, pour ne jamais mélanger deux versions). */
-const V = 'pompes-v12', N = '?v=' + V.split('-v')[1];
+const V = 'pompes-v13', N = '?v=' + V.split('-v')[1];
 const FICHIERS = ['./', 'index.html', 'mentions-legales.html', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
   ...['ciel.js', 'persos.js', 'billes.js', 'musique.js', 'pantins.js', 'pantin.js', 'mascotte.js', 'app.js', 'cour.js', 'mots.js', 'seances.js','sorties.js','aide.js','jeux.js', 'style.css'].map(f => f + N),
   'lib/lean-qr-nano.mjs', ...['bagel', 'rubik', 'ecole'].map(f => `polices/${f}.woff2`),
@@ -18,9 +18,14 @@ const iso = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTim
 async function rappel() {
   const r = await (await caches.open('pompes-etat')).match('etat.json'); if (!r) return;
   const e = await r.json(), auj = iso(new Date()), n = Math.round((new Date(auj + 'T12:00') - new Date(e.debut + 'T12:00')) / 864e5) + 1, m = n - (e.jours[auj] || 0);
-  const [h, mn] = (e.heure || '18:30').split(':').map(Number), now = new Date();
-  if (n < 1 || m <= 0 || (e.pouces || []).includes(auj) || now.getHours() * 60 + now.getMinutes() < h * 60 + mn) return;
-  return self.registration.showNotification('Dring !', { body: m > 1 ? `Il manque ${m} billes à toi dans le bocal.` : 'Il manque une bille à toi dans le bocal.', icon: 'icone-192.png', tag: 'rappel-' + auj });
+  const [h, mn] = (e.heure || '18:30').split(':').map(Number), now = new Date(), sonne = texte => self.registration.showNotification('Dring !', { body: texte, icon: 'icone-192.png', tag: 'rappel-' + auj });
+  if ((e.pouces || []).includes(auj) || now.getHours() * 60 + now.getMinutes() < h * 60 + mn) return;
+  if (e.sp) { // sans le défi pompes : on parle de la promesse de la semaine, et seulement si elle attend encore
+    const l = new Date(auj + 'T12:00'); l.setDate(l.getDate() - (l.getDay() + 6) % 7); const S = e.seances || [], k = (e.but || 0) - S.filter(d => d >= iso(l)).length;
+    return k > 0 && !S.includes(auj) ? sonne(k > 1 ? `Encore ${k} séances promises cette semaine. On en fait une ?` : 'Encore une séance, et ta promesse est tenue.') : undefined;
+  }
+  if (n < 1 || m <= 0) return;
+  return sonne(m > 1 ? `Il manque ${m} billes à toi dans le bocal.` : 'Il manque une bille à toi dans le bocal.');
 }
 self.addEventListener('periodicsync', e => { if (e.tag === 'rappel') e.waitUntil(rappel()); });
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(clients.matchAll({ type: 'window' }).then(l => l.length ? l[0].focus() : clients.openWindow('./'))); });

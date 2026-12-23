@@ -50,12 +50,12 @@ const clic=()=>{if(E.sons===false)return;bip(1900,.018,.05);setTimeout(()=>bip(1
 let M={pour:'',mot:null,ferme:0},couleur=0;const brouillons={},C=$('moC'),F=$('moF');
 const vide=()=>({i:'',t:0,x:'',c:0,d:[]});
 /* trois phrases toutes prêtes, qui collent à ce qui se passe : la première est souvent la bonne */
-function phrases(P){const A=moiP(),c=cible(auj(),P.debut),bouge=(Q,sp)=>minutes(Q)>0||(!sp&&cible(auj(),Q.debut)>0&&fini(Q)),lui=bouge(P,P.sp),moi=bouge(A,E.moi.sp);if(excuse(P))return ['Repose-toi bien.','On te garde ta place.','Demain, tu rattrapes tout ?'];if(!c&&!P.sp&&!E.moi.sp)return ['On s\u2019échauffe ?','Vivement le premier jour.','À toi la première bille.'];
-  if(lui&&moi)return ['Même heure demain ?','On fait une sacrée paire.','Respect.'];if(moi)return ['On t\u2019attend dans la cour !',P.sp?'À ton tour !':'Tes pompes refroidissent.','Allez, je te regarde.'];if(lui)return ['Bien joué. J\u2019arrive !','Attends-moi !','Laisse-moi une bille.'];return P.sp||E.moi.sp?['Séance ce soir ?','On y va ensemble ?','Le dernier a perdu.']:['On s\u2019y met ensemble ?','Le dernier a perdu.','C\u2019est l\u2019heure !']}
+function phrases(P){const A=moiP(),c=cible(auj(),P.debut),bouge=(Q,sp)=>minutes(Q)>0||(!sp&&cible(auj(),Q.debut)>0&&fini(Q)),lui=bouge(P,P.sp),moi=bouge(A,E.moi.sp);if(excuse(P))return ['Repose-toi bien.','On te garde ta place.','Demain, tu rattrapes tout ?'];if(!c&&!P.sp&&!E.moi.sp)return ['On s\u2019échauffe ?','Vivement le premier jour.','À toi la première bille.'];
+  if(lui&&moi)return ['Même heure demain ?','On fait une sacrée paire.','Respect.'];if(moi)return ['On t\u2019attend dans la cour !',P.sp?'À ton tour !':'Tes pompes refroidissent.','Allez, je te regarde.'];if(lui)return ['Bien joué. J\u2019arrive !','Attends-moi !','Laisse-moi une bille.'];return P.sp||E.moi.sp?['Séance ce soir ?','On y va ensemble ?','Le dernier a perdu.']:['On s\u2019y met ensemble ?','Le dernier a perdu.','C\u2019est l\u2019heure !']}
 function taille(){const r=C.getBoundingClientRect(),w=Math.min(1000,Math.round((r.width||320)*Math.min(3,devicePixelRatio||1)));if(C.width!==w){C.width=w;C.height=Math.round(w*.75)}}
 function montre(ecrire){$('dMot').classList.toggle('lecture',!ecrire);if(!$('dMot').open)$('dMot').showModal();$('dMot').scrollTop=0;taille()}
 function ecrire(id){if(!la(id))return;const P=amiP(E.amis[id]);M={pour:id,mot:brouillons[id]=brouillons[id]||vide()};couleur=M.mot.c;$('moT').textContent='Un petit mot pour '+P.nom;$('moX').value=M.mot.x;
-  C.setAttribute('aria-label','La feuille : dessine avec le doigt');$('moStylo').querySelectorAll('input').forEach(r=>r.checked=+r.value===couleur);$('moStylo').style.setProperty('--e',ENCRES[couleur]);
+  C.setAttribute('aria-label','La feuille : dessine avec le doigt');$('moStylo').querySelectorAll('input').forEach(r=>r.checked=+r.value===couleur);$('moStylo').style.setProperty('--e',ENCRES[couleur]);
   $('moIdees').innerHTML=phrases(P).map(x=>'<button type="button">'+esc(x)+'</button>').join('');$('moNote').textContent=connecte(id)?'':'Il attendra dans ta poche que vous soyez là en même temps.';
   montre(1);dessus();police().then(dessus)}
 const dessus=()=>{if(M.mot){peint(C,M.mot);F.classList.toggle('sale',!!M.mot.d.length);$('moAide').hidden=!!(M.mot.d.length||M.mot.x)}};
@@ -77,7 +77,7 @@ async function plier(){const id=M.pour,m=M.mot;m.x=texte(m.x,60);if(!m.x&&!m.d.l
   if(!calme){dessus();const b=pliage(nomDe(id)),h=b.lastChild;h.animate([{transform:'rotateX(0deg)'},{transform:'rotateX(-180deg)'}],{duration:400,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});await delai(400);
     await b.animate([{transform:'none'},{transform:'translateY(-22%) rotate(-7deg) scale(.42)'}],{duration:240,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'}).finished.catch(()=>{});depart=b.getBoundingClientRect();$('dMot').close();ote(b)}
   else $('dMot').close();
-  M.ferme=0;rendre();await passe(id,depart);const n=nomDe(id);toast(ici?'C\u2019est passé. Chut !':'C\u2019est plié. '+n+' le trouvera dès que vous serez là en même temps.')}
+  M.ferme=0;rendre();await passe(id,depart);const n=nomDe(id);toast(ici?'C\u2019est passé. Chut !':'C\u2019est plié. '+n+' le trouvera dès que vous serez là en même temps.')}
 /* sur la cour, on voit le mot voler jusqu'à l'ami */
 function passe(id,de){const b=[...document.querySelectorAll('.copain')].find(x=>x.dataset.id===id),r=b&&b.offsetParent&&b.getBoundingClientRect();if(calme||!r||r.bottom<60||r.top>innerHeight-120)return Promise.resolve();
   const p=document.createElement('i'),x0=de.left+de.width/2-20,y0=de.top+de.height/2-15,x1=r.left+r.width/2-20,y1=r.top+6;p.className='pli vole';document.body.append(p);
