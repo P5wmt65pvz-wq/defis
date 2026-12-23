@@ -212,8 +212,9 @@
         <h2>Toi</h2>
         <div class="page">
           <label class="f" for="rNom">Ton prénom</label><input type="text" id="rNom" maxlength="20" autocomplete="given-name">
-          <label class="f" for="rDebut">Ton premier jour</label><input type="date" id="rDebut">
-          <p class="note">Jour 1, une pompe. Jour 2, deux pompes. Le 365e jour, 365 pompes, et 66 795 sur l’année.</p>
+          <label class="interr"><input type="checkbox" id="rPompes"><span><b>Le défi pompes</b>Une pompe le premier jour, une de plus chaque jour.</span></label>
+          <div id="rDebutBox"><label class="f" for="rDebut">Ton premier jour</label><input type="date" id="rDebut">
+          <p class="note">Le 365e jour, 365 pompes, et 66 795 sur l’année.</p></div>
           <label class="f" for="rHeure">La cloche sonne à</label><input type="time" id="rHeure" value="18:30">
           <div class="liste">
             <button type="button" id="goIcs"><svg class="ic" aria-hidden="true"><use href="#i-agenda"/></svg>Mettre la cloche dans mon agenda</button>
@@ -252,7 +253,7 @@
           <div class="cle" id="cleTxt"></div>
           <div class="rangee"><button type="button" class="btn craie petit" id="cleEnvoyer"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Me l’envoyer</button><button type="button" class="btn craie petit" id="cleCopier"><svg class="ic" aria-hidden="true"><use href="#i-copier"/></svg>Copier</button><button type="button" class="btn craie petit" id="cleEnreg"><svg class="ic" aria-hidden="true"><use href="#i-descend"/></svg>Enregistrer</button></div>
           <h3>Dans un fichier</h3>
-          <p class="note">Tes pompes, tes amis et tes vidéos, à garder où tu veux.</p>
+          <p class="note">Tes séances, tes photos, tes amis : à garder où tu veux.</p>
           <div class="rangee"><button type="button" class="btn craie petit" id="fSauve"><svg class="ic" aria-hidden="true"><use href="#i-descend"/></svg>Sauvegarder</button><button type="button" class="btn craie petit" id="fCharge"><svg class="ic" aria-hidden="true"><use href="#i-dossier"/></svg>Restaurer</button></div>
           <button type="button" class="lien" id="goRecup2"><svg class="ic" aria-hidden="true"><use href="#i-cle"/></svg>J’ai une clé, je récupère mes données</button>
         </div>

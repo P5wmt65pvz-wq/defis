@@ -295,7 +295,7 @@ async function enLigne(){if(SY.peer||(!amisActifs().length&&!E.restaure&&!E.toc.
 function appelle(){const p=SY.peer;if(!p||!p.open)return;const t=Date.now();for(const a of amisActifs())if(!connecte(a.id)&&!(SY.essai[a.id]>t-12000)){SY.essai[a.id]=t;brancher(p.connect(a.id,{serialization:'binary'}))}}
 setInterval(()=>{if(document.hidden)return;tientGrille();if(!SY.peer||SY.peer.destroyed){SY.peer=null;enLigne();return}if(!SY.peer.disconnected)appelle()},15000);
 /* ta copie gardée chez un ami revient : on fusionne sans jamais rien enlever */
-function fusionMoi(c,src){if(!c||typeof c!=='object')return 0;let ch=0;const vide=!Object.keys(E.moi.jours).length,rest=!!E.restaure;
+function fusionMoi(c,src){if(!c||typeof c!=='object')return 0;let ch=0;const vide=!Object.keys(E.moi.jours).length&&+c.mod>(E.moi.mod||0),rest=!!E.restaure;
   for(const [d,n] of Object.entries(c.jours||{}))if(JOUR.test(d)&&typeof n==='number'&&n>(E.moi.jours[d]||0)){E.moi.jours[d]=Math.min(n,5000);ch++}
   if(!E.moi.nom&&c.nom){E.moi.nom=texte(c.nom,20);ch++}
   if((vide||rest)&&JOUR.test(c.debut)&&c.debut!==E.debut){E.debut=c.debut;ch++}
@@ -352,7 +352,7 @@ async function envoieEnAttente(id){const a=E.amis[id];if(!a||!connecte(id)||!(a.
   try{const tout=new Map(await idbTout());for(const vid of a.att.slice()){const v=tout.get(vid);if(v){const ts=v.ts||+vid.split(':')[2]||Date.now();if(!await envoieBlob(id,{id:vid,jour:v.jour,n:v.n,ts,x:v.x||''},v.blob))break}
     a.att.splice(a.att.indexOf(vid),1);ecrit()}}finally{SY.envoi[id]=0}}
 /* un ami a perdu ses données : on lui renvoie ses propres vidéos que l'on garde */
-async function rendVideos(id){let l=[];try{l=await idbTout()}catch(e){}for(const [k,v] of l)if(v.qui==='ami'&&v.de===id){const ts=v.ts||+k.split(':').pop()||Date.now();if(!await envoieBlob(id,{id:'r'+ts,jour:v.jour,n:v.n,ts,toi:1},v.blob))break}}
+async function rendVideos(id){let l=[];try{l=await idbTout()}catch(e){}for(const [k,v] of l)if(v.qui==='ami'&&v.de===id){const ts=v.ts||+k.split(':').pop()||Date.now();if(!await envoieBlob(id,{id:'r'+ts,jour:v.jour,n:v.n,ts,x:v.x||'',toi:1},v.blob))break}}
 /* ================= faire entrer quelqu'un =================
    La grille : un lien (ou un carré à viser) qui porte un identifiant à part, jamais ta clé. Il reste valable 30 jours : on l'ouvre quand on veut,
    et vous êtes reliés dès que les deux applis sont ouvertes en même temps, sans rien taper. Qui entre par la grille rencontre toute la bande.
@@ -447,43 +447,45 @@ $('recupGo').onclick=()=>{const d=$('recupIn').value.replace(/\D/g,'');if(d.leng
 $('recupStop').onclick=()=>{E.restaure=0;ecrit();majRecup()};
 function majRecup(){const att=!!E.restaure;$('recupForm').hidden=att;$('recupAtt').hidden=!att;
   $('recupEtat').textContent=SY.pris?'Cette clé est ouverte sur un autre appareil. Ferme l\u2019appli là-bas, je réessaie toutes les 15 secondes.':'Demande à quelqu\u2019un de ta bande d\u2019ouvrir l\u2019appli. Dès que vous êtes en ligne tous les deux, tout revient : tes pompes, tes vignettes, tes amis et tes vidéos.'}
-function recupOk(){majRecup();if($('dRecup').open)$('dRecup').close();if($('dBienvenue').open)$('dBienvenue').close();remplirReglages();rendre();appelle()}
+function recupOk(){for(const p of PERSOS)if(aPerso(p.id))E.evol[p.id]=Math.max(E.evol[p.id]||1,formeGagnee(p.id));FILE.length=0;ecrit();majRecup();if($('dRecup').open)$('dRecup').close();if($('dBienvenue').open)$('dBienvenue').close();remplirReglages();rendre();appelle()}
 /* sauvegarde dans un fichier (avec les vidéos) */
 const enB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.readAsDataURL(b)});
 $('fSauve').onclick=async()=>{toast('Préparation de la sauvegarde…');let l=[];try{l=await idbTout()}catch(e){}
   const parts=['{"app":"defi-pompes","v":3,"date":'+Date.now()+',"etat":'+JSON.stringify(E)+',"videos":['];
-  for(let i=0;i<l.length;i++){const [k,v]=l[i];parts.push((i?',':'')+JSON.stringify({k,qui:v.qui,de:v.de||'',jour:v.jour,n:v.n,ts:v.ts||0,type:v.blob.type}).slice(0,-1)+',"b64":"',await enB64(v.blob),'"}')}
-  parts.push(']}');telecharge(new Blob(parts,{type:'application/json'}),'sauvegarde-defi-pompes-'+auj()+'.json');E.fichier=Date.now();ecrit();toast('Sauvegarde enregistrée')};
+  for(let i=0;i<l.length;i++){const [k,v]=l[i];parts.push((i?',':'')+JSON.stringify({k,qui:v.qui,de:v.de||'',jour:v.jour,n:v.n,ts:v.ts||0,x:v.x||'',type:v.blob.type}).slice(0,-1)+',"b64":"',await enB64(v.blob),'"}')}
+  parts.push(']}');telecharge(new Blob(parts,{type:'application/json'}),'sauvegarde-defis-'+auj()+'.json');E.fichier=Date.now();ecrit();toast('Sauvegarde enregistrée')};
 $('fCharge').onclick=$('fCharge2').onclick=()=>$('fIn').click();
-$('fIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){toast('Ce fichier n\u2019est pas une sauvegarde du défi');return}
-  if(!d||d.app!=='defi-pompes'||!d.etat||!d.etat.moi){toast('Ce fichier n\u2019est pas une sauvegarde du défi');return}
-  const n=await restaureFichier(d);toast('Sauvegarde restaurée'+(n?' · '+pl(n,'vidéo'):''));recupOk()};
+$('fIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){toast('Ce fichier n\u2019est pas une sauvegarde de l\u2019appli');return}
+  if(!d||d.app!=='defi-pompes'||!d.etat||!d.etat.moi){toast('Ce fichier n\u2019est pas une sauvegarde de l\u2019appli');return}
+  const n=await restaureFichier(d);toast('Sauvegarde restaurée'+(n?' · '+pl(n,'souvenir'):''));recupOk()};
+const neufIci=()=>!Object.keys(E.moi.jours).length&&!Object.keys(E.moi.seances).length;
 async function restaureFichier(d){const x=d.etat;
-  if(x.id&&x.id!==E.id&&(!amisActifs().length||!Object.keys(E.moi.jours).length)){E.ancienId=E.id||E.ancienId;E.id=x.id;if(SY.peer){try{SY.peer.destroy()}catch(e){}SY.peer=null}SY.co={}}
-  const vide=!Object.keys(E.moi.jours).length;E.restaure=vide?Date.now():0;
+  if(x.id&&x.id!==E.id&&(!amisActifs().length||neufIci())){E.ancienId=E.id||E.ancienId;E.id=x.id;if(SY.peer){try{SY.peer.destroy()}catch(e){}SY.peer=null}SY.co={}}
+  E.restaure=neufIci()?Date.now():0;
   fusionMoi(Object.assign({},x.moi,{debut:x.debut,gage:x.gage,heure:x.heure,compagnon:x.compagnon,teinte:x.teinte,amis:[]}));E.restaure=0;if(x.bande)prendBande(x.bande);MOTS.reprend(x.mots);
   for(const a of Object.values(x.amis||{})){if(!a||!a.id||a.id===E.id)continue;const b=E.amis[a.id];if(!b)E.amis[a.id]=Object.assign({att:[]},a);else if(a.e&&(!b.e||(a.e.mod||0)>(b.e.mod||0)))b.e=a.e}
   if(!E.choix)E.choix=x.choix;if(!E.ancien&&x.ancien)E.ancien=x.ancien;E.guideVu=E.guideVu||x.guideVu;sauve();
   let n=0,deja=new Set();try{deja=new Set((await idbTout()).map(v=>v[0]))}catch(e){}
-  for(const v of d.videos||[]){if(!v||!v.k||deja.has(v.k)||!v.b64)continue;const blob=await (await fetch('data:'+(v.type||'video/mp4')+';base64,'+v.b64)).blob();await idbMet(v.k,{qui:v.qui,de:v.de||undefined,jour:v.jour,n:v.n,ts:v.ts||0,blob});n++}
+  for(const v of d.videos||[]){if(!v||!v.k||deja.has(v.k)||!v.b64)continue;const blob=await (await fetch('data:'+(v.type||'video/mp4')+';base64,'+v.b64)).blob();await idbMet(v.k,{qui:v.qui,de:v.de||undefined,jour:v.jour,n:v.n,ts:v.ts||0,blob,x:texte(v.x,80)});n++}
   enLigne();return n}
 /* conseil : ajouter à l'écran d'accueil (Safari efface sinon après 7 jours sans visite) */
 function conseilEcran(){const b=$('conseilEcran');const non=installee()||!E.moi.nom||(E.conseilVu&&Date.now()-E.conseilVu<7*864e5);b.hidden=non;
   if(!non)$('conseilTxt').textContent=estIOS()?'Sur iPhone, Safari oublie un site que tu n\u2019ouvres pas pendant 7 jours. Sur l\u2019écran d\u2019accueil, il garde tout.':'Elle s\u2019ouvre en un geste, même sans connexion, et le navigateur garde mieux tes billes.'}
 $('conseilPlus').onclick=()=>{E.conseilVu=Date.now();ecrit();conseilEcran()};$('conseilVoir').onclick=()=>$('goInstall').click();
 /* ================= réglages ================= */
-function remplirReglages(){$('rCompagnon').checked=!E.sansCompagnon;$('rSons').checked=E.sons!==false;$('rNom').value=E.moi.nom||'';$('rDebut').value=E.debut;$('rHeure').value=E.heure||'18:30';
+function remplirReglages(){$('rCompagnon').checked=!E.sansCompagnon;$('rSons').checked=E.sons!==false;$('rNom').value=E.moi.nom||'';$('rDebut').value=E.debut;$('rPompes').checked=!E.moi.sp;$('rDebutBox').hidden=!!E.moi.sp;$('rHeure').value=E.heure||'18:30';
   let l='auto';try{l=localStorage.getItem('pompes.lumiere')||'auto'}catch(e){}$('rLumiere').querySelectorAll('button').forEach(b=>{const on=b.dataset.l===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 $('rNom').onchange=e=>{E.moi.nom=texte(e.target.value,20)||E.moi.nom;e.target.value=E.moi.nom;sauve();rendre();diffuse()};
 $('rDebut').onchange=e=>{if(e.target.value){E.debut=e.target.value;sauve();rendre();diffuse()}};
+$('rPompes').onchange=e=>{E.moi.sp=e.target.checked?0:1;if(!E.moi.sp&&!Object.keys(E.moi.jours).length)E.debut=auj();sauve();remplirReglages();rendre();diffuse();toast(E.moi.sp?'Pompes en pause. Tes billes restent.':'C\u2019est reparti, jour '+numJour()+'.')};
 $('rHeure').onchange=e=>{E.heure=e.target.value||'18:30';sauve()};
 $('rCompagnon').onchange=e=>{E.sansCompagnon=!e.target.checked;ecrit();compagnonReprend()};
 $('rSons').onchange=e=>{E.sons=e.target.checked;ecrit();if(E.sons)for(let i=0;i<5;i++)setTimeout(()=>tinte(.4+Math.random()*.5,8+Math.random()*10),i*70)};
 $('rLumiere').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{b.dataset.l==='auto'?localStorage.removeItem('pompes.lumiere'):localStorage.setItem('pompes.lumiere',b.dataset.l)}catch(x){}CIEL.applique();remplirReglages();rendreDecor()};
 $('goInstall2').onclick=()=>$('goInstall').click();
-$('goIcs').onclick=()=>{const [h,m]=(E.heure||'18:30').split(':'),d=auj().replace(/-/g,''),u=adresse();
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Defi Pompes//FR','BEGIN:VEVENT','UID:defi-pompes-'+monId()+'@memoclass','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+d+'T'+h+m+'00','DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:Dring ! C\'est l\'heure des pompes','DESCRIPTION:Ouvre la cour : '+u,'URL:'+u,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Dring ! C\'est l\'heure des pompes','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  telecharge(new Blob([ics],{type:'text/calendar'}),'cloche-defi-pompes.ics');toast('Ouvre le fichier pour l\u2019ajouter à ton agenda')};
+$('goIcs').onclick=()=>{const [h,m]=(E.heure||'18:30').split(':'),d=auj().replace(/-/g,''),u=adresse(),cri=E.moi.sp?'Dring ! On bouge ?':'Dring ! C\'est l\'heure des pompes';
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Defis entre amis//FR','BEGIN:VEVENT','UID:defi-pompes-'+monId()+'@memoclass','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+d+'T'+h+m+'00','DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:'+cri,'DESCRIPTION:Ouvre la cour : '+u,'URL:'+u,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+cri,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  telecharge(new Blob([ics],{type:'text/calendar'}),'cloche.ics');toast('Ouvre le fichier pour l\u2019ajouter à ton agenda')};
 $('goNotif').onclick=async()=>{if(!('Notification' in window)){$('notifNote').textContent='Ce navigateur ne sait pas envoyer de notifications. Sur iPhone, installe d\u2019abord l\u2019appli sur l\u2019écran d\u2019accueil. La cloche dans l\u2019agenda, elle, marche partout.';return}
   const r=await Notification.requestPermission();if(r!=='granted'){$('notifNote').textContent='Notifications refusées. La cloche dans l\u2019agenda marche quand même.';return}
   const reg=await navigator.serviceWorker?.ready;try{if(reg&&reg.periodicSync)await reg.periodicSync.register('rappel',{minInterval:6*3600e3})}catch(e){}
