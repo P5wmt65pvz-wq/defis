@@ -1,0 +1,7 @@
+/* node vue.cjs <id> [coloris] : six poses d'un perso */
+const {chromium}=require('/opt/node-tools/node_modules/playwright-core'),fs=require('fs'),D=__dirname+'/';(async()=>{const id=process.argv[2],b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),p=await b.newPage({viewport:{width:1500,height:1000}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text()));
+await p.setContent('<body style="margin:0"><canvas id=c width=1500 height=1000></canvas>');for(const f of['encre','ratonnerre','grenobulle','hamstournesol','narvanille','teckroissant'])if(fs.existsSync(D+f+'.js'))await p.addScriptTag({path:D+f+'.js'});
+await p.evaluate(([id,all])=>{const g=c.getContext('2d'),K=BANDE.find(k=>k.id===id),r={...ENCRE.REPOS,wag:0,...K.repos};g.fillStyle=K.fond[1];g.fillRect(0,0,1500,1000);
+const L=all?K.coloris.map((q,i)=>[{},{},i]).concat([[{...K.haut,pie:1,bo:.8,hy:-6},{b:'o',o:'n'},1],[{...K.ventre,bo:.7,rg:1},{b:'o',o:'n'},2]]):[[{},{}],K.pose1||[{sp:1,rg:1},{}],K.pose2||[{her:1,pup:.62},{b:'dents'}],[{sq:1.05,...K.haut,pie:1,bo:.8,hy:-6},{b:'o',o:'n'}],[{bul:1,tr:.2,ty:.6,hy:10},{o:'u',assis:1}],[{rg:1,hy:12,sq:.88},{o:'n'}]];
+L.forEach(([a,d,i],k)=>{g.save();g.translate(250+(k%3)*500,410+(k/3|0)*480);g.scale(1.25*K.E,1.25*K.E);K.dessine(g,{p:{...r,...a},s:{q:0,q2:0,o:0},d:{o:'.',b:'w',...d},x:0,y:0},1,K.coloris[i||0].c);g.restore()})},[id,process.argv[3]]);
+await p.screenshot({path:D+'v_'+id+'.png'});await b.close()})()
