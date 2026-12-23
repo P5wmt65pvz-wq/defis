@@ -18,7 +18,7 @@ function silhouette(){const id=K.id;if(formes[id])return formes[id];const N=240,
  for(let k=0;k<ND;k++)F[k]+=3;return formes[id]=F}
 /* place prise autour du centre, quelle que soit l'inclinaison ; les pieds touchent toujours le bord d'appui */
 function place(r=R){const F=silhouette(),e=K.E,sq=P.sq||1,kx=1/Math.sqrt(sq),qu=K.queue&&K.queue(P,S);const v=(X,Y)=>{const c=X*Math.cos(r)+Y*Math.sin(r),s=-X*Math.sin(r)+Y*Math.cos(r),a=c*kx,b=s*sq,n=Math.hypot(a,b),k=((Math.atan2(b,a)/TAU*ND)%ND+ND)%ND,i=k|0;let h=n*(F[i]*(1-k+i)+F[(i+1)%ND]*(k-i))+s*CT*(1-sq);if(qu)for(const p of qu)h=Math.max(h,c*p[0]*kx+s*(CT+p[1]*sq)+p[2]);return h*e};return{g:v(-1,0),d:v(1,0),h:v(0,-1),b:v(0,1)}}
-const bords=()=>({g:-CX/E1+20,d:(W-CX)/E1-20,h:-SOL/E1+20,b:0});
+const bords=()=>({g:-CX/E1+24,d:(W-CX)/E1-24,h:-SOL/E1+24,b:0});
 const saute=v=>{vX-=base[0]*v;vY-=base[1]*v;touche=false};
 const jet=(t,n,x,y,f)=>{for(let i=0;i<n;i++)part.push({t,x,y,a:0,n:i,...f(i)})},libre=p=>part.push({a:0,...p});
 const etinc=(n=5,f=1)=>{if(!K.bout)return;const[x,y]=mon(...K.bout(P,S));jet('eclair',n,x,y,()=>{const a=al()*TAU,v=(150+al()*230)*f;return{vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,r:.35+al()*.4,w:(al()-.5)*9,d:.4+al()*.3}})};
