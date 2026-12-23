@@ -155,7 +155,7 @@ function muRang(){const joue=MU.active?E.musique:'';$('muListe').innerHTML='';
     b.type='button';b.dataset.m=m.id;b.setAttribute('aria-pressed',on);b.innerHTML='<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="q"><b></b><small></small></span>';b.querySelector('b').textContent=m.nom;b.querySelector('small').textContent=m.mot;$('muListe').appendChild(b)}
   $('muChange').hidden=!(muNom&&E.musique==='mienne');$('muVolBox').hidden=E.musique==='aucune'}
 async function muChoisit(id){E.musique=id;ecrit();$('muNote').textContent='';MU.stop();muRang();$('muListe').querySelector('[data-m="'+id+'"]').focus();
-  try{AC=AC||new AudioContext();AC.resume();if(id!=='aucune')await MU.joue(id,AC)}catch(e){$('muNote').textContent='Cette musique ne se lance pas sur cet appareil.'}
+  try{AC=AC||new AudioContext();AC.resume();if(id!=='aucune'){await MU.joue(id,AC);if(!calme&&MA.perchee()&&['assis','repos','cherche','coucou'].includes(MA.etat()))MA.force('danse',3)}}catch(e){$('muNote').textContent='Cette musique ne se lance pas sur cet appareil.'}
   if($('dMusique').open&&E.musique===id)$('muListe').querySelectorAll('.mu').forEach(d=>d.classList.toggle('joue',MU.active&&d.classList.contains('on')))}
 async function choixMusique(){try{AC=AC||new AudioContext();AC.resume()}catch(e){}const m=await MU.mienne();muNom=m?m.nom:'';if(!MUC[E.musique]||(E.musique==='mienne'&&!m))E.musique='aucune';if(typeof E.musVol!=='number')E.musVol=.6;
   MU.volume(E.musVol);$('muVol').value=Math.round(E.musVol*100);$('muNote').textContent='';muPart=false;muRang();if(!$('dMusique').open)$('dMusique').showModal();$('muGo').focus();if(AC)MU.prepare(E.musique,AC)}
