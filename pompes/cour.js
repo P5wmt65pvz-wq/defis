@@ -179,7 +179,9 @@ function rendreHero(W){const f=fait(E.moi),c=cible(),n=numJour(),P=moiP(),A=amis
 function rendreInvite(){const l=amisActifs(),connus=new Set([monId(),...Object.keys(E.amis)]),sug={};for(const a of l)for(const x of (a.e&&a.e.amis)||[])if(!x.archive&&!connus.has(x.id)&&x.nom)sug[x.id]={id:x.id,nom:x.nom,par:amiP(a).nom};
   $('inviteT').textContent=l.length?'Il reste de la place':'Une cour vide, c\u2019est long';$('inviteTxt').textContent=l.length?'Plus on est nombreux, plus le bocal est grand.':'À deux, on se surveille. À plusieurs, on remplit un bocal. Un lien suffit, une seule fois.';
   if(pose($('propose'),Object.values(sug).slice(0,3).map(x=>'<button type="button" data-id="'+esc(x.id)+'" data-nom="'+esc(x.nom)+'">'+ic('plus')+'<span><b>'+esc(x.nom)+'</b> joue déjà avec '+esc(x.par)+'</span></button>').join('')))$('propose').querySelectorAll('button').forEach(b=>b.onclick=()=>ajouteAmi(b.dataset.id,b.dataset.nom))}
-function rendre(){if(dejaRendu)verifieCocotte();const h=new Date().getHours(),nm=E.moi.nom;$('salut').textContent=nm?(h<5||h>=18?'Bonsoir ':'Salut ')+nm:'Défi Pompes';$('goBande').textContent=nomBande();
+/* pas la place pour « Bonsoir » ? On garde le prénom */
+function ajusteSalut(){const s=$('salut');s.classList.remove('court');s.classList.toggle('court',s.scrollWidth>s.clientWidth+1)}
+function rendre(){if(dejaRendu)verifieCocotte();const h=new Date().getHours(),nm=E.moi.nom;pose($('salut'),nm?'<span>'+(h<5||h>=18?'Bonsoir':'Salut')+' </span>'+esc(nm):'Défi Pompes');ajusteSalut();$('goBande').textContent=nomBande();
   if($('v-accueil').classList.contains('on')){ajusteBande();rendreCopains();const W=majBocal()||semaineBocal();rendreHero(W);rendreMarelle();rendreFil();rendreAlerte();rendreSemaine();rendrePacte();rendreInvite();conseilEcran()}
   archiveBocaux();const c=tousCaps().filter(x=>x.recu&&!x.rep).length;$('navJeux').hidden=!c;$('navJeux').textContent=c||'';
   if($('v-jeux').classList.contains('on'))rendreJeux();if($('v-progres').classList.contains('on'))rendreProgres();
