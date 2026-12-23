@@ -62,6 +62,8 @@ Toute nouvelle idée passe cette question : est-ce qu'elle aide quelqu'un à fai
 | Des animaux un peu bizarres, marrants et mignons, comme dans « Clash » : grenouille au chewing-gum, teckel-croissant, narval à la glace, vache des Highlands sous sa frange (`outils/creatures/boules/bande-4.jpg`) | Trop « généré par IA » : le style doit être plus aquarelle et cartoon (23/12) |
 | Les huit animaux repeints : formes découpées, lavis, grain du papier, trait irrégulier, sans reflets brillants (`outils/creatures/boules/bande-5-peinte.png`, recette `peindre.py`) | En attente de son avis ; pas encore sur le site |
 | Les faire vivre comme dans la vidéo « Animation » : on les touche, on les attrape, on les lâche, et chacun a sa petite scène drôle (`outils/creatures/vie/`) | Refusé le 23/12 (« nullissime ») : une seule image étirée. Dans la vidéo, l'animal change vraiment de pose, de visage et d'objet : il faut plusieurs dessins par animal |
+| Chaque perso est un mélange : un animal + une autre chose (fruit, objet, électricité), petit, mignon, peint à la main, avec des animations simples | Premier essai : Ratonnerre (`outils/creatures/ratonnerre/`), en attente de son avis |
+| De vrais petits noms sympas, qui mélangent les deux mots | Proposés le 23/12 : Ratonnerre, Narvanille, Teckroissant, Grenobulle, Meuhringue, Hamstournesol, Chouquette, Loutrésor |
 | Une boutique avec des pièces | Finch, l'appli au petit oiseau, est critiquée pour ça : on finit par nourrir l'appli. À n'ajouter que si le bocal lasse |
 | Aider celui qui est derrière (ses billes comptent double) | Peut vexer autant qu'aider. À essayer avec une vraie bande |
 | Des trophées entre amis | L'étagère des bocaux et les bons points commencent le travail |
