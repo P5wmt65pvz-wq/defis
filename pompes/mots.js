@@ -50,10 +50,10 @@ const clic=()=>{if(E.sons===false)return;bip(1900,.018,.05);setTimeout(()=>bip(1
 let M={pour:'',mot:null,ferme:0},couleur=0;const brouillons={},C=$('moC'),F=$('moF');
 const vide=()=>({i:'',t:0,x:'',c:0,d:[]});
 /* trois phrases toutes prêtes, qui collent à ce qui se passe : la première est souvent la bonne */
-function phrases(P){const lui=fini(P),moi=fini(moiP()),c=cible(auj(),P.debut);if(excuse(P))return ['Repose-toi bien.','On te garde ta place.','Demain, tu rattrapes tout ?'];if(!c)return ['On s\u2019échauffe ?','Vivement le premier jour.','À toi la première bille.'];
-  if(lui&&moi)return ['Même heure demain ?','On fait une sacrée paire.','Respect.'];if(moi)return ['On t\u2019attend dans la cour !','Tes pompes refroidissent.','Allez, je te regarde.'];if(lui)return ['Bien joué. J\u2019arrive !','Attends-moi !','Laisse-moi une bille.'];return ['On s\u2019y met ensemble ?','Le dernier a perdu.','C\u2019est l\u2019heure !']}
+function phrases(P){const A=moiP(),c=cible(auj(),P.debut),bouge=(Q,sp)=>minutes(Q)>0||(!sp&&cible(auj(),Q.debut)>0&&fini(Q)),lui=bouge(P,P.sp),moi=bouge(A,E.moi.sp);if(excuse(P))return ['Repose-toi bien.','On te garde ta place.','Demain, tu rattrapes tout ?'];if(!c&&!P.sp&&!E.moi.sp)return ['On s\u2019échauffe ?','Vivement le premier jour.','À toi la première bille.'];
+  if(lui&&moi)return ['Même heure demain ?','On fait une sacrée paire.','Respect.'];if(moi)return ['On t\u2019attend dans la cour !',P.sp?'À ton tour !':'Tes pompes refroidissent.','Allez, je te regarde.'];if(lui)return ['Bien joué. J\u2019arrive !','Attends-moi !','Laisse-moi une bille.'];return P.sp||E.moi.sp?['Séance ce soir ?','On y va ensemble ?','Le dernier a perdu.']:['On s\u2019y met ensemble ?','Le dernier a perdu.','C\u2019est l\u2019heure !']}
 function taille(){const r=C.getBoundingClientRect(),w=Math.min(1000,Math.round((r.width||320)*Math.min(3,devicePixelRatio||1)));if(C.width!==w){C.width=w;C.height=Math.round(w*.75)}}
-function montre(ecrire){$('dMot').classList.toggle('lit',!ecrire);if(!$('dMot').open)$('dMot').showModal();$('dMot').scrollTop=0;taille()}
+function montre(ecrire){$('dMot').classList.toggle('lecture',!ecrire);if(!$('dMot').open)$('dMot').showModal();$('dMot').scrollTop=0;taille()}
 function ecrire(id){if(!la(id))return;const P=amiP(E.amis[id]);M={pour:id,mot:brouillons[id]=brouillons[id]||vide()};couleur=M.mot.c;$('moT').textContent='Un petit mot pour '+P.nom;$('moX').value=M.mot.x;
   C.setAttribute('aria-label','La feuille : dessine avec le doigt');$('moStylo').querySelectorAll('input').forEach(r=>r.checked=+r.value===couleur);$('moStylo').style.setProperty('--e',ENCRES[couleur]);
   $('moIdees').innerHTML=phrases(P).map(x=>'<button type="button">'+esc(x)+'</button>').join('');$('moNote').textContent=connecte(id)?'':'Il attendra dans ta poche que vous soyez là en même temps.';
@@ -65,7 +65,7 @@ $('moStylo').addEventListener('change',e=>{couleur=+e.target.value;$('moStylo').
 $('moGomme').onclick=()=>{if(!M.mot)return;if(M.mot.d.length)M.mot.d.pop();froisse(.3);dessus()};
 /* le doigt : on ne garde un point que s'il avance, et on dessine le bout de trait tout de suite */
 let T=null;const point=e=>{const r=C.getBoundingClientRect();return [borne((e.clientX-r.left)/r.width*L,L),borne((e.clientY-r.top)/r.height*H,H)]},place=()=>PLEIN-M.mot.d.reduce((a,t)=>a+t.length,0);
-C.addEventListener('pointerdown',e=>{if($('dMot').classList.contains('lit')||!M.pour||T||e.button)return;if(place()<8){toast('La feuille est pleine.');return}e.preventDefault();try{C.setPointerCapture(e.pointerId)}catch(x){}T={id:e.pointerId,t:[couleur,...point(e)]};M.mot.d.push(T.t);dessus()});
+C.addEventListener('pointerdown',e=>{if($('dMot').classList.contains('lecture')||!M.pour||T||e.button)return;if(place()<8){toast('La feuille est pleine.');return}e.preventDefault();try{C.setPointerCapture(e.pointerId)}catch(x){}T={id:e.pointerId,t:[couleur,...point(e)]};M.mot.d.push(T.t);dessus()});
 C.addEventListener('pointermove',e=>{if(!T||e.pointerId!==T.id)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of l.length?l:[e]){const [x,y]=point(q),t=T.t,n=t.length;if(Math.hypot(x-t[n-2],y-t[n-1])<6||place()<4)continue;t.push(x,y);const g=C.getContext('2d'),i=(t.length-1)/2,p=[t[0],...t.slice(Math.max(1,t.length-6))];if(i>1)trait(g,p)}});
 const leve=e=>{if(T&&e.pointerId===T.id){T=null;dessus()}};C.addEventListener('pointerup',leve);C.addEventListener('pointercancel',leve);
 
@@ -94,7 +94,7 @@ async function lire(m){if(!m)return;const neuf=!m.lu,n=nomDe(m.de),moi=++film;M=
 function rejoue(m){const moi=++film,pts=m.x.length*3+m.d.reduce((a,t)=>a+(t.length-1)/2,0),dur=Math.max(500,Math.min(3200,pts*13)),t0=performance.now(),image=t=>{if(moi!==film||!$('dMot').open)return;const u=Math.max(0,Math.min(1,(t-t0)/dur));peint(C,m,u);if(u<1)requestAnimationFrame(image)};requestAnimationFrame(image)}
 $('moGo').onclick=plier;$('moRep').onclick=()=>{const id=M.lu&&M.lu.de;film++;if(id)ecrire(id)};
 $('dMot').addEventListener('close',()=>{film++;T=null;F.querySelectorAll('.pliage').forEach(x=>x.remove());F.classList.remove('plie');M={pour:'',mot:null}});
-C.addEventListener('click',()=>{if(M.lu&&!calme&&$('dMot').classList.contains('lit')&&!F.classList.contains('plie'))rejoue(M.lu)});
+C.addEventListener('click',()=>{if(M.lu&&!calme&&$('dMot').classList.contains('lecture')&&!F.classList.contains('plie'))rejoue(M.lu)});
 
 /* ================= scotchés au mur : les deux derniers mots dépliés ================= */
 function mur(){const l=E.mots.filter(m=>m.lu&&la(m.de)).slice(-2).reverse(),box=$('scotches'),cle=l.map(m=>m.i+nomDe(m.de)).join();$('cour').dataset.monde=Math.min(4,amisActifs().length+E.toc.length);if(box.dataset.k===cle)return;box.dataset.k=cle;$('cour').dataset.mots=l.length;
