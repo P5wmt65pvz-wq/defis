@@ -1,14 +1,15 @@
-/* IMAGE=1 : teste la version de secours (image fixe déplacée), sinon la vraie 3D. La mascotte vivante : chaque geste, le saut et l'accroche au bord d'une carte, la prise au doigt, les zones touchables. SORTIE=dossier pour garder les images. */
-const {chromium}=require('playwright');const O=process.env.SORTIE,TROIS=process.env.IMAGE!=='1',U=(process.env.URL_POMPES||'http://localhost:8131/pompes/')+(TROIS?'?perso3d=1':'');
+/* IMAGE=1 : teste la version de secours (image fixe déplacée, sans WebGL), sinon la créature qui bouge vraiment. La mascotte vivante : chaque geste, le saut et l'accroche au bord d'une carte, la prise au doigt, les zones touchables. SORTIE=dossier pour garder les images. */
+const {chromium}=require('playwright');const O=process.env.SORTIE,TROIS=process.env.IMAGE!=='1',U=(process.env.URL_POMPES||'http://localhost:8131/pompes/');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:O?2:1,hasTouch:true,serviceWorkers:'block',...(process.env.VIDEO?{recordVideo:{dir:O,size:{width:390,height:844}}}:{})}),p=await c.newPage(),err=[];
 p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&!/ERR_|WebSocket|peerjs/i.test(m.text())&&err.push(m.text()));
 let ko=0;const ok=(n,v)=>{console.log((v?'ok   ':'RATÉ ')+n);if(!v)ko++};
 await p.addInitScript(()=>{const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),D=new Date();D.setDate(D.getDate()-11);const J={};for(let i=0;i<11;i++){const d=new Date(D);d.setDate(d.getDate()+i);J[iso(d)]=i+1}
  if(!localStorage.getItem('pompes.etat'))localStorage.setItem('pompes.etat',JSON.stringify({v:3,moi:{nom:'Adrien',jours:J,persos:{braise:1,pepin:'x',bloc:'x'}},amis:{},debut:iso(D),guideVu:1,neuf:1,plusTard:1,semVue:(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)-7);return iso(d)})(),conseilVu:Date.now(),id:'pompes-1'}))});
+if(!TROIS)await p.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}});
 await p.goto(U);await p.waitForTimeout(1800);
 const etat=()=>p.evaluate(()=>MA.etat()),r=()=>p.evaluate(()=>{const r=document.getElementById('coBtn').getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}});
 let n=0;const photo=async()=>{if(!O)return;const q=await r();await p.screenshot({path:O+'/m'+String(n++).padStart(2,'0')+'.png',clip:{x:Math.max(0,Math.min(390-170,q.x-47)),y:Math.max(0,Math.min(844-170,q.y-50)),width:170,height:170}})};
-ok('elle arrive et se pose',!['chute','tenu'].includes(await etat()));ok(TROIS?'rendue en 3D':'rendue en image (secours)',await p.evaluate(()=>MA.en3d())===TROIS);
+ok('elle arrive et se pose',!['chute','tenu'].includes(await etat()));ok(TROIS?'elle bouge pour de vrai (WebGL)':'image de secours, sans WebGL',await p.evaluate(()=>MA.vivante())===TROIS);
 for(const [s,d,t] of [['repos',3,500],['marche',3,350],['pompes',3,700],['pompes',3,1250],['dodo',3,900],['coucou',3,500],['joie',2,150]]){await p.evaluate(([s,d])=>s==='joie'?MA.joie():MA.force(s,d),[s,d]);await p.waitForTimeout(t);await photo()}
 await p.waitForTimeout(1500);await p.evaluate(()=>MA.force('repos',9));const nb=await p.evaluate(()=>MA.vise());ok('au moins une carte où grimper',nb>0);
 let vus=new Set;for(let i=0;i<26;i++){const s=await etat();vus.add(s);if(i%3===1||s==='grimpe')await photo();await p.waitForTimeout(90)}
@@ -28,9 +29,9 @@ await p.evaluate(()=>MA.force('repos',9));await p.waitForTimeout(100);await p.cl
 ok('pas de débordement',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 if(O)await p.screenshot({path:O+'/ecran.png'});
 /* membres : jamais plus longs que prévu, dans tous les gestes */
-if(TROIS){const tous=['repos','marche','course','sautille','equilibre','boxe','elan','pompes','jacks','danse','pirouette','roule','assis','cherche','montre','etire','dodo','coucou','joie','colere','sonne','flambe','flotte','glisse','rugit','karate'];let br=0,ja=0;for(const s of tous){await p.evaluate(s=>{MA.force(s,s==='roule'?.95:s==='pirouette'?.8:1.2)},s);for(let i=0;i<4;i++){await p.waitForTimeout(90);const m=await p.evaluate(()=>MA.membres());br=Math.max(br,m[0],m[1]);ja=Math.max(ja,m[2],m[3])}}
- for(const s of ['pend','grimpe']){await p.evaluate(()=>MA.force('repos',9));await p.waitForTimeout(80);await p.evaluate(()=>MA.vise());for(let i=0;i<30;i++){await p.waitForTimeout(70);const m=await p.evaluate(()=>MA.membres());br=Math.max(br,m[0],m[1]);ja=Math.max(ja,m[2],m[3])}}
- const l=await p.evaluate(()=>[M3D.BRAS,M3D.JAMBE]);ok('bras jamais plus longs que '+l[0]+' ('+br.toFixed(2)+'), jambes que '+l[1]+' ('+ja.toFixed(2)+')',br<=l[0]+.005&&ja<=l[1]+.005&&br>0)}
+if(TROIS){const tous=['repos','marche','course','sautille','equilibre','boxe','elan','pompes','jacks','danse','pirouette','roule','assis','cherche','montre','etire','dodo','coucou','joie','colere','sonne','flambe','flotte','glisse','rugit','karate'];let br=0;for(const s of tous){await p.evaluate(s=>{MA.force(s,s==='roule'?.95:s==='pirouette'?.8:1.2)},s);for(let i=0;i<4;i++){await p.waitForTimeout(90);const m=await p.evaluate(()=>MA.membres());br=Math.max(br,m.G,m.D)}}
+ for(const s of ['pend','grimpe']){await p.evaluate(()=>MA.force('repos',9));await p.waitForTimeout(80);await p.evaluate(()=>MA.vise());for(let i=0;i<30;i++){await p.waitForTimeout(70);const m=await p.evaluate(()=>MA.membres());br=Math.max(br,m.G,m.D)}}
+ ok('ses bras ne s\u2019étirent jamais ('+br.toFixed(2)+' fois leur longueur)',br>.9&&br<=1.02)}
 /* vie libre pendant 20 s avec changements d'onglet et défilement */
 const libre=new Set;for(let i=0;i<80;i++){libre.add(await etat());if(i%16===5)await p.click(':is(nav,.tete) button[data-v='+['persos','progres','reglages','accueil','persos'][i/16|0]+']');if(i%9===0)await p.mouse.wheel(0,i%2?260:-200);await p.waitForTimeout(240)}
 console.log('gestes vus seule :',[...libre].join(', '));q=await r();ok('toujours à l\u2019écran après 20 s',q.x>-10&&q.x+q.w<400&&q.y+q.h<=850&&q.y>-90);

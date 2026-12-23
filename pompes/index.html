@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Défi Pompes</title>
-<meta name="description" content="Une pompe le premier jour, une de plus chaque jour. Chaque pompe est une bille dans le bocal de ta bande.">
+<title>Défis entre amis</title>
+<meta name="description" content="Tenez vos séances de sport ensemble, lancez-vous des défis et gagnez des sorties entre amis.">
 <meta name="theme-color" content="#3E7BF2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pompes">
-<meta property="og:title" content="Défi Pompes">
-<meta property="og:description" content="Une pompe le premier jour, une de plus chaque jour. Remplissez le bocal avant dimanche soir.">
+<meta name="apple-mobile-web-app-title" content="Défis">
+<meta property="og:title" content="Défis entre amis">
+<meta property="og:description" content="On bouge ensemble, on remplit le bocal avant dimanche soir, et on gagne une sortie.">
 <meta property="og:image" content="https://p5wmt65pvz-wq.github.io/defis/pompes/partage.jpg">
 <link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/rubik.woff2" as="font" type="font/woff2" crossorigin>
@@ -45,22 +45,27 @@
   <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19zM14 6.5l3.5 3.5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 7"/></symbol>
   <symbol id="i-couronne" viewBox="0 0 24 24"><path d="M4 18.5L2.8 7.5l5 4L12 4.5l4.2 7 5-4L20 18.5z"/></symbol>
+  <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.7"/><path d="M15.6 15.600L21 21"/></symbol>
+  <symbol id="i-billet" viewBox="0 0 24 24"><path d="M3 6.500h18V10a2 2 0 0 0 0 4v3.500H3V14a2 2 0 0 0 0-4zM14.500 6.500v2M14.500 11v2M14.500 15.500v2"/></symbol>
+  <symbol id="i-muscle" viewBox="0 0 24 24"><path d="M7 6.500v11M17 6.500v11M3.500 9v6M20.500 9v6M7 12h10"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 8.500A1.500 1.500 0 0 1 4.500 7H7l1.700-2.500h6.600L17 7h2.500A1.500 1.500 0 0 1 21 8.500v10a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18.500z"/><circle cx="12" cy="13" r="3.700"/></symbol>
   <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
   <symbol id="i-droite" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
 </defs></svg>
 
 <header class="tete">
-  <p class="salut" id="salut">Défi Pompes</p>
+  <p class="salut" id="salut">Défis entre amis</p>
   <div class="outils">
+    <button type="button" class="outil" id="goAide" aria-label="Chercher, poser une question"><svg class="ic" aria-hidden="true"><use href="#i-loupe"/></svg></button>
     <button type="button" class="outil" id="etatPote" aria-label="Inviter un ami"><svg class="ic" aria-hidden="true"><use href="#i-bande"/></svg><span></span></button>
     <button type="button" class="outil" data-v="reglages" aria-label="Réglages"><svg class="ic" aria-hidden="true"><use href="#i-regles"/></svg></button>
   </div>
 </header>
 
 <main>
-  <h1 class="sr">Défi Pompes</h1>
+  <h1 class="sr">Défis entre amis</h1>
 
-  <section class="vue on" id="v-accueil" aria-label="La cour">
+  <section class="vue on" id="v-accueil" aria-label="La bande">
     <div class="cour" id="cour">
       <div class="rond" aria-hidden="true"></div>
       <div class="guirlande" id="guirlande" aria-hidden="true" hidden></div>
@@ -71,6 +76,7 @@
         <img class="g g-fusee" src="decor/fusee.webp" alt="" width="240" height="380"><img class="g g-but" src="decor/but.webp" alt="" width="640" height="432">
         <img class="g g-fleur" src="decor/fleur.webp" alt="" width="260" height="340"><img class="g g-etoile" src="decor/etoile.webp" alt="" width="260" height="260">
       </div>
+      <div class="scotches" id="scotches"></div>
       <h2 class="bande"><button type="button" id="goBande"></button></h2>
       <div class="sol0" aria-hidden="true"></div>
       <span class="appui" id="solCour" data-appui></span>
@@ -91,18 +97,23 @@
         <p class="billesN" id="billesN"></p>
         <p class="sous" id="billesT"></p>
         <div class="acts">
-          <button type="button" class="btn soleil grand" id="goCam"><span id="goCamT">Faire mes pompes</span></button><span class="fait-j" id="tampJour" aria-hidden="true" hidden><i class="tamp" style="--m:url(decor/t-fait.webp)"></i></span>
+          <button type="button" class="btn soleil grand" id="goSeance" hidden><span id="goSeanceT">Ma séance</span></button><button type="button" class="btn soleil grand" id="goCam"><span id="goCamT">Faire mes pompes</span></button><span class="fait-j" id="tampJour" aria-hidden="true" hidden><i class="tamp" style="--m:url(decor/t-fait.webp)"></i></span>
           <p class="petits"><button type="button" id="goEncore" hidden><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>En faire encore</button><button type="button" id="goTouch"><svg class="ic" aria-hidden="true"><use href="#i-doigt"/></svg><span>Compter au doigt</span></button><button type="button" id="goPouce"><svg class="ic" aria-hidden="true"><use href="#i-pouce"/></svg><span>Pouce !</span></button></p>
         </div>
       </div>
 
-      <div class="bloc b-marelle">
+      <div class="bloc b-sortie" id="sortieBox" hidden>
+        <h2 id="sortieT">La prochaine sortie</h2>
+        <div id="sortie1"></div>
+      </div>
+
+      <div class="bloc b-marelle" id="marelleBox">
         <div class="marelle" id="marelle" role="img"></div>
         <p class="serie" id="streak"></p>
       </div>
 
       <div class="bloc b-fil" id="filBox">
-        <h2 id="filT">Vu dans la cour</h2>
+        <h2 id="filT">Quoi de neuf ?</h2>
         <div class="page" data-appui>
           <p class="alerte" id="alerte" hidden></p>
           <ol class="fil" id="fil"></ol>
@@ -141,9 +152,24 @@
     </div>
   </section>
 
-  <section class="vue" id="v-jeux" aria-label="Les jeux">
-    <div class="entete e-jeux"><h2>À quoi on joue ?</h2></div>
+  <section class="vue" id="v-sorties" aria-label="Les sorties">
+    <div class="entete e-sorties"><h2>Les sorties</h2></div>
     <div class="corps">
+      <div class="bloc b-gagne"><div class="so-bocal" id="soBocal"></div></div>
+      <div class="bloc b-prevu"><h2>C’est prévu</h2><div class="billets" id="soListe"></div><button type="button" class="btn soleil grand" id="soProp">Proposer une sortie</button></div>
+      <div class="bloc b-idees"><h2>Plutôt ça ?</h2><p class="sous">Touche une idée, choisis un jour, et la bande répond.</p><div class="combien" id="soFiltres" role="group" aria-label="Trier les idées"></div><div class="so-cartes" id="soCartes"></div><button type="button" class="btn craie petit" id="soAutres">D’autres idées</button></div>
+      <div class="bloc b-souv" id="soSouv"><h2>Les souvenirs</h2><p class="sous">Vos photos restent sur vos téléphones. Elles ne passent par aucun serveur.</p><div class="souv" id="souv"></div><button type="button" class="btn craie" id="goPhoto"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg>Ajouter une photo</button></div>
+    </div>
+  </section>
+
+  <section class="vue" id="v-jeux" aria-label="Bouger">
+    <div class="entete e-jeux"><h2>On bouge ?</h2></div>
+    <div class="corps">
+      <div class="bloc" id="reprise" hidden><div class="page reprise"><p id="repriseT"></p><button type="button" class="btn soleil petit" id="repriseGo">Reprendre</button></div></div>
+      <div class="bloc b-promesse"><h2>Ma promesse</h2><div class="page" id="promesse"></div></div>
+      <div class="bloc b-zones" id="zonesBox"><h2>Propose-moi une séance</h2><p class="sous">Tu veux travailler quoi ?</p><div class="zones" id="zones"></div><button type="button" class="btn craie" id="goMienne"><svg class="ic" aria-hidden="true"><use href="#i-crayon"/></svg>J’ai déjà la mienne</button></div>
+      <div class="bloc b-pompes"><div class="defi-p" id="pompesBox"></div></div>
+      <h2 class="t-jeux">Et on joue</h2>
       <div class="combien" id="combien" role="group" aria-label="On est combien ?"><button type="button" data-n="0">Tout</button><button type="button" data-n="1">En solo</button><button type="button" data-n="2">À deux</button><button type="button" data-n="3">En bande</button></div>
       <ul class="jeux" id="jeux"></ul>
       <div class="bloc" id="capsBox" hidden><h2>Cap ou pas cap ?</h2><ol class="caps" id="caps"></ol></div>
@@ -173,9 +199,9 @@
   <section class="vue" id="v-persos" aria-label="L’album">
     <div class="entete e-album"><h2>L’album</h2></div>
     <div class="corps">
-      <div class="bloc"><h2>Les vignettes <span class="nb" id="collecN"></span></h2><p class="sous">Un exploit, une vignette. Celle que tu choisis te suit partout.</p><div class="collec" id="collec"></div></div>
+      <div class="bloc"><h2>Les créatures <span class="nb" id="collecN"></span></h2><p class="sous">Elles se gagnent en bougeant et en sortant avec la bande. Celle qui t’accompagne grandit avec tes billes.</p><div class="collec" id="collec"></div></div>
       <div class="bloc" id="carteBilles"><h2>Ta bille</h2><p class="sous" id="billeTxt"></p><div class="sac" id="sac" role="group" aria-label="Choisir ta bille"></div></div>
-      <div class="bloc" id="carteCouleurs"><h2>Ses couleurs</h2><p class="sous">Elles se gagnent en faisant des pompes, et vont à toutes tes vignettes.</p><div class="coul" id="couleurs" role="group" aria-label="Couleur de ton perso"></div></div>
+      <div class="bloc" id="carteCouleurs"><h2>Ses couleurs</h2><p class="sous">Elles se gagnent avec tes billes, et vont à toutes tes créatures.</p><div class="coul" id="couleurs" role="group" aria-label="Couleur de ta créature"></div></div>
     </div>
   </section>
 
@@ -203,7 +229,7 @@
         <div class="page">
           <p class="f" id="rLumL">La lumière</p>
           <div class="onglets" id="rLumiere" role="group" aria-labelledby="rLumL"><button type="button" data-l="auto">Comme dehors</button><button type="button" data-l="jour">Jour</button><button type="button" data-l="nuit">Nuit</button></div>
-          <label class="interr"><input type="checkbox" id="rCompagnon"><span>Mon perso se balade à l’écran</span></label>
+          <label class="interr"><input type="checkbox" id="rCompagnon"><span>Ma créature se balade à l’écran</span></label>
           <label class="interr"><input type="checkbox" id="rSons"><span>Le bruit des billes</span></label>
         </div>
       </div>
@@ -246,10 +272,11 @@
 <div id="compagnon" hidden><button type="button" id="coBtn"><span id="coSvg"></span></button><div class="bulle" id="coBulle" role="status"></div></div>
 
 <nav aria-label="Navigation">
-  <button type="button" class="on" data-v="accueil" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cour"/></svg>La cour</button>
-  <button type="button" data-v="jeux"><svg class="ic" aria-hidden="true"><use href="#i-jeux"/></svg>Jeux<i class="pastille" id="navJeux" hidden></i></button>
-  <button type="button" data-v="progres"><svg class="ic" aria-hidden="true"><use href="#i-bulletin"/></svg>Bulletin</button>
+  <button type="button" class="on" data-v="accueil" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cour"/></svg>La bande</button>
+  <button type="button" data-v="sorties"><svg class="ic" aria-hidden="true"><use href="#i-billet"/></svg>Sorties<i class="pastille" id="navSorties" hidden></i></button>
+  <button type="button" data-v="jeux" class="milieu"><span><svg class="ic" aria-hidden="true"><use href="#i-muscle"/></svg></span>Bouger<i class="pastille" id="navJeux" hidden></i></button>
   <button type="button" data-v="persos"><svg class="ic" aria-hidden="true"><use href="#i-album"/></svg>Album</button>
+  <button type="button" data-v="progres"><svg class="ic" aria-hidden="true"><use href="#i-bulletin"/></svg>Bulletin</button>
 </nav>
 
 <div id="seance" aria-live="polite">
@@ -330,11 +357,28 @@
   <div class="qui"><h3 id="amT"></h3><p class="note" id="amEtat"></p></div>
   <p class="amBilan"><b id="amRang"></b> <span id="amBilan"></span></p>
   <div class="liste" id="amListe">
+    <button type="button" id="goMot"><svg class="ic" aria-hidden="true"><use href="#i-crayon"/></svg>Lui passer un petit mot</button>
     <button type="button" id="goDuel"><svg class="ic" aria-hidden="true"><use href="#i-jeux"/></svg><span></span></button>
     <button type="button" id="goCap"><svg class="ic" aria-hidden="true"><use href="#i-main"/></svg>Cap ou pas cap ?</button>
     <button type="button" id="relance"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg><span></span></button>
     <button type="button" id="goCompare"><svg class="ic" aria-hidden="true"><use href="#i-bulletin"/></svg>Comparer nos bulletins</button>
   </div>
+  <button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+
+<dialog id="dMot" aria-labelledby="moT">
+  <h3 id="moT"></h3><p class="note" id="moQuand"></p>
+  <div class="feuille" id="moF"><canvas id="moC" width="960" height="720" role="img"></canvas><p class="aide" id="moAide">Dessine ici, avec le doigt</p></div>
+  <div id="moEcrire">
+    <div class="stylo" id="moStylo" role="radiogroup" aria-label="Couleur de l’encre"><i class="pointe"></i><i class="corps"></i>
+      <label style="--c:#2343C6"><input type="radio" name="encre" value="0" aria-label="Bleu"></label><label style="--c:#1D1B33"><input type="radio" name="encre" value="1" aria-label="Noir"></label><label style="--c:#12784C"><input type="radio" name="encre" value="2" aria-label="Vert"></label><label style="--c:#D42A44"><input type="radio" name="encre" value="3" aria-label="Rouge"></label>
+      <button type="button" class="gomme" id="moGomme" aria-label="Gommer le dernier trait"></button></div>
+    <label class="sr" for="moX">Une phrase</label><input type="text" id="moX" maxlength="60" placeholder="Et une phrase, si tu veux" autocomplete="off">
+    <div class="idees" id="moIdees"></div>
+    <p class="note" id="moNote"></p>
+    <button type="button" class="btn soleil" id="moGo">Plier et passer</button>
+  </div>
+  <button type="button" class="btn soleil" id="moRep">Répondre</button>
   <button type="button" class="lien" data-close>Fermer</button>
 </dialog>
 
@@ -360,6 +404,89 @@
   <p class="score" id="scN"></p>
   <p class="note centre" id="scTxt"></p>
   <button type="button" class="btn soleil" id="scEncore">Encore une</button><button type="button" class="btn craie petit" id="scVideo" hidden>Voir ma vidéo</button><button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+
+<dialog id="dPropose" class="d-seance" aria-labelledby="prT">
+  <h3 id="prT"></h3>
+  <div class="onglets" id="prMin" role="group" aria-label="Combien de temps"><button type="button" data-k="10">10 min</button><button type="button" data-k="20">20 min</button><button type="button" data-k="30">30 min</button></div>
+  <div class="onglets" id="prNiv" role="group" aria-label="Difficulté"><button type="button" data-k="0">Tranquille</button><button type="button" data-k="1">Normal</button><button type="button" data-k="2">Costaud</button></div>
+  <div class="tableau plan" id="prTab" tabindex="0" aria-label="Le programme"></div>
+  <button type="button" class="btn soleil" id="prGo"></button>
+  <div class="rangee centree"><button type="button" class="lien" id="prAutre">Une autre</button><button type="button" class="lien" data-close>Fermer</button></div>
+</dialog>
+<dialog id="dExo" aria-labelledby="exT">
+  <div class="gym" id="exV" aria-hidden="true"></div>
+  <h3 id="exT" class="centre"></h3>
+  <p class="centre" id="exC"></p>
+  <p class="note centre" id="exF"></p>
+  <button type="button" class="btn craie petit" data-close>Compris</button>
+</dialog>
+<dialog id="dMienne" aria-labelledby="miT">
+  <h3 id="miT">Ta séance</h3>
+  <div id="miDeja" hidden></div>
+  <label class="f" for="miN">C’est quoi ?</label><input type="text" id="miN" maxlength="40" autocomplete="off" placeholder="Jambes, foot, muscu…">
+  <div class="idees" id="miIdees"></div>
+  <label class="f" for="miX">Tes exercices, un par ligne</label><textarea id="miX" rows="4" maxlength="900" placeholder="Si tu veux. Par exemple :&#10;Squats 4 × 12&#10;Presse 3 × 10"></textarea>
+  <div id="miFait" hidden><label class="f" for="miMin">Elle a duré <b id="miMinT"></b></label><input type="range" id="miMin" min="5" max="180" step="5"><button type="button" class="btn soleil" id="miOk">La noter</button></div>
+  <div id="miActs"><button type="button" class="btn soleil" id="miGo">Lancer le chrono</button><button type="button" class="btn craie petit" id="miDejaFaite">Elle est déjà faite</button></div>
+  <button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+<dialog id="dRdv" aria-labelledby="rvT">
+  <h3 id="rvT">Je la fais à quelle heure ?</h3>
+  <p class="note" id="rvTxt"></p>
+  <div class="onglets" role="group" aria-label="Quel jour"><label><input type="radio" name="rv" id="rvAuj" checked><span>Aujourd’hui</span></label><label><input type="radio" name="rv" id="rvDem"><span>Demain</span></label></div>
+  <label class="sr" for="rvH">Heure</label><input type="time" id="rvH" class="gros-h">
+  <button type="button" class="btn soleil" id="rvGo">C’est dit</button>
+  <button type="button" class="lien" id="rvNon">Effacer ce rendez-vous</button><button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+<dialog id="dArret" aria-labelledby="arT">
+  <h3 id="arT" class="centre"></h3><p class="centre" id="arX"></p>
+  <button type="button" class="btn soleil" id="arNon">Je continue</button><button type="button" class="btn craie petit" id="arGo"></button>
+</dialog>
+<dialog id="dFinS" aria-labelledby="fsT">
+  <div class="gperso" id="fsP" aria-hidden="true"></div>
+  <h3 id="fsT" class="centre"></h3>
+  <p class="score" id="fsN"></p>
+  <p class="note centre" id="fsX"></p>
+  <button type="button" class="btn soleil" id="fsPhoto"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg>Prendre la photo</button><button type="button" class="lien" data-close>Pas aujourd’hui</button>
+</dialog>
+<dialog id="dSortie" aria-labelledby="soT">
+  <h3 id="soT"></h3>
+  <label class="sr" for="soX">La sortie</label><input type="text" id="soX" maxlength="60" autocomplete="off" placeholder="Patinoire, soirée crêpes…">
+  <div class="idees" id="soIdees"></div>
+  <p class="f" id="soQ">Quand ?</p>
+  <div class="idees choix" id="soJours" role="group" aria-labelledby="soQ"></div>
+  <div class="rangee deux-ch"><div><label class="sr" for="soJ">Un autre jour</label><input type="date" id="soJ"></div><div><label class="sr" for="soH">À quelle heure</label><input type="time" id="soH"></div></div>
+  <label class="f" for="soL">On se retrouve où ?</label><input type="text" id="soL" maxlength="40" autocomplete="off" placeholder="Si tu sais déjà">
+  <button type="button" class="btn soleil" id="soGo"></button>
+  <button type="button" class="lien" id="soOff">Annuler cette sortie</button><button type="button" class="lien" data-close>Fermer</button>
+</dialog>
+<dialog id="dAllee" aria-labelledby="soaT">
+  <div class="gperso" id="soaP" aria-hidden="true"></div>
+  <h3 id="soaT" class="centre"></h3>
+  <p class="note centre" id="soaX"></p>
+  <button type="button" class="btn soleil" id="soaPhoto"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg>Ajouter une photo</button><button type="button" class="lien" data-close>Plus tard</button>
+</dialog>
+<dialog id="dPhoto" aria-labelledby="phT">
+  <h3 id="phT" class="sr">Ta photo</h3>
+  <canvas id="phC" width="1080" height="1350" role="img"></canvas>
+  <label class="sr" for="phX">La légende</label><input type="text" id="phX" maxlength="60" autocomplete="off" placeholder="Une légende">
+  <div class="idees" id="phIdees"></div>
+  <button type="button" class="btn soleil" id="phGo">L’accrocher au mur</button>
+  <div class="rangee centree"><button type="button" class="lien" id="phFond">Autre couleur</button><button type="button" class="lien" id="phAutre">Autre photo</button><button type="button" class="lien" id="phPart">Partager</button><button type="button" class="lien" data-close>Fermer</button></div>
+</dialog>
+<dialog id="dVoir" aria-labelledby="voX">
+  <img id="voI" src="data:," alt="" width="1080" height="1350">
+  <p class="centre" id="voX"></p>
+  <div class="rangee centree"><button type="button" class="btn soleil petit" id="voPart"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Partager</button><button type="button" class="lien" id="voSuppr">Décrocher</button><button type="button" class="lien" data-close>Fermer</button></div>
+</dialog>
+<dialog id="dAide" aria-labelledby="aiT">
+  <h3 id="aiT" class="sr">Chercher, poser une question</h3>
+  <div class="hote"><span id="aiP" aria-hidden="true"></span><p class="promesse" id="aiD" role="status"></p></div>
+  <form id="aiForm" role="search"><label class="sr" for="aiX">Ta question</label><input type="search" id="aiX" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Pas envie, squats, il pleut…"><svg class="ic" aria-hidden="true"><use href="#i-loupe"/></svg></form>
+  <div class="reponses" id="aiL"></div>
+  <div id="aiRien" hidden><button type="button" class="btn soleil" id="aiDemande"><svg class="ic" aria-hidden="true"><use href="#i-partage"/></svg>Demander à la bande</button></div>
+  <button type="button" class="lien" data-close>Fermer</button>
 </dialog>
 
 <dialog id="dBande" aria-labelledby="baT">
@@ -409,20 +536,28 @@
   <button type="button" class="lien" data-close>Fermer</button>
 </dialog>
 
-<dialog id="dBienvenue" class="plein" aria-labelledby="bT">
+<dialog id="dBienvenue" class="plein" data-p="1" aria-labelledby="bT">
   <div class="accueilli">
     <div class="foule" aria-hidden="true"><img class="perso" src="persos/nuage-joie.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/pepin.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/bloc-joie.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/glacon.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/bulle-joie.webp" alt="" width="280" height="280" loading="lazy"><img class="perso" src="persos/patate.webp" alt="" width="280" height="280" loading="lazy"></div>
-    <h2 id="bT" tabindex="-1" autofocus>Défi <br>Pompes</h2>
-    <div class="hote" id="bHote"><img class="perso" src="persos/braise-joie.webp" alt="" width="280" height="280"><p class="promesse" id="bDit" aria-live="polite">Salut ! Une pompe aujourd’hui, deux demain, trois après-demain. Chaque pompe, c’est une bille dans le bocal de ta bande.</p></div>
-    <div class="etiquette">
-      <label for="bNom">Prénom</label><input type="text" id="bNom" maxlength="20" autocomplete="given-name" autocapitalize="words">
+    <h2 id="bT" tabindex="-1" autofocus>Défis <br>entre amis</h2>
+    <div class="hote" id="bHote"><img class="perso" src="persos/braise-joie.webp" alt="" width="280" height="280"><p class="promesse" id="bDit" aria-live="polite">Salut, bienvenue ici ! Tu vas voir : on se lance des défis entre amis, on tient nos séances ensemble, et on gagne des sorties.</p></div>
+    <div class="etiquette p1">
+      <label for="bNom">Moi, c’est</label><input type="text" id="bNom" maxlength="20" autocomplete="given-name" autocapitalize="words" placeholder="ton prénom">
+    </div>
+    <div class="etiquette p2" id="bP2" tabindex="-1">
+      <p class="f" id="bCreaL">Ma créature</p><div class="oeufs" id="bCrea" role="radiogroup" aria-labelledby="bCreaL"></div>
       <p class="f" id="bBilleL">Ma bille</p><div class="sac mini" id="bBille" role="group" aria-labelledby="bBilleL"></div>
-      <p class="f" id="bQuandL">Je commence</p>
-      <div class="onglets" id="bQuand" role="group" aria-labelledby="bQuandL"><label><input type="radio" name="bq" id="bAuj" checked><span>Aujourd’hui</span></label><label id="bJanL"><input type="radio" name="bq" id="bJan"><span>Le 1er janvier</span></label></div>
+    </div>
+    <div class="etiquette p3" id="bP3" tabindex="-1">
+      <p class="f" id="bButL">Mes séances de sport</p>
+      <div class="compteur-s" role="group" aria-labelledby="bButL"><button type="button" class="cran" id="bMoins" aria-label="Une de moins">−</button><p><b id="bBut">2</b> <span id="bButT">par semaine</span></p><button type="button" class="cran" id="bPlus" aria-label="Une de plus">+</button></div>
+      <label class="interr"><input type="checkbox" id="bPompes"><span><b>Et le défi pompes</b>Une pompe le premier jour, une de plus chaque jour. Le premier qui rate un jour a perdu.</span></label>
+      <div id="bQuandBox" hidden><p class="f" id="bQuandL">Je commence</p>
+      <div class="onglets" id="bQuand" role="group" aria-labelledby="bQuandL"><label><input type="radio" name="bq" id="bAuj" checked><span>Aujourd’hui</span></label><label id="bJanL"><input type="radio" name="bq" id="bJan"><span>Le 1er janvier</span></label></div></div>
     </div>
     <input type="hidden" id="bDebut">
-    <button type="button" class="btn soleil grand" id="bGo">Entrer dans la cour</button>
-    <button type="button" class="lien" id="goRecup">Je change de téléphone</button>
+    <button type="button" class="btn soleil grand" id="bGo">C’est moi</button>
+    <button type="button" class="lien" id="bRetour" hidden>Revenir</button><button type="button" class="lien" id="goRecup">Je change de téléphone</button>
     <p class="fin">Arrête si tu as mal, et demande à un médecin en cas de doute. Rien ne quitte ton téléphone sans toi. <a href="mentions-legales.html">En savoir plus</a></p>
   </div>
 </dialog>
@@ -446,11 +581,20 @@
   <div id="vPan" role="dialog" aria-modal="true" aria-labelledby="gTitre" aria-describedby="gTxt" tabindex="-1"><h3 id="gTitre"></h3><p id="gTxt"></p>
     <div class="bas"><div class="points" id="gPoints" role="img"></div><button type="button" class="lien" id="gPrec">Retour</button><button type="button" class="btn soleil petit" id="gSuiv">Suivant</button></div>
     <button type="button" class="lien" id="gPasser">Passer la visite</button></div></div>
+<dialog id="dFiche" aria-labelledby="fiT">
+  <div class="nouveau"><div class="rayons" aria-hidden="true"></div><div id="fiScene"></div></div>
+  <h3 id="fiT" class="centre"></h3>
+  <p class="note centre" id="fiD"></p>
+  <div class="formes" id="fiFormes" role="group" aria-label="Choisir sa forme"></div>
+  <p class="note centre" id="fiJ"></p><div class="jauge" id="fiB" aria-hidden="true"><i></i></div>
+  <label class="f" for="fiNom">Son petit nom</label><input type="text" id="fiNom" maxlength="14" autocomplete="off">
+  <button type="button" class="btn soleil" id="fiGo"></button><button type="button" class="lien" data-close>Fermer</button>
+</dialog>
 <dialog id="dPerso" aria-labelledby="pNom">
   <div class="nouveau"><div class="rayons" aria-hidden="true"></div><div id="pNouv"></div></div>
   <h3 id="pNom" class="centre"></h3>
   <p class="note centre" id="pDesc"></p>
-  <button type="button" class="btn soleil" id="pChoisir">Il vient avec moi</button><button type="button" class="lien" data-close>Coller la vignette</button>
+  <button type="button" class="btn soleil" id="pChoisir">Il vient avec moi</button><button type="button" class="lien" data-close>Plus tard</button>
 </dialog>
 <input type="file" id="fIn" accept="application/json,.json" hidden>
 <dialog id="dVideo" aria-labelledby="vTitre">
@@ -461,13 +605,19 @@
 <div id="jeuPlein" role="dialog" aria-modal="true" aria-labelledby="jpT" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 
+<input type="file" id="phFich" accept="image/*" hidden>
 <script src="persos.js?v=12"></script>
 <script src="billes.js?v=12"></script>
 <script src="musique.js?v=12"></script>
-<script src="mascotte3d.js?v=12"></script>
+<script src="pantins.js?v=12"></script>
+<script src="pantin.js?v=12"></script>
 <script src="mascotte.js?v=12"></script>
 <script src="app.js?v=12"></script>
 <script src="cour.js?v=12"></script>
+<script src="mots.js?v=12"></script>
+<script src="seances.js?v=12"></script>
+<script src="sorties.js?v=12"></script>
+<script src="aide.js?v=12"></script>
 <script src="jeux.js?v=12"></script>
 </body>
 </html>
