@@ -23,7 +23,7 @@ const SC={
   [2.35,()=>pose({adx:84,ady:-44,amp:0,px:.8,py:.5,tx:.5,ty:.2,hy:4},{})],[2.65,null]],
  /* durées relevées dans la vidéo : 0,25 s tassé, 0,36 s en l'air, écrasé de 15 %, fini en une demi-seconde */
  saut:[[0,()=>pose({sq:.88,hy:14,ty:.3,agx:-44,agy:-52,adx:58,ady:-53},{o:'n'})],
-  [.25,()=>{pose({sq:1.04,hy:-6,agx:-114,agy:-100,adx:116,ady:-100,pie:1,bo:.8,ty:-.3},{b:'o',o:'n'});vy=-620}],
+  [.25,()=>{pose({sq:1.04,hy:-6,agx:-120,agy:-104,adx:116,ady:-104,pie:1,bo:.8,ty:-.3},{b:'o',o:'n'});vy=-620}],
   [.62,()=>pose({sq:.87,hy:13,bo:.3,agx:-46,agy:-54,adx:60,ady:-55},{b:'o',o:'n'})],
   [.74,()=>pose({bo:.3,rg:.8,sq:1.02,hy:-3},{b:'o',o:'n'})],[1.2,null]],
  /* il se tasse, le poil se dresse d'un coup, étincelle à la prise, il se calme */
@@ -33,8 +33,8 @@ const SC={
  /* il s'assoit et s'endort, la bulle pousse au nez, éclate, il se réveille */
  dodo:[[0,()=>pose({ty:.4,hy:6},{o:'u'})],
   [.3,()=>pose({tr:.2,ty:.55,tx:.3,sq:.96,hy:11,agx:-28,agy:-50,adx:44,ady:-50,bul:.35},{o:'u',assis:1},t=>({bul:.28-.28*Math.cos((ts-.3)*2.9),hy:-2.5*Math.sin((ts-.3)*2.9)}))],
-  [3.55,()=>{P.bul=V.bul=0;jet('goutte',6,58,-138,i=>({vx:Math.cos(i/6*TAU)*120,vy:Math.sin(i/6*TAU)*120,r:6,d:.28}));pose({pup:.75,hy:-3,agx:-28,agy:-50,adx:44,ady:-50},{b:'plat',assis:1})}],
-  [4.2,()=>pose({ferm:.5,px:.4,agx:-28,agy:-50,adx:44,ady:-50},{assis:1})],[4.7,null]],
+  [3.55,()=>{P.bul=V.bul=0;jet('goutte',6,88,-150,i=>({vx:Math.cos(i/6*TAU)*120,vy:Math.sin(i/6*TAU)*120,r:6,d:.28}));pose({pup:.75,hy:-3,agx:-28,agy:-50,adx:44,ady:-50},{b:'plat',assis:1})}],
+  [4.2,()=>pose({ferm:.55,px:.4,agx:-28,agy:-50,adx:44,ady:-50},{assis:1})],[4.7,null]],
  /* il rit, pattes sur le ventre */
  rire:[[0,()=>pose({agx:-20,agy:-54,adx:34,ady:-54,bo:.7,rg:1,ty:-.15},{b:'o',o:'n'},t=>({hy:4+4*Math.sin(ts*24),sq:Math.sin(ts*24)*.012}))],
   [1.1,()=>pose({agx:-20,agy:-54,adx:34,ady:-54,rg:1},{o:'n'})],[1.5,null]]};
@@ -71,9 +71,9 @@ function image(){const d=cv.width/W;g.setTransform(1,0,0,1,0,0);g.drawImage(fond
 let app=null;const ici=e=>[(e.clientX-CX)/E1,(e.clientY-SOL)/E1];
 cv.addEventListener('pointerdown',e=>{const[a,b]=ici(e);if(Math.abs(a-x)>220||b-y<-320||b-y>60)return;cv.setPointerCapture(e.pointerId);app={x:a,y:b,X:x,Y:y,t:T};part.push({t:'rond',x:a,y:b,vx:0,vy:0,a:0,d:.35});tape(1.5)});
 cv.addEventListener('pointermove',e=>{if(!app)return;const[a,b]=ici(e);if(!pris&&Math.hypot(a-app.x,b-app.y)>16){scene=null;choc=0;pose({pup:.8,bo:.4,agx:-106,agy:-52,adx:108,ady:-52,pie:1,sq:1.05,hy:-8,q0:-196,qc:4},{b:'o'});pris={x:0,y:0}}if(pris){const l=W/2/E1-130;pris.x=cl(app.X+a-app.x,-l,l);pris.y=cl(app.Y+b-app.y,-SOL/E1+330,0)}});
-const fin=()=>{if(!app)return;if(pris){pris=null;vx=cl(vx,-500,500);cible.rot=0;if(y>-6)pose();else pose({pup:.7,bo:.7,agx:-114,agy:-102,adx:116,ady:-102,pie:1},{b:'o'})}else{joue(ORDRE[prochaine++%5]);const a=document.getElementById('aide');if(a)a.classList.add('vu')}app=null};
+const fin=()=>{if(!app)return;if(pris){pris=null;vx=cl(vx,-500,500);cible.rot=0;if(y>-6)pose();else pose({pup:.7,bo:.7,agx:-120,agy:-104,adx:116,ady:-104,pie:1},{b:'o'})}else{joue(ORDRE[prochaine++%5]);const a=document.getElementById('aide');if(a)a.classList.add('vu')}app=null};
 cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){joue(ORDRE[prochaine++%5]);e.preventDefault()}});
-addEventListener('resize',toile);toile();y=-560;vy=0;pose({pup:.8,bo:.6,agx:-114,agy:-102,adx:116,ady:-102,pie:1},{b:'o'});
+addEventListener('resize',toile);toile();y=-560;vy=0;pose({pup:.8,bo:.6,agx:-120,agy:-104,adx:116,ady:-104,pie:1},{b:'o'});
 const avance=dt=>{const n=Math.max(1,Math.round(dt*240));for(let i=0;i<n;i++)pas(dt/n)};
 window.VIE={joue,etat:()=>({scene:!!scene,y,pris:!!pris,etape}),image(dt){avance(dt);image()}};
 if(!film){let a=0;const b=t=>{if(!document.hidden){avance(Math.min(.05,a?(t-a)/1000:.016));image()}a=t;requestAnimationFrame(b)};requestAnimationFrame(b)}

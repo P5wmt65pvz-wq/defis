@@ -15,3 +15,11 @@ On reprend la recette, jamais leurs personnages. À relire avant de dessiner ou 
 - La queue reste derrière, l'objet reste dans la patte, le corps garde son volume.
 - Saut de l'écureuil : tassé 0,25 s, environ 0,36 s en l'air, écrasé d'environ 15 % à l'arrivée, calme en une demi-seconde.
 - Au repos : petite respiration, la tête suit le corps avec un léger retard, clignements.
+
+## Le trait (regardé à la loupe, 23/12, après « on dirait un personnage dans une vidéo IA »)
+Ce qui faisait « IA » dans la version 2 : tout symétrique, trait partout pareil, gros yeux ronds brillants de face.
+- Trois quarts : tout le visage part d'un côté, l'œil du fond est plus étroit, le museau dépasse du centre.
+- Le trait vit : il s'épaissit dans les angles et en bas, s'affine ailleurs, passe du noir au bordeaux ou au bleu nuit, et s'arrête parfois avant de se fermer (oreille, patte, joue).
+- Bords de poils en pointes irrégulières, jamais deux pareilles. Quelques petits coups de pinceau seulement.
+- Yeux simples : blanc coupé par une paupière, pupille sombre, une tache plus claire en bas. Pas de reflets de jouet.
+- Un caractère qui se lit tout de suite (malin, grognon, fier), pas un sourire neutre.
