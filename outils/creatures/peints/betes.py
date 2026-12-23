@@ -79,6 +79,29 @@ BETES={
   queue=[(-9,200),(170,220),(200,400),(238,438),(205,470),(184,500),(170,520),(-9,520)],qp=[212,474],
   tetes=[dict(p=[(394,-9),(394,215),(387,300),(387,396),(411,441),(450,471),(520,497),(600,515),(680,527),(760,529),(830,513),(905,489),(950,472),(H9,472),(H9,-9)],yeux=[(650,333,33,39),(845,325,26,37)],bouche=(775,404,52),zoneB=[(704,394),(764,394),(764,405),(787,405),(787,394),(828,394),(828,434),(704,434)],trait=(58,86,112,255),langue=(150,190,220,255),plis=[['oreille',525,185,482,40,110],['oreille',855,165,880,35,90]])]),
 }
+# La patte avant proche, à part : quand la créature s'accroche, elle se lève à côté de l'autre et se pose sur le bord. p = son contour, ventre = la ligne du ventre derrière elle, comble = les deux colonnes entre lesquelles on prolonge la couleur du ventre.
+MAIN={
+ 'panda-1d':dict(p=[(402,600),(640,600),(634,700),(636,770),(676,800),(672,850),(640,874),(480,874),(446,830),(424,760),(408,700)],ventre=[(398,726),(520,744),(640,728)]),
+ 'tortue-1':dict(p=[(468,700),(520,682),(590,682),(640,712),(652,780),(662,850),(655,892),(560,914),(480,900),(462,850),(462,780)],ventre=[(455,818),(560,818),(662,792)],comble=(436,676)),
+ 'mouton-1':dict(p=[(520,742),(662,742),(660,800),(668,872),(640,900),(560,900),(540,830)],ventre=None),
+ 'chat-1':dict(p=[(440,640),(596,650),(594,770),(618,810),(610,850),(560,868),(480,864),(458,790)],ventre=[(440,712),(520,738),(604,736)],comble=(418,618)),
+ 'cerbere-1':dict(p=[(484,740),(650,740),(664,850),(684,900),(676,950),(620,976),(530,974),(502,930),(500,820)],ventre=[(470,828),(570,842),(676,838)]),
+}
+def main(nom,T,corps):
+    """(le corps sans sa patte avant proche, la patte seule)"""
+    F=MAIN[nom];A=np.asarray(corps).astype(float);m=masque(T,F['p'],1.2);y=np.arange(T[1])[:,None];h=min(q[1] for q in F['p']);patte=A.copy();patte[...,3]*=m*np.clip((y-h)/34,0,1)
+    v=F['ventre'];sans=A.copy();large=nd.maximum_filter(m,9)
+    if v is None:sans[...,3]*=1-large*(y>770)
+    else:
+        c=np.polyfit(*zip(*v),2);yb=np.polyval(c,np.arange(T[0]))[None,:]
+        if F.get('comble'):
+            g,e=F['comble'];cg,ce=[nd.gaussian_filter1d(A[:,k-6:k+7,:3].mean(1),5,axis=0)[:,None,:] for k in(g,e)];u=np.clip((np.arange(T[0])-g)/(e-g),0,1)[None,:,None];plein=np.clip(nd.gaussian_filter((large>.3)&(y>h+10),5)*1.6,0,1)[...,None];sans[...,:3]=A[...,:3]*(1-plein)+(cg*(1-u)+ce*u)*plein
+        zone=(large>.3)&(y<yb);sans[...,3]=np.where(zone&(A[...,3]>128),255,sans[...,3]);sans[...,3]*=1-large*np.clip(y-yb,0,1)
+        im=Image.fromarray(sans.clip(0,255).astype('uint8'),'RGBA');d=ImageDraw.Draw(im);t=tuple(BETES[nom]['tetes'][0]['trait'][:3])+(255,)
+        for x in np.arange(v[0][0]+6,v[-1][0]-6,1.5):
+            q=np.polyval(c,x);d.ellipse((x-5.5,q-5.5,x+5.5,q+5.5),fill=t)
+        sans=np.asarray(im)
+    f=lambda z:Image.fromarray(np.asarray(z).clip(0,255).astype('uint8'),'RGBA');return f(sans),f(patte)
 # Le tour en volume (voir betes.js) : chaque ligne du dessin est lue comme le bord d'une boule. [y, gauche, milieu, droite] = où passe le milieu du visage ou du poitrail sur le dessin de trois quarts ;
 # de face, ce milieu vient au centre et les deux bords gardent leur place. Têtes : bords mesurés sur le dessin. ox = place de face (cerbère), tourne = part du tour (les têtes de côté regardent dehors), bord = bords donnés à la main quand les oreilles ou les moustaches dépassent.
 TOUR={
@@ -127,6 +150,8 @@ def coupe(nom):
     for i,(n,im,b) in enumerate(L):
         if b is None:
             z=np.asarray(im).copy();l,k=nd.label(z[...,3]>6);t=nd.sum(np.ones_like(l),l,range(1,k+1));z[...,3]=np.where(np.isin(l,1+np.flatnonzero(t>max(260,.004*t.max()))),z[...,3],0);L[i]=(n,Image.fromarray(z,'RGBA'),b)
+    if nom in MAIN: # même cadre pour les deux corps : on passe de l'un à l'autre sans que rien bouge
+        i=[n for n,_,_ in L].index('corps');c=L[i][1];bo=c.point(lambda v:255 if v>2 else 0).getchannel('A').getbbox();sans,patte=main(nom,T,c);L[i:i+1]=[('corps',c,bo),('corpsA',sans,bo),('patte',patte,None)]
     h=cv2.convexHull(np.argwhere(A[...,3]>128)[:,::-1].astype('int32'))[:,0];h=h[::max(1,len(h)//18)].tolist();ys=np.argwhere(A[...,3]>128);y0=int(ys[:,0].min());y1=int(ys[:,0].max());x0=int(ys[:,1].min());x1=int(ys[:,1].max())
     d=dict(q4=1,sol=y1-4,haut=y0,mil=F['mil'],lar=x1-x0,g=x0,d=x1,cou=[list(c) for c in F['cou']],prise=F['prise'],ventre=F['ventre'],qp=F['qp'],pattes=F['pattes'],plis=F.get('plis',[]),plisT=[t.get('plis',[]) for t in tetes],bord=h)
     d['tour']=tour(nom,F,L)

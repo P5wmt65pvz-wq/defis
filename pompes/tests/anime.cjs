@@ -12,7 +12,7 @@ const { chromium } = require('playwright'), { bande } = require('./bande.js'), Q
     const r = await p.evaluate(async id => {
       const o = BETES.place, K = .84; let der = null, av = null, voulu = ''; const pics = []; let hors = 0, eclats = 0, n = 0, max = 0;
       BETES.place = function (s, q, h, etat, info, t, V) { o(s, q, h, etat, info, t, V); der = { V: V.slice(0, BETES.compte(s) * 4), tour: etat.tour, cotes: etat.cotes, s, x: info.wx * K, y: info.wy * K } };
-      __fige(); await new Promise(f => setTimeout(f, 40)); const toile = document.querySelector('.co-eclats');
+      __fige(); await new Promise(f => setTimeout(f, 500)); const toile = document.querySelector('.co-eclats');
       for (const [etat, d] of [['marche', 1.2], ['course', 1.2], ['repos', .4], ['carte', 2.6], ['repos', .4], ['numero', 3], ['joie', 1.3], ['coucou', 1]]) {
         voulu = etat; if (etat === 'carte') MA.vise(); else if (etat === 'joie') MA.joie(); else MA.force(etat, d);
         /* on ne l'interrompt jamais en l'air : ce serait le test qui la ferait bondir */ for (let i = 0; i < d * 60 || (i < 900 && ['elan', 'saut', 'chute', 'pend', 'grimpe'].includes(MA.etat())); i++, n++) { __avance(1000 / 60); if (etat === 'numero' && i % 12 === 6 && toile.width) { const z = toile.getContext('2d').getImageData(0, 0, toile.width, toile.height).data; for (let j = 3; j < z.length; j += 16) if (z[j] > 60) { eclats++; break } }
