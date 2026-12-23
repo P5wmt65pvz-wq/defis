@@ -1,6 +1,6 @@
 /* Défis entre amis : fonctionne hors connexion (fichiers du site seulement) et sonne en arrière-plan quand le téléphone l'autorise.
    À chaque mise en ligne : node tests/version.cjs (le même numéro ici et dans index.html, pour ne jamais mélanger deux versions). */
-const V = 'pompes-v13', N = '?v=' + V.split('-v')[1];
+const V = 'pompes-v14', N = '?v=' + V.split('-v')[1];
 const FICHIERS = ['./', 'index.html', 'mentions-legales.html', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
   ...['ciel.js', 'persos.js', 'billes.js', 'musique.js', 'pantins.js', 'pantin.js', 'mascotte.js', 'app.js', 'cour.js', 'mots.js', 'seances.js','sorties.js','aide.js','jeux.js', 'style.css'].map(f => f + N),
   'lib/lean-qr-nano.mjs', ...['bagel', 'rubik', 'ecole'].map(f => `polices/${f}.woff2`),

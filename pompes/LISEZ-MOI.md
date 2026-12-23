@@ -39,11 +39,14 @@ Fusion vers `main` = publication (GitHub Pages). **Jamais sans l'accord explicit
 ## Les essais
 Servir la racine du dépôt (`python3 -m http.server 8131`), puis `npm i --no-save axe-core peer` dans `tests/`. `PEER_LOCAL=1 PEER_PORT=913x` remplace 0.peerjs.com par un serveur local ; un port différent par suite permet de les lancer ensemble.
 - `bande.cjs [seances|sorties|arrivee|photos]` : la boucle principale · `retour.cjs` : le bouton « retour » du téléphone
-- `pompes.cjs`, `duel.cjs`, `grille.cjs`, `donnees.cjs`, `mots.cjs`, `rang.cjs` : à plusieurs téléphones
+- `pompes.cjs`, `duel.cjs [1|2]`, `grille.cjs`, `donnees.cjs`, `mots.cjs`, `rang.cjs` : à plusieurs téléphones · `cloche.cjs` : la cloche et l'interrupteur du défi pompes
 - `jeux.cjs [jeu]`, `mascotte.cjs` (et `IMAGE=1`), `fenetres.cjs`, `musique.cjs [1|2]`, `persos.cjs`, `stats.cjs`
 - `verif.cjs [ecrans|jeux|fenetres|reseau] [jour|nuit]` : accessibilité (axe-core), débordements, hors connexion, liens, versions · `fluide.cjs` : processeur ralenti quatre fois
 - `bande.js` : une bande de quatre au milieu de sa semaine, à poser avant la page ; `photo.js` : une fausse photo.
 Outils : `images.cjs` (images fixes, icône, image de partage), `musiques.cjs` (les quatre morceaux).
+
+## La version d'essai
+`../outils/essai/` fabrique le même site avec trois amis joués par l'ordinateur (bouton jaune « Essai »), pour qu'Adrien juge une version sans rien mettre en ligne : `node construire.cjs <dossier>`, puis `node verif.cjs <dossier> <arrivee|duel|sortie|mot|seul|tailles>`, et le dossier part en page privée claude.ai (à mettre à jour, pas à recréer). Ce cadre refuse : liaison WebRTC, service worker, partage, `confirm()`, fichiers `.task` (le modèle de la caméra y voyage en JSON). La caméra demande une autorisation puis recharge la page ; dans l'appli mobile Claude, elle est refusée et on compte en touchant l'écran.
 
 **Jamais vérifié : un vrai téléphone, une vraie carte graphique, le serveur 0.peerjs.com** (bloqué ici ; remplacé par un serveur local dans les essais).
 

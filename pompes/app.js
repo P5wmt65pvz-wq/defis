@@ -135,7 +135,7 @@ let AC=null;function bip(f=660,d=.09,v=.08){try{AC=AC||new AudioContext();const 
 let dernierTinte=0,vaisselle=null;function tinte(force=.5,r=12){if(E.sons===false||document.hidden||!AC||AC.state!=='running')return;const t=AC.currentTime;if(t-dernierTinte<.028)return;dernierTinte=t;
   if(!vaisselle){vaisselle=AC.createGain();vaisselle.gain.value=.5;const c=AC.createDynamicsCompressor();vaisselle.connect(c).connect(AC.destination)}
   const f=(2300+Math.random()*900)*Math.pow(12/Math.max(5,r),.45),v=.012+.05*force*force;
-  for(const [k,a,d] of [[1,1,.075],[2.76,.45,.045],[5.4,.2,.025]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.0015);g.gain.exponentialRampToValueAtTime(.00005,t+d*(1+force));o.connect(g).connect(vaisselle);o.start(t);o.stop(t+d*2.2)}}
+  for(const [k,a,d] of [[1,1,.075],[2.76,.45,.045],[5.4,.2,.025]]){if(f*k>18000)continue;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.0015);g.gain.exponentialRampToValueAtTime(.00005,t+d*(1+force));o.connect(g).connect(vaisselle);o.start(t);o.stop(t+d*2.2)}}
 addEventListener('pointerdown',()=>{try{AC=AC||new AudioContext();if(AC.state==='suspended')AC.resume()}catch(e){}},{passive:true});
 
 /* ================= séance ================= */
@@ -395,13 +395,13 @@ function ajouteAmi(id,nom,q){if(id===monId()||!LETTRE.test(id))return;let a=E.am
   if(!a)a=E.amis[id]={id,nom:texte(nom,20),ajoute:Date.now(),archive:0,att:[],vu:0};a.archive=0;if(nom)a.nom=texte(nom,20);if(q==='entre')a.b=1;if(q==='chez')a.tous=1;if(q!=='bande'||!E.choix)E.choix=id;ecrit();const n=amiP(a).nom;
   if($('dRelier').open&&q!=='bande')$('dRelier').close();if(q!=='bande'||!deja)toast(deja?n+' et toi, vous êtes déjà reliés.':retour?n+' est de retour, avec tout son historique':q==='chez'?n+' t\u2019ouvre la grille. Bienvenue dans la cour !':q==='bande'?n+' est aussi de la bande.':n+' entre dans la cour !');if(!deja)[523,659,784].forEach((x,i)=>setTimeout(()=>bip(x,.12,.05),i*90));protege();
   delete SY.essai[id];if(SY.peer&&SY.peer.open)appelle();else enLigne();rendre();etatPill();verifiePersos();if(q!=='bande')MA.joie()}
-function retireAmi(id){const a=E.amis[id];if(!a)return;a.archive=Date.now();if(E.choix===id)E.choix=(amisActifs()[0]||{}).id||null;const c=SY.co[id];if(c){delete SY.co[id];try{c.close()}catch(e){}}ecrit();toast(amiP(a).nom+' quitte la bande. On garde son historique.');rendre();etatPill();rendreAmis()}
+function retireAmi(id){const a=E.amis[id];if(!a)return;a.archive=Date.now();if(E.choix===id)E.choix=(amisActifs()[0]||{}).id||null;const c=SY.co[id];if(c){delete SY.co[id];try{c.close()}catch(e){}}ecrit();toast(amiP(a).nom+' quitte la bande. On garde son historique.','Annuler',()=>ajouteAmi(id,a.nom));rendre();etatPill();rendreAmis()}
 function rendreAmis(){const l=amisActifs(),r=amisRetires(),box=$('amisL');
   const ligne=(a,t,b)=>{const P=amiP(a);return '<div class="ami-l">'+billeHTML(a.e&&a.e.bille||billeAttribuee(a.id),30)+'<div class="q"><b>'+esc(P.nom)+'</b><small>'+t+'</small></div>'+b+'</div>'};
   box.innerHTML=l.length?l.map(a=>ligne(a,(connecte(a.id)?'<span class="vert">en ligne</span>':a.vu?'vu '+depuis(a.vu):'jamais vu')+' · '+pl(total(amiP(a)),'pompe'),'<button type="button" data-retire="'+esc(a.id)+'" aria-label="Retirer '+esc(amiP(a).nom)+'">Retirer</button>')).join(''):'<p class="note">Personne pour l\u2019instant. Envoie ton lien, et vous êtes reliés.</p>';
   $('retiresL').innerHTML=r.map(a=>ligne(a,pl(total(amiP(a)),'pompe')+' gardées','<button type="button" data-rajoute="'+esc(a.id)+'">Rappeler</button>')).join('');
   $('retiresBox').hidden=!r.length;peintBilles($('amisCard'));
-  box.querySelectorAll('[data-retire]').forEach(b=>b.onclick=()=>{const a=E.amis[b.dataset.retire];if(confirm('Retirer '+amiP(a).nom+' ? Son historique reste gardé, tu pourras le rappeler.'))retireAmi(a.id)});
+  box.querySelectorAll('[data-retire]').forEach(b=>b.onclick=()=>retireAmi(b.dataset.retire));
   $('retiresL').querySelectorAll('[data-rajoute]').forEach(b=>b.onclick=()=>{const a=E.amis[b.dataset.rajoute];ajouteAmi(a.id,a.nom)});
   majDonnees()}
 async function partageTxt(t){if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}

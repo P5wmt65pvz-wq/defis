@@ -13,6 +13,7 @@ Dépôt de tout ce qui concerne les défis sportifs d'Adrien (créé le 22/12/20
 - `IDEES.md` : toutes ses idées, triées (faites, plus tard, à décider, écartées). Il y tient beaucoup : ne jamais en effacer une, y ajouter chaque nouvelle.
 - `pompes/` : le site, « Défis entre amis » (nom provisoire). Lire `pompes/LISEZ-MOI.md` avant d'y toucher (idée, fichiers, données, essais, décisions). Le dossier garde son nom : l'adresse et les données des gens en dépendent.
 - `outils/creatures/` : la fabrique des créatures (du dessin au squelette animé). Pas publié.
+- `outils/essai/` : fabrique la version d'essai (le site avec trois amis joués par l'ordinateur), à montrer à Adrien en page privée avant toute mise en ligne. Pas publié.
 - `index.html` : simple renvoi vers `pompes/`.
 
 L'idée principale (23/12/2026) : tenir sa séance grâce aux autres, et gagner des sorties ensemble. Le défi pompes n'est plus qu'un défi parmi d'autres.
