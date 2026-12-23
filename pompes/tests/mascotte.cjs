@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const O=process.env.SORTIE,TROIS=process.
 p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&!/ERR_|WebSocket|peerjs/i.test(m.text())&&err.push(m.text()));
 let ko=0;const ok=(n,v)=>{console.log((v?'ok   ':'RATÉ ')+n);if(!v)ko++};
 await p.addInitScript(()=>{const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),D=new Date();D.setDate(D.getDate()-11);const J={};for(let i=0;i<11;i++){const d=new Date(D);d.setDate(d.getDate()+i);J[iso(d)]=i+1}
- if(!localStorage.getItem('pompes.etat'))localStorage.setItem('pompes.etat',JSON.stringify({v:3,moi:{nom:'Adrien',jours:J,persos:{braise:1,pepin:'x',bloc:'x'}},amis:{},debut:iso(D),guideVu:1,neuf:1,plusTard:1,semVue:(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)-7);return iso(d)})(),conseilVu:Date.now(),id:'pompes-1'}))});
+ if(!localStorage.getItem('pompes.etat'))localStorage.setItem('pompes.etat',JSON.stringify({v:3,moi:{nom:'Adrien',jours:J,persos:{braise:1,pepin:'x',bloc:'x'}},amis:{},debut:iso(D),guideVu:1,neuf:2,evol:{braise:2,pepin:1,bloc:1},plusTard:1,semVue:(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)-7);return iso(d)})(),conseilVu:Date.now(),id:'pompes-1000000001'}))});
 if(!TROIS)await p.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}});
 await p.goto(U);await p.waitForTimeout(1800);
 const etat=()=>p.evaluate(()=>MA.etat()),r=()=>p.evaluate(()=>{const r=document.getElementById('coBtn').getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}});

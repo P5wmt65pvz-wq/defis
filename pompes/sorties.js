@@ -26,8 +26,12 @@ const SORTIES = (() => {
   }
   const passee = s => s.j && (s.j < auj() || (s.j === auj() && s.h && (() => { const [h, m] = s.h.split(':').map(Number), n = new Date(); return n.getHours() * 60 + n.getMinutes() > h * 60 + m + 60 })()));
   const prevues = () => toutes().filter(s => !s.jyEtais && !(passee(s) && (s.moi === -1 || s.j < jourISO(Date.now() - 14 * 864e5))) && !(!s.j && s.faite)).sort((a, b) => (passee(b) ? 1 : 0) - (passee(a) ? 1 : 0) || (a.j || '9').localeCompare(b.j || '9') || a.t - b.t);
-  /* combien de sorties la bande a gagnées avec ses bocaux pleins, et combien elle en a déjà fait */
-  function credit() { const W = semaineBocal(), g = bocauxPleins() + (W.o && W.n >= W.o ? 1 : 0), f = new Set(toutes().filter(s => s.faite).map(s => s.cle)); return Math.max(0, g - f.size) }
+  /* les sorties gagnées et pas encore faites. On rejoue l'histoire dans l'ordre : un bocal plein en donne une, une sortie faite en prend une s'il y en a une.
+     Sortir sans bocal plein ne crée donc jamais de dette : le prochain bocal plein est toujours une victoire. E.pleins retient quand le bocal de chaque semaine s'est rempli. */
+  function credit() { const W = semaineBocal(), l0 = joursSem(0)[0], ev = []; E.pleins = objet(E.pleins); if (W.o && W.n >= W.o) { if (!E.pleins[l0]) { E.pleins[l0] = Date.now(); ecrit() } ev.push([E.pleins[l0], 1]) }
+    for (const [l, b] of Object.entries(objet(E.bocaux))) if (l !== l0 && b.o > 0 && b.n >= b.o) ev.push([E.pleins[l] || Date.parse(l + 'T12:00') + 6.4 * 864e5, 1]);
+    for (const s of toutes()) if (s.faite) ev.push([s.j ? Date.parse(s.j + 'T' + (s.h || '12:00')) : Math.min(...s.alles.map(q => (q.e.faites[s.cle] || {}).t || Date.now())), -1]);
+    return ev.sort((a, b) => a[0] - b[0]).reduce((c, e) => Math.max(0, c + e[1]), 0) }
   const attend = () => prevues().filter(s => !s.mienne && !s.moi && !passee(s)).length;
   const noms = l => liste(l.filter(q => !q.moi).map(q => q.nom).concat(l.some(q => q.moi) ? ['toi'] : []));
 
