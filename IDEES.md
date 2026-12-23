@@ -30,8 +30,8 @@ Toute nouvelle idée passe cette question : est-ce qu'elle aide quelqu'un à fai
 | Le design de Snitch : sympa, familier, on s'amuse | 22/12 | Partout : contours épais, aplats vifs, bocal |
 | Bien placer les choses (gratos.app) | 22/12 | Une phrase par écran, un gros bouton, la barre du bas |
 | Une âme derrière chaque chose | 22/12 | La cour de récré : billes, craie, bulletin, mot d'excuse, petit mot plié |
-| Des créatures mignonnes, dans l'esprit des Buffies | 22/12 | Album : 8 créatures, chacune son caractère |
-| Des évolutions de plus en plus fortes (Clash of Critters) | 23/12 | 3 formes par créature |
+| Des créatures mignonnes, dans l'esprit des Buffies | 22/12 | Album : Pandodo (les 8 premières, rangées le 23/12) |
+| Des évolutions de plus en plus fortes (Clash of Critters) | 23/12 | Le principe est prêt ; Pandodo n'a qu'une forme pour l'instant |
 | Les débloquer avec des défis, en voyant ses amis, en sortant | 23/12 | La dernière forme demande une vraie sortie |
 | Plusieurs couleurs, un petit nom | 22 et 23/12 | Album, la fiche de la créature |
 | Un personnage qui se balade, comme dans Pokémon Go | 23/12 | Il marche, saute, s'assoit sur les fenêtres |
@@ -68,6 +68,7 @@ Toute nouvelle idée passe cette question : est-ce qu'elle aide quelqu'un à fai
 | Des coloris différents par perso, un peu comme Flash Ring (23/12) | Quatre par perso, avec un nom et un rang (Commun, Rare, Épique, Légendaire). Tout est ouvert pour l'essai ; à gagner par les défis plus tard, à voir avec monsieur |
 | Le perso réagit quand on bouge le téléphone, et se cogne contre des bords invisibles sans jamais sortir de l'écran (23/12) | Fait dans l'essai pour les cinq : penché, il glisse et retombe sur ses pattes ; secoué, il est bousculé puis sonné. À essayer sur un vrai téléphone |
 | Les six persos viennent d'images faites par monsieur sur Gemini, plus jamais dessinés par code (23/12 : « t'arrêtes de redessiner ») | Pandodo, le panda au bambou, est dans le site (à l'essai) : découpé, animé, dessin intact. Pas de roulade, à sa demande. Attendus : panda debout, chaton pastèque, mouton orage, chat porte-bonheur, bébé manchot, hamster astronaute. Recette : `outils/creatures/peints/LISEZ-MOI.md` |
+| Garder seulement le panda, retirer les huit autres personnages (23/12) | Fait à l'essai. Leurs dessins, animations, noms et phrases sont rangés dans `outils/creatures/rangees/`, rien n'est perdu. Les évolutions à trois formes attendent donc de nouveaux dessins |
 | Des accessoires pour le panda, comme dans Flash Ring (23/12) | Les deux vidéos reçues n'ouvrent jamais les onglets « Perso » et « Flamy » : on attend celle de monsieur |
 | Une boutique avec des pièces | Finch, l'appli au petit oiseau, est critiquée pour ça : on finit par nourrir l'appli. À n'ajouter que si le bocal lasse |
 | Aider celui qui est derrière (ses billes comptent double) | Peut vexer autant qu'aider. À essayer avec une vraie bande |

@@ -22,7 +22,7 @@ const ESSAI = { graines: {}, etat: 'pompes.etat', modele: async () => { const s 
   else {
     /* première visite, ou un autre jour : la bande est remise au milieu de sa semaine, on garde le prénom et la créature */
     const nom = a && a.moi && a.moi.nom; plein.moi.nom = nom || ''; plein.guideVu = nom ? 1 : 0; ESSAI.neuf = 1;
-    if (nom) { plein.compagnon = a.compagnon || 'braise'; plein.teinte = a.teinte || 0; plein.moi.bille = a.moi.bille; plein.moi.surnoms = a.moi.surnoms || {}; Object.assign(plein.moi.persos, a.moi.persos) }
+    if (nom) { plein.compagnon = a.compagnon || 'panda'; plein.teinte = a.teinte || 0; plein.moi.bille = a.moi.bille; plein.moi.surnoms = a.moi.surnoms || {}; Object.assign(plein.moi.persos, a.moi.persos) }
     localStorage.setItem(C, JSON.stringify(plein)); localStorage.setItem('essai.jour', jour);
   }
   ESSAI.debut = plein.debut;

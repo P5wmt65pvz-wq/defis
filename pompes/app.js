@@ -271,7 +271,7 @@ async function montrePreuves(){const box=$('preuves');let l=[];try{l=await idbTo
 const SY={lib:null,peer:null,co:{},tmp:null,live:{},envoi:{},pris:0,essai:{}};
 function monId(){if(!E.id){E.id='pompes-'+crypto.getRandomValues(new Uint32Array(2)).join('');ecrit()}return E.id}
 const cleAff=(id=monId())=>id.replace(/^pompes-/,'').replace(/(\d{4})(?=\d)/g,'$1 ');
-function pub(){return {v:6,id:monId(),nom:E.moi.nom,mod:E.moi.mod||0,debut:E.debut,gage:E.bande.sinon||'',heure:E.heure,unCoup:E.moi.unCoup||0,compagnon:E.compagnon||'braise',teinte:E.teinte||0,forme:formeDe(teinte()),surnom:surnomDe(monPerso()),nourri:E.moi.nourri,but:E.moi.but||0,rdv:E.moi.rdv||null,sp:E.moi.sp?1:0,bille:E.moi.bille||'coccinelle',signe:E.moi.signe||0,soleil:E.moi.soleil||0,fil:E.moi.fil,bande:E.bande,...Object.fromEntries(CASES.map(k=>[k,E.moi[k]])),
+function pub(){return {v:6,id:monId(),nom:E.moi.nom,mod:E.moi.mod||0,debut:E.debut,gage:E.bande.sinon||'',heure:E.heure,unCoup:E.moi.unCoup||0,compagnon:monPerso(),teinte:E.teinte||0,forme:formeDe(teinte()),surnom:surnomDe(monPerso()),nourri:E.moi.nourri,but:E.moi.but||0,rdv:E.moi.rdv||null,sp:E.moi.sp?1:0,bille:E.moi.bille||'coccinelle',signe:E.moi.signe||0,soleil:E.moi.soleil||0,fil:E.moi.fil,bande:E.bande,...Object.fromEntries(CASES.map(k=>[k,E.moi[k]])),
   amis:Object.values(E.amis).map(a=>({id:a.id,nom:a.nom||(a.e&&a.e.nom)||'',archive:a.archive||0,ajoute:a.ajoute||0,b:a.b||0}))}}
 function lib(){if(!SY.lib)SY.lib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/peerjs.min.js';s.onload=ok;s.onerror=()=>{SY.lib=null;ko()};document.head.appendChild(s)});return SY.lib}
 const connecte=id=>!!(SY.co[id]&&SY.co[id].open);
@@ -313,7 +313,7 @@ function recoitEtat(id,m){if(!m.e||typeof m.e!=='object')return;let a=E.amis[id]
   if(a&&a.archive)return;
   if(!a){a=E.amis[id]={id,ajoute:Date.now(),archive:0,att:[]};if(!E.choix)E.choix=id} // il connaît ton identifiant : c'est un ami (ou ta clé)
   const e=m.e,av=a.e;a.e={nom:texte(e.nom,20),jours:PR.jours(e.jours),mod:+e.mod||0,debut:JOUR.test(e.debut)?e.debut:E.debut,gage:texte(e.gage,60),heure:/^\d\d:\d\d$/.test(e.heure)?e.heure:'',persos:propre(e.persos,/^[a-z]{1,12}$/,v=>typeof v==='string'?v.slice(0,10):undefined),unCoup:e.unCoup?texte(e.unCoup,10):0,
-    duels:propre(e.duels,/^\d{1,20}$/,v=>v&&typeof v==='object'?{t:+v.t||0,id:texte(v.id,50),m:+v.m||0,l:+v.l||0,s:+v.s||0}:undefined),compagnon:PERSOS.some(p=>p.id===e.compagnon)?e.compagnon:'braise',teinte:COULEURS[+e.teinte]?+e.teinte:0,forme:[1,2,3].includes(+e.forme)?+e.forme:1,surnom:texte(e.surnom,14),nourri:PR.nourri(e.nourri),but:Math.max(0,Math.min(7,Math.floor(+e.but)||0)),rdv:PR.rdv(e.rdv),sp:e.sp?1:0,bille:BILLES.some(b=>b.id===e.bille)?e.bille:billeAttribuee(id),signe:+e.signe||0,soleil:+e.soleil||0,fil:PR.fil(e.fil),
+    duels:propre(e.duels,/^\d{1,20}$/,v=>v&&typeof v==='object'?{t:+v.t||0,id:texte(v.id,50),m:+v.m||0,l:+v.l||0,s:+v.s||0}:undefined),compagnon:persoSur(e.compagnon),teinte:COULEURS[+e.teinte]?+e.teinte:0,forme:[1,2,3].includes(+e.forme)?+e.forme:1,surnom:texte(e.surnom,14),nourri:PR.nourri(e.nourri),but:Math.max(0,Math.min(7,Math.floor(+e.but)||0)),rdv:PR.rdv(e.rdv),sp:e.sp?1:0,bille:BILLES.some(b=>b.id===e.bille)?e.bille:billeAttribuee(id),signe:+e.signe||0,soleil:+e.soleil||0,fil:PR.fil(e.fil),
     pouces:PR.pouces(e.pouces),avis:PR.avis(e.avis),caps:PR.caps(e.caps),reps:PR.reps(e.reps),cocotte:PR.cocotte(e.cocotte),seances:PR.seances(e.seances),sorties:PR.sorties(e.sorties),votes:PR.votes(e.votes),faites:PR.faites(e.faites),amis:(Array.isArray(e.amis)?e.amis.slice(0,200):[]).filter(x=>x&&LETTRE.test(x.id)).map(x=>({id:x.id,nom:texte(x.nom,20),archive:+x.archive||0,ajoute:+x.ajoute||0,b:x.b?1:0})),v:+e.v||2};
   /* entrer par la grille, c'est entrer dans toute la bande : on se présente à chacun, et chacun apprend ton arrivée */
   const tous=a.tous;a.tous=0;for(const x of a.e.amis)if((tous||x.b)&&!x.archive&&x.id!==monId()&&!E.amis[x.id])ajouteAmi(x.id,x.nom,'bande');
@@ -513,18 +513,18 @@ function progresPersos(){const M=stats(moiP());let duo=0;const db=E.debut,l=amis
 /* les sorties où tu étais */
 const nbSorties=()=>Object.keys(E.moi.faites).length;
 /* les trois formes : ce qui est gagné, et ce qu'on a choisi de montrer */
-if(!E.moi.nourri||typeof E.moi.nourri!=='object')E.moi.nourri={[E.compagnon||'braise']:totalB(moiP())};E.formes=objet(E.formes);E.evol=objet(E.evol);
+if(!E.moi.nourri||typeof E.moi.nourri!=='object')E.moi.nourri={[persoSur(E.compagnon)]:totalB(moiP())};for(const a of Object.values(E.amis))if(a&&a.e)a.e.compagnon=persoSur(a.e.compagnon);E.formes=objet(E.formes);E.evol=objet(E.evol);
 function formeGagnee(id){const n=E.moi.nourri[id]||0;let f=1;for(const i of [2,3])if(n>=FORMES[i].billes&&nbSorties()>=(FORMES[i].sorties||0))f=i;return Math.min(f,formeMax(id))}
 const formeVue=id=>Math.min(formeGagnee(id),E.formes[id]||3);
 const surnomDe=id=>E.moi.surnoms[id]||'',nomPerso=(id,f=formeVue(id))=>persoDe(id).noms[f-1];
-const aPerso=id=>id==='braise'||!!E.moi.persos[id];
-const monPerso=()=>aPerso(E.compagnon||'braise')?(E.compagnon||'braise'):'braise';
+const aPerso=id=>id===DEPART||!!E.moi.persos[id];
+const monPerso=()=>{const id=persoSur(E.compagnon);return aPerso(id)?id:DEPART};
 const persoDe=id=>PERSOS.find(p=>p.id===id)||PERSOS[0];
 /* après une série, une chose à la fois : la fête dans la cour, puis le perso gagné, puis la vidéo */
 const FILE=[],SUITE={libre:0,video:false,t:0};
 document.addEventListener('close',()=>setTimeout(montreNouveau,400),true);
 function verifiePersos(){if(!E.moi.nom)return;const v=progresPersos();let neuf=0;
-  for(const p of PERSOS){if(p.id==='braise'&&!E.moi.persos.braise){E.moi.persos.braise=auj();neuf=1;continue}if(!E.moi.persos[p.id]&&v[p.id]>=OBJ[p.id]){E.moi.persos[p.id]=auj();note('vignette',{p:p.id});FILE.push({id:p.id});neuf=1}}
+  for(const p of PERSOS){if(p.id===DEPART&&!E.moi.persos[DEPART]){E.moi.persos[DEPART]=auj();neuf=1;continue}if(!E.moi.persos[p.id]&&v[p.id]>=OBJ[p.id]){E.moi.persos[p.id]=auj();note('vignette',{p:p.id});FILE.push({id:p.id});neuf=1}}
   for(const p of PERSOS){const f=formeGagnee(p.id);if(aPerso(p.id)&&f>(E.evol[p.id]||1)){E.evol[p.id]=f;delete E.formes[p.id];note('evol',{p:p.id,n:f});FILE.push({id:p.id,f});neuf=1}}
   if(neuf){ecrit();diffuse()}montreNouveau();if($('v-persos').classList.contains('on')&&neuf)rendrePersos()}
 function montreNouveau(){if(!FILE.length&&!SUITE.video&&!SUITE.sport){MOTS.annonce();return}if(VI.on||$('seance').classList.contains('on')||!$('jeuPlein').hidden||document.querySelector('dialog[open]'))return;
@@ -540,7 +540,7 @@ function couleur(){const t=E.teinte||0;return COULEURS[t]&&totalB(moiP())>=COULE
 /* sa tenue : la couleur et la forme, en un seul nombre (voir persos.js) */
 function teinte(){return tenue(couleur(),formeVue(monPerso()))}
 /* deux persos identiques dans la même cour ? Chez toi, l'autre prend une autre couleur, comme un contact dans un téléphone */
-function teinteDe(a){const pris=new Set([monPerso()+couleur()]);for(const x of amisActifs()){const e=x.e||{},p=e.compagnon||'braise',v=e.teinte||0,t=[v,1,3,2,0].find(t=>!pris.has(p+t))??v;pris.add(p+t);if(a&&x.id===a.id)return tenue(t,e.forme||1)}return a&&a.e?tenue(a.e.teinte||0,a.e.forme||1):0}
+function teinteDe(a){const pris=new Set([monPerso()+couleur()]);for(const x of amisActifs()){const e=x.e||{},p=persoSur(e.compagnon),v=e.teinte||0,t=[v,1,3,2,0].find(t=>!pris.has(p+t))??v;pris.add(p+t);if(a&&x.id===a.id)return tenue(t,e.forme||1)}return a&&a.e?tenue(a.e.teinte||0,a.e.forme||1):0}
 function choisitCouleur(t){E.teinte=t;ecrit();dessineCompagnon();rendrePersos();diffuse();MA.joie()}
 
 /* ================= la mascotte vivante (moteur : mascotte.js) ================= */
@@ -562,7 +562,7 @@ const MA=vieMascotte($('compagnon'),$('coBtn'),$('coSvg'),{calme,dit:reagit,suit
 const FENETRES=[],DITF={dRelier:['Plus on est de fous, plus on pousse.','Appelle quelqu\u2019un qui ne sait pas dire non.'],dMusique:['Mets du son, je danse.','Moi, j\u2019aime quand ça tape.'],dAmi:['Chut, on compte ses billes.','Il paraît que ça pousse, ici.'],dBande:['Un nom qui fait peur aux CM2.','Il va rester sur le mur, réfléchis bien.'],dPacte:['Moi, je vote crêpes.','C\u2019est écrit, donc c\u2019est vrai.'],dPouce:['Même les champions font pouce.','J\u2019ai déjà le tampon à la main.'],dSemaine:['Regarde-moi ce bocal !'],dInstall:['Comme ça, je dors dans ton téléphone.'],dVideo:['Quel profil !','Celle-là, il faut l\u2019envoyer.'],dPerso:['Enfin de la compagnie !'],dCap:['Cap ou pas cap ? Moi, je regarde.'],dRecup:['On va tout retrouver, respire.'],dMot:['Je ne regarde pas. Enfin, un peu.','Tu me dessines, moi ?'],dToc:['J\u2019ai toqué deux fois. Fort.','Il fait froid, devant une grille.'],dSortie:['Je viens aussi, hein.','Dis oui avant de réfléchir.'],dMienne:['Écris ce que tu veux, je ne juge pas.','Tu la fais, je la note.'],dRdv:['Je mets un réveil. Un gros.','À cette heure-là, je dors. Bon, pour toi, non.'],dAide:['Demande. Au pire, je hausse les épaules.','Je sais presque tout. Presque.'],dChoix:['Pas moi, pas moi !']};
 function descend(){const c=$('compagnon');if(!c.showPopover||!c.hasAttribute('popover'))return;if(c.matches(':popover-open'))c.hidePopover();c.removeAttribute('popover');$('coBulle').classList.remove('on','cote')}
 function grimpe(){const c=$('compagnon'),d=FENETRES[FENETRES.length-1];clearTimeout(grimpe.t);descend();if(MA.perchee())MA.perche(null);if(!d||c.hidden||!c.showPopover||d.classList.contains('plein')||$('seance').classList.contains('on')||!$('jeuPlein').hidden)return;
-  $('coBulle').classList.remove('on');grimpe.t=setTimeout(()=>{const r=d.getBoundingClientRect(),moi='/'+monPerso();if(!d.open||d!==FENETRES[FENETRES.length-1]||c.hidden||r.top<92||r.width<200||[...d.querySelectorAll('img.perso')].some(i=>i.offsetParent&&(i.getAttribute('src')||'').includes(moi)))return;
+  $('coBulle').classList.remove('on');grimpe.t=setTimeout(()=>{const r=d.getBoundingClientRect(),moi=persoImg(monPerso(),'',teinte());if(!d.open||d!==FENETRES[FENETRES.length-1]||c.hidden||r.top<92||r.width<200||[...d.querySelectorAll('img.perso')].some(i=>i.offsetParent&&persoHumeur(i.getAttribute('src')||'','')===moi))return;
     c.setAttribute('popover','manual');c.showPopover();MA.perche(d)},calme?40:300)}
 new MutationObserver(l=>{let c=0;for(const x of l){const d=x.target,i=FENETRES.indexOf(d);if(d.tagName!=='DIALOG')continue;if(d.open&&i<0)c=FENETRES.push(d);else if(!d.open&&i>=0){FENETRES.splice(i,1);c=1}}if(c)grimpe()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 function dessineCompagnon(){const c=$('compagnon');if(E.sansCompagnon||!E.moi.nom){c.hidden=true;return}c.hidden=false;const id=monPerso();

@@ -28,20 +28,27 @@
     etat.dx = dx * (m ? -1 : 1); etat.dy = dy; /* demi-tour : elle se tasse un peu, sans jamais devenir plate comme une feuille */ const fl = (m ? -1 : 1) * (.62 + .38 * Math.abs(etat.flip)); for (let i = 0; i < o; i += 4) { V[i] = 50 + (V[i] + dx - 50) * fl; V[i + 1] += dy }
   }
 
+  function teint(im, [r, v, b]) {
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const I = g.getImageData(0, 0, c.width, c.height), d = I.data;
+    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const R = d[i], V = d[i + 1], B = d[i + 2], ma = Math.max(R, V, B), l = (R + V + B) / 3; if (l > 105 || l < 20) continue; const w = borne((105 - l) / 35, 0, 1) * borne((.42 - (ma - Math.min(R, V, B)) / Math.max(ma, 1)) / .12, 0, 1) * borne((l - 20) / 16, 0, 1), k = l / 52; d[i] = R + (r * k - R) * w; d[i + 1] = V + (v * k - V) * w; d[i + 2] = B + (b * k - B) * w }
+    g.putImageData(I, 0, 0); return c;
+  }
   PANTIN.assis = id => !!(D[id + '-1'] || {}).assis;
   PANTIN.atelier = function (cv, garde) {
     const a = vieux(cv, garde); if (!a) return a; const gl = a.gl, P = gl.getParameter(gl.CURRENT_PROGRAM), uc = gl.getUniformLocation(P, 'c'), um = gl.getUniformLocation(P, 'm'), tex = {}, V = new Float32Array(NB * 5);
-    let S = null, coul = [0, 1, 1], etat = { flip: 1, cote: 1, dx: 0, dy: 0 }, avant = 0;
+    let S = null, nomS = '', imgs = {}, coul = [0, 1, 1], etat = { flip: 1, cote: 1, dx: 0, dy: 0 }, avant = 0;
+    /* une peau par couleur : le dessin d'origine, dont seul le pelage foncé est teint (le contour, les yeux, le bambou ne bougent pas) */
+    const cle = (nom, p) => nom + (p ? p.join('-') : ''), peau0 = (nom, p) => { if (tex[cle(nom, p)]) return tex[cle(nom, p)]; const im = p ? teint(imgs[nom], p) : imgs[nom], lie = gl.getParameter(gl.TEXTURE_BINDING_2D), t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindTexture(gl.TEXTURE_2D, lie); return tex[cle(nom, p)] = t };
     return Object.assign({}, a, {
-      prepare(nom, ok) { if (!D[nom]) return a.prepare(nom, ok); if (tex[nom]) return ok(nom); const im = new Image(); im.onload = () => { const lie = gl.getParameter(gl.TEXTURE_BINDING_2D), t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindTexture(gl.TEXTURE_2D, lie); tex[nom] = t; ok(nom) }; im.src = 'persos/vif/' + nom + '.webp' },
-      peau(nom) { if (!D[nom]) { S = null; return a.peau(nom) } if (!tex[nom]) return false; S = D[nom]; gl.bindTexture(gl.TEXTURE_2D, tex[nom]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); etat.dx = etat.dy = 0; return true },
+      prepare(nom, ok) { if (!D[nom]) return a.prepare(nom, ok); if (imgs[nom]) return ok(nom); const im = new Image(); im.onload = () => { imgs[nom] = im; peau0(nom, null); ok(nom) }; im.src = 'persos/vif/' + nom + '.webp' },
+      peau(nom) { if (!D[nom]) { S = null; return a.peau(nom) } if (!imgs[nom]) return false; S = D[nom]; nomS = nom; gl.bindTexture(gl.TEXTURE_2D, peau0(nom, coul[3])); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); etat.dx = etat.dy = 0; return true },
       dessine(q, humeur, cil, cadre, info) {
         if (!S) return a.dessine(q, humeur, cil, cadre, info); const t = garde ? 0 : performance.now() / 1000, dt = borne(t - avant, 0, .05); avant = t; const y = Math.sin(q.yaw * RD); if (y > .2) etat.cote = 1; else if (y < -.2) etat.cote = -1;
         if (garde) etat.flip = etat.cote; else { const d = etat.cote - etat.flip, v = dt * 16; etat.flip += Math.abs(d) < v ? d : Math.sign(d) * v }
         place(S, q, humeur, etat, Object.assign({ prise: 4, vie: garde ? 0 : 1 }, info), t, V);
-        gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform3f(uc, cadre[0], cadre[1], cadre[2]); gl.uniformMatrix3fv(um, false, PANTIN.matrice(...coul)); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW); gl.drawElements(gl.TRIANGLES, I.length, gl.UNSIGNED_SHORT, 0);
+        gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform3f(uc, cadre[0], cadre[1], cadre[2]); gl.uniformMatrix3fv(um, false, PANTIN.matrice(coul[0], coul[1], coul[2])); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW); gl.drawElements(gl.TRIANGLES, I.length, gl.UNSIGNED_SHORT, 0);
       },
-      colore(c) { coul = c || [0, 1, 1]; a.colore(c) }, longueurs: () => S ? { G: 1, D: 1 } : a.longueurs(), decal: () => S ? [etat.dx, etat.dy] : a.decal(), portee: () => S ? 14 : a.portee()
+      colore(c) { coul = c || [0, 1, 1]; a.colore(coul.slice(0, 3)); if (S) gl.bindTexture(gl.TEXTURE_2D, peau0(nomS, coul[3])) }, longueurs: () => S ? { G: 1, D: 1 } : a.longueurs(), decal: () => S ? [etat.dx, etat.dy] : a.decal(), portee: () => S ? 14 : a.portee()
     });
   };
 })();

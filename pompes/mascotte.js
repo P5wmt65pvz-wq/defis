@@ -165,7 +165,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
     const y = P.yaw * Math.PI / 180; im.style.transform = 'translate(' + ((P.cx - 50) * K).toFixed(1) + 'px,' + ((P.cy - 59) * K).toFixed(1) + 'px) rotate(' + (P.r + P.pit * Math.sin(y)).toFixed(1) + 'deg) scale(' + (P.sx * (e.sens < 0 ? -1 : 1)).toFixed(3) + ',' + P.sy.toFixed(3) + ')';
   }
   function place() { boite.style.transform = 'translate3d(' + (e.x - L / 2).toFixed(1) + 'px,' + (e.y - e.h - 104 * K).toFixed(1) + 'px,0)'; if (opt.suit) opt.suit(e.x, e.y - e.h) }
-  function demande(ms) { if (rafle) return; rafle = 1; if (ms) setTimeout(() => { requestAnimationFrame(image) }, ms); else requestAnimationFrame(image) }
+  function demande(ms) { if (opt.calme) return vit(); /* « réduire les animations » : une pose, jamais de boucle */ if (rafle) return; rafle = 1; if (ms) setTimeout(() => { requestAnimationFrame(image) }, ms); else requestAnimationFrame(image) }
   function immobile() { if (guide) { const r = guide.getBoundingClientRect(); e.x = X(r.right - 40); e.y = Math.min(sol(), Math.max(HAUT, r.top)) } else { e.x = X(opt.gauche && opt.gauche() ? innerWidth * .66 : 44); e.y = sol() } P = Object.assign({}, R0, { yaw: 14 }); peins('', 1, null); place() }
   function vit() { if (!id || boite.hidden) return; if (opt.calme) return immobile(); if (!vu) { vu = 1; e.x = X(opt.depart ? opt.depart() : innerWidth * .2); e.y = -10; va('chute') } demande() }
 
@@ -189,7 +189,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
     joie() { if (opt.calme || !id) return; if (!libre()) { if (e.etat === 'pend') { e.vang += 260; e.fin = e.t + 1.6 } return } e.h = 0; va('joie'); demande() },
     fache() { if (!opt.calme && libre()) { va('colere', 1.4); demande() } },
     parle(ms) { parleJusqua = performance.now() + ms },
-    perche(el) { perche = el ? 1 : 0; guide = el || null; if (opt.calme) { if (el && opt.arrive) opt.arrive(); return vit() } if (libre()) va('repos', .05); else if (el && e.etat !== 'tenu') tombe(e.vx * .3, Math.max(0, e.vy)); vit() }, perchee: () => !!perche,
+    perche(el) { perche = el ? 1 : 0; guide = el || null; if (opt.calme) { if (el && opt.arrive) opt.arrive(); /* la fenêtre glisse encore ? on se replace quand elle est arrivée */ if (el) { const f = () => guide === el && vit(); Promise.allSettled(el.getAnimations().map(a => a.finished)).then(f); setTimeout(f, 450) } return vit() } if (libre()) va('repos', .05); else if (el && e.etat !== 'tenu') tombe(e.vx * .3, Math.max(0, e.vy)); vit() }, perchee: () => !!perche,
     guide(el) { perche = 0; guide = el || null; if (opt.calme) return vit(); if (libre() || !guide) { if (libre()) va('repos', .05) } vit() },
     glisse: () => aGlisse, etat: () => e.etat, vivante: () => pret, ou: () => ({ x: e.x, y: e.y - e.h }),
     force(s, d) { e.but = X(e.x + (e.x > innerWidth / 2 ? -1 : 1) * 190); e.sens = e.but > e.x ? 1 : -1; va(s, d || 3) }, vise() { const l = bords(); if (l.length) vise(l[l.length - 1]); return l.length }

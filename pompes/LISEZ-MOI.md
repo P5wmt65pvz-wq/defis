@@ -15,14 +15,14 @@ Séance (ou pompes, ou jeu) → billes dans le bocal commun → bocal plein avan
 - **La bande** : le bocal (`billes.js`), les créatures des amis, le gros bouton du jour, la prochaine sortie, le cahier d'appel, le pacte, « Vu dans la cour ».
 - **Sorties** : billets (idée, jour, heure, lieu, réponses, « J'y étais »), 39 idées selon la saison, agenda, mur des photos.
 - **Bouger** : la promesse de la semaine, la séance proposée (6 zones × 10, 20 ou 30 min × 3 niveaux ; 38 exercices + 5 d'échauffement), la mienne tapée à la main, le rendez-vous annoncé à la bande, puis 8 jeux (corde, 1-2-3 soleil, marelle, patate chaude, morpion, cocotte, cap ou pas cap, bocal).
-- **Album** : 8 créatures × 3 formes, leurs couleurs, leur petit nom, ma bille. **Bulletin** : notes, courbes à la craie, étagère des bocaux, preuves filmées.
+- **Album** : Pandodo, ses quatre pelages, son petit nom, ma bille. **Bulletin** : notes, courbes à la craie, étagère des bocaux, preuves filmées.
 - En haut : la loupe (aide, réponses écrites à l'avance, aucune IA), la bande (inviter), les réglages.
 - L'arrivée : prénom, créature, promesse ; puis la visite en 6 étapes, menée par la créature.
 
 ## Les fichiers
 Scripts classiques, dans l'ordre d'`index.html`, variables globales partagées (**un même nom JS ou une même classe CSS dans deux fichiers = panne**, déjà arrivé plusieurs fois).
-`ciel.js` lumière · `persos.js` catalogue · `billes.js` billes et bocal · `musique.js` · `pantins.js` squelettes (généré) · `pantin.js` rendu WebGL des créatures · `peints.js` + `peint.js` créatures peintes, découpées en calques (généré par `outils/creatures/peints/`) · `mascotte.js` sa vie (marche, saute, s'assoit, se laisse attraper) · `app.js` état, comptage, caméra, liaison, duel · `cour.js` accueil, album, bulletin · `mots.js` petit mot dessiné · `seances.js` séances · `sorties.js` sorties et photos · `aide.js` · `jeux.js` jeux, visite, arrivée, bouton « retour », démarrage.
-Les créatures : dessins générés par IA puis découpés, squelettés et animés (`../outils/creatures/LISEZ-MOI.md`). Refusés avant elles : persos dessinés par du code (« rendus d'enfants de 7 ans », « hideux »), 3D dégradée, six images 3D d'IA (« on dirait des trucs créés par IA »).
+`ciel.js` lumière · `persos.js` catalogue · `billes.js` billes et bocal · `musique.js` · `pantin.js` rendu WebGL des créatures · `peints.js` + `peint.js` créatures peintes, découpées en calques (généré par `outils/creatures/peints/`) · `mascotte.js` sa vie (marche, saute, s'assoit, se laisse attraper) · `app.js` état, comptage, caméra, liaison, duel · `cour.js` accueil, album, bulletin · `mots.js` petit mot dessiné · `seances.js` séances · `sorties.js` sorties et photos · `aide.js` · `jeux.js` jeux, visite, arrivée, bouton « retour », démarrage.
+Une seule créature pour l'instant, Pandodo (`DEPART`, dans `persos.js`). Les huit premières ont été retirées du site le 23/12 (« tu vires les autres personnages ») et rangées dans `../outils/creatures/rangees/`. Un ancien enregistrement ou un ami pas à jour qui en porte une affiche le panda (`persoSur`). Les amis se distinguent par la couleur du pelage (`PELAGES`). Dessiné assis, il ne montre pas les gestes des séances : il encourage, la consigne est écrite. Le choix à l'arrivée revient dès que `NEES` compte plusieurs créatures. Refusés avant elles : persos dessinés par du code (« rendus d'enfants de 7 ans », « hideux »), 3D dégradée, six images 3D d'IA (« on dirait des trucs créés par IA »).
 
 ## Les données : ne jamais rien perdre
 - `localStorage` `pompes.etat` (`E`, `v:3`), `pompes.etat.v2` (ancien format gardé), `pompes.attente`, `pompes.rappel`, `pompes.lumiere` ; IndexedDB `pompes`/`videos` (vidéos **et** photos, `moi:<jour>:<t>` ou `ami:<id>:<jour>:<t>`) et `pompes-musique` ; cache `pompes-etat` pour la cloche. **Ne jamais renommer.**
@@ -62,3 +62,4 @@ Outils : `images.cjs` (images fixes, icône, image de partage), `musiques.cjs` (
 - 22/12 : v1 à v4, « Défi Pompes à deux » : comptage à la caméra, vidéo, liaison, plusieurs amis, clé de récupération, classement, duel, mascotte.
 - 22/12 au soir : « La récré », nouveau design ; bocal, bulletin, jeux de cour, Pouce, petit mot, invitation par lien.
 - 23/12 : le site devient « la bande » : séances, sorties, photos, aide, nouvel accueil, nouvelles créatures et leurs évolutions.
+- 23/12 : il ne reste que Pandodo, avec quatre pelages ; icône et image de partage refaites avec lui.

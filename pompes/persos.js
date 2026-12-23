@@ -1,27 +1,12 @@
 /* Les créatures de la bande : le catalogue et les images fixes (dossier persos/, fabriquées par node tests/images.cjs).
-   La créature qui bouge est dans mascotte.js (la vie) et pantin.js (le dessin).
-   Huit familles, trois formes chacune. Une image = persos/<id>[-2|-3][-joie|-effort|-compte].webp ; la couleur est un filtre, sans fichier de plus.
+   La créature qui bouge est dans mascotte.js (la vie) et peint.js (le dessin).
+   Une seule pour l'instant : Pandodo. Les huit premières sont rangées dans outils/creatures/rangees/. Une image = persos/<id>[-c1|-c2|-c3][-joie|-effort|-compte].webp.
    Partout, une « tenue » tient en un nombre : couleur + 10 × (forme − 1). */
 /* noms : un par forme ; mots : ce qu'elle raconte quand on la touche ; voix : ce qu'elle dit pendant la série et juste après ({r} = ce qui reste, {n} = ce qu'on vient de faire) */
+const DEPART = 'panda'; // celle que tout le monde a en arrivant
 const PERSOS = [
-  { id: 'braise', noms: ['Braise', 'Brasier', 'Volcan'], quoi: 'Taureau de feu', cond: 'Offert au départ', desc: 'Toujours chaud pour une séance.', mots: ['Je pète le feu !', 'Ça chauffe, là !'],
-    voix: { debut: 'Allumage. Trois, deux, un…', effort: ['Ça chauffe !', 'Continue, ça prend bien.', 'Encore {r}, tant que c’est chaud.', 'Souffle, ça attise.'], moitie: 'La moitié. Tout flambe !', derniere: 'La dernière. Feu !', fini: 'C’est plié. Brûlé, même.', rab: '{n} de rab. Tu fais des étincelles.', fete: '{n} d’un coup ? Quelle flambée !', part: 'Bien parti. Encore {r}, tant que c’est chaud.' } },
-  { id: 'pepin', noms: ['Pépin', 'Bosquet', 'Grand Chêne'], quoi: 'Tatou des bois', cond: '3 jours d’affilée', desc: 'Timide, mais il ne lâche rien.', mots: ['Je me mets en boule, mais je reste.', 'On prend racine, ou on y va ?'],
-    voix: { debut: 'Quand tu veux. Enfin, si tu veux.', effort: ['C’est drôlement bien.', 'Encore {r}, si ça ne te dérange pas.', 'Je t’encourage tout bas.', 'Pardon, mais bravo.'], moitie: 'Oh, déjà la moitié !', derniere: 'Une dernière, s’il te plaît ?', fini: 'Merci. Vraiment, merci.', rab: '{n} de plus ? Il ne fallait pas.', fete: 'J’en ai rougi. Enfin, verdi.', part: 'Il en reste {r}. Sans vouloir insister.' } },
-  { id: 'bloc', noms: ['Bloc', 'Rocher', 'Montagne'], quoi: 'Rhinocéros de pierre', cond: '7 jours d’affilée', desc: 'Pas bavard. Très solide.', mots: ['Je pèse lourd dans la bande.', 'Soulève-moi si tu peux !'],
-    voix: { debut: 'Pousse.', effort: ['Bien.', 'Encore.', '{r}.', 'Lourd.'], moitie: 'Moitié.', derniere: 'Une.', fini: 'Fait.', rab: 'Costaud.', fete: 'Solide.', part: 'Reste {r}.' } },
-  { id: 'patate', noms: ['Patate', 'Uppercut', 'Champion'], quoi: 'Kangourou boxeur', cond: '100 billes en tout', desc: 'Il dort avec ses gants.', mots: ['J’ai la patate !', 'Round suivant !'],
-    voix: { debut: 'Premier round. Dring !', effort: ['Gauche, droite, pousse !', 'Reste dans le match !', 'Encore {r} ! On lâche rien !', 'Le sol recule, continue !'], moitie: 'Mi-temps ! Non, pas de pause !', derniere: 'Dernier coup. Mets tout !', fini: 'K.-O. ! Le sol abandonne !', rab: 'Round bonus : {n} !', fete: 'Victoire ! Les gants en l’air !', part: 'Fin du round. Il en reste {r} !' } },
-  { id: 'nuage', noms: ['Nuage', 'Orage', 'Tonnerre'], quoi: 'Chouette d’orage', cond: 'Toutes les pompes du jour en une seule fois', desc: 'Souvent dans la lune. Jamais en retard.', mots: ['Je suis sur un petit nuage.', 'Attention, coup de foudre !'],
-    voix: { debut: 'J’étais ailleurs. On y va ?', effort: ['Léger, léger…', 'On dirait que tu flottes.', 'Encore {r}, je crois.', 'Il fait beau, vu d’ici.'], moitie: 'Tiens, déjà la moitié ?', derniere: 'Une dernière, et on plane.', fini: 'C’est fini ? J’étais bien, là.', rab: '{n} de plus, tombées du ciel.', fete: 'Il pleut des billes. J’adore.', part: 'Encore {r}. Elles ne vont pas s’envoler.' } },
-  { id: 'bulle', noms: ['Bulle', 'Vague', 'Grand Large'], quoi: 'Axolotl à lunettes', cond: 'Une première sortie avec la bande', desc: 'Prépare déjà la prochaine sortie.', mots: ['Bon, on sort quand ?', 'J’ai mis mes lunettes. On va où ?'],
-    voix: { debut: 'Lunettes sur le nez. On plonge !', effort: ['Souffle, fais des bulles.', 'Encore {r}, et on remonte.', 'Ça glisse tout seul !', 'Nage, nage, nage !'], moitie: 'Déjà la moitié de la traversée !', derniere: 'La dernière, et on sort la tête de l’eau.', fini: 'Terre en vue ! C’est fait.', rab: '{n} de plus. Quelle traversée !', fete: 'On va fêter ça dehors ?', part: 'Encore {r}. La mer est calme.' } },
-  { id: 'glacon', noms: ['Glaçon', 'Blizzard', 'Avalanche'], quoi: 'Petit yéti', cond: '7 jours réussis à deux le même jour', desc: 'Garde la tête froide.', mots: ['Tu me fais fondre.', 'Reste cool, respire.'],
-    voix: { debut: 'Tranquille. Personne ne court.', effort: ['Pas mal.', 'Je reste de glace, mais c’est beau.', 'Encore {r}. Aucun stress.', 'Tu transpires, je fonds.'], moitie: 'La moitié. Je note.', derniere: 'Une dernière, à froid.', fini: 'Bon. C’était propre.', rab: '{n} de plus. Je suis presque ému.', fete: 'Applaudissements polis.', part: 'Encore {r}. On a jusqu’à minuit.' } },
-  { id: 'roi', noms: ['Roitelet', 'Le Roi', 'L’Empereur'], quoi: 'Dragon couronné', cond: '30 jours d’affilée, ou 3 sorties', desc: 'Le plus rare de tous.', mots: ['Incline-toi… et remonte. Ça compte !', 'Toute la cour te regarde.'],
-    voix: { debut: 'Que les pompes commencent.', effort: ['Nous approuvons.', 'Plus bas. Salue ton roi.', 'Encore {r}. Ordre royal.', 'Quelle allure !'], moitie: 'La moitié du royaume est à toi.', derniere: 'La dernière. Devant toute la cour.', fini: 'Par décret royal : c’est fait.', rab: '{n} de plus. Je t’anoblis.', fete: 'Qu’on sonne les trompettes !', part: 'Il en reste {r}. Le roi patiente.' } },
   /* dessinée assise, une seule forme pour l'instant (moteur : peint.js) */
-  { id: 'panda', noms: ['Pandodo'], max: 1, quoi: 'Panda gourmand', cond: 'Une première bille', desc: 'Il mange, il dort, et entre les deux il te regarde bouger.', mots: ['Tu veux un bout de bambou ?', 'Je ne dors pas. Je recharge.'],
+  { id: 'panda', noms: ['Pandodo'], max: 1, quoi: 'Panda gourmand', cond: 'Offert au départ', desc: 'Il mange, il dort, et entre les deux il te regarde bouger.', mots: ['Tu veux un bout de bambou ?', 'Je ne dors pas. Je recharge.'],
     voix: { debut: 'Vas-y, je tiens le bambou.', effort: ['Crounch. Pardon, continue.', 'Tout doux, tout rond.', 'Encore {r}, et c’est l’heure du goûter.', 'Tu bouges pour deux, là.'], moitie: 'La moitié. Je croque la mienne.', derniere: 'La dernière, et on s’assoit.', fini: 'Fini ! Viens, il y a de la place.', rab: '{n} de rab ? Même moi, je cale.', fete: 'Bambou pour tout le monde !', part: 'Encore {r}. Je te garde une feuille.' } }
 ];
 for (const p of PERSOS) p.nom = p.noms[0];
@@ -30,13 +15,17 @@ const FORMES = [null, { billes: 0 }, { billes: 60 }, { billes: 200, sorties: 1 }
 /* couleurs, comme des tenues : gagnées au total de billes, portées par n'importe quelle créature */
 const COULEURS = [{ nom: 'Origine', pts: 0 }, { nom: 'Menthe', pts: 50 }, { nom: 'Rubis', pts: 250 }, { nom: 'Cosmos', pts: 1000 }];
 /* chaque couleur tourne les teintes du dessin : [degrés, vivacité, clarté] */
-const TEINTES = { braise: [[150, .9, 1], [-28, 1.1, .95], [255, 1, 1]], pepin: [[70, 1.1, 1.05], [-75, 1.2, 1], [180, 1.1, 1]], bloc: [[-60, 2.2, 1.05], [140, 2.4, 1], [40, 2.4, 1]], patate: [[130, .95, 1.02], [-35, 1.15, .98], [235, 1, 1.02]], nuage: [[-110, .95, 1.1], [75, 1.05, 1], [20, 1.15, 1.15]], bulle: [[-35, 1.1, 1], [170, 1, 1], [85, 1.05, 1.02]], glacon: [[-55, 1.1, 1], [150, 1.05, 1], [55, 1.15, 1]], roi: [[110, .95, 1], [-38, 1.1, .95], [215, 1, 1]], panda: [[62, 1.1, 1.02], [-105, 1.15, 1], [150, 1.1, 1]] };
+const TEINTES = {};
+/* les créatures peintes changent de pelage : seul le gris foncé du dessin prend la couleur (rouge, vert, bleu), le reste ne bouge pas. Images : persos/<id>-c<couleur>… (tests/images.cjs) */
+const PELAGES = { panda: [[34, 128, 104], [172, 44, 54], [98, 66, 168]] };
+/* une créature qui n'existe plus (ancien enregistrement, ami pas à jour) devient celle du départ */
+const persoSur = id => PERSOS.some(p => p.id === id) ? id : DEPART;
 /* certaines créatures n'ont pas (encore) leurs trois formes */
 const formeMax = id => (PERSOS.find(p => p.id === id) || {}).max || 3;
 const couleurDe = t => (t || 0) % 10, formeDe = t => Math.min(3, Math.floor((t || 0) / 10) + 1), tenue = (couleur, forme) => (couleur || 0) + 10 * ((forme || 1) - 1);
-const teintDe = (id, t) => couleurDe(t) && TEINTES[id] ? TEINTES[id][couleurDe(t) - 1] : [0, 1, 1];
+const teintDe = (id, t) => { const c = couleurDe(t); return c && PELAGES[id] ? [0, 1, 1, PELAGES[id][c - 1]] : c && TEINTES[id] ? TEINTES[id][c - 1] : [0, 1, 1] };
 const persoFiltre = (id, t) => { const [d, v, l] = teintDe(id, t); return d ? 'hue-rotate(' + d + 'deg) saturate(' + v + ') brightness(' + l + ')' : '' };
-const persoImg = (id, h, t) => 'persos/' + id + (Math.min(formeDe(t), formeMax(id)) > 1 ? '-' + formeDe(t) : '') + (h === 'joie' || h === 'effort' || h === 'compte' ? '-' + h : '') + '.webp';
+const persoImg = (id, h, t) => 'persos/' + id + (Math.min(formeDe(t), formeMax(id)) > 1 ? '-' + formeDe(t) : '') + (couleurDe(t) && PELAGES[id] ? '-c' + couleurDe(t) : '') + (h === 'joie' || h === 'effort' || h === 'compte' ? '-' + h : '') + '.webp';
 /* la même créature, une autre humeur : à partir du chemin d'une image déjà là */
 const persoHumeur = (src, h) => src.replace(/(-joie|-effort|-compte)?\.webp$/, (h ? '-' + h : '') + '.webp');
 const persoSVG = (id, h, t) => '<img class="perso" src="' + persoImg(id, h, t) + '" alt="" width="320" height="320" draggable="false"' + (persoFiltre(id, t) ? ' style="filter:' + persoFiltre(id, t) + '"' : '') + '>';
