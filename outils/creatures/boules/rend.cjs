@@ -1,0 +1,3 @@
+const { chromium } = require('/opt/node-tools/node_modules/playwright-core'), fs = require('fs'), B = require('./betes.cjs');
+(async () => { const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }), p = await b.newPage({ viewport: { width: 800, height: 800 }, deviceScaleFactor: 2 }), q = process.argv.slice(2), l = q.length ? q : Object.keys(B);
+  for (const k of l) { const s = B[k]().svg(); fs.writeFileSync(k + '.svg', s); await p.setContent(`<style>body{margin:0;background:transparent}</style>` + s); await p.screenshot({ path: k + '.png', omitBackground: true }) } await b.close() })();

@@ -54,6 +54,7 @@ Toute nouvelle idée passe cette question : est-ce qu'elle aide quelqu'un à fai
 |---|---|
 | Des accessoires et la couleur du bandana | Il faut redessiner les 24 formes. À faire quand les créatures sont validées |
 | D'autres créatures (piste ajoutée) | La fabrique est prête (`outils/creatures/`). Mieux vaut 8 réussies que 30 moyennes |
+| Des créatures en boule, dans l'esprit de la vidéo « Clash » (23/12) : une blague et une humeur chacune. Quatre essais dessinés : crapaud-haltère vexé, escargot-basket acharné, loir dans son duvet, raton sous sa pizza (`outils/creatures/boules/`) | En attente de son avis avant de refaire les autres ; pas encore sur le site |
 | Une boutique avec des pièces | Finch, l'appli au petit oiseau, est critiquée pour ça : on finit par nourrir l'appli. À n'ajouter que si le bocal lasse |
 | Aider celui qui est derrière (ses billes comptent double) | Peut vexer autant qu'aider. À essayer avec une vraie bande |
 | Des trophées entre amis | L'étagère des bocaux et les bons points commencent le travail |
