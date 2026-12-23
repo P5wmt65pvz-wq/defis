@@ -1,7 +1,7 @@
 'use strict';
 /* La cour : l'accueil (scène, bocal, marelle, cafteur, cahier d'appel, pacte), le bulletin et l'album.
    Une seule idée : une pompe = une bille, et toute la bande remplit le même bocal avant dimanche soir. */
-const pose=(el,h)=>{if(el._h===h)return false;el._h=h;el.innerHTML=h;return true};
+const pose=(el,h,cle)=>{if(el._h===(cle||h))return false;el._h=cle||h;el.innerHTML=h;return true};
 const hasard=l=>l[Math.floor(Math.random()*l.length)];
 const majuscule=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
@@ -203,9 +203,9 @@ function rendreInvite(){const l=amisActifs(),connus=new Set([monId(),...Object.k
 /* pas la place pour « Bonsoir » ? On garde le prénom */
 function ajusteSalut(){const s=$('salut');s.classList.remove('court');s.classList.toggle('court',s.scrollWidth>s.clientWidth+1)}
 function rendre(){if(dejaRendu)verifieCocotte();const h=new Date().getHours(),nm=E.moi.nom;pose($('salut'),nm?'<span>'+(h<5||h>=18?'Bonsoir':'Salut')+' </span>'+esc(nm):'Défis entre amis');ajusteSalut();$('goBande').textContent=nomBande();
-  if($('v-accueil').classList.contains('on')){ajusteBande();rendreCopains();MOTS.mur();const W=majBocal()||semaineBocal();rendreHero(W);SORTIES.box();rendreMarelle();rendreFil();rendreAlerte();rendreSemaine();rendrePacte();rendreInvite();conseilEcran()}
+  if($('v-accueil').classList.contains('on')){ajusteBande();rendreCopains();MOTS.mur();const W=majBocal()||semaineBocal();rendreHero(W);rendreMarelle();rendreFil();rendreAlerte();rendreSemaine();rendrePacte();rendreInvite();conseilEcran()}
   archiveBocaux();const c=tousCaps().filter(x=>x.recu&&!x.rep).length;$('navJeux').hidden=!c;$('navJeux').textContent=c||'';
-  if($('v-jeux').classList.contains('on'))rendreJeux();SORTIES.rendre();if($('v-progres').classList.contains('on'))rendreProgres();
+  if($('v-jeux').classList.contains('on'))rendreJeux();SORTIES.box();SORTIES.rendre();if($('v-progres').classList.contains('on'))rendreProgres();
   if(dejaRendu)verifiePersos();dejaRendu=1}
 
 /* ================= lundi : le bilan de la semaine passée ================= */

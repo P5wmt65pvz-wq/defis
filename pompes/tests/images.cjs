@@ -12,11 +12,11 @@ for(const id of L)for(const st of [1,2,3]){
  const u=await p.evaluate(async([id,st])=>{const T=320,nom=id+'-'+st,H=['','joie','effort','compte'],c={};for(const h of H)c[h]=await peint(nom,h);const A=boite(c['']),B=boite(c.joie),h=Math.max(A[3]-A[1],B[3]-B[1]),l=Math.max(A[2]-A[0],B[2]-B[0]),k=Math.min((T-6)/h,(T-4)/l),r={};
   for(const q of H){const b=boite(c[q]),x=(b[0]+b[2])/2,v=document.createElement('canvas');v.width=v.height=T;const g=v.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c[q],T/2-x*k,T-3-b[3]*k,1600*k,1600*k);r[q]=v.toDataURL('image/webp',.86)}return r},[id,st]);
  for(const h in u){const d=Buffer.from(u[h].split(',')[1],'base64');o+=d.length;n++;fs.writeFileSync(R+'/persos/'+id+(st>1?'-'+st:'')+(h?'-'+h:'')+'.webp',d)}}
-/* icônes de l'appli : Braise dans la cour (mur bleu, rond peint, sol corail) */
-if(!Q.length||Q.includes('icones'))for(const [n,t,m] of [['icone-180',180,.9],['icone-192',192,.9],['icone-512',512,.9],['icone-512-masque',512,.68]]){
- const u=await p.evaluate(async([t,m])=>{const g=await peint('braise-1','joie'),B=boite(g),c=document.createElement('canvas');c.width=c.height=t;const x=c.getContext('2d'),h=t*.72,k=t*m/(B[3]-B[1]);
-  x.fillStyle='#3E7BF2';x.fillRect(0,0,t,t);x.fillStyle='#6CA0FF';x.beginPath();x.arc(t/2,h*.86,t*.42,0,7);x.fill();x.fillStyle='#FF7A59';x.fillRect(0,h,t,t);x.fillStyle='#2B1660';x.fillRect(0,h-t*.012,t,t*.024);
-  const bas=t/2+t*m/2;x.fillStyle='rgba(43,22,96,.32)';x.beginPath();x.ellipse(t/2,bas-t*.012,t*m*.36,t*m*.05,0,0,7);x.fill();x.imageSmoothingQuality='high';x.drawImage(g,t/2-(B[0]+B[2])/2*k,bas-B[3]*k,1600*k,1600*k);return c.toDataURL('image/png')},[t,m]);
+/* icônes de l'appli : Braise en buste devant le rond peint de la cour (une tête se reconnaît encore à 40 pixels) */
+if(!Q.length||Q.includes('icones'))for(const [n,t,m] of [['icone-180',180,1.62],['icone-192',192,1.62],['icone-512',512,1.62],['icone-512-masque',512,1.24]]){
+ const u=await p.evaluate(async([t,m])=>{const g=await peint('braise-1',''),B=boite(g),c=document.createElement('canvas');c.width=c.height=t;const x=c.getContext('2d'),h=t*.72,k=t*m/(B[3]-B[1]);
+  x.fillStyle='#3E7BF2';x.fillRect(0,0,t,t);x.fillStyle='#6CA0FF';x.beginPath();x.arc(t/2,h*.84,t*.45,0,7);x.fill();
+  const haut=m>1.4?t*.055:t*.15;x.imageSmoothingQuality='high';x.drawImage(g,t*.515-(B[0]+(B[2]-B[0])*.44)*k,haut-B[1]*k,1600*k,1600*k);return c.toDataURL('image/png')},[t,m]);
  fs.writeFileSync(R+'/'+n+'.png',Buffer.from(u.split(',')[1],'base64'))}
 /* l'image des liens partagés (WhatsApp, Messages…) : la cour, 1200 × 630 */
 if(!Q.length||Q.includes('partage')){const q=await b.newPage({viewport:{width:1200,height:630}});await q.goto('http://localhost:8131/pompes/?lumiere=jour');await q.waitForTimeout(900);

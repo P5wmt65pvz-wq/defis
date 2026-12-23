@@ -99,7 +99,7 @@ function creeMarelle(){const [k,tot]=caseMarelle(),l=echelle(k),H=$('soleilH');l
 let JP=null;
 function pleinEcran(classe){const b=$('jeuPlein');b.className=classe;b.hidden=false;document.body.classList.add('fige');for(const x of [document.querySelector('main'),document.querySelector('nav'),document.querySelector('header')])x.inert=true;$('coBulle').classList.remove('on');try{navigator.wakeLock?.request('screen').then(w=>{JP?JP.wl=w:w.release()},()=>{})}catch(e){}JP=JP||{};return b}
 function quitteJeu(){const b=$('jeuPlein');if(JP){clearTimeout(JP.t);clearInterval(JP.i);cancelAnimationFrame(JP.r);try{JP.wl&&JP.wl.release()}catch(e){}if(JP.fin)JP.fin()}JP=null;b.hidden=true;b.innerHTML='';document.body.classList.remove('fige');for(const x of [document.querySelector('main'),document.querySelector('nav'),document.querySelector('header')])x.inert=false;rendre();compagnonReprend();setTimeout(bilanLundi,900)}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&JP&&!document.querySelector('dialog[open]'))quitteJeu()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&JP&&!document.querySelector('dialog[open]')){const x=$('seX');x?x.click():quitteJeu()}});
 const fermeJ='<button type="button" class="quitte" data-q aria-label="Quitter le jeu">'+ic('croix')+'</button>';
 function monte(b,h){b.innerHTML=fermeJ+h;b.querySelector('[data-q]').onclick=quitteJeu;peintBilles(b);const t=b.querySelector('h2');if(t){t.id='jpT';t.tabIndex=-1;t.focus({preventScroll:true})}}
 /* n pompes à faire tout de suite, téléphone au sol : chaque touche en enlève une */
