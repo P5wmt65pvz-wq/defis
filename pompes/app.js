@@ -506,10 +506,10 @@ document.querySelectorAll('#dInstall .onglets button').forEach(b=>b.onclick=()=>
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ================= vignettes : les persos qu'on décroche ================= */
-const OBJ={braise:1,pepin:3,bloc:7,patate:100,nuage:1,bulle:1,glacon:7,roi:30,panda:1};
+const OBJ={braise:1,pepin:3,bloc:7,patate:100,nuage:1,bulle:1,glacon:7,roi:30,panda:1,tortue:3,fennec:1,mouton:100,chat:7,cerbere:30};
 function progresPersos(){const M=stats(moiP());let duo=0;const db=E.debut,l=amisActifs().map(amiP);
   for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(fini(moiP(),k)&&l.some(P=>fini(P,k)))duo++}
-  const so=nbSorties();return {braise:1,pepin:M.best,bloc:M.best,patate:totalB(moiP()),nuage:E.moi.unCoup?1:0,bulle:so,glacon:duo,roi:so>2?30:M.best,panda:totalB(moiP())}}
+  const so=nbSorties();return {braise:1,pepin:M.best,bloc:M.best,patate:totalB(moiP()),nuage:E.moi.unCoup?1:0,bulle:so,glacon:duo,roi:so>2?30:M.best,panda:totalB(moiP()),tortue:M.best,fennec:so,mouton:totalB(moiP()),chat:duo,cerbere:so>2?30:M.best}}
 /* les sorties où tu étais */
 const nbSorties=()=>Object.keys(E.moi.faites).length;
 /* les trois formes : ce qui est gagné, et ce qu'on a choisi de montrer */
@@ -523,16 +523,18 @@ const persoDe=id=>PERSOS.find(p=>p.id===id)||PERSOS[0];
 /* après une série, une chose à la fois : la fête dans la cour, puis le perso gagné, puis la vidéo */
 const FILE=[],SUITE={libre:0,video:false,t:0};
 document.addEventListener('close',()=>setTimeout(montreNouveau,400),true);
-function verifiePersos(){if(!E.moi.nom)return;const v=progresPersos();let neuf=0;
-  for(const p of PERSOS){if(p.id===DEPART&&!E.moi.persos[DEPART]){E.moi.persos[DEPART]=auj();neuf=1;continue}if(!E.moi.persos[p.id]&&v[p.id]>=OBJ[p.id]){E.moi.persos[p.id]=auj();note('vignette',{p:p.id});FILE.push({id:p.id});neuf=1}}
+function verifiePersos(){if(!E.moi.nom)return;const v=progresPersos(),gagne=[];let neuf=0;
+  for(const p of PERSOS){if(p.id===DEPART&&!E.moi.persos[DEPART]){E.moi.persos[DEPART]=auj();neuf=1;continue}if(!E.moi.persos[p.id]&&v[p.id]>=OBJ[p.id]){E.moi.persos[p.id]=auj();note('vignette',{p:p.id});gagne.push(p.id);neuf=1}}
+  /* plusieurs d'un coup : une seule fenêtre, pour le plus rare ; les autres sont citées */
+  if(gagne.length)FILE.push({id:gagne.pop(),aussi:gagne});
   for(const p of PERSOS){const f=formeGagnee(p.id);if(aPerso(p.id)&&f>(E.evol[p.id]||1)){E.evol[p.id]=f;delete E.formes[p.id];note('evol',{p:p.id,n:f});FILE.push({id:p.id,f});neuf=1}}
   if(neuf){ecrit();diffuse()}montreNouveau();if($('v-persos').classList.contains('on')&&neuf)rendrePersos()}
 function montreNouveau(){if(!FILE.length&&!SUITE.video&&!SUITE.sport){MOTS.annonce();return}if(VI.on||$('seance').classList.contains('on')||!$('jeuPlein').hidden||document.querySelector('dialog[open]'))return;
   const reste=SUITE.libre-performance.now();clearTimeout(SUITE.t);if(reste>0){SUITE.t=setTimeout(montreNouveau,reste+30);return}
   if(SUITE.sport)return SPORT.bravo();
-  if(!FILE.length){SUITE.video=false;$('dVideo').showModal();return}const {id,f}=FILE.shift(),p=persoDe(id),c=couleurDe(teinte()),b=$('dPerso');b.classList.toggle('evolue',!!f);
+  if(!FILE.length){SUITE.video=false;$('dVideo').showModal();return}const {id,f,aussi}=FILE.shift(),p=persoDe(id),c=couleurDe(teinte()),b=$('dPerso');b.classList.toggle('evolue',!!f);
   $('pNouv').innerHTML=(f?'<span class="avant">'+persoSVG(id,'compte',tenue(c,f-1))+'</span>':'')+persoSVG(id,'joie',tenue(c,f||1));$('pNom').textContent=f?nomPerso(id,f-1)+' devient '+nomPerso(id,f)+' !':p.nom+' te rejoint';
-  $('pDesc').textContent=f?(f<3?'Tes billes le font grandir. Encore '+(FORMES[3].billes-FORMES[2].billes)+' et une sortie avec la bande, et tu verras sa dernière forme.':'Sa dernière forme. Voilà ce que ça donne, des billes et des amis.'):p.quoi+'. '+p.desc+' Gagné avec : '+p.cond.charAt(0).toLowerCase()+p.cond.slice(1)+'.';
+  $('pDesc').textContent=f?(f<3?'Tes billes le font grandir. Encore '+(FORMES[3].billes-FORMES[2].billes)+' et une sortie avec la bande, et tu verras sa dernière forme.':'Sa dernière forme. Voilà ce que ça donne, des billes et des amis.'):p.quoi+'. '+p.desc+' Gagné avec : '+p.cond.charAt(0).toLowerCase()+p.cond.slice(1)+'.'+(aussi&&aussi.length?' '+liste(aussi.map(i=>persoDe(i).nom))+(aussi.length>1?' t\u2019attendent':' t\u2019attend')+' aussi dans l\u2019album.':'');
   $('pChoisir').textContent=f&&id===monPerso()?'Trop fort':'Il vient avec moi';b.querySelector('[data-close]').hidden=!!f&&id===monPerso();$('pChoisir').dataset.id=id;b.showModal();if(f)dessineCompagnon();[660,880,1100,1320].slice(f?0:1,f?4:3).forEach((x,i)=>setTimeout(()=>bip(x,.16,.05),(f?700:0)+i*120))}
 $('pChoisir').onclick=()=>{choisitCompagnon($('pChoisir').dataset.id);$('dPerso').close()};
 function choisitCompagnon(id){const m=E.compagnon===id;E.compagnon=id;ecrit();dessineCompagnon();rendrePersos();diffuse();if(m)MA.joie();else parle((surnomDe(id)||nomPerso(id))+', à ton service !')}

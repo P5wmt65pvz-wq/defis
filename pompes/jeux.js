@@ -212,7 +212,7 @@ $('bJanL').hidden=!departPlusTard;if(departPlusTard)$('bJanL').lastElementChild.
 /* l'accueil, en trois temps : qui tu es, qui t'accompagne, ce que tu promets. Une créature t'accueille et répond à ce que tu fais. */
 const BVN={coccinelle:'La Coccinelle. Elle porte bonheur, paraît-il.',abeille:'L\u2019Abeille. Ça va bosser, alors.',grenouille:'La Grenouille. Pour les jambes, parfait. On verra pour les bras.',lagon:'Le Lagon. Ça sent déjà les vacances.',fraise:'Le Chewing-gum. Interdit en classe, autorisé ici.',clementine:'La Clémentine. Pleine de vitamines.'};
 /* le choix à l'arrivée revient tout seul dès qu'il y a plus d'une créature */
-const NEES={panda:'Pandodo. Il mange, il dort, et il te garde une place.'},CHOIX=Object.keys(NEES).length>1;
+const NEES={panda:'Pandodo. Il mange, il dort, et il te garde une place.',tortue:'Tortulotus. Doucement, mais jamais en retard.',fennec:'Fennétoile. Il a une étoile pour toi.'},CHOIX=Object.keys(NEES).length>1;
 let pasB=1,hoteB='panda',butB=2;
 function dit(t,h='joie'){const p=$('bDit'),i=$('bHote').querySelector('img'),s=persoImg(hoteB,h,0);if(!p.style.minHeight)p.style.minHeight=p.offsetHeight+'px';if(p.textContent===t&&i.getAttribute('src')===s)return;p.textContent=t;i.src=s;if(calme)return;saute(p);i.animate([{transform:'none'},{transform:'scale(1.08,.88)'},{transform:'translateY(-14px) scale(.96,1.06)'},{transform:'scale(1.05,.94)'},{transform:'none'}],{duration:460,easing:'ease-out'})}
 function lache(id){if(calme)return;const x=document.createElement('span');x.className='lachee';x.innerHTML='<span>'+billeHTML(id,42)+'</span>';$('dBienvenue').querySelector('.accueilli').append(x);peintBilles(x);x.addEventListener('animationend',e=>{if(e.target===x)x.remove()})}

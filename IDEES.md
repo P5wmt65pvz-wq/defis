@@ -30,11 +30,11 @@ Toute nouvelle idée passe cette question : est-ce qu'elle aide quelqu'un à fai
 | Le design de Snitch : sympa, familier, on s'amuse | 22/12 | Partout : contours épais, aplats vifs, bocal |
 | Bien placer les choses (gratos.app) | 22/12 | Une phrase par écran, un gros bouton, la barre du bas |
 | Une âme derrière chaque chose | 22/12 | La cour de récré : billes, craie, bulletin, mot d'excuse, petit mot plié |
-| Des créatures mignonnes, dans l'esprit des Buffies | 22/12 | Album : Pandodo (les 8 premières, rangées le 23/12) |
-| Des évolutions de plus en plus fortes (Clash of Critters) | 23/12 | Le principe est prêt ; Pandodo n'a qu'une forme pour l'instant |
+| Des créatures mignonnes, dans l'esprit des Buffies | 22/12 | Album : six créatures (les 8 premières, rangées le 23/12) |
+| Des évolutions de plus en plus fortes (Clash of Critters) | 23/12 | Le principe est prêt ; les six n'ont qu'une forme pour l'instant |
 | Les débloquer avec des défis, en voyant ses amis, en sortant | 23/12 | La dernière forme demande une vraie sortie |
 | Plusieurs couleurs, un petit nom | 22 et 23/12 | Album, la fiche de la créature |
-| Un personnage qui se balade, comme dans Pokémon Go | 23/12 | Il marche, saute, s'assoit sur les fenêtres |
+| Un personnage qui se balade, comme dans Pokémon Go | 23/12 | Il marche, court, saute, s'agrippe aux cartes, s'assoit sur les fenêtres |
 | L'attraper, le lâcher, et qu'il râle | 22/12 | Essaie de le faire tomber |
 | Bras et jambes toujours de la même taille | 22/12 | Le squelette des créatures |
 | Un guide au premier passage | 22/12 | La visite, à refaire dans les réglages |
@@ -73,6 +73,7 @@ Toute nouvelle idée passe cette question : est-ce qu'elle aide quelqu'un à fai
 | **Une défaite, quelle qu'elle soit : l'oiseau perd ses muscles et tombe dans les pommes** (23/12) | Après l'oiseau. C'est lui qui s'écroule, jamais une moquerie sur la personne |
 | Qui montre les mouvements des séances ? Un petit perso ne peut pas (23/12). Monsieur propose de vraies photos, fond retiré, avec le panda dessiné à côté | Les photos de free-exercise-db ne sont pas libres : l'auteur d'origine dit les avoir prises sur Internet. Piste réutilisable en citant l'auteur : les 12 photos « CrossFit Burpee » de Taco fleur (Wikimedia Commons, CC BY-SA 4.0), un seul mouvement. Autre piste : l'oiseau musclé, qui a de vrais bras et de vraies jambes, montre les gestes lui-même |
 | Garder seulement le panda, retirer les huit autres personnages (23/12) | Fait à l'essai. Leurs dessins, animations, noms et phrases sont rangés dans `outils/creatures/rangees/`, rien n'est perdu. Les évolutions à trois formes attendent donc de nouveaux dessins |
+| **Les six persos de la planche Gemini** (23/12, « pour tous les persos ») : panda, tortue au lotus, fennec, cerbère, mouton d'orage, chat de glace | Dans le site, à l'essai : dessin intact, chacun découpé en calques et animé sur ses pattes, quatre couleurs, un nom (à confirmer : Pandodo, Tortulotus, Fennétoile, Cerbraise, Moutonnerre, Glachaton), une voix, une façon de le gagner |
 | Des accessoires pour le panda, comme dans Flash Ring (23/12) | Les deux vidéos reçues n'ouvrent jamais les onglets « Perso » et « Flamy » : on attend celle de monsieur |
 | Une boutique avec des pièces | Finch, l'appli au petit oiseau, est critiquée pour ça : on finit par nourrir l'appli. À n'ajouter que si le bocal lasse |
 | Aider celui qui est derrière (ses billes comptent double) | Peut vexer autant qu'aider. À essayer avec une vraie bande |

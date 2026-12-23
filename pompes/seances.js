@@ -104,7 +104,7 @@ const SPORT = (() => {
   /* une créature dessinée assise ne peut pas montrer les gestes : elle encourage, et la consigne écrite explique le mouvement */
   function entraineur(cv) {
     if (calme) return null; const cote = cv.clientWidth || 260; cv.width = cv.height = Math.round(cote * Math.min(devicePixelRatio || 1, 2) * (FAIBLE ? .7 : 1)); const at = PANTIN.atelier(cv); if (!at) return null;
-    const id = monPerso(), assise = PANTIN.assis(id), f = formeVue(id), nom = id + '-' + f, R = PANTIN.REPOS, P = Object.assign({}, R, { h: 0, dx: 0 }); let geste = 'repos', t0 = performance.now(), av = t0, raf = 0, pret = false, cil = 2, un = 0, auSol = false;
+    const id = monPerso(), assise = PANTIN.assis(id) || PANTIN.pattes(id), seule = (window.PEINTS[id + '-1'] || {}).debout, f = formeVue(id), nom = id + '-' + f, R = PANTIN.REPOS, P = Object.assign({}, R, { h: 0, dx: 0 }); let geste = 'repos', t0 = performance.now(), av = t0, raf = 0, pret = false, cil = 2, un = 0, auSol = false;
     /* assise : elle rebondit en rythme pendant l'effort, lève le bambou de temps en temps, et croque pendant la pause */
     let croque = 0; const encourage = (c, T, m) => { const calme = geste === 'souffle' || geste === 'repos', p = T % 9, hop = p > 6.6 && p < 8.2; croque += ((calme && p > 2 && p < 6 ? 1 : 0) - croque) * .1; if (calme) { c.cy += sin(T * 2.2) * .8; return croque > .5 ? 'mange' : '' }
       const b = Math.abs(sin(T * 4.2)); c.cy -= b * 3; c.sy = 1 + (b - .5) * .07; c.sx = 1 - (b - .5) * .05; c.r = sin(T * 4.2) * 3; if (hop) { c.h = Math.abs(sin((p - 6.6) * 3.93)) * 12; m.met('hr', 1, 1.9, .1); return 'joie' } return p < 3.2 ? 'effort' : p < 5 ? '' : 'joie' };
@@ -114,7 +114,7 @@ const SPORT = (() => {
       const m = { met, brut, mains: (i, j, k) => { met('hl', -i, j, k); met('hr', i, j, k) }, pieds: (i, j, k) => { met('fl', -i, j, k); met('fr', i, j, k) },
         sol: (k, g) => { auSol = true; c.yaw = 46; c.r = 52 + k * 9; c.cx = 44; c.cy = 79 + k * 8; c.sx = .86; brut('fl', 2 + Math.max(0, g) * 22, 97 - Math.max(0, g) * 8); brut('fr', 20 + Math.max(0, -g) * 22, 97 - Math.max(0, -g) * 8); return k > .25 || g ? 'effort' : '' } };
       m.mains(1.22, .52, .2); m.pieds(.4, .24, .1); const h = assise ? encourage(c, T, m) : GESTES[geste](c, T, m), q = 1 - Math.exp(-dt * 19); for (const k in c) P[k] += (c[k] - P[k]) * (k === 'yaw' ? 1 - Math.exp(-dt * 12) : q);
-      cil -= dt; if (cil < -.12) cil = 1.6 + Math.random() * 3; at.dessine(P, h, cil < 0 ? .1 : 1, [-45 - P.dx, -76 + P.h, 190], { sol: auSol, pose: !auSol && P.h < 2, mange: assise ? croque : 0 }) };
+      cil -= dt; if (cil < -.12) cil = 1.6 + Math.random() * 3; at.dessine(P, h, cil < 0 ? .1 : 1, [-45 - P.dx, -76 + P.h, 190], { sol: auSol, pose: !auSol && P.h < 2, mange: assise ? croque : 0, h: P.h, T, etat: !assise || seule ? '' : P.h > 1 ? 'joie' : geste === 'souffle' || geste === 'repos' ? 'repos' : 'pompes' }) };
     raf = requestAnimationFrame(image);
     return { fait(g) { if (GESTES[g] && g !== geste) { geste = g; t0 = performance.now() } }, stop() { cancelAnimationFrame(raf); const x = at.gl.getExtension('WEBGL_lose_context'); x && x.loseContext() } };
   }

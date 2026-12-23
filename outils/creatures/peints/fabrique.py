@@ -65,12 +65,21 @@ def panda():
     return T,L,pts
 TOUS={'panda-1':(panda,{'assis':1})}
 
-ech=.37;data={}
-for nom,(f,info) in TOUS.items():
-    T,L,pts=f();cv=Image.new('RGBA',(1024,512),(0,0,0,0));x=y=h=2;lay={}
+import betes
+for n in betes.BETES:TOUS[n]=((lambda n=n:betes.coupe(n)),{})
+
+from concurrent.futures import ProcessPoolExecutor
+def fait(nom):
+    f,info=TOUS[nom];T,L,pts=f();ech=.37 if nom=='panda-1' else .36;HT=2048;cv=Image.new('RGBA',(1024,HT),(0,0,0,0));x=y=h=2;lay={};R=[]
     for n,i,b in L:
-        b=b or i.getchannel('A').point(lambda v:255 if v>2 else 0).getbbox();b=(max(0,b[0]-6),max(0,b[1]-6),min(T[0],b[2]+6),min(T[1],b[3]+6));c=i.crop(b);w=round(c.width*ech);v=round(c.height*ech);c=c.resize((w,v),Image.LANCZOS)
+        b=b or i.getchannel('A').point(lambda v:255 if v>2 else 0).getbbox();b=(max(0,b[0]-6),max(0,b[1]-6),min(T[0],b[2]+6),min(T[1],b[3]+6));c=i.crop(b);w=round(c.width*ech);v=round(c.height*ech);R.append((n,b,c.resize((w,v),Image.LANCZOS)))
+    if nom!='panda-1':R.sort(key=lambda r:-r[2].height)
+    for n,b,c in R:
+        w,v=c.size
         if x+w+2>1024:x=2;y+=h+4;h=0
-        assert y+v<=512,(nom,n,y+v);cv.paste(c,(x,y));lay[n]=[*b,x,y,w,v];x+=w+4;h=max(h,v)
-    cv.save(SITE+'/persos/vif/'+nom+'.webp',quality=90,alpha_quality=95,method=6);data[nom]={**info,**pts,'c':lay};print(nom,os.path.getsize(SITE+'/persos/vif/'+nom+'.webp')//1024,'Ko')
+        cv.paste(c,(x,y));lay[n]=[*b,x,y,w,v];x+=w+4;h=max(h,v)
+    bas=512 if y+h<=512 else 1024;assert y+h<=1024,(nom,y+h);cv=cv.crop((0,0,1024,bas));lay={n:lay[n] for n,_,_ in L}
+    cv.save(SITE+'/persos/vif/'+nom+'.webp',quality=90,alpha_quality=95,method=6);d={**info,**pts,**({'hT':bas} if bas>512 else {}),'c':lay};print(nom,bas,os.path.getsize(SITE+'/persos/vif/'+nom+'.webp')//1024,'Ko');return d
+with ProcessPoolExecutor(4) as e:data=dict(zip(TOUS,e.map(fait,TOUS)))
+data['panda-1']['debout']='panda-1d'
 open(SITE+'/peints.js','w').write('/* Calques des créatures peintes, fabriqués par outils/creatures/peints/fabrique.py : ne pas modifier à la main. */\nwindow.PEINTS='+json.dumps(data,separators=(',',':'))+';\n')
