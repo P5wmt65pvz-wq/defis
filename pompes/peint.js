@@ -41,10 +41,10 @@
   }
   /* assis : elle avance en petits bonds ; pattes : elle marche et court sur ses quatre pattes */
   const fiche = id => { const s = D[id + '-1'] || {}; return s.debout ? D[s.debout] : s };
-  PANTIN.assis = id => !!fiche(id).assis; PANTIN.pattes = id => !!fiche(id).q4 && !fiche(id).assis;
+  PANTIN.teint = teint; PANTIN.assis = id => !!fiche(id).assis; PANTIN.pattes = id => !!fiche(id).q4 && !fiche(id).assis;
   PANTIN.atelier = function (cv, garde) {
     const a = vieux(cv, garde); if (!a) return a; const gl = a.gl, P = gl.getParameter(gl.CURRENT_PROGRAM), uc = gl.getUniformLocation(P, 'c'), um = gl.getUniformLocation(P, 'm'), tex = {}, assez = Math.max(NB * 5, ...Object.values(D).filter(s => s.q4).map(s => BETES.compte(s) * 4)), V = new Float32Array(assez);
-    let S = null, nomS = '', imgs = {}, coul = [0, 1, 1], etat = { flip: 1, cote: 1, dx: 0, dy: 0 }, avant = 0, tasse = 0;
+    let S = null, nomS = '', imgs = {}, coul = [0, 1, 1], etat = { flip: 1, cote: 1, face: 1, tour: 0, dx: 0, dy: 0 }, avant = 0, tasse = 0, elan = 0, vt = 0;
     /* une peau par couleur : le dessin d'origine, dont seul le pelage foncé est teint (le contour, les yeux, le bambou ne bougent pas) */
     const cle = (nom, p) => nom + (p ? p.join('-') : ''), peau0 = (nom, p) => { if (tex[cle(nom, p)]) return tex[cle(nom, p)]; const im = p ? teint(imgs[nom], p) : imgs[nom], lie = gl.getParameter(gl.TEXTURE_BINDING_2D), t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindTexture(gl.TEXTURE_2D, lie); return tex[cle(nom, p)] = t };
     /* la même créature dans une autre pose (Pandodo debout, Pandodo assis) : l'autre dessin arrive pendant qu'elle se tasse */
@@ -55,8 +55,9 @@
       peau(nom) { if (!D[nom]) { S = null; return a.peau(nom) } if (!imgs[nom]) return false; base = nom; pose(nom); etat.dx = etat.dy = 0; return true },
       dessine(q, humeur, cil, cadre, info) {
         if (!S) return a.dessine(q, humeur, cil, cadre, info); const t = garde ? 0 : performance.now() / 1000, dt = borne(t - avant, 0, .05); avant = t; const y = Math.sin(q.yaw * RD); if (y > .2) etat.cote = 1; else if (y < -.2) etat.cote = -1;
-        if (garde) etat.flip = etat.cote; else { const d = etat.cote - etat.flip, v = dt * 16; etat.flip += Math.abs(d) < v ? d : Math.sign(d) * v }
-        if (D[base].debout && !garde) { const n = ASSISE[info.etat] || !info.etat ? base : D[base].debout; if (n !== nomS) { pose(n); tasse = 1 } } if (tasse > .01) { tasse *= Math.exp(-dt * 13); q = Object.assign({}, q, { sy: q.sy * (1 - .24 * tasse), sx: q.sx * (1 + .14 * tasse) }) }
+        /* demi-tour en un quart de seconde ; un tour commencé se finit */
+        if (garde) { etat.flip = etat.face = etat.cote; etat.tour = 0 } else { if (!etat.tour && etat.cote !== etat.face) { etat.face = etat.cote; etat.tour = 1e-4 } if (etat.tour) { etat.tour += dt / .27; if (etat.tour >= 1) etat.tour = 0 } etat.flip = etat.tour ? -etat.face * Math.cos(Math.PI * etat.tour) : etat.face }
+        if (D[base].debout && !garde) { const n = ASSISE[info.etat] || !info.etat ? base : D[base].debout; /* elle se tasse d'abord, l'autre dessin prend la place au plus bas, puis elle se déplie comme un ressort */ if (n !== nomS) { elan += dt / .085; vt = 0; tasse = Math.min(1, elan * elan); if (elan >= 1) { pose(n); elan = 0; tasse = 1 } } else { elan = 0; vt += (-tasse * 380 - vt * 17) * dt; tasse += vt * dt } } if (Math.abs(tasse) > .004) q = Object.assign({}, q, { sy: q.sy * (1 - .3 * tasse), sx: q.sx * (1 + .17 * tasse) });
         info = Object.assign({ prise: 4, vie: garde ? 0 : 1, garde, cil, dt }, info); (S.q4 ? BETES.place : place)(S, S.q4 ? Object.assign({}, q) : q, humeur, etat, info, t, V);
         gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform3f(uc, cadre[0], cadre[1], cadre[2]); gl.uniformMatrix3fv(um, false, PANTIN.matrice(coul[0], coul[1], coul[2])); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW); gl.drawElements(gl.TRIANGLES, nI, gl.UNSIGNED_SHORT, 0);
       },
