@@ -25,31 +25,33 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
   let decoEtat = ''; const decore = d => { if (d !== decoEtat) { decoEtat = d; deco.className = 'co-deco ' + d; [...deco.children].forEach((x, i) => x.textContent = d === 'zzz' ? 'z' : d === 'etoiles' ? '★' : '') } };
 
   const sol = () => { const y = opt.sol(); return y > innerHeight * .5 && y < innerHeight + 5 ? y - 2 : innerHeight - 8 };
-  const G0 = () => Math.max(34, opt.gauche ? opt.gauche() : 0); /* téléphone couché : elle reste à droite de la règle, là où il n'y a pas de texte */
-  const X = v => { const m = guide ? 52 : 34; return borne(v, guide ? m : G0(), innerWidth - m) };
+  const MARGE_X = () => assise() ? 52 : 34, G0 = () => Math.max(MARGE_X(), opt.gauche ? opt.gauche() : 0); /* téléphone couché : elle reste à droite de la règle, là où il n'y a pas de texte */
+  const X = v => { const m = guide ? 52 : MARGE_X(); return borne(v, guide ? m : G0(), innerWidth - m) };
   function bords() { const s = sol(), l = [];
     for (const el of opt.bords()) { const r = el.getBoundingClientRect(); if (r.width > 90 && r.top > HAUT * .7 && r.top < s - HAUT * .9) l.push({ el, g: r.left + 18, d: r.right - 18, y: r.top }) }
     return l }
-  function va(etat, duree) { e.etat = etat; e.t = 0; e.fin = duree || 0; e.n = 0 }
+  /* dessinée assise : pas de marche ni de galipette, elle avance en petits bonds */
+  const assise = () => !!PANTIN.assis && PANTIN.assis(id), BONDS = { marche: 1, course: 1, equilibre: 1 }, SANS = { roule: 1, pirouette: 1, pompes: 1, jacks: 1, boxe: 1, karate: 1 };
+  function va(etat, duree) { if (assise()) { if (BONDS[etat]) etat = 'sautille'; else if (SANS[etat]) { etat = 'coucou'; duree = 1.9 } } e.etat = etat; e.t = 0; e.fin = duree || 0; e.n = 0 }
   function hauteurAppui() { if (!e.ap) return sol(); if (!e.ap.isConnected) return null; const r = e.ap.getBoundingClientRect();
     if (!r.width || r.top < (perche ? HAUT - 6 : HAUT * .45) || r.top > sol() - 14) return null; e.g = r.left + Math.min(18, r.width / 4); e.d = r.right - Math.min(18, r.width / 4); return r.top }
   function tombe(vx, vy) { e.lache = e.ap; e.tl = .35; e.ap = null; e.vx = vx || 0; e.vy = vy || 0; e.haut = e.y; va('chute') }
   const dit = (quoi, tout) => opt.dit && opt.dit(quoi, tout);
 
   /* le geste préféré de chacun, en plus de la vie commune */
-  const FAVORIS = { braise: ['flambe', 'flambe', 'course'], pepin: ['roule', 'roule', 'pirouette'], bloc: ['pompes', 'jacks'], patate: ['boxe', 'boxe', 'sautille', 'karate'], nuage: ['flotte', 'flotte', 'sautille'], bulle: ['flotte', 'cherche', 'sautille'], glacon: ['glisse', 'glisse', 'danse'], roi: ['rugit', 'rugit', 'coucou'] };
+  const FAVORIS = { panda: ['mange', 'mange', 'dodo'], braise: ['flambe', 'flambe', 'course'], pepin: ['roule', 'roule', 'pirouette'], bloc: ['pompes', 'jacks'], patate: ['boxe', 'boxe', 'sautille', 'karate'], nuage: ['flotte', 'flotte', 'sautille'], bulle: ['flotte', 'cherche', 'sautille'], glacon: ['glisse', 'glisse', 'danse'], roi: ['rugit', 'rugit', 'coucou'] };
   /* ---- décider quoi faire ensuite ---- */
   let sac = [];
   function decide() {
     if (guide) return suitGuide();
-    if (!sac.length) { sac = ['marche', 'sautille', 'saute', 'marche', 'course', 'saute', 'danse', 'sautille', 'marche', 'saute', 'equilibre', 'pompes', 'marche', 'pirouette', 'saute', 'course', 'roule', 'boxe', 'sautille', 'saute', 'jacks', 'marche', 'assis', 'cherche', 'saute', 'coucou']; if (Math.random() < .5) sac.push('dodo'); for (let i = sac.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[sac[i], sac[j]] = [sac[j], sac[i]] } }
+    if (!sac.length) { sac = ['marche', 'sautille', 'saute', 'marche', 'course', 'saute', 'danse', 'sautille', 'marche', 'saute', 'equilibre', 'pompes', 'marche', 'pirouette', 'saute', 'course', 'roule', 'boxe', 'sautille', 'saute', 'jacks', 'marche', 'assis', 'cherche', 'saute', 'coucou']; if (assise()) sac = ['sautille', 'saute', 'mange', 'assis', 'sautille', 'saute', 'coucou', 'cherche', 'sautille', 'mange', 'danse', 'saute', 'glisse', 'repos', 'sautille', 'dodo']; else if (Math.random() < .5) sac.push('dodo'); for (let i = sac.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[sac[i], sac[j]] = [sac[j], sac[i]] } }
     const quoi = Math.random() < .22 ? tire(FAVORIS[id] || ['danse']) : sac.pop(), g = e.ap ? e.g : G0(), dr = e.ap ? e.d : innerWidth - 34;
     if (['marche', 'sautille', 'course', 'equilibre'].includes(quoi)) { e.but = X(alea(g, dr)); if (Math.abs(e.but - e.x) < 70) e.but = X(e.x - g > dr - e.x ? g + alea(0, 20) : dr - alea(0, 20)); e.sens = e.but > e.x ? 1 : -1; e.pas0 = pas = 0; return va(quoi) }
     if (quoi === 'saute') { const l = bords().filter(b => b.el !== e.ap && Math.abs(b.y - e.y) > 40); if (l.length) return vise(tire(l)); return va('danse', 3) }
     if (quoi === 'roule') { const place = e.sens > 0 ? dr - e.x : e.x - g; if (place < 130) e.sens *= -1; if ((e.sens > 0 ? dr - e.x : e.x - g) < 130) return va('pirouette', .8); dit('roule'); return va('roule', .95) }
     if (quoi === 'dodo') { dit('dodo'); return va('etire', 1.7) }
-    if (['danse', 'pompes', 'assis', 'cherche', 'jacks', 'boxe', 'flambe', 'flotte', 'glisse', 'rugit', 'karate'].includes(quoi) && Math.random() < .5) dit(quoi);
-    va(quoi, { danse: 4, pompes: alea(3.6, 5), assis: alea(3, 5), pirouette: .8, cherche: 3.2, jacks: 3.4, coucou: 1.9, boxe: 3.2, flambe: 2.4, flotte: 4.5, glisse: 1.5, rugit: 1.9, karate: 2.6 }[quoi]);
+    if (['danse', 'pompes', 'assis', 'cherche', 'jacks', 'boxe', 'flambe', 'flotte', 'glisse', 'rugit', 'karate', 'mange'].includes(quoi) && Math.random() < .5) dit(quoi);
+    va(quoi, { danse: 4, pompes: alea(3.6, 5), assis: alea(3, 5), pirouette: .8, cherche: 3.2, jacks: 3.4, coucou: 1.9, boxe: 3.2, flambe: 2.4, flotte: 4.5, glisse: 1.5, rugit: 1.9, karate: 2.6, mange: 4.6, repos: 1.5 }[quoi]);
   }
   function suitGuide() { const r = guide.getBoundingClientRect(); if (!r.width) return va('repos', .5); const bx = X(borne(e.x, r.left + 24, r.right - 24)), surNav = r.top > sol() - 20;
     if (surNav) { if (e.ap) { e.sens = r.left + r.width / 2 > e.x ? 1 : -1; e.suite = () => tombe(e.sens * 120, -260); return va('elan', .2) } const but = X(r.left + r.width / 2); if (Math.abs(but - e.x) > 12) { e.but = but; e.sens = but > e.x ? 1 : -1; return va('marche') } return va('montre', 2.4) }
@@ -57,7 +59,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
     if (perche && e.ap === guide) { if (opt.musique && opt.musique()) return va('danse', 3); const q = tire(['assis', 'assis', 'coucou', 'repos', 'cherche']); return va(q, { assis: alea(3.5, 6), coucou: 1.9, repos: alea(1, 2), cherche: 3 }[q]) }
     if (e.ap === guide) { if (Math.abs(bx - e.x) > 10) { e.but = bx; e.sens = bx > e.x ? 1 : -1; return va('marche') } return va(Math.random() < .6 ? 'montre' : 'repos', 2) }
     vise({ el: guide, g: r.left + Math.min(18, r.width / 4), d: r.right - Math.min(18, r.width / 4), y: r.top }, true) }
-  function vise(b, droit) { /* saut en cloche : la main arrive pile sur le bord (ou les pieds, si « droit ») */
+  function vise(b, droit) { droit = droit || assise(); /* saut en cloche : la main arrive pile sur le bord (ou les pieds, si « droit ») */
     const m = Math.min(46, (b.d - b.g) / 2), bx = X(Math.random() < .5 ? b.g + alea(0, m) : b.d - alea(0, m)), by = droit ? b.y : b.y + prise(), monte = Math.max(30, e.y - by + 34), v = Math.sqrt(2 * G * monte), T = v / G + Math.sqrt(2 * Math.max(4, by - (e.y - monte)) / G);
     e.sens = bx > e.x ? 1 : -1; va('elan', .26); e.suite = () => { e.ap = null; e.vx = (bx - e.x) / T; e.vy = -v; e.cible = { el: b.el, x: bx, T, droit }; va('saut') } }
   /* hauteur des mains levées au-dessus des pieds, en pixels */
@@ -90,7 +92,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
         met('fl', -.4, .27 + Math.max(0, k) * .3, a * .48); met('fr', .4, .27 + Math.max(0, -k) * .3, -a * .48); met('hl', -1.02, .8 + Math.abs(a) * .12, -a * .62); met('hr', 1.02, .8 + Math.abs(a) * .12, a * .62);
         c.cy -= Math.abs(k) * 3.4; c.r = a * 4; if ((e.but - e.x) * s <= 0) va('repos', guide ? .1 : alea(.15, .9)); break }
       case 'course': { pas += dt * 19; e.x += s * 165 * dt; const a = Math.sin(pas), k = Math.cos(pas); c.yaw = s * 66; c.pit = 16; met('fl', -.38, .3 + Math.max(0, k) * .42, a * .62); met('fr', .38, .3 + Math.max(0, -k) * .42, -a * .62); met('hl', -.98, .95 + a * .1, -a * .7); met('hr', .98, .95 - a * .1, a * .7); c.cy -= 2 + Math.abs(k) * 5; c.r = a * 3; h = 'joie'; if ((e.but - e.x) * s <= 0) { P.sx = 1.12; P.sy = .9; va('repos', alea(.4, 1)) } break }
-      case 'sautille': { if (!e.n) { e.n = 1; saute2(300) } if (e.h > 0 || e.vh > 0) e.x += s * 105 * dt; const pose = vol(); if (pose) { e.n++; if ((e.but - e.x) * s <= 0) { e.h = 0; va('repos', alea(.2, .9)); break } saute2(e.n % 3 ? 300 : 400) } const u = borne(e.h / 26, 0, 1); c.yaw = s * 46; c.sy = 1 + u * .09; c.sx = 1 - u * .05; mains(1.1, .6 + u * .95, .2); pieds(.4, .27 - u * .12, .1 - u * .3); h = e.n % 3 ? '' : 'joie'; break }
+      case 'sautille': { const bond = v => { saute2(v); e.vb = assise() ? Math.min(125, Math.max(0, (e.but - e.x) * s) * G / (2 * v)) : 105 }; /* assise, elle retombe pile où elle va */ if (!e.n) { e.n = 1; bond(300) } if (e.h > 0 || e.vh > 0) e.x += s * e.vb * dt; const pose = vol(); if (pose) { e.n++; if ((e.but - e.x) * s <= (assise() ? 6 : 0)) { e.h = 0; va('repos', guide ? .1 : alea(.2, .9)); break } bond(e.n % 3 ? 300 : 400) } const u = borne(e.h / 26, 0, 1); c.yaw = s * 46; c.sy = 1 + u * .09; c.sx = 1 - u * .05; mains(1.1, .6 + u * .95, .2); pieds(.4, .27 - u * .12, .1 - u * .3); h = e.n % 3 ? '' : 'joie'; break }
       case 'equilibre': { pas += dt * 7; e.x += s * 46 * dt; const a = Math.sin(pas), k = Math.cos(pas), v = Math.sin(T * 3.1) * 8; c.yaw = s * 50; c.r = v; met('fl', -.2, .27 + Math.max(0, k) * .2, a * .42); met('fr', .2, .27 + Math.max(0, -k) * .2, -a * .42); met('hl', -1.5, 1.15 + v * .03, 0); met('hr', 1.5, 1.15 - v * .03, 0); h = Math.abs(v) > 6.5 ? 'oh' : ''; if ((e.but - e.x) * s <= 0) va('coucou', 1.1); break }
       case 'boxe': { const a = T * 9, g = Math.max(0, Math.sin(a)), d = Math.max(0, -Math.sin(a)); c.yaw = s * 34 + (g - d) * 16; c.cy -= Math.abs(Math.cos(a)) * 3; met('hl', -.7, 1.05, .8 + g * .9); met('hr', .7, 1.05, .8 + d * .9); met('fl', -.45, .27, .3); met('fr', .45, .27, -.2); h = 'effort'; if (T > e.fin) va('joie'); break }
       case 'elan': c.cy = 72; c.sy = .8; c.sx = 1.17; c.yaw = s * 40; mains(1.15, .5, -.6); c.ly = .08; h = 'effort'; if (T > e.fin) { const f = e.suite; e.suite = null; f ? f() : decide() } break;
@@ -126,17 +128,19 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
       /* ---- le geste de chacun ---- */
       case 'flambe': { const k = Math.max(0, Math.sin(T * 5.2)); c.sy = .94 + k * .24; c.sx = 1.05 - k * .13; c.cy -= k * 5; c.yaw = s * 10 + Math.sin(T * 26) * 3; mains(1.15, .5 + k * 1.3, .2); h = k > .4 ? 'joie' : 'effort'; if (T > e.fin) va('repos', .8); break }
       case 'flotte': { const f = T < e.fin - .5; if (f) { e.h += (34 + Math.sin(T * 2.4) * 9 - e.h) * Math.min(1, dt * 3.4); e.vh = 0; e.x += s * 34 * dt; const x = X(e.x); if (x !== e.x || (e.ap && (e.x < e.g || e.x > e.d))) { e.x = e.ap ? borne(x, e.g, e.d) : x; e.sens *= -1 } } else { e.h = Math.max(0, e.h - 70 * dt); e.vh = 0 } c.yaw = s * 26; c.r = Math.sin(T * 2.4) * 7; const a = Math.sin(T * 6) * .16; mains(1.35, .95 + a, 0); pieds(.36, .12 + a * .4, -.25); h = 'joie'; if (T > e.fin && e.h <= 0) va('recu', .3); break }
-      case 'glisse': { const v = 250 * Math.max(0, 1 - T / e.fin), mur = e.ap ? [e.g, e.d] : [G0(), innerWidth - 34]; e.x += e.sens * v * dt; if (e.x < mur[0] || e.x > mur[1]) { e.x = borne(e.x, mur[0], mur[1]); e.sens *= -1 } c.yaw = s * 52; c.r = -s * 12 * (v / 250); c.cy += 2; mains(1.4, .95 + Math.sin(T * 13) * .14, 0); met('fl', -.42, .24, -.35); met('fr', .42, .24, .5); h = 'joie'; if (T > e.fin) va('repos', .8); break }
+      case 'glisse': { const v = 250 * Math.max(0, 1 - T / e.fin), mur = e.ap ? [e.g, e.d] : [G0(), innerWidth - MARGE_X()]; e.x += e.sens * v * dt; if (e.x < mur[0] || e.x > mur[1]) { e.x = borne(e.x, mur[0], mur[1]); e.sens *= -1 } c.yaw = s * 52; c.r = -s * 12 * (v / 250); c.cy += 2; mains(1.4, .95 + Math.sin(T * 13) * .14, 0); met('fl', -.42, .24, -.35); met('fr', .42, .24, .5); h = 'joie'; if (T > e.fin) va('repos', .8); break }
       case 'rugit': { const k = borne((T - .35) / .15, 0, 1) * borne((e.fin - T) / .25, 0, 1); c.yaw = s * 12 + k * Math.sin(T * 44) * 3; c.pit = -k * 12; c.sy = 1 + k * .1 - (T < .35 ? .1 : 0); c.sx = 1 + k * .05; mains(1.2, .5 + k * 1.25, .3); pieds(.46, .24, .1); h = k > .3 ? 'rugit' : ''; if (T > e.fin) va('coucou', 1.1); break }
       case 'karate': { const n = T % 1.3, k = borne(n / .16, 0, 1) * borne((.62 - n) / .2, 0, 1); c.yaw = s * (34 - k * 22); c.r = -s * k * 20; met('hl', -.75, 1.05, .8); met('hr', .75, .95, .8); if (s > 0) met('fr', .5 + k * 1.2, .24 + k * .75, .15); else met('fl', -.5 - k * 1.2, .24 + k * .75, .15); h = k > .2 ? 'effort' : ''; if (T > e.fin) va('joie'); break }
+      case 'mange': { c.yaw = s * 22; h = T > .4 && T < e.fin - .5 ? 'mange' : ''; if (T > e.fin) va(Math.random() < .4 ? 'coucou' : 'repos', 1.6); break }
       case 'etire2': { const k = Math.sin(borne(T / e.fin, 0, 1) * Math.PI); c.sy = 1 + k * .12; mains(1.1, .63 + k * 1.5, .1); h = 'joie'; if (T > e.fin) va('repos', 1.5); break }
       case 'coucou': { const a = Math.sin(T * 15) * .28; c.yaw = s * 12; met(s > 0 ? 'hr' : 'hl', s * (1.2 + a), 1.95, .3); c.r = -s * 6; c.cy -= Math.abs(Math.sin(T * 7.5)) * 3; h = 'joie'; if (T > e.fin) va('repos', alea(1, 2)); break }
       case 'joie': { if (!e.n) { e.n = 1; saute2(430) } if (vol() && T < .95) { e.n++; saute2(430) } mains(1.05, 2.05, .2); if (e.h > 3) pieds(.5, .1, -.1); c.sy = 1.05; c.yaw = e.n > 1 ? s * 20 + 360 * borne((T - .47) / .42, 0, 1) : s * 20; h = 'joie'; if (T > 1.25 && e.h <= 0) { if (P.yaw > 200) P.yaw -= 360; e.h = 0; va('repos', 1.3) } break }
       case 'colere': { c.yaw = Math.sin(T * 30) * 8; c.cy -= Math.abs(Math.sin(T * 16)) * 4; mains(.95, .8, .75); met('fl', -.43, .27 + Math.max(0, Math.sin(T * 16)) * .3, .1); met('fr', .43, .27 + Math.max(0, -Math.sin(T * 16)) * .3, .1); h = 'mal'; if (T > e.fin) va('repos', 1); break }
-      case 'tenu': { const nx = tenu.x, ny = tenu.y + HAUT - 6; e.vx = e.vx * .7 + ((nx - e.x) / dt) * .3; e.vy = e.vy * .7 + ((ny - e.y) / dt) * .3; e.x = nx; e.y = ny; e.vang += (-e.ang * 60 - e.vang * 3 - e.vx * 1.1) * dt; e.ang = borne(e.ang + e.vang * dt, -80, 80);
+      case 'tenu': { const nx = assise() ? borne(tenu.x, 52, innerWidth - 52) : tenu.x, ny = tenu.y + HAUT - 6; e.vx = e.vx * .7 + ((nx - e.x) / dt) * .3; e.vy = e.vy * .7 + ((ny - e.y) / dt) * .3; e.x = nx; e.y = ny; e.vang += (-e.ang * 60 - e.vang * 3 - e.vx * 1.1) * dt; e.ang = borne(e.ang + e.vang * dt, -80, 80);
         const v = Math.abs(e.vx), d = Math.sign(e.vx); if (v > 420 && d !== dernierSens) { dernierSens = d; secoue += 1 } secoue = Math.max(0, secoue - dt * 1.1); if (secoue > 5) { secoue = 2; tourne = 3; dit('secoue', true) } tourne = Math.max(0, tourne - dt * .25);
         c.r = -e.ang; c.yaw = s * 30 * (tourne > 2.5 && T * 3 % 2 < 1 ? -1 : 1); { const j = Math.sin(T * 12) * 5; pendantes(c, -e.ang * 1.35, j); mains(1.15, .75 + Math.sin(T * 10) * .16, .1) } h = tourne > 2.5 ? 'mal' : v > 500 ? 'oh' : T % 3 > 1.6 ? 'joie' : ''; break }
     }
+    if (assise()) { if (e.etat !== 'tenu') e.x = X(e.x); if (['assis', 'dodo', 'sonne'].includes(e.etat)) c.cy = 60; if (!['cherche', 'montre'].includes(e.etat)) c.yaw = s * 24; P.yaw = (P.yaw + 540) % 360 - 180 }
     /* le corps rattrape la pose voulue : c'est ce qui rend tout souple */
     const vif = ['pend', 'grimpe', 'tenu', 'roule', 'pompes'].includes(e.etat), q = 1 - Math.exp(-dt * 17), qm = vif ? 1 - Math.exp(-dt * 42) : 1 - Math.exp(-dt * 20), qy = 1 - Math.exp(-dt * (['danse', 'pirouette', 'joie', 'roule'].includes(e.etat) ? 34 : 9));
     traine = traine * .86 + borne((e.x - px) * -.09, -.7, .7) * .14; tz = tz * .86 + borne((e.y - py) * .05 - (e.vh > 0 ? .3 : 0), -.5, .5) * .14;
@@ -149,14 +153,14 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
     if (h === 'rugit') { bou = [1.5, 1.5 + Math.sin(T * 40) * .12, 1]; h = 'mal' }
     if (h === 'baille') { bou = [.8, Math.sin(borne(T / e.fin, 0, 1) * Math.PI) * 1.25, 1]; h = T > .3 ? 'dodo' : '' }
     un++; if (!demi || un % 2) peins(h, cil, bou, calmeYeux);
-    if (pret && brut < .2) { mesures++; if (brut > .024) lents++; if (mesures >= 70) { if (lents > 35) { if (echelle > .6) { echelle *= .75; taille() } else demi = true } mesures = lents = 0 } }
+    if (pret && brut < .2) { mesures++; if (brut > .024) lents++; if (mesures >= 70) { if (lents > 35) { if (echelle > .6) { echelle *= .75; taille(); peins(h, cil, bou, calmeYeux) /* changer de taille efface la toile : on redessine tout de suite */ } else demi = true } mesures = lents = 0 } }
     place(); demande(e.etat === 'dodo' ? 60 : 0);
   }
   /* jambes qui suivent le corps penché de a degrés (pendantes, ou tendues derrière) ; j : elles s'agitent */
   let tract = 0;
   function pendantes(c, a, j) { a *= Math.PI / 180; const ca = Math.cos(a), sa = Math.sin(a); for (const [n, x, d] of [['fl', -12, j], ['fr', 12, -j]]) { c[n + 'x'] = c.cx + (x + d) * ca - 38 * sa; c[n + 'y'] = c.cy + (x + d) * sa + (38 - Math.abs(d) * .6) * ca } }
   function peins(h, cil, bou, droit) {
-    if (pret) { const barre = e.etat === 'pend' || e.etat === 'grimpe', tenue = e.etat === 'tenu', haut = 104 - HAUT / K; at.dessine(P, h, cil, [-MARGE, -MARGE, COTE], { tient: barre ? 'mains' : tenue ? 'tete' : '', prise: tenue ? haut + 7 : haut, tire: tract, sol: e.etat === 'pompes', pose: !barre && !tenue && e.etat !== 'saut' && e.etat !== 'chute', tete: bou ? Math.sin(performance.now() / 95) * 3.2 * bou[1] : 0 }); return }
+    if (pret) { const barre = e.etat === 'pend' || e.etat === 'grimpe', tenue = e.etat === 'tenu', haut = 104 - HAUT / K; at.dessine(P, h, cil, [-MARGE, -MARGE, COTE], { tient: barre ? 'mains' : tenue ? 'tete' : '', prise: tenue ? haut + 7 : haut, mange: e.etat === 'mange' ? borne(e.t / .5, 0, 1) * borne((e.fin - e.t) / .5, 0, 1) : 0, voix: bou ? bou[1] : 0, eveil: e.etat === 'cherche' || e.etat === 'recu' || e.etat === 'coucou' || (regard && performance.now() - regard.t < 2500), tire: tract, sol: e.etat === 'pompes', pose: !barre && !tenue && e.etat !== 'saut' && e.etat !== 'chute', tete: bou ? Math.sin(performance.now() / 95) * 3.2 * bou[1] : 0 }); return }
     const k = h === 'joie' ? 'joie' : h === 'effort' || h === 'mal' ? 'effort' : ''; if (humeurImg !== nom + k + teinte) { humeurImg = nom + k + teinte; im.src = persoImg(id, k, tenue(teinte, forme)); im.style.filter = persoFiltre(id, teinte) }
     const y = P.yaw * Math.PI / 180; im.style.transform = 'translate(' + ((P.cx - 50) * K).toFixed(1) + 'px,' + ((P.cy - 59) * K).toFixed(1) + 'px) rotate(' + (P.r + P.pit * Math.sin(y)).toFixed(1) + 'deg) scale(' + (P.sx * (e.sens < 0 ? -1 : 1)).toFixed(3) + ',' + P.sy.toFixed(3) + ')';
   }
@@ -164,6 +168,12 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
   function demande(ms) { if (rafle) return; rafle = 1; if (ms) setTimeout(() => { requestAnimationFrame(image) }, ms); else requestAnimationFrame(image) }
   function immobile() { if (guide) { const r = guide.getBoundingClientRect(); e.x = X(r.right - 40); e.y = Math.min(sol(), Math.max(HAUT, r.top)) } else { e.x = X(opt.gauche && opt.gauche() ? innerWidth * .66 : 44); e.y = sol() } P = Object.assign({}, R0, { yaw: 14 }); peins('', 1, null); place() }
   function vit() { if (!id || boite.hidden) return; if (opt.calme) return immobile(); if (!vu) { vu = 1; e.x = X(opt.depart ? opt.depart() : innerWidth * .2); e.y = -10; va('chute') } demande() }
+
+  /* ---- le téléphone : penché, elle glisse du côté qui descend ; secoué, elle décolle (les bords de l'écran l'arrêtent). Sur iPhone, Safari veut un accord, demandé une seule fois, quand on touche la créature. ---- */
+  let accord = 0; bouton.addEventListener('click', () => { if (accord || opt.calme) return; accord = 1; for (const C of [window.DeviceMotionEvent, window.DeviceOrientationEvent]) if (C && C.requestPermission) C.requestPermission().catch(() => { }) });
+  let penche = 0, repit = 0; const LIBRE = ['repos', 'assis', 'marche', 'course', 'sautille', 'cherche', 'coucou', 'mange', 'danse', 'etire', 'dodo', 'equilibre'], dispo = () => pret && !opt.calme && !guide && !tenu && !boite.hidden && !document.hidden && LIBRE.includes(e.etat) && performance.now() > repit;
+  addEventListener('deviceorientation', ev => { if (ev.gamma === null || Math.abs(ev.beta) > 100) return; const a = ((screen.orientation && screen.orientation.angle) || 0) % 360, g = a === 90 ? ev.beta : a === 270 ? -ev.beta : a === 180 ? -ev.gamma : ev.gamma; if (Math.abs(g) < 32) { penche = 0; return } if (!penche) penche = performance.now(); if (performance.now() - penche > 260 && dispo()) { e.h = 0; e.sens = g > 0 ? 1 : -1; const bord = g > 0 ? innerWidth - MARGE_X() : G0(); repit = performance.now() + 1700; if (Math.abs(bord - e.x) > 30) { va('glisse', 1.5); demande() } } });
+  addEventListener('devicemotion', ev => { const q = ev.acceleration; if (!q || q.x === null) return; const n = Math.hypot(q.x, q.y, q.z); if (n > 17 && dispo()) { repit = performance.now() + 2600; e.h = 0; const c = q.x > 0 ? -1 : 1; e.sens = c; tombe(c * Math.min(620, 150 + n * 14), -Math.min(900, 380 + n * 16)); dit('secoue', true); demande() } });
 
   /* ---- le doigt ---- */
   bouton.addEventListener('pointerdown', ev => { if (opt.calme || ev.button) return; aGlisse = false; oy = { x: ev.clientX, y: ev.clientY }; bouton.setPointerCapture(ev.pointerId) });

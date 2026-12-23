@@ -19,7 +19,10 @@ const PERSOS = [
   { id: 'glacon', noms: ['Glaçon', 'Blizzard', 'Avalanche'], quoi: 'Petit yéti', cond: '7 jours réussis à deux le même jour', desc: 'Garde la tête froide.', mots: ['Tu me fais fondre.', 'Reste cool, respire.'],
     voix: { debut: 'Tranquille. Personne ne court.', effort: ['Pas mal.', 'Je reste de glace, mais c’est beau.', 'Encore {r}. Aucun stress.', 'Tu transpires, je fonds.'], moitie: 'La moitié. Je note.', derniere: 'Une dernière, à froid.', fini: 'Bon. C’était propre.', rab: '{n} de plus. Je suis presque ému.', fete: 'Applaudissements polis.', part: 'Encore {r}. On a jusqu’à minuit.' } },
   { id: 'roi', noms: ['Roitelet', 'Le Roi', 'L’Empereur'], quoi: 'Dragon couronné', cond: '30 jours d’affilée, ou 3 sorties', desc: 'Le plus rare de tous.', mots: ['Incline-toi… et remonte. Ça compte !', 'Toute la cour te regarde.'],
-    voix: { debut: 'Que les pompes commencent.', effort: ['Nous approuvons.', 'Plus bas. Salue ton roi.', 'Encore {r}. Ordre royal.', 'Quelle allure !'], moitie: 'La moitié du royaume est à toi.', derniere: 'La dernière. Devant toute la cour.', fini: 'Par décret royal : c’est fait.', rab: '{n} de plus. Je t’anoblis.', fete: 'Qu’on sonne les trompettes !', part: 'Il en reste {r}. Le roi patiente.' } }
+    voix: { debut: 'Que les pompes commencent.', effort: ['Nous approuvons.', 'Plus bas. Salue ton roi.', 'Encore {r}. Ordre royal.', 'Quelle allure !'], moitie: 'La moitié du royaume est à toi.', derniere: 'La dernière. Devant toute la cour.', fini: 'Par décret royal : c’est fait.', rab: '{n} de plus. Je t’anoblis.', fete: 'Qu’on sonne les trompettes !', part: 'Il en reste {r}. Le roi patiente.' } },
+  /* dessinée assise, une seule forme pour l'instant (moteur : peint.js) */
+  { id: 'panda', noms: ['Pandodo'], max: 1, quoi: 'Panda gourmand', cond: 'Une première bille', desc: 'Il mange, il dort, et entre les deux il te regarde bouger.', mots: ['Tu veux un bout de bambou ?', 'Je ne dors pas. Je recharge.'],
+    voix: { debut: 'Vas-y, je tiens le bambou.', effort: ['Crounch. Pardon, continue.', 'Tout doux, tout rond.', 'Encore {r}, et c’est l’heure du goûter.', 'Tu bouges pour deux, là.'], moitie: 'La moitié. Je croque la mienne.', derniere: 'La dernière, et on s’assoit.', fini: 'Fini ! Viens, il y a de la place.', rab: '{n} de rab ? Même moi, je cale.', fete: 'Bambou pour tout le monde !', part: 'Encore {r}. Je te garde une feuille.' } }
 ];
 for (const p of PERSOS) p.nom = p.noms[0];
 /* ce qu'il faut pour passer à la forme suivante : des billes gagnées avec elle, et pour la dernière, une sortie entre amis */
@@ -27,11 +30,13 @@ const FORMES = [null, { billes: 0 }, { billes: 60 }, { billes: 200, sorties: 1 }
 /* couleurs, comme des tenues : gagnées au total de billes, portées par n'importe quelle créature */
 const COULEURS = [{ nom: 'Origine', pts: 0 }, { nom: 'Menthe', pts: 50 }, { nom: 'Rubis', pts: 250 }, { nom: 'Cosmos', pts: 1000 }];
 /* chaque couleur tourne les teintes du dessin : [degrés, vivacité, clarté] */
-const TEINTES = { braise: [[150, .9, 1], [-28, 1.1, .95], [255, 1, 1]], pepin: [[70, 1.1, 1.05], [-75, 1.2, 1], [180, 1.1, 1]], bloc: [[-60, 2.2, 1.05], [140, 2.4, 1], [40, 2.4, 1]], patate: [[130, .95, 1.02], [-35, 1.15, .98], [235, 1, 1.02]], nuage: [[-110, .95, 1.1], [75, 1.05, 1], [20, 1.15, 1.15]], bulle: [[-35, 1.1, 1], [170, 1, 1], [85, 1.05, 1.02]], glacon: [[-55, 1.1, 1], [150, 1.05, 1], [55, 1.15, 1]], roi: [[110, .95, 1], [-38, 1.1, .95], [215, 1, 1]] };
+const TEINTES = { braise: [[150, .9, 1], [-28, 1.1, .95], [255, 1, 1]], pepin: [[70, 1.1, 1.05], [-75, 1.2, 1], [180, 1.1, 1]], bloc: [[-60, 2.2, 1.05], [140, 2.4, 1], [40, 2.4, 1]], patate: [[130, .95, 1.02], [-35, 1.15, .98], [235, 1, 1.02]], nuage: [[-110, .95, 1.1], [75, 1.05, 1], [20, 1.15, 1.15]], bulle: [[-35, 1.1, 1], [170, 1, 1], [85, 1.05, 1.02]], glacon: [[-55, 1.1, 1], [150, 1.05, 1], [55, 1.15, 1]], roi: [[110, .95, 1], [-38, 1.1, .95], [215, 1, 1]], panda: [[62, 1.1, 1.02], [-105, 1.15, 1], [150, 1.1, 1]] };
+/* certaines créatures n'ont pas (encore) leurs trois formes */
+const formeMax = id => (PERSOS.find(p => p.id === id) || {}).max || 3;
 const couleurDe = t => (t || 0) % 10, formeDe = t => Math.min(3, Math.floor((t || 0) / 10) + 1), tenue = (couleur, forme) => (couleur || 0) + 10 * ((forme || 1) - 1);
 const teintDe = (id, t) => couleurDe(t) && TEINTES[id] ? TEINTES[id][couleurDe(t) - 1] : [0, 1, 1];
 const persoFiltre = (id, t) => { const [d, v, l] = teintDe(id, t); return d ? 'hue-rotate(' + d + 'deg) saturate(' + v + ') brightness(' + l + ')' : '' };
-const persoImg = (id, h, t) => 'persos/' + id + (formeDe(t) > 1 ? '-' + formeDe(t) : '') + (h === 'joie' || h === 'effort' || h === 'compte' ? '-' + h : '') + '.webp';
+const persoImg = (id, h, t) => 'persos/' + id + (Math.min(formeDe(t), formeMax(id)) > 1 ? '-' + formeDe(t) : '') + (h === 'joie' || h === 'effort' || h === 'compte' ? '-' + h : '') + '.webp';
 /* la même créature, une autre humeur : à partir du chemin d'une image déjà là */
 const persoHumeur = (src, h) => src.replace(/(-joie|-effort|-compte)?\.webp$/, (h ? '-' + h : '') + '.webp');
 const persoSVG = (id, h, t) => '<img class="perso" src="' + persoImg(id, h, t) + '" alt="" width="320" height="320" draggable="false"' + (persoFiltre(id, t) ? ' style="filter:' + persoFiltre(id, t) + '"' : '') + '>';

@@ -210,8 +210,8 @@ const departPlusTard=(()=>{const d=new Date(auj()+'T12:00'),y=d.getFullYear();if
 $('bJanL').hidden=!departPlusTard;if(departPlusTard)$('bJanL').lastElementChild.textContent=departPlusTard[0];
 /* l'accueil, en trois temps : qui tu es, qui t'accompagne, ce que tu promets. Une créature t'accueille et répond à ce que tu fais. */
 const BVN={coccinelle:'La Coccinelle. Elle porte bonheur, paraît-il.',abeille:'L\u2019Abeille. Ça va bosser, alors.',grenouille:'La Grenouille. Pour les jambes, parfait. On verra pour les bras.',lagon:'Le Lagon. Ça sent déjà les vacances.',fraise:'Le Chewing-gum. Interdit en classe, autorisé ici.',clementine:'La Clémentine. Pleine de vitamines.'};
-const NEES={braise:'Braise. Ça démarre au quart de tour, et ça finit en volcan.',pepin:'Pépin. Tout petit, tout timide. Attends de voir l\u2019arbre.',nuage:'Nuage. La tête en l\u2019air, et l\u2019orage dans la poche.'};
-let pasB=1,hoteB='braise',butB=2;
+const NEES={panda:'Pandodo. Il mange, il dort, et il te garde une place.',braise:'Braise. Ça démarre au quart de tour, et ça finit en volcan.',pepin:'Pépin. Tout petit, tout timide. Attends de voir l\u2019arbre.',nuage:'Nuage. La tête en l\u2019air, et l\u2019orage dans la poche.'};
+let pasB=1,hoteB='panda',butB=2;
 function dit(t,h='joie'){const p=$('bDit'),i=$('bHote').querySelector('img'),s=persoImg(hoteB,h,0);if(!p.style.minHeight)p.style.minHeight=p.offsetHeight+'px';if(p.textContent===t&&i.getAttribute('src')===s)return;p.textContent=t;i.src=s;if(calme)return;saute(p);i.animate([{transform:'none'},{transform:'scale(1.08,.88)'},{transform:'translateY(-14px) scale(.96,1.06)'},{transform:'scale(1.05,.94)'},{transform:'none'}],{duration:460,easing:'ease-out'})}
 function lache(id){if(calme)return;const x=document.createElement('span');x.className='lachee';x.innerHTML='<span>'+billeHTML(id,42)+'</span>';$('dBienvenue').querySelector('.accueilli').append(x);peintBilles(x);x.addEventListener('animationend',e=>{if(e.target===x)x.remove()})}
 const motBut=()=>butB?'C\u2019est promis':$('bPompes').checked?'C\u2019est promis':'Je regarde d\u2019abord';

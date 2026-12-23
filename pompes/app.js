@@ -506,15 +506,15 @@ document.querySelectorAll('#dInstall .onglets button').forEach(b=>b.onclick=()=>
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ================= vignettes : les persos qu'on décroche ================= */
-const OBJ={braise:1,pepin:3,bloc:7,patate:100,nuage:1,bulle:1,glacon:7,roi:30};
+const OBJ={braise:1,pepin:3,bloc:7,patate:100,nuage:1,bulle:1,glacon:7,roi:30,panda:1};
 function progresPersos(){const M=stats(moiP());let duo=0;const db=E.debut,l=amisActifs().map(amiP);
   for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(fini(moiP(),k)&&l.some(P=>fini(P,k)))duo++}
-  const so=nbSorties();return {braise:1,pepin:M.best,bloc:M.best,patate:totalB(moiP()),nuage:E.moi.unCoup?1:0,bulle:so,glacon:duo,roi:so>2?30:M.best}}
+  const so=nbSorties();return {braise:1,pepin:M.best,bloc:M.best,patate:totalB(moiP()),nuage:E.moi.unCoup?1:0,bulle:so,glacon:duo,roi:so>2?30:M.best,panda:totalB(moiP())}}
 /* les sorties où tu étais */
 const nbSorties=()=>Object.keys(E.moi.faites).length;
 /* les trois formes : ce qui est gagné, et ce qu'on a choisi de montrer */
 if(!E.moi.nourri||typeof E.moi.nourri!=='object')E.moi.nourri={[E.compagnon||'braise']:totalB(moiP())};E.formes=objet(E.formes);E.evol=objet(E.evol);
-function formeGagnee(id){const n=E.moi.nourri[id]||0;let f=1;for(const i of [2,3])if(n>=FORMES[i].billes&&nbSorties()>=(FORMES[i].sorties||0))f=i;return f}
+function formeGagnee(id){const n=E.moi.nourri[id]||0;let f=1;for(const i of [2,3])if(n>=FORMES[i].billes&&nbSorties()>=(FORMES[i].sorties||0))f=i;return Math.min(f,formeMax(id))}
 const formeVue=id=>Math.min(formeGagnee(id),E.formes[id]||3);
 const surnomDe=id=>E.moi.surnoms[id]||'',nomPerso=(id,f=formeVue(id))=>persoDe(id).noms[f-1];
 const aPerso=id=>id==='braise'||!!E.moi.persos[id];
@@ -551,7 +551,7 @@ const DIRE={tenu:['Hé ! Pose-moi !','Waouh, je vole !','Doucement, je suis f
   mal:['Aïe ! Ma tête…','Ouille, mes fesses !','Même pas mal. Bon, si.','Ça va laisser un bleu.','Qui a éteint la lumière ?'],encore:['T’as fini, oui ?!','Je vais tout cafter !','Encore ?! Fais plutôt des pompes !','C’est pas un ballon, c’est moi !'],
   vertige:['Tout tourne…','Je vois trois écrans.','Attends, le sol bouge.'],ouf:['Atterrissage parfait !','Et hop !','Facile.','Note : 10 sur 10.'],mur:['Boing !','Aïe, le bord !'],
   reveille:['Hein ? Quoi ? Je dormais pas !','Mon rêve avait des pompes…'],reveil:['Bien dormi !','J’ai raté quelque chose ?'],dodo:['Petite sieste…','Je ferme juste un œil.'],
-  pend:['Regarde, sans les pieds !','Faut que je muscle mes bras.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Jolie vue d’ici.'],cherche:['J’ai perdu une bille par là.','Il y a quelqu’un ?'],flambe:['Attention, ça brûle !'],flotte:['Je plane…'],glisse:['Ça glisse !'],rugit:['Rooooaar !'],karate:['Haïïï-ya !'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
+  pend:['Regarde, sans les pieds !','Faut que je muscle mes bras.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Jolie vue d’ici.'],cherche:['J’ai perdu une bille par là.','Il y a quelqu’un ?'],flambe:['Attention, ça brûle !'],flotte:['Je plane…'],glisse:['Ça glisse !'],mange:['Crounch, crounch.','Une feuille, et j’arrive.','C’est mon goûter. Bon, un des goûters.'],rugit:['Rooooaar !'],karate:['Haïïï-ya !'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
   chatouille:['Hihi, ça chatouille !','Arrête, je vais tomber !'],enerve:['Bon, ça suffit !','Garde tes doigts pour les pompes !']};
 function choisit(q){const t=DIRE[q]||DITF[q],l=t.length>1?t.filter(x=>x!==CO.der[q]):t;return CO.der[q]=l[Math.floor(Math.random()*l.length)]}
 /* tout = réaction à un geste (toujours) ; sinon elle ne parle seule que de temps en temps */

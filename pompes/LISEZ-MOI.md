@@ -21,7 +21,7 @@ Séance (ou pompes, ou jeu) → billes dans le bocal commun → bocal plein avan
 
 ## Les fichiers
 Scripts classiques, dans l'ordre d'`index.html`, variables globales partagées (**un même nom JS ou une même classe CSS dans deux fichiers = panne**, déjà arrivé plusieurs fois).
-`ciel.js` lumière · `persos.js` catalogue · `billes.js` billes et bocal · `musique.js` · `pantins.js` squelettes (généré) · `pantin.js` rendu WebGL des créatures · `mascotte.js` sa vie (marche, saute, s'assoit, se laisse attraper) · `app.js` état, comptage, caméra, liaison, duel · `cour.js` accueil, album, bulletin · `mots.js` petit mot dessiné · `seances.js` séances · `sorties.js` sorties et photos · `aide.js` · `jeux.js` jeux, visite, arrivée, bouton « retour », démarrage.
+`ciel.js` lumière · `persos.js` catalogue · `billes.js` billes et bocal · `musique.js` · `pantins.js` squelettes (généré) · `pantin.js` rendu WebGL des créatures · `peints.js` + `peint.js` créatures peintes, découpées en calques (généré par `outils/creatures/peints/`) · `mascotte.js` sa vie (marche, saute, s'assoit, se laisse attraper) · `app.js` état, comptage, caméra, liaison, duel · `cour.js` accueil, album, bulletin · `mots.js` petit mot dessiné · `seances.js` séances · `sorties.js` sorties et photos · `aide.js` · `jeux.js` jeux, visite, arrivée, bouton « retour », démarrage.
 Les créatures : dessins générés par IA puis découpés, squelettés et animés (`../outils/creatures/LISEZ-MOI.md`). Refusés avant elles : persos dessinés par du code (« rendus d'enfants de 7 ans », « hideux »), 3D dégradée, six images 3D d'IA (« on dirait des trucs créés par IA »).
 
 ## Les données : ne jamais rien perdre
@@ -40,7 +40,7 @@ Fusion vers `main` = publication (GitHub Pages). **Jamais sans l'accord explicit
 Servir la racine du dépôt (`python3 -m http.server 8131`), puis `npm i --no-save axe-core peer` dans `tests/`. `PEER_LOCAL=1 PEER_PORT=913x` remplace 0.peerjs.com par un serveur local ; un port différent par suite permet de les lancer ensemble.
 - `bande.cjs [seances|sorties|arrivee|photos]` : la boucle principale · `retour.cjs` : le bouton « retour » du téléphone
 - `pompes.cjs`, `duel.cjs [1|2]`, `grille.cjs`, `donnees.cjs`, `mots.cjs`, `rang.cjs` : à plusieurs téléphones · `cloche.cjs` : la cloche et l'interrupteur du défi pompes
-- `jeux.cjs [jeu]`, `mascotte.cjs` (et `IMAGE=1`), `fenetres.cjs`, `musique.cjs [1|2]`, `persos.cjs`, `stats.cjs`
+- `jeux.cjs [jeu]`, `mascotte.cjs` (et `IMAGE=1`), `peinte.cjs` (Pandodo), `fenetres.cjs`, `musique.cjs [1|2]`, `persos.cjs`, `stats.cjs`
 - `verif.cjs [ecrans|jeux|fenetres|reseau] [jour|nuit]` : accessibilité (axe-core), débordements, hors connexion, liens, versions · `fluide.cjs` : processeur ralenti quatre fois
 - `bande.js` : une bande de quatre au milieu de sa semaine, à poser avant la page ; `photo.js` : une fausse photo.
 Outils : `images.cjs` (images fixes, icône, image de partage), `musiques.cjs` (les quatre morceaux).

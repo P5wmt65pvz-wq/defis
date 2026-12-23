@@ -101,9 +101,10 @@ const SPORT = (() => {
     dos(c, T, m) { const k = vague(T, 2.4); c.yaw = 26; c.r = -66 + k * 13; c.cx = 58; c.cy = 82 - k * 2; m.brut('fl', 92 - k * 5, 84 - k * 8); m.brut('fr', 100 - k * 5, 90 - k * 8); m.brut('hl', 52 + k * 10, 58); m.brut('hr', 66 + k * 10, 56); return k > .4 ? 'effort' : '' },
     burpee(c, T, m) { const p = (T * .38) % 1; if (p < .22) { const k = p / .22; c.cy += k * 16; c.sy = 1 - k * .12; m.mains(.9, .7 - k * .4, .7); return 'effort' } if (p < .62) return m.sol(p < .3 || p > .54 ? .1 : vague(p - .3, 26), 0); const u = sin(va((p - .66) / .3, 0, 1) * Math.PI); c.h = u * 30; c.yaw = 20; m.mains(1, .6 + u * 1.5, .1); return 'joie' }
   };
+  /* une créature dessinée assise ne peut pas montrer les gestes : Braise le fait à sa place */
   function entraineur(cv) {
     if (calme) return null; const cote = cv.clientWidth || 260; cv.width = cv.height = Math.round(cote * Math.min(devicePixelRatio || 1, 2) * (FAIBLE ? .7 : 1)); const at = PANTIN.atelier(cv); if (!at) return null;
-    const id = monPerso(), f = formeVue(id), nom = id + '-' + f, R = PANTIN.REPOS, P = Object.assign({}, R, { h: 0, dx: 0 }); let geste = 'repos', t0 = performance.now(), av = t0, raf = 0, pret = false, cil = 2, un = 0, auSol = false;
+    const id = PANTIN.assis(monPerso()) ? 'braise' : monPerso(), f = formeVue(id), nom = id + '-' + f, R = PANTIN.REPOS, P = Object.assign({}, R, { h: 0, dx: 0 }); let geste = 'repos', t0 = performance.now(), av = t0, raf = 0, pret = false, cil = 2, un = 0, auSol = false;
     at.prepare(nom, i => { pret = at.peau(i); at.colore(teintDe(id, couleur())); cv.classList.add('pret') });
     const image = t => { raf = requestAnimationFrame(image); if (!pret || document.hidden || (FAIBLE && ++un % 2)) return; const dt = va((t - av) / 1000, .001, .05); av = t; const T = (t - t0) / 1000, c = Object.assign({}, R, { h: 0, dx: 0 }); auSol = false;
       const l = P.yaw * Math.PI / 180, cl = cos(l), sl = sin(l), brut = (n, x, y) => { c[n + 'x'] = x; c[n + 'y'] = y }, met = (n, i, j, k) => { if (n[0] === 'h') j += .32; brut(n, 50 + (i * cl + k * sl) * 30, 104 - j * 30) };

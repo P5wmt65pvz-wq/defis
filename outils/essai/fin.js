@@ -17,6 +17,9 @@
     if ($('v-sorties').classList.contains('on')) PHOTOS.mur();
   })();
 
+  /* pencher ou secouer le téléphone : ce cadre veut un accord de Claude, demandé une fois, quand on touche la créature */
+  let accord = 0; $('coBtn').addEventListener('click', async () => { if (accord || !(window.claude && claude.use)) return; accord = 1; try { const q = await claude.use('permissions'); if (q && await q.state('motion') === 'prompt') await q.request(['motion']) } catch (e) { } });
+
   /* le petit bouton « Essai » et sa fenêtre */
   const b = document.createElement('button'); b.type = 'button'; b.className = 'outil essai'; b.innerHTML = '<span>Essai</span>'; b.setAttribute('aria-label', 'À propos de cette version d’essai'); document.querySelector('.outils').prepend(b);
   const s = document.createElement('style'); s.textContent = '.outil.essai{padding:0 2px;min-width:0}.outil.essai span{font:700 14px/1 Rubik,sans-serif;background:var(--soleil);color:var(--encre);border:3px solid var(--encre);border-radius:11px 9px 12px 8px;padding:5px 8px;rotate:-3deg}#dEssai .btn{width:100%}#dEssai .liste{display:grid;gap:12px;margin:16px 0 8px}@media(max-width:350px){.outil.essai span{padding:4px 5px;font-size:12px}}'; document.head.append(s);
