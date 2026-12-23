@@ -17,7 +17,7 @@ const JEUX=[
   {id:'morpion',n:[1,2],t:'Le morpion',q:'En solo ou à deux',d:'Chaque case se paie en pompes. Le milieu est le plus cher.',ill:()=>'<img src="decor/morpion.webp" alt="" width="320" height="320">',b:[['Contre '+'%',()=>ouvreMorpion(0)],['À deux',()=>ouvreMorpion(1)]]},
   {id:'cocotte',n:[1],t:'La cocotte',q:'En solo, une fois par jour',d:()=>{const c=E.moi.cocotte[auj()];return c?(c.ok?'Bon point gagné. Reviens demain.':'Ton défi : '+DEFIS[c.i].x+'.'):'Une couleur, un chiffre, un défi. Réussi, c\u2019est un bon point.'},ill:()=>cocotteSVG(),b:[['%coc',ouvreCocotte]]},
   {id:'cap',n:[2,3],g:1,t:'Cap ou pas cap ?',q:'À deux, à distance',d:'Tu lances un défi à quelqu\u2019un de la bande. Sa réponse s\u2019affiche devant tout le monde.',ill:()=>{const [p,t]=autrePerso();return persoSVG(monPerso(),'joie',teinte())+'<span class="dit1">Cap ?</span><span class="dit2">Pas cap !</span>'+persoSVG(p,'effort',t)},b:[['Lancer un cap',()=>choisitAmi('À qui le tour ?',ouvreCap)]]},
-  {id:'bocal',n:[3],g:1,t:'Le bocal',q:'Toute la bande, toute la semaine',d:()=>{const W=semaineBocal();return W.o?fr(W.n)+' billes sur '+fr(W.o)+'. '+(W.n>=W.o?'Plein !':'Il se vide lundi matin.'):'Il attend le premier jour du défi.'},ill:()=>'<canvas width="2" height="2"></canvas>',b:[['Voir la cour',()=>vaVers('accueil')]]}];
+  {id:'bocal',n:[3],g:1,t:'Le bocal',q:'Toute la bande, toute la semaine',d:()=>{const W=semaineBocal();return W.o?fr(W.n)+'\u00a0billes sur '+fr(W.o)+'. '+(W.n>=W.o?'Plein !':'Il se vide lundi matin.'):'Il attend le premier jour du défi.'},ill:()=>'<canvas width="2" height="2"></canvas>',b:[['Voir la cour',()=>vaVers('accueil')]]}];
 let combien=0;
 function rendreJeux(){$('combien').querySelectorAll('button').forEach(b=>{const on=+b.dataset.n===combien;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   /* les grandes tuiles prennent deux places ; s'il reste une petite toute seule, elle s'étire */
@@ -206,7 +206,8 @@ $('bGo').onclick=()=>{const n=texte($('bNom').value,20);if(!n){dit('Il me faut u
 function prechauffe(){const l=[['jeux',rendreJeux],['progres',rendreProgres],['persos',rendrePersos]];const un=()=>{const x=l.shift();if(!x||!E.moi.nom)return;const v=$('v-'+x[0]);if(!v.classList.contains('on')){x[1]();v.classList.add('chauffe');void v.offsetHeight;requestAnimationFrame(()=>v.classList.remove('chauffe'))}setTimeout(()=>inactif(un,{timeout:3000}),160)};setTimeout(()=>inactif(un,{timeout:3000}),1500)}
 function reveilCour(){CIEL.applique();rendreDecor();rendre();verifieCocotte()}
 remplirReglages();sauve();rendreDecor();rendre();etatPill();enLigne();tientGrille();etatStockage();dessineCompagnon();prechauffe();if(E.moi.nom&&!document.querySelector('dialog[open]'))MA.vit();
-document.fonts&&document.fonts.ready.then(()=>{$('goBande').dataset.k='';ajusteBande()});
+/* le nom de la bande se mesure avec sa vraie police : on le refait quand elle arrive */
+if(document.fonts){const refait=()=>{$('goBande').dataset.k='';ajusteBande();ajusteSalut()};document.fonts.load('62px Bagel').then(refait,()=>{});document.fonts.ready.then(refait)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){reveilCour();enLigne();appelle();toque();tientGrille();rappelOuverture();setTimeout(bilanLundi,900)}});
 let largeur=innerWidth;addEventListener('resize',()=>{if(innerWidth===largeur)return;largeur=innerWidth;$('goBande').dataset.k='';rendreDecor();if(BO.b){BO.b.taille();BO.b.dessine()}rendre()});
 setInterval(()=>{if(!document.hidden&&!$('seance').classList.contains('on'))reveilCour()},60000);

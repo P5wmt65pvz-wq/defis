@@ -50,7 +50,7 @@ function serie(j){if(!j)return 0;const db=debOf(j);let n=0,d=new Date(auj()+'T12
   for(;;){const k=jourISO(d);if(nbJ(db,k)<0)break;if(fini(j,k))n++;else if(!excuse(j,k))break;d.setDate(d.getDate()-1)}return n}
 function premierRate(j){if(!j)return null;const db=debOf(j);for(let k=new Date(db+'T12:00');jourISO(k)<auj();k.setDate(k.getDate()+1)){const s=jourISO(k);if(!fini(j,s)&&!excuse(j,s))return s}return null}
 function total(j){return j?Object.values(j.jours||{}).reduce((a,b)=>a+(+b||0),0):0}
-const pl=(n,m)=>n+' '+m+(n>1?'s':'');
+const pl=(n,m)=>n+'\u00a0'+m+(n>1?'s':'');
 const fr=n=>Math.round(n).toLocaleString('fr-FR');
 const heure=t=>{const d=new Date(t);return d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0')};
 const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -61,13 +61,13 @@ const de=n=>(/^[aeiouyhàâäéèêëîïôöùûü]/i.test(n)?'d\u2019':'de ')+
 function toast(t,nom,f){const e=$('toast');e.textContent=t;if(nom){const b=document.createElement('button');b.type='button';b.textContent=nom;b.onclick=()=>{e.classList.remove('on');f()};e.append(b)}e.classList.toggle('agit',!!nom);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),nom?8000:Math.max(2600,t.length*62))}
 const ic=n=>'<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
 function saute(el){if(calme)return;el.classList.remove('saute');void el.offsetWidth;el.classList.add('saute')}
-function depuis(t){if(!t)return 'jamais';const m=Math.round((Date.now()-t)/6e4);return m<2?"à l\u2019instant":m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+pl(Math.round(m/1440),'jour')}
+function depuis(t){if(!t)return 'jamais';const m=Math.round((Date.now()-t)/6e4);return m<2?"à l\u2019instant":m<60?'il y a '+m+'\u00a0min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+pl(Math.round(m/1440),'jour')}
 function joursEcoules(deb=E.debut){return Math.max(0,Math.min(365,numJour(auj(),deb)))}
 function dateJ(i,deb=E.debut){const d=new Date(deb+'T12:00');d.setDate(d.getDate()+i);return jourISO(d)}
-function parcours(j){const db=debOf(j),o={ok:0,exc:0,rate:0,best:0,dus:0};let c=0;for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(fini(j,k)){o.ok++;c++;o.best=Math.max(o.best,c)}else if(excuse(j,k))o.exc++;else if(k<auj()){o.rate++;c=0}if(k<=auj())o.dus+=cible(k,db)}return o}
+function parcours(j){const db=debOf(j),o={ok:0,exc:0,rate:0,best:0,dus:0,rab:0};let c=0;for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(fini(j,k)){o.ok++;c++;o.best=Math.max(o.best,c)}else if(excuse(j,k))o.exc++;else if(k<auj()){o.rate++;c=0}const c0=cible(k,db);if(k<=auj())o.dus+=c0;if(c0>0)o.rab+=Math.max(0,fait(j,k)-c0)}return o}
 const reussis=j=>parcours(j).ok,meilleure=j=>parcours(j).best;
 function semaine(j,dec){let t=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i-7*dec);t+=fait(j,jourISO(d))}return t}
-function stats(j){const p=parcours(j),n=p.ok+p.rate,tot=total(j);return {tot,auj:fait(j),serie:serie(j),best:p.best,rec:Math.max(0,...Object.values(j.jours||{})),reussis:p.ok,rates:p.rate,excuses:p.exc,taux:n?Math.round(p.ok*100/n):0,rab:Math.max(0,tot-p.dus),dus:p.dus,moy:joursEcoules(debOf(j))?Math.round(tot/joursEcoules(debOf(j))):0,sem:semaine(j,0),semP:semaine(j,1)}}
+function stats(j){const p=parcours(j),n=p.ok+p.rate,tot=total(j);return {tot,auj:fait(j),serie:serie(j),best:p.best,rec:Math.max(0,...Object.values(j.jours||{})),reussis:p.ok,rates:p.rate,excuses:p.exc,taux:n?Math.round(p.ok*100/n):0,rab:p.rab,dus:p.dus,moy:joursEcoules(debOf(j))?Math.round(tot/joursEcoules(debOf(j))):0,sem:semaine(j,0),semP:semaine(j,1)}}
 /* la semaine va du lundi au dimanche */
 function lundi(dec=0){const d=new Date(auj()+'T12:00');d.setDate(d.getDate()-(d.getDay()+6)%7-7*dec);return d}
 const joursSem=(dec=0)=>{const l=lundi(dec);return Array.from({length:7},(_,i)=>{const d=new Date(l);d.setDate(l.getDate()+i);return jourISO(d)})};
@@ -633,7 +633,7 @@ function resultatDuel(){if(!DU.bas){DU.bas=1;DU.a=Date.now()+950;majDuel();retur
   const b=bilan(d.id),id=monPerso();
   $('rePerso').innerHTML=persoSVG(id,n>=l?'joie':'effort',teinte());$('reTitre').textContent=n>l?'La corde est à toi !':n<l?nl+' t\u2019a fait lâcher':'Égalité !';
   $('reNM').textContent=E.moi.nom||'Moi';$('reNL').textContent=nl;$('reM').textContent=n;$('reL').textContent=l;
-  $('reTxt').textContent=(n?(n>1?'Tes '+n+' pompes tombent':'Ta pompe tombe')+' dans le bocal. ':'')+(b.m||b.l?'Cordes gagnées : toi '+b.m+', '+nl+' '+b.l+'.':'');
+  $('reTxt').textContent=(n?(n>1?'Tes '+n+'\u00a0pompes tombent':'Ta pompe tombe')+' dans le bocal. ':'')+(b.m||b.l?'Cordes gagnées : toi '+b.m+', '+nl+' '+b.l+'.':'');
   $('reVideo').hidden=true;$('reRevanche').onclick=()=>{$('dResultat').close();if(connecte(d.id)){E.duelS=d.s;$('dDuel').dataset.ami=d.id;lanceDuel(d.id)}else ouvreDuel(d.id)};
   $('dResultat').showModal();if(n>l){bip(880,.14,.06);setTimeout(()=>bip(1320,.2,.06),140)}fermer(true,true)}
 $('reVideo').onclick=()=>{$('dResultat').close();$('dVideo').showModal()};

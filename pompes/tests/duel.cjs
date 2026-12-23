@@ -16,8 +16,8 @@ const URL_='http://localhost:8131/pompes/';let ok=0,ko=0;const vrai=(c,t)=>{c?ok
    E.moi.jours={[j(0,0)]:4,[j(1,6)]:50};E.amis[id].e.jours={[j(0,0)]:9,[j(1,0)]:7};rendre();const r1=[...document.querySelectorAll('#rang li')].map(l=>l.innerText.replace(/\s+/g,' ')).join('|'),v1=$('semVerdict').textContent,av=$('semAvant').textContent;
    E.moi.jours[j(0,0)]=9;rendre();const v2=$('semVerdict').textContent;E.moi.jours[j(0,0)]=12;rendre();const v3=$('semVerdict').textContent;const jour=lundi().getDay();
    [E.moi.jours,E.amis[id].e]=JSON.parse(sv);rendre();return {r1,v1,av,v2,v3,jour,v0:$('semVerdict').textContent}});console.log(cl);
- vrai(cl.jour===1,'la semaine commence un lundi');vrai(/Lucas .*en tout 9\|Adrien .*en tout 4/.test(cl.r1),'Lucas (9) devant Adrien (4), dimanche dernier non compté');vrai(/Encore 6 pompes/.test(cl.v1),'retard : 6 pompes pour passer devant');
- vrai(/toi, avec 50 pompes/.test(cl.av),'gagnant de la semaine dernière');vrai(/Égalité avec Lucas/.test(cl.v2),'égalité');vrai(/en tête, avec 3 pompes/.test(cl.v3),'en tête');vrai(/Personne/.test(cl.v0),'personne n’a marqué');
+ vrai(cl.jour===1,'la semaine commence un lundi');vrai(/Lucas .*en tout 9\|Adrien .*en tout 4/.test(cl.r1),'Lucas (9) devant Adrien (4), dimanche dernier non compté');vrai(/Encore 6\s+pompes/.test(cl.v1),'retard : 6 pompes pour passer devant');
+ vrai(/toi, avec 50\s+pompes/.test(cl.av),'gagnant de la semaine dernière');vrai(/Égalité avec Lucas/.test(cl.v2),'égalité');vrai(/en tête, avec 3\s+pompes/.test(cl.v3),'en tête');vrai(/Personne/.test(cl.v0),'personne n’a marqué');
  // refus puis duel au toucher
  await corde(A);await A.waitForTimeout(500);await A.screenshot({path:OUT+'du-choix.png'});await A.click('#duGo');await B.waitForFunction(()=>document.getElementById('dDuel').open);await B.waitForTimeout(500);await A.screenshot({path:OUT+'du-attente.png'});await B.screenshot({path:OUT+'du-invite.png'});
  await B.click('#duNon');await A.waitForFunction(()=>!DU&&!document.getElementById('dDuel').open);vrai(/ne peut pas/.test(await A.textContent('#toast')),'refus annoncé');

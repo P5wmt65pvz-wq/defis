@@ -59,10 +59,11 @@ body:not([data-vue=accueil]) .tete{color:var(--dessus)}
 .bloc>h2{margin-bottom:14px;padding-left:2px}
 .sous{font-size:16.5px;line-height:1.4;margin:0 2px 14px;max-width:46ch}
 .nb{font:700 18px/1 Rubik,sans-serif;white-space:nowrap}
-.entete{position:relative;overflow:hidden;padding:calc(74px + var(--haut)) 18px 4px}
+/* jamais de overflow:hidden ici : il coupait le bas des « g » de Réglages */
+.entete{position:relative;padding:calc(74px + var(--haut)) 18px 4px}
 .entete h2{position:relative;max-width:584px;margin:0 auto;font-size:clamp(46px,13.4vw,62px);line-height:.92;transform:rotate(-1.6deg);transform-origin:0 100%}
 .e-jeux::before{content:"";position:absolute;inset:-60px -120px auto auto;width:560px;height:680px;background:var(--craie);opacity:.24;-webkit-mask:url(decor/lignes.webp) center/contain no-repeat,linear-gradient(90deg,transparent,#000 140px);-webkit-mask-composite:source-in;mask:url(decor/lignes.webp) center/contain no-repeat,linear-gradient(90deg,transparent,#000 140px);mask-composite:intersect;pointer-events:none}
-.e-jeux{overflow:visible}#v-jeux{overflow-x:clip}
+#v-jeux{overflow-x:clip}
 
 /* papier, cahier, mot : tout ce sur quoi on écrit */
 .page,.seyes,.post{position:relative;color:var(--encre);background-color:var(--papier);border:3px solid var(--trait);box-shadow:var(--ox) 6px 0 var(--trait)}
@@ -502,7 +503,7 @@ dialog.plein[open]{animation:none}
 /* la marelle au doigt : du sol jusqu'au ciel */
 #seance.toucher #soleilH[data-jeu=marelle]{--hm:calc(var(--haut) + clamp(70px,15svh,150px));inset:0}#seance.toucher #soleilH[data-jeu=marelle] .fond-s{display:block;position:absolute;inset:0 0 auto;height:var(--hm);background:var(--mur);border-bottom:3px solid var(--trait)}
 #seance.toucher #soleilH[data-jeu=marelle] .piste{position:absolute;left:max(0px,calc(50% - 300px));right:max(0px,calc(50% - 300px));top:calc(var(--haut) + clamp(58px,8svh,84px));bottom:calc(var(--bas) + var(--bb,218px));height:auto;margin:0;border:0;border-radius:0;background:none}
-.cases path{fill:var(--soleil);fill-opacity:0;stroke:#FFF9EA;stroke-width:5.5;stroke-linejoin:round;transition:fill-opacity .3s}.cases [data-n="1"]{fill-opacity:.64}.cases [data-n="2"]{fill-opacity:1}.nums{font-family:Bagel,sans-serif;font-weight:700;text-anchor:middle;fill:#FFF9EA}.nums [data-n="1"],.nums [data-n="2"]{fill:#2B1660}
+.cases path{fill:var(--soleil);fill-opacity:0;stroke:#FFF9EA;stroke-width:5.5;stroke-linejoin:round;transition:fill-opacity .3s}.cases [data-n="1"]{fill-opacity:.64}html[data-ciel=nuit] .cases [data-n="1"]{fill-opacity:.86}.cases [data-n="2"]{fill-opacity:1}.nums{font-family:Bagel,sans-serif;font-weight:700;text-anchor:middle;fill:#FFF9EA}.nums [data-n="1"],.nums [data-n="2"]{fill:#2B1660}
 #seance.toucher #soleilH[data-jeu=marelle] #soPion{left:0;top:0;width:64px;height:64px;transform-origin:32px 32px;transition:none}#seance.toucher #soleilH[data-jeu=marelle] #soPion .bil{left:0;filter:drop-shadow(0 7px 0 rgba(43,22,96,.32))}
 .cpt{position:absolute;left:52%;right:0;top:55%;height:0;display:grid;place-content:center;justify-items:center;color:var(--dessus)}.cpt b{font:700 clamp(84px,min(38vw,20svh),190px)/.9 Bagel,sans-serif;color:#FFF9EA;text-shadow:0 .05em 0 #2B1660,0 0 4px #2B1660,.03em .05em 0 #2B1660,-.02em .03em 0 #2B1660}.cpt small{font-size:20px;font-weight:700;margin-top:10px}
 #seance.toucher #soleilH[data-jeu=marelle] #soMot{position:absolute;left:calc(50% + min(2vw,12px));right:max(0px,calc(50% - 300px));top:calc(var(--hm) + clamp(20px,5svh,48px));margin:0;text-align:center;font-size:clamp(30px,min(10.5vw,7svh),58px)}
@@ -641,6 +642,6 @@ body.visite #compagnon{z-index:9}body.visite:not([data-etape="5"]) #coBtn{pointe
   .btn:hover:not(:disabled):not(:active){transform:translateY(-2px);box-shadow:var(--ox) 7px 0 var(--trait)}.btn.encre:hover:not(:disabled):not(:active){box-shadow:var(--ox) 7px 0 rgba(43,22,96,.34)}.btn.grand:hover:not(:disabled):not(:active){box-shadow:var(--ox) 9px 0 var(--trait)}
   .copain:hover{transform:translateY(-4px)}.vig:hover{transform:rotate(-1deg) translateY(-3px)}.vide-v:hover{transform:none}.liste button:hover,.lien:hover{text-decoration-thickness:3px}.liste button:hover{text-decoration:underline;text-underline-offset:4px}nav button:not(.on):hover{background:rgba(43,22,96,.12)}.craies .g:hover{opacity:.95}.jeu:hover .coc .volet{transform:scaleX(.6)}.jeux .jeu:hover:not(:active){transform:translateY(-3px);box-shadow:var(--ox) 9px 0 var(--trait)}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.j-soleil .perso{transform:none}.fum i{opacity:.9}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.j-soleil .perso{transform:none}.fum i{opacity:.9}}
 @media (forced-colors:active){.btn,.chip,.onglets,nav{border:2px solid}}
 @media print{nav,.tete,#compagnon,.toast{display:none!important}}
