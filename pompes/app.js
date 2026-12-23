@@ -40,7 +40,7 @@ const numJour=(d=auj(),deb=debM())=>nbJ(deb,d)+1;
 const cible=(d=auj(),deb=debM())=>Math.max(0,numJour(d,deb));
 const fait=(j,d=auj())=>(j&&j.jours&&j.jours[d])||0;
 const moiP=()=>({nom:E.moi.nom||'Moi',jours:E.moi.jours,debut:debM(),pouces:E.moi.pouces,seances:E.moi.seances,but:E.moi.but||0,moi:1});
-const amiP=a=>a?{nom:(a.e&&a.e.nom)||a.nom||'Ami',jours:(a.e&&a.e.jours)||{},debut:a.e&&a.e.sp?JAMAIS:(a.e&&a.e.debut)||E.debut,pouces:(a.e&&a.e.pouces)||{},seances:(a.e&&a.e.seances)||{},but:(a.e&&a.e.but)||0,id:a.id}:null;
+const amiP=a=>a?{sp:a.e&&a.e.sp?1:0,nom:(a.e&&a.e.nom)||a.nom||'Ami',jours:(a.e&&a.e.jours)||{},debut:a.e&&a.e.sp?JAMAIS:(a.e&&a.e.debut)||E.debut,pouces:(a.e&&a.e.pouces)||{},seances:(a.e&&a.e.seances)||{},but:(a.e&&a.e.but)||0,id:a.id}:null;
 const amisActifs=()=>Object.values(E.amis).filter(a=>!a.archive).sort((x,y)=>(x.ajoute||0)-(y.ajoute||0));
 const amisRetires=()=>Object.values(E.amis).filter(a=>a.archive);
 function amiChoisi(){const l=amisActifs();return l.find(a=>a.id===E.choix)||l[0]||null}
@@ -127,7 +127,7 @@ function vaVers(v,cible){if(!$('v-'+v))return;const avant=document.body.dataset.
   document.querySelectorAll('.vue').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   if(v==='progres'){rendreProgres();montrePreuves()}if(v==='persos')rendrePersos();if(v==='reglages'){remplirReglages();rendreAmis();etatStockage()}if(v==='jeux')rendreJeux();if(v==='sorties')SORTIES.rendre();if(v==='accueil')rendre();
   if(avant!==v&&!calme)$('v-'+v).animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.3,1)'});
-  if(cible)setTimeout(()=>$(cible).scrollIntoView({behavior:calme?'auto':'smooth',block:'start'}),60);else scrollTo(0,0)}
+  if(cible)setTimeout(()=>$(cible).scrollIntoView({behavior:calme?'auto':'smooth',block:'start'}),60);else scrollTo(0,0);if(typeof guideSuit==='function')guideSuit(v)}
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>vaVers(b.dataset.v)));
 
 /* ================= sons : du verre, très discret ================= */
@@ -332,7 +332,7 @@ function nouveautes(a,av){const n=amiP(a).nom,m=monId(),d=auj(),e=a.e,neuf=(k,x)
   for(const [k,v] of Object.entries(e.sorties))if(!v.off&&neuf('sorties',k)&&Date.now()-v.t<6048e5){bip(660);toast(n+' propose une sortie : '+v.x,'Voir',()=>vaVers('sorties'));return}
   for(const [k,v] of Object.entries(e.seances))if(neuf('seances',k)&&v.j===d){bip(740,.1,.05);toast(n+' vient de finir sa séance : '+v.n+', '+v.m+'\u00a0min.');return}
   if(e.rdv&&e.rdv.j===d&&(!av.rdv||av.rdv.t!==e.rdv.t)){toast(n+' fait sa séance à '+heureTxt(e.rdv.h)+'.');return}
-  if(e.pouces[d]&&neuf('pouces',d))toast(n+' dit pouce. À toi de tamponner.')}
+  if(e.pouces[d]&&neuf('pouces',d))toast(n+' voudrait passer son tour. À toi d’accepter ou non.')}
 const recu={};
 function recoit(id,m){if(!m||typeof m!=='object')return;
   if(m.t==='salut'||m.t==='etat')recoitEtat(id,m);
@@ -370,15 +370,15 @@ function toque(){const p=SY.peer;if(!E.toc.length||!p||!p.open||!E.moi.nom)retur
   for(const x of E.toc)if(!(SY.essai[x.g]>t-8000)){SY.essai[x.g]=t;const c=p.connect('pompes-grille-'+x.g,{serialization:'binary'});if(!c)continue;c.on('error',()=>{});c.on('open',()=>c.send(jeSuis()));
     c.on('data',m=>{if(!m||m.t!=='je-suis'||!LETTRE.test(m.id)||!E.toc.some(y=>y.g===x.g))return;E.toc=E.toc.filter(y=>y.g!==x.g);setTimeout(()=>{try{c.close()}catch(e){}},500);if($('dToc').open)$('dToc').close();ajouteAmi(m.id,m.nom,'chez')})}}
 setInterval(()=>{if(!document.hidden&&E.toc.length){if(SY.peer)toque();else enLigne()}},4000);
-function ouvreToc(x){$('dToc').dataset.g=x.g;$('tocTxt').textContent=x.nom+' n\u2019a pas encore ouvert l\u2019appli. Dès que vous l\u2019aurez ouverte tous les deux, la grille s\u2019ouvrira toute seule.';$('tocGo').querySelector('span').textContent='Le dire à '+x.nom;$('dToc').showModal()}
-$('tocGo').onclick=()=>partageTxt('Toc, toc ! Je suis devant la grille de ta cour. Ouvre l\u2019appli et j\u2019entre : '+adresse());
+function ouvreToc(x){$('dToc').dataset.g=x.g;$('tocTxt').textContent=x.nom+' n\u2019a pas encore ouvert l\u2019appli. Dès que vous l\u2019aurez ouverte tous les deux, vous serez reliés tout seuls.';$('tocGo').querySelector('span').textContent='Le dire à '+x.nom;$('dToc').showModal()}
+$('tocGo').onclick=()=>partageTxt('J’ai accepté ton invitation ! Ouvre l’appli, et on sera reliés : '+adresse());
 $('tocStop').onclick=()=>{E.toc=E.toc.filter(x=>x.g!==$('dToc').dataset.g);ecrit();$('dToc').close();rendre()};
 function ouvreRelier(code){const l=amisActifs().map(a=>amiP(a).nom),c=typeof code==='string'?code:'';$('relierNote').textContent='';$('codeAff').hidden=$('codeEnvoi').hidden=true;$('codeIn').value=c;$('reliCode').hidden=!c;$('voirCode').hidden=!!c;
-  $('reliSous').textContent=l.length?'Avec ton lien, on entre dans toute la bande : '+liste(['toi',...(l.length>4?[...l.slice(0,3),(l.length-3)+' autres']:l)])+'.':'Avec ton lien, on entre dans ta cour et on remplit le même bocal.';
+  $('reliSous').textContent=l.length?'Avec ton lien, ton ami rejoint toute la bande : '+liste(['toi',...(l.length>4?[...l.slice(0,3),(l.length-3)+' autres']:l)])+'.':'Avec ton lien, ton ami entre dans ta bande, et vous remplissez le même bocal.';
   const u=lienGrille();tientGrille();import('./lib/lean-qr-nano.mjs').then(({generate})=>{generate(u).toCanvas($('qr'),{on:[43,22,96],off:[255,255,255],pad:2});$('carre').hidden=false}).catch(()=>{$('carre').hidden=true});
   if(!$('dRelier').open)$('dRelier').showModal();if(c)$('rejoindre').click()}
 $('goRelier').onclick=$('goRelier2').onclick=()=>ouvreRelier();$('etatPote').onclick=()=>amisActifs().length?vaVers('reglages','amisCard'):ouvreRelier();
-$('invEnvoi').onclick=()=>partageTxt('Viens dans ma bande'+(E.bande.nom?', '+E.bande.nom:'')+' ! Une pompe le premier jour, une de plus chaque jour, et un bocal à remplir ensemble avant dimanche soir. '+(E.bande.si?'Si on y arrive : '+E.bande.si.replace(/[.!\s]+$/,'')+'. ':'')+lienGrille());
+$('invEnvoi').onclick=()=>partageTxt('Viens dans ma bande'+(E.bande.nom?', '+E.bande.nom:'')+' ! On se promet nos séances de sport et on remplit un bocal ensemble avant dimanche soir. '+(E.moi.sp?'':'Et on se fait le défi pompes : une le premier jour, une de plus chaque jour. ')+(E.bande.si?'Si le bocal est plein : '+E.bande.si.replace(/[.!\s]+$/,'')+'. ':'')+lienGrille());
 $('invCopie').onclick=async()=>{const u=lienGrille();try{await navigator.clipboard.writeText(u);$('relierNote').textContent='Lien copié. Il marche pendant 30 jours.'}catch(e){$('relierNote').textContent=u}};
 $('voirCode').onclick=()=>{$('reliCode').hidden=false;$('voirCode').hidden=true;$('creerCode').focus()};
 $('codeEnvoi').onclick=()=>partageTxt('Viens dans ma bande ! On tient nos séances ensemble, et on gagne des sorties. Ton code : '+$('codeAff').textContent+' '+adresse()+'?code='+$('codeAff').textContent);
@@ -393,13 +393,13 @@ $('rejoindre').onclick=async()=>{const code=$('codeIn').value.replace(/\D/g,'');
 /* q : « entre » = il est entré par ma grille, « chez » = on m'a ouvert, « bande » = présenté par un ami */
 function ajouteAmi(id,nom,q){if(id===monId()||!LETTRE.test(id))return;let a=E.amis[id];const retour=a&&a.archive,deja=a&&!a.archive;
   if(!a)a=E.amis[id]={id,nom:texte(nom,20),ajoute:Date.now(),archive:0,att:[],vu:0};a.archive=0;if(nom)a.nom=texte(nom,20);if(q==='entre')a.b=1;if(q==='chez')a.tous=1;if(q!=='bande'||!E.choix)E.choix=id;ecrit();const n=amiP(a).nom;
-  if($('dRelier').open&&q!=='bande')$('dRelier').close();if(q!=='bande'||!deja)toast(deja?n+' et toi, vous êtes déjà reliés.':retour?n+' est de retour, avec tout son historique':q==='chez'?n+' t\u2019ouvre la grille. Bienvenue dans la cour !':q==='bande'?n+' est aussi de la bande.':n+' entre dans la cour !');if(!deja)[523,659,784].forEach((x,i)=>setTimeout(()=>bip(x,.12,.05),i*90));protege();
+  if($('dRelier').open&&q!=='bande')$('dRelier').close();if(q!=='bande'||!deja)toast(deja?n+' et toi, vous êtes déjà reliés.':retour?n+' est de retour, avec tout son historique':q==='chez'?n+' et toi, vous êtes reliés. Bienvenue dans la bande !':q==='bande'?n+' est aussi de la bande.':n+' entre dans la bande !');if(!deja)[523,659,784].forEach((x,i)=>setTimeout(()=>bip(x,.12,.05),i*90));protege();
   delete SY.essai[id];if(SY.peer&&SY.peer.open)appelle();else enLigne();rendre();etatPill();verifiePersos();if(q!=='bande')MA.joie()}
 function retireAmi(id){const a=E.amis[id];if(!a)return;a.archive=Date.now();if(E.choix===id)E.choix=(amisActifs()[0]||{}).id||null;const c=SY.co[id];if(c){delete SY.co[id];try{c.close()}catch(e){}}ecrit();toast(amiP(a).nom+' quitte la bande. On garde son historique.','Annuler',()=>ajouteAmi(id,a.nom));rendre();etatPill();rendreAmis()}
 function rendreAmis(){const l=amisActifs(),r=amisRetires(),box=$('amisL');
   const ligne=(a,t,b)=>{const P=amiP(a);return '<div class="ami-l">'+billeHTML(a.e&&a.e.bille||billeAttribuee(a.id),30)+'<div class="q"><b>'+esc(P.nom)+'</b><small>'+t+'</small></div>'+b+'</div>'};
-  box.innerHTML=l.length?l.map(a=>ligne(a,(connecte(a.id)?'<span class="vert">en ligne</span>':a.vu?'vu '+depuis(a.vu):'jamais vu')+' · '+pl(total(amiP(a)),'pompe'),'<button type="button" data-retire="'+esc(a.id)+'" aria-label="Retirer '+esc(amiP(a).nom)+'">Retirer</button>')).join(''):'<p class="note">Personne pour l\u2019instant. Envoie ton lien, et vous êtes reliés.</p>';
-  $('retiresL').innerHTML=r.map(a=>ligne(a,pl(total(amiP(a)),'pompe')+' gardées','<button type="button" data-rajoute="'+esc(a.id)+'">Rappeler</button>')).join('');
+  box.innerHTML=l.length?l.map(a=>ligne(a,(connecte(a.id)?'<span class="vert">en ligne</span>':a.vu?'vu '+depuis(a.vu):'jamais vu')+' · '+pl(totalB(amiP(a)),'bille'),'<button type="button" data-retire="'+esc(a.id)+'" aria-label="Retirer '+esc(amiP(a).nom)+'">Retirer</button>')).join(''):'<p class="note">Personne pour l\u2019instant. Envoie ton lien, et vous êtes reliés.</p>';
+  $('retiresL').innerHTML=r.map(a=>ligne(a,pl(totalB(amiP(a)),'bille')+' gardées','<button type="button" data-rajoute="'+esc(a.id)+'">Rappeler</button>')).join('');
   $('retiresBox').hidden=!r.length;peintBilles($('amisCard'));
   box.querySelectorAll('[data-retire]').forEach(b=>b.onclick=()=>retireAmi(b.dataset.retire));
   $('retiresL').querySelectorAll('[data-rajoute]').forEach(b=>b.onclick=()=>{const a=E.amis[b.dataset.rajoute];ajouteAmi(a.id,a.nom)});
@@ -435,8 +435,8 @@ function majDonnees(){if(!$('statut'))return;const l=amisActifs(),sauv=l.filter(
   $('cleTxt').textContent=cleAff();$('goInstall2').hidden=installee()}
 const texteCle=()=>'Ma clé de récupération, pour nos défis entre amis : '+cleAff()+'\nSi je perds mon téléphone ou vide le navigateur : ouvrir l\u2019appli, « Récupérer mes données », taper cette clé, et un ami ouvre son appli.\n'+location.href.split('#')[0].split('?')[0];
 $('cleCopier').onclick=async()=>{try{await navigator.clipboard.writeText(cleAff());toast('Clé copiée')}catch(e){toast('Sélectionne la clé pour la copier')}};
-$('cleEnvoyer').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Ma clé, défis entre amis',text:texteCle()});return}catch(e){if(e.name==='AbortError')return}}location.href='mailto:?subject='+encodeURIComponent('Ma clé Défi Pompes')+'&body='+encodeURIComponent(texteCle())};
-$('cleEnreg').onclick=()=>telecharge(new Blob([texteCle()],{type:'text/plain'}),'cle-defi-pompes.txt');
+$('cleEnvoyer').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Ma clé, défis entre amis',text:texteCle()});return}catch(e){if(e.name==='AbortError')return}}location.href='mailto:?subject='+encodeURIComponent('Ma clé, défis entre amis')+'&body='+encodeURIComponent(texteCle())};
+$('cleEnreg').onclick=()=>telecharge(new Blob([texteCle()],{type:'text/plain'}),'cle-defis-entre-amis.txt');
 function telecharge(b,nom){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 /* récupération avec la clé : on reprend son identifiant, et le premier ami qui ouvre l'appli renvoie tout */
 function ouvreRecup(){$('recupNote').textContent='';$('recupIn').value='';majRecup();$('dRecup').showModal()}
@@ -484,15 +484,15 @@ $('rSons').onchange=e=>{E.sons=e.target.checked;ecrit();if(E.sons)for(let i=0;i<
 $('rLumiere').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{b.dataset.l==='auto'?localStorage.removeItem('pompes.lumiere'):localStorage.setItem('pompes.lumiere',b.dataset.l)}catch(x){}CIEL.applique();remplirReglages();rendreDecor()};
 $('goInstall2').onclick=()=>$('goInstall').click();
 $('goIcs').onclick=()=>{const [h,m]=(E.heure||'18:30').split(':'),d=auj().replace(/-/g,''),u=adresse(),cri=E.moi.sp?'Dring ! On bouge ?':'Dring ! C\'est l\'heure des pompes';
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Defis entre amis//FR','BEGIN:VEVENT','UID:defi-pompes-'+monId()+'@memoclass','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+d+'T'+h+m+'00','DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:'+cri,'DESCRIPTION:Ouvre la cour : '+u,'URL:'+u,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+cri,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  telecharge(new Blob([ics],{type:'text/calendar'}),'cloche.ics');toast('Ouvre le fichier pour l\u2019ajouter à ton agenda')};
-$('goNotif').onclick=async()=>{if(!('Notification' in window)){$('notifNote').textContent='Ce navigateur ne sait pas envoyer de notifications. Sur iPhone, installe d\u2019abord l\u2019appli sur l\u2019écran d\u2019accueil. La cloche dans l\u2019agenda, elle, marche partout.';return}
-  const r=await Notification.requestPermission();if(r!=='granted'){$('notifNote').textContent='Notifications refusées. La cloche dans l\u2019agenda marche quand même.';return}
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Defis entre amis//FR','BEGIN:VEVENT','UID:defi-pompes-'+monId()+'@memoclass','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+d+'T'+h+m+'00','DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:'+cri,'DESCRIPTION:Ouvre l’appli : '+u,'URL:'+u,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+cri,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  telecharge(new Blob([ics],{type:'text/calendar'}),'rappel.ics');toast('Ouvre le fichier pour l\u2019ajouter à ton agenda')};
+$('goNotif').onclick=async()=>{if(!('Notification' in window)){$('notifNote').textContent='Ce navigateur ne sait pas envoyer de notifications. Sur iPhone, installe d\u2019abord l\u2019appli sur l\u2019écran d\u2019accueil. Le rappel dans l’agenda, lui, marche partout.';return}
+  const r=await Notification.requestPermission();if(r!=='granted'){$('notifNote').textContent='Notifications refusées. Le rappel dans l’agenda marche quand même.';return}
   const reg=await navigator.serviceWorker?.ready;try{if(reg&&reg.periodicSync)await reg.periodicSync.register('rappel',{minInterval:6*3600e3})}catch(e){}
-  reg&&reg.showNotification('Dring !',{body:E.moi.sp?'La cloche marche. Je sonne si ta promesse attend encore.':'La cloche marche. Je sonne si tes pompes ne sont pas faites.',icon:'icone-192.png'});
-  $('notifNote').textContent='C\u2019est activé. Ton téléphone décide quand il réveille l\u2019appli : pour une heure sûre, ajoute aussi la cloche à ton agenda.'};
+  reg&&reg.showNotification('Dring !',{body:E.moi.sp?'Le rappel marche. Je te préviens s’il te reste une séance promise.':'Le rappel marche. Je te préviens si tes pompes ne sont pas faites.',icon:'icone-192.png'});
+  $('notifNote').textContent='C\u2019est activé. Ton téléphone décide quand il réveille l\u2019appli : pour une heure sûre, ajoute aussi le rappel à ton agenda.'};
 /* la cloche à l'ouverture, si l'heure est passée */
-function rappelOuverture(){const [h,m]=(E.heure||'18:30').split(':').map(Number),n=new Date(),P=moiP(),k=(E.moi.but||0)-seancesSem(P),quoi=E.moi.sp?k>0&&!minutes(P)&&(k>1?'Encore '+k+' séances promises cette semaine. On en fait une ?':'Encore une séance, et ta promesse est tenue.'):!fini(P)&&cible()>0&&'Il manque '+pl(cible()-fait(E.moi),'bille')+' à toi dans le bocal.';
+function rappelOuverture(){const [h,m]=(E.heure||'18:30').split(':').map(Number),n=new Date(),P=moiP(),k=(E.moi.but||0)-seancesSem(P),quoi=E.moi.sp?k>0&&!minutes(P)&&(k>1?'Encore '+k+' séances promises cette semaine. On en fait une ?':'Encore une séance, et ta promesse est tenue.'):!fini(P)&&cible()>0&&'Il te reste '+pl(cible()-fait(E.moi),'pompe')+' à faire aujourd’hui.';
   if(quoi&&window.Notification?.permission==='granted'&&n.getHours()*60+n.getMinutes()>=h*60+m&&!excuse(P)&&localStorage.getItem('pompes.rappel')!==auj()){localStorage.setItem('pompes.rappel',auj());navigator.serviceWorker?.ready.then(x=>x.showNotification('Dring !',{body:quoi,icon:'icone-192.png'}))}}
 /* état partagé avec le service worker (rappel en arrière-plan) */
 function pourSW(){try{caches.open('pompes-etat').then(c=>c.put('etat.json',new Response(JSON.stringify({debut:E.debut,heure:E.heure,jours:E.moi.jours,sp:E.moi.sp?1:0,but:E.moi.but||0,seances:Object.values(E.moi.seances).map(s=>s.j).slice(-30),pouces:Object.keys(E.moi.pouces).filter(d=>E.moi.pouces[d].v!==0)}))))}catch(e){}}
@@ -507,8 +507,12 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ================= vignettes : les persos qu'on décroche ================= */
 const OBJ={braise:1,pepin:3,bloc:7,patate:100,nuage:1,bulle:1,glacon:7,roi:30,panda:1,tortue:3,fennec:1,mouton:100,chat:7,cerbere:30};
-function progresPersos(){const M=stats(moiP());let duo=0;const db=E.debut,l=amisActifs().map(amiP);
-  for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(fini(moiP(),k)&&l.some(P=>fini(P,k)))duo++}
+/* un jour réussi : les pompes du jour, ou une séance de sport */
+const bouge=(j,k)=>fini(j,k)||minutes(j,k)>0;
+function progresPersos(){const M=stats(moiP()),moi=moiP(),l=amisActifs().map(amiP);let duo=0,suite=0;
+  /* on part du plus ancien des deux : le premier jour du défi, ou la première séance */
+  const db=[E.debut,...Object.values(moi.seances).map(s=>s.j)].sort()[0];
+  for(let i=0;i<=Math.min(800,nbJ(db,auj()));i++){const k=dateJ(i,db),m=bouge(moi,k);if(m&&l.some(P=>bouge(P,k)))duo++;suite=m?suite+1:0;M.best=Math.max(M.best,suite)}
   const so=nbSorties();return {braise:1,pepin:M.best,bloc:M.best,patate:totalB(moiP()),nuage:E.moi.unCoup?1:0,bulle:so,glacon:duo,roi:so>2?30:M.best,panda:totalB(moiP()),tortue:M.best,fennec:so,mouton:totalB(moiP()),chat:duo,cerbere:so>2?30:M.best}}
 /* les sorties où tu étais */
 const nbSorties=()=>Object.keys(E.moi.faites).length;
@@ -529,7 +533,7 @@ function verifiePersos(){if(!E.moi.nom)return;const v=progresPersos(),gagne=[];l
   if(gagne.length)FILE.push({id:gagne.pop(),aussi:gagne});
   for(const p of PERSOS){const f=formeGagnee(p.id);if(aPerso(p.id)&&f>(E.evol[p.id]||1)){E.evol[p.id]=f;delete E.formes[p.id];note('evol',{p:p.id,n:f});FILE.push({id:p.id,f});neuf=1}}
   if(neuf){ecrit();diffuse()}montreNouveau();if($('v-persos').classList.contains('on')&&neuf)rendrePersos()}
-function montreNouveau(){if(!FILE.length&&!SUITE.video&&!SUITE.sport){MOTS.annonce();return}if(VI.on||$('seance').classList.contains('on')||!$('jeuPlein').hidden||document.querySelector('dialog[open]'))return;
+function montreNouveau(){if(!FILE.length&&!SUITE.video&&!SUITE.sport){MOTS.annonce();return}if(guideParle()||$('seance').classList.contains('on')||!$('jeuPlein').hidden||document.querySelector('dialog[open]'))return;
   const reste=SUITE.libre-performance.now();clearTimeout(SUITE.t);if(reste>0){SUITE.t=setTimeout(montreNouveau,reste+30);return}
   if(SUITE.sport)return SPORT.bravo();
   if(!FILE.length){SUITE.video=false;$('dVideo').showModal();return}const {id,f,aussi}=FILE.shift(),p=persoDe(id),c=couleurDe(teinte()),b=$('dPerso');b.classList.toggle('evolue',!!f);
@@ -547,28 +551,29 @@ function choisitCouleur(t){E.teinte=t;ecrit();dessineCompagnon();rendrePersos();
 
 /* ================= la mascotte vivante (moteur : mascotte.js) ================= */
 const CO={parle:null,der:{},libre:0,taps:[]};
-const PHRASES=['On s’y met ?','Le sol est propre, j’ai vérifié.','J’ai fait mes étirements. Dans ma tête.','T’as vu mes muscles ? Moi non plus.','Chat ! C’est toi le chat.','J’ai compté les billes. Deux fois.','C’est quand, la récré ?','Une pompe, une bille. Une minute de sport, une bille aussi.','Qui a dessiné un chat sur le mur ? C’est pas moi.','Le dernier au mur range les billes !'];
-const DIRE={tenu:['Hé ! Pose-moi !','Waouh, je vole !','Doucement, je suis fragile !','Oh non, pas le vide…','On va où ?'],
-  secoue:['Arrêêête, j’ai la tête qui tourne !','Je vais être malaaade !','Stop ! Stop ! Stop !'],lance:['Aaaaaaah !','Youhouuu !','Je suis un oiseau !'],
-  mal:['Aïe ! Ma tête…','Ouille, mes fesses !','Même pas mal. Bon, si.','Ça va laisser un bleu.','Qui a éteint la lumière ?'],encore:['T’as fini, oui ?!','Je vais tout cafter !','Encore ?! Fais plutôt des pompes !','C’est pas un ballon, c’est moi !'],
-  vertige:['Tout tourne…','Je vois trois écrans.','Attends, le sol bouge.'],ouf:['Atterrissage parfait !','Et hop !','Facile.','Note : 10 sur 10.'],mur:['Boing !','Aïe, le bord !'],
-  reveille:['Hein ? Quoi ? Je dormais pas !','Mon rêve avait des pompes…'],reveil:['Bien dormi !','J’ai raté quelque chose ?'],dodo:['Petite sieste…','Je ferme juste un œil.'],
-  pend:['Regarde, sans les pieds !','Faut que je muscle mes bras.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Jolie vue d’ici.'],cherche:['J’ai perdu une bille par là.','Il y a quelqu’un ?'],flambe:['Attention, ça brûle !'],flotte:['Je plane…'],glisse:['Ça glisse !'],mange:['Crounch, crounch.','Une feuille, et j’arrive.','C’est mon goûter. Bon, un des goûters.'],rugit:['Rooooaar !'],karate:['Haïïï-ya !'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
-  chatouille:['Hihi, ça chatouille !','Arrête, je vais tomber !'],enerve:['Bon, ça suffit !','Garde tes doigts pour les pompes !']};
+const PHRASES=['On s’y met ?','Je t’attends. Prends ton temps. Mais pas trop.','J’ai fait mes étirements. Dans ma tête.','J’ai compté les billes. Deux fois.','Une minute de sport, une bille. Je compte bien.','Dix minutes, c’est déjà une séance.','On prévoit une sortie ? Je viens.','Tu peux m’attraper et me lancer. Doucement.','Il y a toujours une bonne raison de ne pas y aller. On y va quand même ?'];
+const DIRE={tenu:['Hé ! Pose-moi !','Waouh, je vole !','Doucement !','Oh non, pas le vide…','On va où ?'],
+  secoue:['Arrêêête, j’ai la tête qui tourne !','Je vais être malaaade !','Stop ! Stop ! Stop !'],lance:['Aaaaaaah !','Youhouuu !','Je voooole !'],
+  mal:['Aïe ! Ma tête…','Ouille, mes fesses !','Même pas mal. Bon, si.','Ça va laisser un bleu.','Qui a éteint la lumière ?'],encore:['T’as fini, oui ?!','Je vais le dire à toute la bande !','Encore ?! Va plutôt faire ta séance !','C’est pas un ballon, c’est moi !'],
+  vertige:['Tout tourne…','Je vois trois écrans.','Attends, le sol bouge.'],ouf:['Atterrissage parfait !','Et hop !','Facile.','Dix sur dix.'],mur:['Boing !','Aïe, le bord !'],
+  reveille:['Hein ? Quoi ? Je dormais pas !','J’étais en plein rêve…'],reveil:['Bien dormi !','J’ai raté quelque chose ?'],dodo:['Petite sieste…','Je ferme juste un œil.'],
+  agrippe:['Je te tiens !','Ouf, rattrapé !','Je lâche rien !','Et maintenant, je monte.'],rate:['Oups, ça glisse !','Raté. J’y retourne.','Presque !'],
+  pend:['Je tiens, je tiens…','La vue est belle, d’ici.'],danse:['C’est ma chanson !','Admire le style.'],pompes:['Et une… et deux…','Je m’échauffe !'],assis:['On est bien, là.','Petite pause.'],cherche:['J’ai perdu une bille par là.','Il y a quelqu’un ?'],flambe:['Attention, ça brûle !'],flotte:['Je plane…'],glisse:['Ça glisse !'],mange:['Crounch, crounch.','Une feuille, et j’arrive.','C’est mon goûter. Bon, un des goûters.'],rugit:['Rooooaar !'],karate:['Haïïï-ya !'],boxe:['Gauche, droite !','Personne ne m’arrête !'],jacks:['On s’échauffe !','Un, deux ! Un, deux !'],roule:['Attention, je passe !'],
+  chatouille:['Hihi, ça chatouille !','Arrête, je vais tomber !'],enerve:['Bon, ça suffit !','Garde ton énergie pour ta séance !']};
 function choisit(q){const t=DIRE[q]||DITF[q],l=t.length>1?t.filter(x=>x!==CO.der[q]):t;return CO.der[q]=l[Math.floor(Math.random()*l.length)]}
 /* tout = réaction à un geste (toujours) ; sinon elle ne parle seule que de temps en temps */
-function reagit(q,tout){if(!DIRE[q]||VI.on)return;const t=Date.now();if(!tout){if(t<CO.libre||$('coBulle').classList.contains('on'))return;CO.libre=t+60000+Math.random()*60000}bulle(choisit(q),!tout)}
+function reagit(q,tout){if(!DIRE[q]||guideParle())return;const t=Date.now();if(!tout){if(t<CO.libre||$('coBulle').classList.contains('on'))return;CO.libre=t+60000+Math.random()*60000}bulle(choisit(q),!tout)}
 const COUCHE=matchMedia('(min-width:560px) and (max-height:500px)');
-const MA=vieMascotte($('compagnon'),$('coBtn'),$('coSvg'),{calme,dit:reagit,suit:(x,y,pend)=>placeBulle(x,y,pend),occupe:()=>$('seance').classList.contains('on')||!$('jeuPlein').hidden||!!document.querySelector('dialog[open]')&&!MA.perchee(),musique:()=>$('dMusique').open&&MU.active,lache:()=>descend(),arrive:()=>{const d=FENETRES[FENETRES.length-1];if(d&&DITF[d.id])grimpe.t=setTimeout(()=>{if(MA.perchee()&&d.open)bulle(choisit(d.id),true)},180)},depart:()=>{const b=$('v-accueil').classList.contains('on')&&$('bocal');return b?b.getBoundingClientRect().left+b.offsetWidth/2:innerWidth*.5},sol:()=>COUCHE.matches?innerHeight-14:document.querySelector('nav').getBoundingClientRect().top,gauche:()=>COUCHE.matches?innerWidth*.54:0,bords:()=>document.querySelectorAll('main .vue.on [data-appui]')});
+const MA=vieMascotte($('compagnon'),$('coBtn'),$('coSvg'),{calme,dit:reagit,suit:(x,y,pend)=>placeBulle(x,y,pend),occupe:()=>$('seance').classList.contains('on')||!$('jeuPlein').hidden||!!document.querySelector('dialog[open]')&&!MA.perchee(),musique:()=>$('dMusique').open&&MU.active,lache:()=>descend(),arrive:()=>{const d=FENETRES[FENETRES.length-1];if(d&&DITF[d.id])grimpe.t=setTimeout(()=>{if(MA.perchee()&&d.open)bulle(choisit(d.id),true)},180)},depart:()=>{const b=$('v-accueil').classList.contains('on')&&$('bocal');return b?b.getBoundingClientRect().left+b.offsetWidth/2:innerWidth*.5},sol:()=>COUCHE.matches?innerHeight-14:guideParle()&&innerWidth<900&&!guideOccupe()?$('vPan').getBoundingClientRect().top+4:document.querySelector('nav').getBoundingClientRect().top,gauche:()=>COUCHE.matches?innerWidth*.54:0,bords:()=>document.querySelectorAll('main .vue.on [data-appui]')});
 /* une fenêtre s'ouvre ? elle saute dessus, s'assoit au bord et commente. Elle passe au-dessus grâce à la « couche du dessus » du navigateur (popover) ; sans ça, elle attend derrière. */
-const FENETRES=[],DITF={dRelier:['Plus on est de fous, plus on pousse.','Appelle quelqu\u2019un qui ne sait pas dire non.'],dMusique:['Mets du son, je danse.','Moi, j\u2019aime quand ça tape.'],dAmi:['Chut, on compte ses billes.','Il paraît que ça pousse, ici.'],dBande:['Un nom qui fait peur aux CM2.','Il va rester sur le mur, réfléchis bien.'],dPacte:['Moi, je vote crêpes.','C\u2019est écrit, donc c\u2019est vrai.'],dPouce:['Même les champions font pouce.','J\u2019ai déjà le tampon à la main.'],dSemaine:['Regarde-moi ce bocal !'],dInstall:['Comme ça, je dors dans ton téléphone.'],dVideo:['Quel profil !','Celle-là, il faut l\u2019envoyer.'],dPerso:['Enfin de la compagnie !'],dCap:['Cap ou pas cap ? Moi, je regarde.'],dRecup:['On va tout retrouver, respire.'],dMot:['Je ne regarde pas. Enfin, un peu.','Tu me dessines, moi ?'],dToc:['J\u2019ai toqué deux fois. Fort.','Il fait froid, devant une grille.'],dSortie:['Je viens aussi, hein.','Dis oui avant de réfléchir.'],dMienne:['Écris ce que tu veux, je ne juge pas.','Tu la fais, je la note.'],dRdv:['Je mets un réveil. Un gros.','À cette heure-là, je dors. Bon, pour toi, non.'],dAide:['Demande. Au pire, je hausse les épaules.','Je sais presque tout. Presque.'],dChoix:['Pas moi, pas moi !']};
+const FENETRES=[],DITF={dRelier:['Plus on est de fous, plus on bouge.','Appelle quelqu\u2019un qui ne sait pas dire non.'],dMusique:['Mets du son, je danse.','Moi, j\u2019aime quand ça tape.'],dAmi:['Chut, on regarde ses billes.','On lui écrit un mot ?'],dBande:['Il faut un nom qui claque.','Tout le monde le verra, réfléchis bien.'],dPacte:['Moi, je vote crêpes.','C\u2019est écrit, donc c\u2019est promis.'],dPouce:['Même les champions se reposent.','Une fois par semaine, ça va.'],dSemaine:['Regarde-moi ce bocal !'],dInstall:['Comme ça, j\u2019habite dans ton téléphone.'],dVideo:['Quel profil !','Celle-là, il faut l\u2019envoyer.'],dPerso:['Enfin de la compagnie !'],dCap:['Cap ou pas cap ? Moi, je regarde.'],dRecup:['On va tout retrouver, respire.'],dMot:['Je ne regarde pas. Enfin, un peu.','Tu me dessines, moi ?'],dToc:['Il ne manque plus que l\u2019autre.','Envoie-lui un message, ça ira plus vite.'],dSortie:['Je viens aussi, hein.','Dis oui avant de réfléchir.'],dMienne:['Écris ce que tu veux, je ne juge pas.','Tu la fais, je la note.'],dRdv:['C\u2019est noté dans ma tête.','Une heure précise, ça aide vraiment.'],dAide:['Demande, je t\u2019écoute.','Je sais presque tout. Presque.'],dChoix:['Pas moi, pas moi !']};
 function descend(){const c=$('compagnon');if(!c.showPopover||!c.hasAttribute('popover'))return;if(c.matches(':popover-open'))c.hidePopover();c.removeAttribute('popover');$('coBulle').classList.remove('on','cote')}
 function grimpe(){const c=$('compagnon'),d=FENETRES[FENETRES.length-1];clearTimeout(grimpe.t);descend();if(MA.perchee())MA.perche(null);if(!d||c.hidden||!c.showPopover||d.classList.contains('plein')||$('seance').classList.contains('on')||!$('jeuPlein').hidden)return;
   $('coBulle').classList.remove('on');grimpe.t=setTimeout(()=>{const r=d.getBoundingClientRect(),moi=persoImg(monPerso(),'',teinte());if(!d.open||d!==FENETRES[FENETRES.length-1]||c.hidden||r.top<92||r.width<200||[...d.querySelectorAll('img.perso')].some(i=>i.offsetParent&&persoHumeur(i.getAttribute('src')||'','')===moi))return;
     c.setAttribute('popover','manual');c.showPopover();MA.perche(d)},calme?40:300)}
 new MutationObserver(l=>{let c=0;for(const x of l){const d=x.target,i=FENETRES.indexOf(d);if(d.tagName!=='DIALOG')continue;if(d.open&&i<0)c=FENETRES.push(d);else if(!d.open&&i>=0){FENETRES.splice(i,1);c=1}}if(c)grimpe()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 function dessineCompagnon(){const c=$('compagnon');if(E.sansCompagnon||!E.moi.nom){c.hidden=true;return}c.hidden=false;const id=monPerso();
-  MA.habille(id,couleur(),formeVue(id));c.dataset.f=formeVue(id);$('coBtn').setAttribute('aria-label',(surnomDe(id)||nomPerso(id))+', ta créature : touche pour qu\u2019elle te parle')}
+  MA.habille(id,couleur(),formeVue(id));c.dataset.f=formeVue(id);$('coBtn').setAttribute('aria-label',(surnomDe(id)||nomPerso(id))+', ton perso : touche-le pour qu\u2019il te parle')}
 /* une bulle à la taille de son texte : lignes équilibrées, pas de vide à droite */
 function serre(b){b.style.width='';b.style.transition='none';b.style.transform='none';const r=document.createRange();r.selectNodeContents(b);const l=[...r.getClientRects()],s=getComputedStyle(b),px=k=>parseFloat(s[k])||0;
   if(l.length>1)b.style.width=Math.ceil(Math.max(...l.map(x=>x.right))-Math.min(...l.map(x=>x.left))+px('paddingLeft')+px('paddingRight')+px('borderLeftWidth')+px('borderRightWidth')+1)+'px';b.style.transform='';void b.offsetWidth;b.style.transition='';return b.offsetWidth}
@@ -580,13 +585,13 @@ function parle(t){bulle(t);MA.joie()}
 $('coBtn').onclick=()=>{if(MA.glisse())return;const t=Date.now();CO.taps=CO.taps.filter(x=>t-x<2600);CO.taps.push(t);if(CO.taps.length>=7){CO.taps=[];bulle(choisit('enerve'));MA.fache();return}if(CO.taps.length>=4)return parle(choisit('chatouille'));
   const f=fait(E.moi),c=cible();parle(c>0&&f<c&&Math.random()<.35?'Il manque '+pl(c-f,'bille')+' à toi dans le bocal.':motDe())};
 /* elle cafte, elle parle d'elle, ou elle dit n'importe quoi */
-function motDe(){const p=potins().filter(x=>!x.moi).slice(0,4),r=Math.random();if(p.length&&r<.4){const x=p[Math.floor(Math.random()*p.length)];return x.txt.length<90?x.txt:'J\u2019ai tout vu, mais je dirai rien. Bon, si : lis la feuille.'}const l=r<.7?persoDe(monPerso()).mots:PHRASES;return l[Math.floor(Math.random()*l.length)]}
+function motDe(){const p=potins().filter(x=>!x.moi).slice(0,4),r=Math.random();if(p.length&&r<.4){const x=p[Math.floor(Math.random()*p.length)];return x.txt.length<90?x.txt:'Il s\u2019est passé des choses. Regarde « Quoi de neuf ? », en bas.'}const l=r<.7?persoDe(monPerso()).mots:PHRASES;return l[Math.floor(Math.random()*l.length)]}
 function compagnonReprend(){dessineCompagnon();MA.vit()}
 /* pendant la séance : le perso compte à voix haute (il est dans l'interface, pas dans la vidéo) */
 function coach(){const el=$('coach');if(!el)return;const c=cible(),tot=fait(E.moi)+S.n,r=c-tot,id=monPerso(),V=persoDe(id).voix;
   let t,h='effort';if(S.jeu&&S.jeu.mot){[t,h]=S.jeu.mot()}
   else if(DU){const e=S.n-DU.lui,nl=nomDe(DU.id);if(DU.ph!=='go'){t='En place…';h=''}else if(e>0){t='La corde vient vers toi !';h='joie'}else t=e<0?nl+' a '+pl(-e,'pompe')+' d\u2019avance.':S.n?'Personne ne lâche.':'Tire !'}
-  else if(c<1){t=E.moi.sp?'Pour le plaisir. Chaque pompe, une bille.':'Avant le jour 1, ça compte pour du beurre.';h=''}
+  else if(c<1){t=E.moi.sp?'Pour le plaisir. Chaque pompe, une bille.':'Avant le jour 1, c\u2019est de l\u2019échauffement.';h=''}
   else if(r<=0){t=r===0||S.n===0?V.fini:V.rab.replace('{n}',-r);h='joie'}
   else if(S.n===0){t=c===1?'Une seule, et c\u2019est fait.':V.debut;h=''}else if(r===1)t=V.derniere;else if(r<=3)t='Plus que '+r+'.';
   else if(tot===Math.ceil(c/2))t=V.moitie;else t=[...V.effort,'Encore '+r+'.','Le dos bien droit.'][S.n%6].replace('{r}',r);
@@ -621,7 +626,7 @@ function lanceDuel(id){if(DU||!connecte(id)){ouvreDuel(id);return}
   DU.exp=setTimeout(()=>{if(DU&&DU.ph==='attend'){const n=nomDe(DU.id);dMsg('annule');finiDU();$('dDuel').close();toast(n+' n\u2019a pas répondu')}},30000)}
 $('duGo').onclick=()=>{const v=$('dDuel').dataset.v,id=$('dDuel').dataset.ami;try{AC=AC||new AudioContext();AC.resume()}catch(e){}
   if(v==='choix')lanceDuel(id);
-  else if(v==='loin')partageTxt('Tir à la corde, toi contre moi, en pompes. Ouvre la cour, je t\u2019attends : '+adresse());
+  else if(v==='loin')partageTxt('Tir à la corde, toi contre moi, en pompes. Ouvre l’appli, je t’attends : '+adresse());
   else if(v==='invite'&&DU&&DU.ph==='invite'){dMsg('oui');entreDuel()}};
 $('duNon').onclick=()=>$('dDuel').close();
 $('dDuel').addEventListener('close',()=>{if(DU&&DU.ph==='attend'){dMsg('annule');finiDU()}else if(DU&&DU.ph==='invite'){dMsg('non');finiDU()}});
@@ -662,7 +667,7 @@ function recoitDuel(id,m){const a=E.amis[id];if(!a||a.archive||!/^\d{1,20}$/.tes
     if((DU&&!croise)||$('seance').classList.contains('on')||!$('jeuPlein').hidden||!E.moi.nom){envoieA(id,{t:'duel',a:'occupe',d:m.d});return}
     finiDU();if($('dResultat').open)$('dResultat').close();DU={id,d:m.d,s:[30,60,120].includes(m.s)?m.s:60,hote:0,ph:'invite',lui:0};
     fenDuel('invite',n+' te tend la corde','Un tir à la corde de '+dureeTxt(DU.s)+' : qui fait le plus de pompes gagne.','Je tire','Pas maintenant');bip(660);setTimeout(()=>bip(880),130);
-    if(document.hidden&&window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(n+' te tend la corde',{body:'Ouvre la cour pour répondre.',icon:'icone-192.png',tag:'duel'})).catch(()=>{});
+    if(document.hidden&&window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(n+' te tend la corde',{body:'Ouvre l’appli pour répondre.',icon:'icone-192.png',tag:'duel'})).catch(()=>{});
     return}
   if(!DU||DU.id!==id||DU.d!==m.d)return;DU.vu=Date.now();const sc=()=>Math.max(0,Math.min(999,Math.floor(+m.n)||0));
   if(m.a==='oui'){if(DU.ph==='attend')entreDuel()}

@@ -1,6 +1,6 @@
 /* Défis entre amis : fonctionne hors connexion (fichiers du site seulement) et sonne en arrière-plan quand le téléphone l'autorise.
    À chaque mise en ligne : node tests/version.cjs (le même numéro ici et dans index.html, pour ne jamais mélanger deux versions). */
-const V = 'pompes-v18', N = '?v=' + V.split('-v')[1];
+const V = 'pompes-v20', N = '?v=' + V.split('-v')[1];
 const FICHIERS = ['./', 'index.html', 'mentions-legales.html', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
   ...['ciel.js', 'persos.js', 'billes.js', 'musique.js', 'pantin.js', 'peints.js', 'betes.js', 'eclats.js', 'peint.js', 'mascotte.js', 'app.js', 'cour.js', 'mots.js', 'seances.js','sorties.js','aide.js','jeux.js', 'style.css'].map(f => f + N),
   'lib/lean-qr-nano.mjs', ...['bagel', 'rubik', 'ecole'].map(f => `polices/${f}.woff2`),
@@ -25,7 +25,7 @@ async function rappel() {
     return k > 0 && !S.includes(auj) ? sonne(k > 1 ? `Encore ${k} séances promises cette semaine. On en fait une ?` : 'Encore une séance, et ta promesse est tenue.') : undefined;
   }
   if (n < 1 || m <= 0) return;
-  return sonne(m > 1 ? `Il manque ${m} billes à toi dans le bocal.` : 'Il manque une bille à toi dans le bocal.');
+  return sonne(m > 1 ? `Il te reste ${m} pompes à faire aujourd’hui.` : 'Il te reste une pompe à faire aujourd’hui.');
 }
 self.addEventListener('periodicsync', e => { if (e.tag === 'rappel') e.waitUntil(rappel()); });
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(clients.matchAll({ type: 'window' }).then(l => l.length ? l[0].focus() : clients.openWindow('./'))); });

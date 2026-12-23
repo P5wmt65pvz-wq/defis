@@ -16,13 +16,13 @@ const URL_='http://localhost:8131/pompes/';let ok=0,ko=0;const vrai=(c,t)=>{c?ok
  await A.goto(lien);await A.waitForTimeout(500);vrai(/ton propre lien/.test(await toast(A))&&await A.evaluate(()=>!E.toc.length),'mon propre lien : rien ne se passe, on le dit');
  await A.close();
  /* B ouvre le lien alors que personne n'est là */
- let B=await page(cb,'B',lien);vrai(/Adrien t’attend dans la cour/.test(await B.textContent('#bDit')),'l’accueil dit qui invite');vrai(!/[?&]g=/.test(B.url()),'l’adresse est nettoyée');await B.screenshot({path:OUT+'gr-bienvenue.png'});
+ let B=await page(cb,'B',lien);vrai(/Adrien t’attend/.test(await B.textContent('#bDit')),'l’accueil dit qui invite');vrai(!/[?&]g=/.test(B.url()),'l’adresse est nettoyée');await B.screenshot({path:OUT+'gr-bienvenue.png'});
  await entre(B,'Lucas');await B.waitForTimeout(600);vrai(/Adrien arrive/.test(await B.textContent('#copains')),'sa place est gardée dans la cour');await B.screenshot({path:OUT+'gr-attend.png'});
  await B.click('#copains .attend');vrai(await B.isVisible('#dToc')&&/n’a pas encore ouvert/.test(await B.textContent('#tocTxt')),'on explique ce qu’on attend');await B.waitForTimeout(400);await B.screenshot({path:OUT+'gr-toc.png'});await B.click('#dToc [data-close]');
  await B.reload();await B.waitForTimeout(700);vrai(await B.evaluate(()=>E.toc.length===1),'l’attente survit à une fermeture');
  /* A rouvre son appli : ils se trouvent sans rien taper */
  A=await page(ca,'A');const t0=Date.now();vrai(await relies(A,1)&&await relies(B,1),'A rouvre : reliés tout seuls en '+((Date.now()-t0)/1000).toFixed(1)+' s');
- vrai(await B.evaluate(()=>!E.toc.length&&!document.querySelector('.attend')),'plus rien à attendre');vrai(/entre dans la cour/.test(await toast(A)),'A l’apprend : '+await toast(A));vrai(/t’ouvre la grille/.test(await toast(B)),'B aussi : '+await toast(B));await A.waitForTimeout(500);await A.screenshot({path:OUT+'gr-reunis.png'});
+ vrai(await B.evaluate(()=>!E.toc.length&&!document.querySelector('.attend')),'plus rien à attendre');vrai(/entre dans la bande/.test(await toast(A)),'A l’apprend : '+await toast(A));vrai(/vous êtes reliés/.test(await toast(B)),'B aussi : '+await toast(B));await A.waitForTimeout(500);await A.screenshot({path:OUT+'gr-reunis.png'});
  /* C prend le même lien : il rencontre toute la bande */
  const C=await page(cc,'C',lien);await entre(C,'Inès');const r=await Promise.all([relies(A,2),relies(B,2),relies(C,2)]);vrai(r.every(Boolean),'le même lien sert à un troisième, et tout le monde est relié à tout le monde');
  const boc=await Promise.all([A,B,C].map(p=>p.evaluate(()=>semaineBocal().gens.map(g=>g.nom).sort().join(', ')+' '+semaineBocal().o)));vrai(boc.every(x=>x===boc[0]),'le même bocal chez les trois : '+boc[0]);

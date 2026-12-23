@@ -55,13 +55,13 @@
       peau(nom) { if (!D[nom]) { S = null; return a.peau(nom) } if (!imgs[nom]) return false; base = nom; pose(nom); etat.dx = etat.dy = 0; return true },
       dessine(q, humeur, cil, cadre, info) {
         if (!S) return a.dessine(q, humeur, cil, cadre, info); const t = garde ? 0 : performance.now() / 1000, dt = borne(t - avant, 0, .05); avant = t; const y = Math.sin(q.yaw * RD); if (y > .2) etat.cote = 1; else if (y < -.2) etat.cote = -1;
-        /* demi-tour en un quart de seconde ; un tour commencé se finit */
-        if (garde) { etat.flip = etat.face = etat.cote; etat.tour = 0 } else { if (!etat.tour && etat.cote !== etat.face) { etat.face = etat.cote; etat.tour = 1e-4 } if (etat.tour) { etat.tour += dt / .27; if (etat.tour >= 1) etat.tour = 0 } etat.flip = etat.tour ? -etat.face * Math.cos(Math.PI * etat.tour) : etat.face }
-        if (D[base].debout && !garde) { const n = ASSISE[info.etat] || !info.etat ? base : D[base].debout; /* elle se tasse d'abord, l'autre dessin prend la place au plus bas, puis elle se déplie comme un ressort */ if (n !== nomS) { elan += dt / .085; vt = 0; tasse = Math.min(1, elan * elan); if (elan >= 1) { pose(n); elan = 0; tasse = 1 } } else { elan = 0; vt += (-tasse * 380 - vt * 17) * dt; tasse += vt * dt } } if (Math.abs(tasse) > .004) q = Object.assign({}, q, { sy: q.sy * (1 - .3 * tasse), sx: q.sx * (1 + .17 * tasse) });
+        /* assise, elle se relève pour se tourner : le tour en volume (betes.js) se fait debout */
+        const tourne1 = D[base].debout && !garde && (etat.cote !== etat.face || etat.tour); if (!D[base].debout || garde || nomS !== base) etat.face = etat.cote; if (!S.q4) { etat.flip = etat.face; etat.tour = 0; etat.Y = null }
+        if (D[base].debout && !garde) { const n = (ASSISE[info.etat] || !info.etat) && !tourne1 ? base : D[base].debout; /* elle se tasse d'abord, l'autre dessin prend la place au plus bas, puis elle se déplie comme un ressort */ if (n !== nomS) { elan += dt / .085; vt = 0; tasse = Math.min(1, elan * elan); if (elan >= 1) { pose(n); elan = 0; tasse = 1 } } else { elan = 0; vt += (-tasse * 380 - vt * 17) * dt; tasse += vt * dt } } if (Math.abs(tasse) > .004) q = Object.assign({}, q, { sy: q.sy * (1 - .3 * tasse), sx: q.sx * (1 + .17 * tasse) });
         info = Object.assign({ prise: 4, vie: garde ? 0 : 1, garde, cil, dt }, info); (S.q4 ? BETES.place : place)(S, S.q4 ? Object.assign({}, q) : q, humeur, etat, info, t, V);
         gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform3f(uc, cadre[0], cadre[1], cadre[2]); gl.uniformMatrix3fv(um, false, PANTIN.matrice(coul[0], coul[1], coul[2])); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW); gl.drawElements(gl.TRIANGLES, nI, gl.UNSIGNED_SHORT, 0);
       },
-      colore(c) { coul = c || [0, 1, 1]; a.colore(coul.slice(0, 3)); if (S) gl.bindTexture(gl.TEXTURE_2D, peau0(nomS, coul[3])) }, longueurs: () => S ? { G: 1, D: 1 } : a.longueurs(), decal: () => S ? [etat.dx, etat.dy] : a.decal(), portee: () => S ? 14 : a.portee()
+      colore(c) { coul = c || [0, 1, 1]; a.colore(coul.slice(0, 3)); if (S) gl.bindTexture(gl.TEXTURE_2D, peau0(nomS, coul[3])) }, longueurs: () => S ? { G: 1, D: 1 } : a.longueurs(), decal: () => S ? [etat.dx, etat.dy] : a.decal(), portee: () => S ? S.q4 && S.assis ? 76 : 14 : a.portee()
     });
   };
 })();

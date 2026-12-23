@@ -26,7 +26,7 @@ function recoit(id,m){if(!la(id))return;
   if(m.t==='motLu'&&!q.l){q.r=1;q.l=Date.now();range();ecrit();rendre();toast(nomDe(id)+' a déplié ton petit mot.')}}
 /* un mot arrivé se signale quand on a les mains libres : jamais pendant des pompes, un jeu ou une fenêtre ouverte */
 let attend=0;
-function annonce(){if(!attend)return;const m=nonLu();if(!m){attend=0;return}if(VI.on||$('seance').classList.contains('on')||!$('jeuPlein').hidden||document.querySelector('dialog[open]')||document.hidden)return;
+function annonce(){if(!attend)return;const m=nonLu();if(!m){attend=0;return}if(guideParle()||$('seance').classList.contains('on')||!$('jeuPlein').hidden||document.querySelector('dialog[open]')||document.hidden)return;
   const reste=SUITE.libre-performance.now();if(reste>0){setTimeout(annonce,reste+60);return}attend=0;froisse(.5);toast(nomDe(m.de)+' t\u2019a passé un petit mot.','Le déplier',()=>lire(m));const b=[...document.querySelectorAll('.copain')].find(x=>x.dataset.id===m.de);if(b)saute(b)}
 
 /* ================= l'encre et le papier ================= */
@@ -51,12 +51,12 @@ let M={pour:'',mot:null,ferme:0},couleur=0;const brouillons={},C=$('moC'),F=$('m
 const vide=()=>({i:'',t:0,x:'',c:0,d:[]});
 /* trois phrases toutes prêtes, qui collent à ce qui se passe : la première est souvent la bonne */
 function phrases(P){const A=moiP(),c=cible(auj(),P.debut),bouge=(Q,sp)=>minutes(Q)>0||(!sp&&cible(auj(),Q.debut)>0&&fini(Q)),lui=bouge(P,P.sp),moi=bouge(A,E.moi.sp);if(excuse(P))return ['Repose-toi bien.','On te garde ta place.','Demain, tu rattrapes tout ?'];if(!c&&!P.sp&&!E.moi.sp)return ['On s\u2019échauffe ?','Vivement le premier jour.','À toi la première bille.'];
-  if(lui&&moi)return ['Même heure demain ?','On fait une sacrée paire.','Respect.'];if(moi)return ['On t\u2019attend dans la cour !',P.sp?'À ton tour !':'Tes pompes refroidissent.','Allez, je te regarde.'];if(lui)return ['Bien joué. J\u2019arrive !','Attends-moi !','Laisse-moi une bille.'];return P.sp||E.moi.sp?['Séance ce soir ?','On y va ensemble ?','Le dernier a perdu.']:['On s\u2019y met ensemble ?','Le dernier a perdu.','C\u2019est l\u2019heure !']}
+  if(lui&&moi)return ['Même heure demain ?','On fait une sacrée paire.','Respect.'];if(moi)return ['Allez, on t’attend !',P.sp?'À ton tour !':'Tes pompes refroidissent.','Allez, je te regarde.'];if(lui)return ['Bien joué. J\u2019arrive !','Attends-moi !','Laisse-moi une bille.'];return P.sp||E.moi.sp?['Séance ce soir ?','On y va ensemble ?','Le dernier a perdu.']:['On s\u2019y met ensemble ?','Le dernier a perdu.','C\u2019est l\u2019heure !']}
 function taille(){const r=C.getBoundingClientRect(),w=Math.min(1000,Math.round((r.width||320)*Math.min(3,devicePixelRatio||1)));if(C.width!==w){C.width=w;C.height=Math.round(w*.75)}}
 function montre(ecrire){$('dMot').classList.toggle('lecture',!ecrire);if(!$('dMot').open)$('dMot').showModal();$('dMot').scrollTop=0;taille()}
 function ecrire(id){if(!la(id))return;const P=amiP(E.amis[id]);M={pour:id,mot:brouillons[id]=brouillons[id]||vide()};couleur=M.mot.c;$('moT').textContent='Un petit mot pour '+P.nom;$('moX').value=M.mot.x;
   C.setAttribute('aria-label','La feuille : dessine avec le doigt');$('moStylo').querySelectorAll('input').forEach(r=>r.checked=+r.value===couleur);$('moStylo').style.setProperty('--e',ENCRES[couleur]);
-  $('moIdees').innerHTML=phrases(P).map(x=>'<button type="button">'+esc(x)+'</button>').join('');$('moNote').textContent=connecte(id)?'':'Il attendra dans ta poche que vous soyez là en même temps.';
+  $('moIdees').innerHTML=phrases(P).map(x=>'<button type="button">'+esc(x)+'</button>').join('');$('moNote').textContent=connecte(id)?'':'Il partira dès que vous aurez ouvert l’appli en même temps.';
   montre(1);dessus();police().then(dessus)}
 const dessus=()=>{if(M.mot){peint(C,M.mot);F.classList.toggle('sale',!!M.mot.d.length);$('moAide').hidden=!!(M.mot.d.length||M.mot.x)}};
 $('moIdees').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.textContent;$('moX').value=M.mot.x=M.mot.x===x?'':x;M.mot.c=couleur;dessus()});

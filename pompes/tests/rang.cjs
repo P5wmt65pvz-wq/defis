@@ -14,7 +14,7 @@ const {chromium}=require('playwright');let ok=0,ko=0;const vrai=(c,t)=>{c?ok++:k
  r=await n({m:s(0,4),l:s(1,4)});vrai(r.n===4&&/ne manque que Lucas/.test(r.t),'il manque la sienne : 4, on n’attend que lui');
  r=await n({m:s(1,4),l:s(1,4)});vrai(r.n===4&&/avant minuit/.test(r.t),'personne n’a commencé aujourd’hui : 4');
  r=await n({m:[0,1,3,4],l:s(0,4)});vrai(r.n===2,'un jour raté par un seul casse la série : 2');
- r=await n({m:s(2,6),l:s(0,6)});vrai(r.n===0&&/Fais ta journée/.test(r.t),'raté hier : on repart de zéro');
+ r=await n({m:s(2,6),l:s(0,6)});vrai(r.n===0&&/Fais tes pompes/.test(r.t),'raté hier : on repart de zéro');
  r=await n({m:s(0,9),l:s(0,2),debL:2});vrai(r.n===3,'on ne compte pas avant l’arrivée de l’ami : 3');
  r=await n({m:[],l:[]});vrai(r.n===0&&/le même jour/.test(r.t),'rien encore : on explique');
  r=await n({m:[0],l:[]});vrai(r.n===0&&/ne manque que Lucas/.test(r.t),'moi seul : il ne manque que lui');

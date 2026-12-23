@@ -7,8 +7,8 @@
 <meta name="description" content="Mentions légales, données personnelles, cookies, santé et crédits de Défis entre amis.">
 <meta name="theme-color" content="#3E7BF2">
 <link rel="icon" href="icone-192.png">
-<script src="ciel.js?v=18"></script>
-<link rel="stylesheet" href="style.css?v=18">
+<script src="ciel.js?v=20"></script>
+<link rel="stylesheet" href="style.css?v=20">
 <style>
 .legal{max-width:680px;margin:0 auto;padding:calc(18px + var(--haut)) 18px calc(56px + var(--bas));display:grid;gap:20px}
 .legal h1{font:400 clamp(38px,11vw,60px)/.95 Bagel,sans-serif;margin:10px 0 0;color:var(--craie);text-shadow:var(--ox) 4px 0 var(--trait);max-width:11ch}
@@ -48,7 +48,7 @@
 <li>Écoute ton corps : échauffe-toi, arrête en cas de douleur, de malaise ou d’essoufflement anormal.</li>
 <li>Si tu as un problème de santé, une blessure, ou un doute, demande l’avis d’un médecin avant de commencer.</li>
 <li>Les séances proposées sont les mêmes pour tout le monde : elles ne connaissent ni ta santé ni ton niveau. Choisis l’intensité qui te va, et passe un exercice s’il te gêne.</li>
-<li>Dans le défi pompes, le nombre augmente chaque jour : tu peux dire « pouce » pour une journée, ou arrêter le défi à tout moment.</li>
+<li>Dans le défi pompes, le nombre augmente chaque jour : tu peux passer ton tour une fois par semaine, ou arrêter le défi à tout moment.</li>
 </ul>
 </section>
 
@@ -60,13 +60,13 @@
 <li><b>Les photos.</b> Quand tu ajoutes un souvenir, ta photo est collée sur une carte dans ton téléphone ; les informations cachées dans le fichier (lieu, appareil) n’y sont pas reprises. Si tu as des amis dans ta bande, la carte leur est envoyée dès que vos applis sont ouvertes en même temps. Demande leur accord aux personnes qu’on y voit, et aussi à leurs parents si elles sont mineures.</li>
 <li><b>La vidéo</b> est enregistrée sur ton téléphone. Elle ne part que si tu choisis de l’envoyer (bouton « Envoyer », qui ouvre le menu de partage de ton téléphone) ou si tu es relié à des amis (ci-dessous). Ne filme que toi, ou des personnes d’accord pour être filmées.</li>
 <li><b>La musique.</b> Les morceaux proposés ont été composés pour ce site. Si tu choisis un fichier à toi, il reste sur ton téléphone, mais il s’entend dans la vidéo que tu envoies : avant de la publier, vérifie que tu as le droit d’utiliser ce morceau.</li>
-<li><b>Tes amis.</b> Si tu relies ton appli à celle d’un ami (avec ton lien ou un code), vos téléphones s’échangent directement, par une connexion chiffrée (WebRTC), votre prénom, vos séances (nom, durée, exercices, jour et heure), vos pompes de chaque jour, votre promesse de la semaine, l’heure de votre prochaine séance si vous l’annoncez, votre date de début, l’heure de votre cloche, votre créature, son petit nom, votre bille et ce que vous avez gagné, le nom de la bande et son pacte, les sorties proposées (idée, jour, heure, rendez-vous) avec vos réponses et vos présences, vos petits mots, vos mots d’excuse (« pouce ») et vos réponses, vos caps, vos résultats aux jeux, les derniers événements racontés dans « Vu dans la cour », vos photos, vos vidéos de preuve, ainsi que la liste de vos amis (leur prénom et l’identifiant de leur appli).</li>
+<li><b>Tes amis.</b> Si tu relies ton appli à celle d’un ami (avec ton lien ou un code), vos téléphones s’échangent directement, par une connexion chiffrée (WebRTC), votre prénom, vos séances (nom, durée, exercices, jour et heure), vos pompes de chaque jour, votre promesse de la semaine, l’heure de votre prochaine séance si vous l’annoncez, votre date de début, l’heure de votre rappel, votre perso, son petit nom, votre bille et ce que vous avez gagné, le nom de la bande et son pacte, les sorties proposées (idée, jour, heure, rendez-vous) avec vos réponses et vos présences, vos petits mots, les jours où vous passez votre tour et vos réponses, vos caps, vos résultats aux jeux, les derniers événements racontés dans « Quoi de neuf ? », vos photos, vos vidéos de preuve, ainsi que la liste de vos amis (leur prénom et l’identifiant de leur appli).</li>
 <li><b>Ton lien d’invitation</b> contient ton prénom et un identifiant tiré au hasard, différent de ta clé. Toute personne qui l’a peut entrer dans ta bande et rencontrer tes amis : envoie-le seulement à des gens que tu connais. Il s’éteint 30 jours après son dernier envoi, et tu peux retirer quelqu’un dans les réglages.</li>
 <li><b>Sauvegarde croisée.</b> Pour que tu ne perdes jamais rien, chaque ami garde dans son téléphone une copie de ces données et te la renvoie quand vos applis se retrouvent. Si tu retires un ami, son historique reste gardé sur ton téléphone (pour pouvoir le rajouter) jusqu’à ce que tu effaces les données du site. Ta <b>clé de récupération</b> est l’identifiant de ton appli : avec elle, un nouveau téléphone récupère tes données auprès d’un ami. Ne la donne à personne d’autre. Le <b>fichier de sauvegarde</b> (Réglages) contient toutes tes données, tes photos et tes vidéos : il reste là où tu le ranges.</li>
 <li><b>Mise en relation.</b> Pour se trouver, les téléphones passent par le serveur public gratuit de PeerJS (0.peerjs.com, bibliothèque PeerJS sous licence MIT) et par un serveur STUN de Google (stun.l.google.com) : ces serveurs voient l’adresse IP de chaque téléphone et un identifiant tiré au hasard, jamais vos séances, vos photos ni vos vidéos. Si une connexion directe est impossible, les données chiffrées peuvent transiter par un relais de PeerJS (eu-0 ou us-0.turn.peerjs.com) qui ne peut pas les lire.</li>
-<li><b>La cloche, les rendez-vous et les sorties</b> que tu mets dans ton agenda sont de simples fichiers créés sur ton téléphone ; rien n’est envoyé.</li>
+<li><b>Le rappel, les rendez-vous et les sorties</b> que tu mets dans ton agenda sont de simples fichiers créés sur ton téléphone ; rien n’est envoyé.</li>
 <li><b>L’aide</b> cherche dans des réponses déjà écrites sur ce site. Ce que tu y tapes n’est ni envoyé ni gardé, et aucune intelligence artificielle n’y répond.</li>
-<li><b>La lumière de la cour</b> suit l’heure de ton téléphone. Ta position n’est jamais demandée.</li>
+<li><b>La lumière de l’appli</b> suit l’heure de ton téléphone. Ta position n’est jamais demandée.</li>
 <li>Comme tout hébergeur web, GitHub peut enregistrer des informations techniques au chargement des pages (adresse IP notamment). Voir la <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a>.</li>
 <li><b>Tout effacer :</b> dans les réglages de ton navigateur, supprime les données de ce site. Tes amis gardent leur copie de tes séances, de tes photos et de tes vidéos : demande-leur de te retirer puis d’effacer les données du site s’ils doivent les supprimer.</li>
 <li><b>Protection du stockage.</b> L’appli demande au navigateur de ne pas effacer ses données pour faire de la place (« stockage persistant ») ; cela ne transmet rien.</li>
@@ -76,7 +76,7 @@
 
 <section>
 <h2>Cookies</h2>
-<p>Aucun cookie, aucune mesure d’audience, aucune publicité. Seuls tes réglages, tes séances, tes billes, tes créatures, tes photos, tes vidéos et la copie de sauvegarde de tes amis sont gardés dans le stockage de ton navigateur, uniquement pour que l’appli fonctionne quand tu l’utilises. Ce stockage strictement nécessaire n’a pas besoin de consentement (article 82 de la loi Informatique et Libertés) : il n’y a donc pas de bandeau.</p>
+<p>Aucun cookie, aucune mesure d’audience, aucune publicité. Seuls tes réglages, tes séances, tes billes, tes persos, tes photos, tes vidéos et la copie de sauvegarde de tes amis sont gardés dans le stockage de ton navigateur, uniquement pour que l’appli fonctionne quand tu l’utilises. Ce stockage strictement nécessaire n’a pas besoin de consentement (article 82 de la loi Informatique et Libertés) : il n’y a donc pas de bandeau.</p>
 </section>
 
 <section>
@@ -96,7 +96,7 @@
 <li>Liaison entre deux téléphones : PeerJS (licence MIT, <a href="lib/LICENSE-peerjs.txt">texte de la licence</a>).</li>
 <li>Carré à viser de l’invitation (QR code) : Lean QR (licence MIT, <a href="lib/LICENSE-lean-qr.txt">texte de la licence</a>).</li>
 <li>Polices : Bagel Fat One, Rubik et Playwrite France Traditionnelle (SIL Open Font License 1.1 : <a href="polices/OFL-bagel.txt">Bagel</a>, <a href="polices/OFL-rubik.txt">Rubik</a>, <a href="polices/OFL-ecole.txt">Playwrite</a>), servies par ce site.</li>
-<li>Créatures : images générées par intelligence artificielle pour ce site, puis découpées et animées ici.</li>
+<li>Persos : images générées par intelligence artificielle pour ce site, puis découpées et animées ici.</li>
 <li>Billes, dessins à la craie, sons et musiques : faits pour ce site.</li>
 </ul>
 </section>

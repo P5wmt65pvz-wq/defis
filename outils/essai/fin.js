@@ -26,7 +26,7 @@
   const d = document.createElement('dialog'); d.id = 'dEssai'; d.setAttribute('aria-labelledby', 'esT');
   d.innerHTML = '<h3 id="esT">Version d’essai</h3><p class="note">Lucas, Inès et Tom sont joués par l’ordinateur : ils font leurs pompes, votent, t’écrivent et tirent à la corde. Rien de ce que tu fais ici ne sort de cette page.</p><div class="liste"><button type="button" class="btn soleil petit" id="esPlein">Remplir le bocal</button><button type="button" class="btn craie petit" id="esTout">Débloquer tous les persos et leurs couleurs</button><button type="button" class="btn craie petit" id="esNuit"></button><button type="button" class="btn craie petit" id="esDebut">Revoir l’arrivée</button><button type="button" class="btn craie petit" id="esSeul">Arriver sans amis</button></div><button type="button" class="lien" id="esFerme">Fermer</button>';
   document.body.append(d); const ferme = () => d.close();
-  const nuit = () => CIEL.moment() === 'nuit', titre = () => { $('esNuit').textContent = nuit() ? 'Voir la cour de jour' : 'Voir la cour de nuit'; $('esPlein').disabled = !amisActifs().length };
+  const nuit = () => CIEL.moment() === 'nuit', titre = () => { $('esNuit').textContent = nuit() ? 'Voir l\u2019appli de jour' : 'Voir l\u2019appli de nuit'; $('esPlein').disabled = !amisActifs().length };
   b.onclick = () => { titre(); d.showModal() }; $('esFerme').onclick = ferme;
   $('esNuit').onclick = () => { try { localStorage.setItem('pompes.lumiere', nuit() ? 'jour' : 'nuit') } catch (e) { } reveilCour(); titre(); ferme(); vaVers('accueil') };
   $('esPlein').onclick = () => { ferme(); vaVers('accueil'); setTimeout(ESSAI.remplit, 700) };

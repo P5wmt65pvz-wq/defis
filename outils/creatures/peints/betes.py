@@ -9,7 +9,7 @@ def masque(T,p,fl=1.6):
 def prolonge(A,m,dessous,large=30):
     """garde les pixels de m ; dans la bande cachée par ce qui passe devant (dessous), continue la couleur voisine"""
     a=A[...,3]/255;moi=(m>.5)&(a>.5);bande=dessous&~moi&(nd.distance_transform_edt(~moi)<=large)&(a>.5)
-    c=cv2.inpaint(A[...,:3].astype('uint8'),((~moi&(nd.distance_transform_edt(~moi)<=large+5))*255).astype('uint8'),7,cv2.INPAINT_TELEA).astype(float)
+    c=cv2.inpaint(A[...,:3].astype('uint8'),((~moi&(nd.distance_transform_edt(~moi)<=2*large+25))*255).astype('uint8'),7,cv2.INPAINT_TELEA).astype(float)
     # au-delà d'une trentaine de pixels, rien : personne ne le verra jamais
     al=np.where(bande,1.,a*m);al=np.where(moi,a,al);o=np.where((moi)[...,None],A[...,:3],c);return Image.fromarray(np.dstack([o,al*255]).clip(0,255).astype('uint8'),'RGBA')
 def visages(T,tete,F):
@@ -72,19 +72,53 @@ BETES={
   tetes=[dict(des=265,p=[(919,-9),(919,216),(924,262),(930,302),(936,360),(929,425),(955,470),(945,510),(906,565),(890,578),(940,599),(1000,613),(1060,617),(1130,596),(H9,560),(H9,-9)],yeux=[(1000,441,32,35),(1112,447,13,24)],oeil=(255,160,60,255),fond=(74,71,73),marge=9,crocs=0,bouche=(1098,538,34),zoneB=[(1022,526),(1094,526),(1094,538),(1115,538),(1115,530),(1130,536),(1126,562),(1026,562)],trait=(24,16,18,255),plis=[['flamme',1050,360,1000,160,110]]),
    dict(des=265,p=[(225,-9),(225,240),(250,400),(230,500),(234,552),(284,612),(365,642),(402,630),(470,618),(540,588),(583,541),(570,505),(545,470),(537,440),(558,405),(572,365),(563,310),(546,255),(528,205),(520,-9)],yeux=[(297,472,21,27),(443,466,37,33)],oeil=(255,160,60,255),fond=(74,71,73),marge=9,crocs=1,bouche=(341,553,52),zoneB=[(288,550),(328,546),(328,554),(352,554),(352,546),(426,540),(426,604),(288,604)],trait=(24,16,18,255),plis=[['flamme',375,375,420,125,150]]),
    dict(p=[(520,-9),(528,205),(546,255),(563,310),(572,365),(558,405),(537,440),(545,470),(570,505),(583,541),(612,574),(690,602),(780,612),(850,602),(890,578),(906,565),(945,510),(955,470),(929,425),(936,360),(930,302),(924,262),(919,216),(919,-9)],yeux=[(705,414,40,32),(874,409,24,34)],oeil=(255,160,60,255),fond=(74,71,73),marge=9,crocs=1,bouche=(827,490,58),zoneB=[(728,478),(817,478),(817,491),(839,491),(839,478),(896,474),(896,534),(728,534)],trait=(24,16,18,255),plis=[['flamme',770,300,690,25,230]])]),
- 'mouton-1':dict(src='mouton',large=150,sous=[(425,108),(478,116),(540,132),(620,150),(1000,260),(1000,620),(380,620),(370,330)],pattes=[[200,314,705,860],[536,652,752,888],[400,496,755,838],[755,860,730,862]],mil=530,cou=[(740,480)],prise=[430,130],ventre=[380,600],
+ 'mouton-1':dict(src='mouton',large=150,lisse=[(405,415),(560,405),(560,500),(405,500)],sous=[(425,108),(478,116),(540,132),(620,150),(1000,260),(1000,620),(380,620),(370,330)],pattes=[[200,314,705,860],[536,652,752,888],[400,496,755,838],[755,860,730,862]],mil=530,cou=[(740,480)],prise=[430,130],ventre=[380,600],
   queue=[(-9,260),(120,270),(150,300),(132,340),(146,395),(104,440),(92,475),(-9,490)],qp=[128,375],
   tetes=[dict(p=[(455,-9),(450,112),(466,205),(520,240),(530,282),(380,340),(376,400),(420,442),(500,448),(556,424),(590,428),(604,530),(668,566),(686,606),(800,614),(905,600),(988,551),(H9,540),(H9,-9)],yeux=[(725,433,24,27),(917,427,17,23)],marge=5,sourcil=414,fond=(254,230,199),bouche=(858,514,44),zoneB=[(806,508),(848,508),(848,515),(870,515),(870,506),(894,512),(892,546),(806,546)],trait=(46,28,26,255),plis=[['oreille',560,365,390,385,90],['oreille',995,345,1115,345,80]])]),
  'chat-1':dict(src='chat',sous=[(390,416),(830,416),(830,545),(390,545)],pattes=[[140,272,670,832],[455,600,680,855],[332,446,705,803],[668,800,690,830]],mil=480,cou=[(620,460)],prise=[420,430],ventre=[320,600],
   queue=[(-9,200),(170,220),(200,400),(238,438),(205,470),(184,500),(170,520),(-9,520)],qp=[212,474],
   tetes=[dict(p=[(394,-9),(394,215),(387,300),(387,396),(411,441),(450,471),(520,497),(600,515),(680,527),(760,529),(830,513),(905,489),(950,472),(H9,472),(H9,-9)],yeux=[(650,333,33,39),(845,325,26,37)],bouche=(775,404,52),zoneB=[(704,394),(764,394),(764,405),(787,405),(787,394),(828,394),(828,434),(704,434)],trait=(58,86,112,255),langue=(150,190,220,255),plis=[['oreille',525,185,482,40,110],['oreille',855,165,880,35,90]])]),
 }
+# Le tour en volume (voir betes.js) : chaque ligne du dessin est lue comme le bord d'une boule. [y, gauche, milieu, droite] = où passe le milieu du visage ou du poitrail sur le dessin de trois quarts ;
+# de face, ce milieu vient au centre et les deux bords gardent leur place. Têtes : bords mesurés sur le dessin. ox = place de face (cerbère), tourne = part du tour (les têtes de côté regardent dehors), bord = bords donnés à la main quand les oreilles ou les moustaches dépassent.
+TOUR={
+ 'panda-1d':dict(corps=[[0,28,720,1080,300],[590,28,720,1080,300],[680,28,700,1130,340],[900,28,700,1130,340]],tetes=[dict(m=[(40,790),(225,802),(422,846),(610,825)])]),
+ 'tortue-1':dict(corps=[[0,85,460,808,362],[330,85,460,808,362],[420,65,560,900,372],[500,62,735,1110,372],[690,66,750,1110,372],[760,70,735,1150,400],[920,70,735,1150,400]],tetes=[dict(m=[(253,929),(390,935),(535,985),(557,1000),(700,985)])]),
+ 'fennec-1':dict(corps=[[500,360,630,815,225],[700,350,668,822,235],[960,345,650,828,240]],tetes=[dict(m=[(20,600),(190,638),(320,668),(492,704),(620,690)],bord=[(11,160,1000),(250,215,970),(380,320,895),(520,320,892),(633,400,830)])]),
+ 'cerbere-1':dict(corps=[[500,165,740,1120,330],[660,165,740,1120,330],[740,165,720,1110,350],[960,165,720,1110,350]],tetes=[dict(m=[(200,1020),(600,1060)],ox=240,tourne=.2),dict(m=[(150,400),(650,360)],ox=-240,tourne=.2),dict(m=[(60,725),(300,775),(445,802),(600,795)])]),
+ 'mouton-1':dict(corps=[[100,75,700,1160,385],[540,70,740,1160,385],[680,75,720,1110,390],[900,120,700,1080,360]],tetes=[dict(m=[(20,740),(90,770),(330,808),(480,850),(615,828)],bord=[(2,450,1005),(300,505,1010),(623,540,1010)])]),
+ 'chat-1':dict(corps=[[400,125,620,960,275],[540,125,620,960,275],[640,125,600,960,295],[870,125,600,960,295]],tetes=[dict(m=[(30,690),(100,715),(250,755),(366,772),(530,735)],bord=[(20,425,905),(200,396,915),(450,400,925),(538,440,890)])]),
+}
+def tour(nom,F,L):
+    t=TOUR[nom];r={'corps':[*t['corps']]};pat=F['pattes']
+    if pat: # les deux pattes avant se retrouvent de part et d'autre du milieu
+        a,b=[(pat[i][0]+pat[i][1])/2 for i in(1,3)]
+        for q in r['corps']:
+            c,h=(q[1]+q[3])/2,(q[3]-q[1])/2;u,v=(a-c)/h,(b-c)/h;p=lambda s,x:(x-s)/(1-x*s);lo,hi=u,v
+            for _ in range(40):
+                m=(lo+hi)/2
+                if p(m,u)+p(m,v)>0:lo=m
+                else:hi=m
+            if q[0]>=680 or nom=='chat-1' and q[0]>600:q[2]=round(c+h*m)
+    ims={n:im for n,im,_ in L}
+    for j,d in enumerate(t['tetes']):
+        A=np.asarray(ims['tete%d'%j])[...,3]>128;ys=np.flatnonzero(A.any(1));y0,y1=ys[0],ys[-1];g=np.array([np.flatnonzero(A[y])[0] if A[y].any() else np.nan for y in range(y0,y1+1)],float);e=np.array([np.flatnonzero(A[y])[-1] if A[y].any() else np.nan for y in range(y0,y1+1)],float)
+        for v in(g,e):
+            k=np.isnan(v);v[k]=np.interp(np.flatnonzero(k),np.flatnonzero(~k),v[~k])
+        g=nd.gaussian_filter1d(nd.minimum_filter1d(g,31),16);e=nd.gaussian_filter1d(nd.maximum_filter1d(e,31),16);R=[]
+        for y in np.linspace(y0,y1,13).round().astype(int):
+            a,b=[np.interp(y,[k[0] for k in d['bord']],[k[i] for k in d['bord']]) for i in(1,2)] if 'bord' in d else (g[y-y0],e[y-y0]);m=np.interp(y,*zip(*d['m']));R.append([int(y),round(a),round(min(b-.12*(b-a),max(a+.12*(b-a),m))),round(b),round((b-a)/2)])
+        r['tete%d'%j]=R
+        for n in('ox','tourne'):
+            if n in d:r.setdefault(n,{})[str(j)]=d[n]
+    return r
 def coupe(nom):
     F=BETES[nom];P=Image.open(ICI+'/detoure/'+F['src']+'.png').convert('RGBA');T=P.size;A=np.asarray(P).astype(float);tetes=F['tetes'];ms=[masque(T,t['p']) for t in tetes];L=[];vide=np.zeros(ms[0].shape,bool)
     u=Image.new('L',T,0);[ImageDraw.Draw(u).polygon(t['p'],fill=255) for t in tetes];u=nd.binary_closing(np.pad(np.asarray(u)>0,9),iterations=4)[9:-9,9:-9] # les têtes ensemble, sans fente entre elles
     devant=np.asarray(Image.fromarray((u*255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.6)),float)/255
     mq=masque(T,F['queue'])*(1-devant);corps=np.clip(1-devant-mq,0,1);l,n=nd.label((corps*A[...,3])>8);corps=corps*(l==1+int(np.argmax(nd.sum(np.ones_like(l),l,range(1,n+1)))))
-    L.append(('queue',prolonge(A,mq,(corps>.5)|(devant>.5),26),None));L.append(('corps',prolonge(A,corps,(devant>.5)&(masque(T,F['sous'],1)>.5),F.get('large',60)),None))
+    L.append(('queue',prolonge(A,mq,(corps>.5)|(devant>.5),26),None));li=masque(T,F['lisse'],2)>.5 if 'lisse' in F else vide # une ombre portée par la tête sur le corps : effacée, sinon elle reste là quand la tête bouge
+    L.append(('corps',prolonge(A,np.where(li,0,corps),(devant>.5)&(masque(T,F['sous'],1)>.5)|li,F.get('large',60)),None))
     for j,(t,m) in enumerate(zip(tetes,ms)):
         over=vide.copy()
         for m2 in ms[j+1:]:over|=m2>.5
@@ -95,6 +129,7 @@ def coupe(nom):
             z=np.asarray(im).copy();l,k=nd.label(z[...,3]>6);t=nd.sum(np.ones_like(l),l,range(1,k+1));z[...,3]=np.where(np.isin(l,1+np.flatnonzero(t>max(260,.004*t.max()))),z[...,3],0);L[i]=(n,Image.fromarray(z,'RGBA'),b)
     h=cv2.convexHull(np.argwhere(A[...,3]>128)[:,::-1].astype('int32'))[:,0];h=h[::max(1,len(h)//18)].tolist();ys=np.argwhere(A[...,3]>128);y0=int(ys[:,0].min());y1=int(ys[:,0].max());x0=int(ys[:,1].min());x1=int(ys[:,1].max())
     d=dict(q4=1,sol=y1-4,haut=y0,mil=F['mil'],lar=x1-x0,g=x0,d=x1,cou=[list(c) for c in F['cou']],prise=F['prise'],ventre=F['ventre'],qp=F['qp'],pattes=F['pattes'],plis=F.get('plis',[]),plisT=[t.get('plis',[]) for t in tetes],bord=h)
+    d['tour']=tour(nom,F,L)
     if 'flammeQ' in F:d['flammeQ']=F['flammeQ']
     if F.get('assis'):d['assis']=1
     return T,L,d

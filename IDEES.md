@@ -1,7 +1,7 @@
 # Les idées de monsieur
 
 Ici, rien ne s'efface. Une idée faite, reportée ou écartée reste écrite, avec sa date et la raison.
-Dernière mise à jour : 23 décembre 2026.
+Dernière mise à jour : 24 décembre 2026.
 
 ## L'idée principale
 
@@ -38,13 +38,16 @@ Toute nouvelle idée passe cette question : est-ce qu'elle aide quelqu'un à fai
 | L'attraper, le lâcher, et qu'il râle | 22/12 | Essaie de le faire tomber |
 | Bras et jambes toujours de la même taille | 22/12 | Le squelette des créatures |
 | Un guide au premier passage | 22/12 | La visite, à refaire dans les réglages |
+| Un guide moins fermé, qui explique plus | 23/12 | À l'essai : 15 sujets, on va où on veut, il suit ; on le réduit ou on l'arrête |
+| Le perso qui s'accroche tout seul, et quand on le lâche au-dessus d'un bord (Flash Ring) | 23/12 | À l'essai : il tend les pattes, puis s'agrippe |
+| Des textes sans incohérence | 23/12 | À l'essai : tout est réécrit, un seul mot par chose |
 | Tous les types de défis : seul, à deux, à trois et plus | 22/12 | Bouger, « Et on joue » : 8 jeux |
 | Se défier à distance | 22/12 | Tir à la corde, Cap ou pas cap ? |
 | Une pompe de plus chaque jour, le premier qui rate a perdu | 22/12 | Le défi pompes |
 | La caméra qui compte, et la vidéo à envoyer | 22/12 | « Faire mes pompes » |
 | Choisir une musique au lancement | 22/12 | Avant de filmer : 4 morceaux, ou le sien |
-| Le classement de la semaine | 22/12 | Le cahier d'appel |
-| Un joker quand on ne peut pas | 22/12 | « Pouce ! », une fois par semaine, à faire accepter |
+| Le classement de la semaine | 22/12 | « La semaine de chacun » |
+| Un joker quand on ne peut pas | 22/12 | « Passer mon tour », une fois par semaine, à faire accepter |
 | Un défi surprise chaque jour | 22/12 | La cocotte |
 | Ne jamais perdre ses données | 22/12 | Clé, fichier, copie chez les amis |
 
@@ -74,6 +77,7 @@ Toute nouvelle idée passe cette question : est-ce qu'elle aide quelqu'un à fai
 | Qui montre les mouvements des séances ? Un petit perso ne peut pas (23/12). Monsieur propose de vraies photos, fond retiré, avec le panda dessiné à côté | Les photos de free-exercise-db ne sont pas libres : l'auteur d'origine dit les avoir prises sur Internet. Piste réutilisable en citant l'auteur : les 12 photos « CrossFit Burpee » de Taco fleur (Wikimedia Commons, CC BY-SA 4.0), un seul mouvement. Autre piste : l'oiseau musclé, qui a de vrais bras et de vraies jambes, montre les gestes lui-même |
 | Garder seulement le panda, retirer les huit autres personnages (23/12) | Fait à l'essai. Leurs dessins, animations, noms et phrases sont rangés dans `outils/creatures/rangees/`, rien n'est perdu. Les évolutions à trois formes attendent donc de nouveaux dessins |
 | **Des animations « de la plus haute qualité »** (23/12) | Fait à l'essai pour les six : pattes qui suivent le sol, élan et freinage, demi-tour en souplesse, chocs en ressort, ombre au sol, poussière. Chacun a son numéro : le lotus s'ouvre et sème ses pétales, l'étoile brille, le mouton se charge puis lance ses éclairs, le chat guette et bondit, les trois têtes hurlent l'une après l'autre, le panda sème ses feuilles. Tout est découpé dans les dessins de monsieur |
+| **Des persos qui tournent en 3D, ou dans le style de Cuphead** (23/12) | Fait à l'essai pour les six : ils passent par une vraie vue de face en tournant, avec du volume et un petit rebond de dessin animé. |
 | **Les six persos de la planche Gemini** (23/12, « pour tous les persos ») : panda, tortue au lotus, fennec, cerbère, mouton d'orage, chat de glace | Dans le site, à l'essai : dessin intact, chacun découpé en calques et animé sur ses pattes, quatre couleurs, un nom (à confirmer : Pandodo, Tortulotus, Fennétoile, Cerbraise, Moutonnerre, Glachaton), une voix, une façon de le gagner |
 | Des accessoires pour le panda, comme dans Flash Ring (23/12) | Les deux vidéos reçues n'ouvrent jamais les onglets « Perso » et « Flamy » : on attend celle de monsieur |
 | Une boutique avec des pièces | Finch, l'appli au petit oiseau, est critiquée pour ça : on finit par nourrir l'appli. À n'ajouter que si le bocal lasse |

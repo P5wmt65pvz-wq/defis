@@ -75,7 +75,7 @@
   };
 
   /* ---- ce qui se passe tout seul, une fois l'arrivée et la visite terminées ---- */
-  const libre = () => E.moi.nom && !VI.on && !document.querySelector('dialog[open]') && !$('seance').classList.contains('on') && $('jeuPlein').hidden && !document.hidden, la = id => AMIS[id] && AMIS[id].lien && AMIS[id].lien.open;
+  const libre = () => E.moi.nom && !guideParle() && !document.querySelector('dialog[open]') && !$('seance').classList.contains('on') && $('jeuPlein').hidden && !document.hidden, la = id => AMIS[id] && AMIS[id].lien && AMIS[id].lien.open;
   const JOURNEE = [[7000, L, a => { if (!a.e.jours[auj()]) a.pompes(12) }], [24000, I, a => a.mot('Tu viens samedi ?', patin(560, 430))], [26000, B, a => { if (!Object.values(a.e.seances || {}).some(s => s.j === auj())) a.seance('Vélo', 35, 9000) }],
     [40000, L, a => a.change(e => { e.caps = e.caps || {}; e.caps[String(Date.now()) + '7'] = { a: E.id, x: 'Tenir la chaise pendant une minute', t: Date.now() } }, { k: 'cap', id: E.id, nom: E.moi.nom, x: 'Tenir la chaise pendant une minute' })]];
   ESSAI.journee = () => { if (ESSAI.vu) return; ESSAI.vu = 1; let i = +localStorage.getItem('essai.pas') || 0, t = 0; const h = setInterval(() => { if (i >= JOURNEE.length) return clearInterval(h); const [ms, id, f] = JOURNEE[i]; if (!libre() || !la(id)) return; t += 500; if (t < ms) return; t = 0; i++; localStorage.setItem('essai.pas', i); f(AMIS[id]) }, 500) };
