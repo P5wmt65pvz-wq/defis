@@ -4,11 +4,11 @@
 const APPART = (() => {
   const L = 11, P = 8, H = 2.7, U = 40, C = Math.cos(Math.PI / 6), S = .5;
   const PIECES = {
-    chambre: { nom: 'La chambre', x: [0, 4.6], y: [0, 4], sol: '#E2A45F', mur: '#7FA6F5' },
-    eau: { nom: 'La salle d’eau', x: [4.6, 7.4], y: [0, 4], sol: '#E9F4F1', mur: '#8ED8C6' },
-    cuisine: { nom: 'La cuisine', x: [7.4, 11], y: [0, 4], sol: '#FFF6EA', mur: '#FFF0D2' },
-    sejour: { nom: 'Le séjour', x: [0, 7.4], y: [4, 8], sol: '#E2A45F', mur: '#F79AB5' },
-    entree: { nom: 'L’entrée', x: [7.4, 11], y: [4, 8], sol: '#D96B4A', mur: '#FFF0D2' }
+    chambre: { nom: 'La chambre', x: [0, 4.6], y: [0, 4], sol: '#DDB07C', mur: '#A9C6E4' },
+    eau: { nom: 'La salle d’eau', x: [4.6, 7.4], y: [0, 4], sol: '#EDF4F2', mur: '#A5D3C8' },
+    cuisine: { nom: 'La cuisine', x: [7.4, 11], y: [0, 4], sol: '#FBF5EA', mur: '#F6E8C9' },
+    sejour: { nom: 'Le séjour', x: [0, 7.4], y: [4, 8], sol: '#DDB07C', mur: '#F0C3A4' },
+    entree: { nom: 'L’entrée', x: [7.4, 11], y: [4, 8], sol: '#C88F6E', mur: '#F6E8C9' }
   };
   let nuit = false, formes = [], ctx = {};
   const px = (x, y, z) => [(x - y) * C * U, (x + y) * S * U - z * U];
@@ -16,8 +16,8 @@ const APPART = (() => {
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   const mix = (c, d, k) => { const a = hex(c), b = hex(d); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join('') };
   /* la nuit, tout glisse vers le violet, sauf ce qui éclaire */
-  const ton = (c, k = 0, lueur) => { const t = k > 0 ? mix(c, '#ffffff', k) : mix(c, '#3a1d3f', -k); return nuit && !lueur ? sombre(t) : t };
-  const sombre = c => '#' + hex(c).map((v, i) => Math.round(v * [.56, .46, .74][i] + [10, 4, 22][i]).toString(16).padStart(2, '0')).join('');
+  const ton = (c, k = 0, lueur) => { const t = k > 0 ? mix(c, '#ffffff', k) : mix(c, '#22304A', -k); return nuit && !lueur ? sombre(t) : t };
+  const sombre = c => '#' + hex(c).map((v, i) => Math.round(v * [.5, .53, .68][i] + [8, 12, 26][i]).toString(16).padStart(2, '0')).join('');
   const poly = (pts, f, extra = '') => '<polygon points="' + pts.map(p => pt(...p)).join(' ') + '" fill="' + f + '" ' + extra + '/>';
   const trait = (a, b, f, w = 1.5) => { const [p, q] = [px(...a), px(...b)]; return '<path d="M' + p.map(n => n.toFixed(1)) + 'L' + q.map(n => n.toFixed(1)) + '" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" fill="none"/>' };
   const pose = (b, svg) => formes.push({ b, svg, ...ctx });
@@ -43,37 +43,37 @@ const APPART = (() => {
   /* un dessin libre, posé à un endroit, toujours face à nous */
   const libre = (x, y, z, t, h, f) => { const [a, b] = px(x, y, z); pose([x - t, y - t, z, x + t, y + t, z + h], '<g transform="translate(' + a.toFixed(1) + ' ' + b.toFixed(1) + ')">' + f + '</g>') };
   /* à plat sur le sol, sur le mur du fond droit (y = 0) ou du fond gauche (x = 0) */
-  const ombre = (x, y, l, p) => poly([[x, y, 0], [x + l, y, 0], [x + l, y + p, 0], [x, y + p, 0]], '#3a1d3f', 'opacity=".13"');
+  const ombre = (x, y, l, p) => poly([[x, y, 0], [x + l, y, 0], [x + l, y + p, 0], [x, y + p, 0]], '#22304A', 'opacity=".13"');
   const murD = (x0, x1, z0, z1, f, e = '') => poly([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], f, e);
   const murG = (y0, y1, z0, z1, f, e = '') => poly([[0, y0, z0], [0, y1, z0], [0, y1, z1], [0, y0, z1]], f, e);
 
   /* ---- le gros œuvre : toujours là, même vide ---- */
   function fond() {
     let s = '';
-    const B = '#FFFFFF', bord = '#C9B8C6';
-    s += poly([[0, P, -.45], [L, P, -.45], [L, P, 0], [0, P, 0]], ton('#F4E9EE')) + poly([[L, 0, -.45], [L, P, -.45], [L, P, 0], [L, 0, 0]], ton('#F4E9EE', -.2));
+    const B = '#FFFFFF', bord = '#BFC8D2';
+    s += poly([[0, P, -.45], [L, P, -.45], [L, P, 0], [0, P, 0]], ton('#EDEBE6')) + poly([[L, 0, -.45], [L, P, -.45], [L, P, 0], [L, 0, 0]], ton('#EDEBE6', -.2));
     for (const [k, p] of Object.entries(PIECES)) {
       const [x0, x1] = p.x, [y0, y1] = p.y;
-      if (etat.brut.has(k)) { s += '<g data-p="' + k + '" class="sol">' + poly([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], ton('#D3C7D6')) + '</g>'; continue }
+      if (etat.brut.has(k)) { s += '<g data-p="' + k + '" class="sol">' + poly([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], ton('#DCD6CC')) + '</g>'; continue }
       s += '<g data-p="' + k + '" class="sol">' + poly([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], ton(p.sol));
       if (k === 'chambre' || k === 'sejour') { for (let y = y0 + .5, i = 0; y < y1; y += .5, i++) { s += trait([x0, y, 0], [x1, y, 0], ton(p.sol, -.16), 1); for (let x = x0 + (i % 3) * .9 + .6; x < x1; x += 2.6) s += trait([x, y - .5, 0], [x, y, 0], ton(p.sol, -.16), 1) } }
       if (k === 'eau') { for (let y = y0; y <= y1; y += .5) s += trait([x0, y, 0], [x1, y, 0], ton('#A9D6CB'), 1); for (let x = x0; x <= x1; x += .56) s += trait([x, y0, 0], [x, y1, 0], ton('#A9D6CB'), 1) }
-      if (k === 'cuisine') for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) if ((i + j) % 2) s += poly([[x0 + i * .6, j * 4 / 7, 0], [x0 + i * .6 + .6, j * 4 / 7, 0], [x0 + i * .6 + .6, (j + 1) * 4 / 7, 0], [x0 + i * .6, (j + 1) * 4 / 7, 0]], ton('#EF5B45'));
+      if (k === 'cuisine') for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) if ((i + j) % 2) s += poly([[x0 + i * .6, j * 4 / 7, 0], [x0 + i * .6 + .6, j * 4 / 7, 0], [x0 + i * .6 + .6, (j + 1) * 4 / 7, 0], [x0 + i * .6, (j + 1) * 4 / 7, 0]], ton('#E3A48C'));
       if (k === 'entree') { for (let y = y0; y <= y1; y += .8) s += trait([x0, y, 0], [x1, y, 0], ton(p.sol, .3), 1); for (let x = x0; x <= x1; x += .9) s += trait([x, y0, 0], [x, y1, 0], ton(p.sol, .3), 1) }
       s += '</g>';
     }
     /* murs du fond, avec leur tranche blanche */
     const m = (k, svg) => '<g data-p="' + k + '" class="mur">' + svg + '</g>';
-    const c = k => etat.brut.has(k) ? '#ECE3ED' : PIECES[k].mur, sec = etat.brut.has('eau');
+    const c = k => etat.brut.has(k) ? '#F4F1EB' : PIECES[k].mur, sec = etat.brut.has('eau');
     s += m('sejour', murG(4, 8, 0, H, ton(c('sejour')))) + m('chambre', murG(0, 4, 0, H, ton(c('chambre'))) + murD(0, 4.6, 0, H, ton(c('chambre'), -.16)));
-    s += m('eau', murD(4.6, 7.4, 0, H, ton(sec ? '#ECE3ED' : '#CFEFE6', -.1)) + (sec ? '' : murD(4.6, 7.4, 0, 1.5, ton(PIECES.eau.mur, -.12))));
+    s += m('eau', murD(4.6, 7.4, 0, H, ton(sec ? '#F4F1EB' : '#CFEFE6', -.1)) + (sec ? '' : murD(4.6, 7.4, 0, 1.5, ton(PIECES.eau.mur, -.12))));
     if (!sec) { for (let x = 4.6; x < 7.4; x += .4) s += trait([x, 0, 0], [x, 0, 1.5], ton(PIECES.eau.mur, .25), 1); for (let z = .3; z <= 1.5; z += .3) s += trait([4.6, 0, z], [7.4, 0, z], ton(PIECES.eau.mur, .25), 1) }
     s += m('cuisine', murD(7.4, 11, 0, H, ton(c('cuisine'), -.08)));
     s += murG(0, 8, 0, .14, ton(B)) + murD(0, 11, 0, .14, ton(B, -.12));
     const ep = .16;
-    s += poly([[0, 0, H], [0, P, H], [-ep, P, H], [-ep, -ep, H], [L, -ep, H], [L, 0, H]], ton(B)) + poly([[-ep, P, -.45], [0, P, -.45], [0, P, H], [-ep, P, H]], ton('#F4E9EE')) + poly([[L, -ep, -.45], [L, 0, -.45], [L, 0, H], [L, -ep, H]], ton('#F4E9EE', -.2));
+    s += poly([[0, 0, H], [0, P, H], [-ep, P, H], [-ep, -ep, H], [L, -ep, H], [L, 0, H]], ton(B)) + poly([[-ep, P, -.45], [0, P, -.45], [0, P, H], [-ep, P, H]], ton('#EDEBE6')) + poly([[L, -ep, -.45], [L, 0, -.45], [L, 0, H], [L, -ep, H]], ton('#EDEBE6', -.2));
     /* fenêtres : ciel de jour ou nuit avec les voisins allumés */
-    const fen = (g, a, b, z0, z1) => { const M = g ? murG : murD, u = (a + b) / 2, vit = nuit ? '#4A3A86' : '#BFE6FF';
+    const fen = (g, a, b, z0, z1) => { const M = g ? murG : murD, u = (a + b) / 2, vit = nuit ? '#33508A' : '#BFE6FF';
       let f = M(a - .1, b + .1, z0 - .1, z1 + .1, ton(B, g ? 0 : -.1)) + M(a, b, z0, z1, vit);
       f += nuit ? [[.2, .3], [.45, .65], [.7, .35], [.82, .75]].map(([i, j]) => M(a + (b - a) * i, a + (b - a) * i + .13, z0 + (z1 - z0) * j, z0 + (z1 - z0) * j + .16, '#FFD978')).join('') : M(a, b, z0, z0 + .4, '#9ED39B') + poly(g ? [[0, a + .15, z0 + .4], [0, a + .5, z0 + .4], [0, a + .9, z1], [0, a + .55, z1]] : [[a + .15, 0, z0 + .4], [a + .5, 0, z0 + .4], [a + .9, 0, z1], [a + .55, 0, z1]], '#ffffff', 'opacity=".45"');
       return f + M(u - .035, u + .035, z0, z1, ton(B, g ? 0 : -.1)) };
@@ -85,7 +85,7 @@ const APPART = (() => {
   /* cloisons basses, coupées pour qu'on voie derrière, avec le passage des portes */
   function cloisons() {
     const h = .62, e = .12, c = '#FFFFFF';
-    const cl = (x, y, l, p) => boite(x, y, 0, l, p, h, c, { gauche: '#F7EDF1' });
+    const cl = (x, y, l, p) => boite(x, y, 0, l, p, h, c, { gauche: '#F3F1EC' });
     cl(0, 4 - e / 2, 3.1, e); cl(4.1, 4 - e / 2, 1.2, e); cl(6.2, 4 - e / 2, 1.6, e); cl(9.4, 4 - e / 2, 1.6, e);
     cl(4.6 - e / 2, 0, e, 3.94); cl(7.4 - e / 2, 0, e, 3.94); cl(7.4 - e / 2, 4.06, e, 1.1); cl(7.4 - e / 2, 6.7, e, 1.3);
   }
@@ -176,7 +176,7 @@ const APPART = (() => {
     let lum = '';
     if (nuit) { const halo = (x, y, z, r, k) => { const [a, b] = px(x, y, z); return '<circle cx="' + a.toFixed(0) + '" cy="' + b.toFixed(0) + '" r="' + r + '" fill="url(#halo)" opacity="' + k + '"/>' }; lum = (etat.objets.has('chevet') ? halo(2.77, .4, 1, 190, 1) : '') + halo(3.6, 6, 1.2, 250, .95) + halo(9.4, 1.8, 1.2, 190, .95) + halo(6, 2, 1, 130, .7) }
     return '<svg viewBox="' + CADRE.map(n => n.toFixed(0)).join(' ') + '" role="img" aria-label="Ton appartement vu en coupe"><defs><radialGradient id="halo"><stop offset="0" stop-color="#B8742A" stop-opacity=".62"/><stop offset="1" stop-color="#5A2A10" stop-opacity="0"/></radialGradient></defs>' +
-      poly([[-.1, P + .7, -.75], [L + .7, P + .7, -.75], [L + .7, -.1, -.75], [2, 2, -.75]], '#3a1d3f', 'opacity=".14"') + fond() + sols.map(g).join('') + sh + range(hauts).map(g).join('') + '<g style="pointer-events:none;mix-blend-mode:color-dodge">' + lum + '</g></svg>';
+      poly([[-.1, P + .7, -.75], [L + .7, P + .7, -.75], [L + .7, -.1, -.75], [2, 2, -.75]], '#22304A', 'opacity=".14"') + fond() + sols.map(g).join('') + sh + range(hauts).map(g).join('') + '<g style="pointer-events:none;mix-blend-mode:color-dodge">' + lum + '</g></svg>';
   }
   /* où se trouve une pièce dans l'image, en pourcentage : pour y poser une étiquette ou y zoomer */
   const centre = (k, z = 0) => { const p = PIECES[k], [a, b] = px((p.x[0] + p.x[1]) / 2, (p.y[0] + p.y[1]) / 2, z); return [(a - CADRE[0]) / CADRE[2] * 100, (b - CADRE[1]) / CADRE[3] * 100] };

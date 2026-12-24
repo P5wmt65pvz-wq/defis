@@ -90,5 +90,15 @@ Retour de monsieur sur la version 7 : « y'a du mieux mais je comprends pas ce q
 - Les trois moments sont rangés dans « Voir toutes les étapes ».
 - **À surveiller avant une mise en ligne** : la phrase sur DossierFacile est maintenant dans `finDossier`.
 
+## Version 9 : un parcours, six objectifs (24/12/2026)
+Retour de monsieur : « un vrai accompagnement, un truc à suivre, pas des trucs dans tous les sens », « avec des objectifs » ; un ton formel ; d'autres couleurs pour la maison ; « tu as des objectifs, tu débloques un meuble… une fois que tu as fini d'aménager ta maison, tu as fini et tu es installé » ; certaines démarches prennent du temps ; des conseils pour savoir où acheter selon son budget ; et pour finir : « baser le site surtout sur un accompagnement, pas sur comment aménager », « vraiment très simple, instinctif ».
+- **`BUTS`** (contenu.js) est la colonne vertébrale : six objectifs, leurs étapes, à quoi ils servent, et ce qu'ils aménagent (`lot`, `pose`). Les meubles de la maison viennent de là, plus des étapes elles-mêmes. `MAISON` ne sert plus qu'à décrire les étapes.
+- L'accueil montre un objectif, une étape, un bouton, puis le parcours. Deux onglets seulement : « Mon parcours » et « Aide ».
+- `st.depart` : l'objectif de départ, selon la situation donnée à l'arrivée ; ceux d'avant sont considérés comme réalisés. `st.atteint` : l'écran « Objectif atteint ».
+- **Les démarches longues** : `att` et `j` dans les guides, `st.attente[id] = { d, r, j, fin }`. L'étape attend avec une date, le parcours continue, et l'accueil demande « Avez-vous reçu une réponse ? » le jour venu. Les délais proposés sont nos choix, modifiables, jamais présentés comme officiels. Pas de notification : il faudrait un serveur. Un rappel d'agenda (.ics) est proposé.
+- **Où acheter** (`LIEUX`, `ACHATS`, `BUDGETS`) : trois adresses au plus par meuble et par budget, sans prix d'enseigne (ils changent, et les sites n'étaient pas lisibles directement d'ici : adresses vérifiées par la recherche web, à rouvrir une par une avant une mise en ligne). Seul repère de dépense : l'estimation du site Étudiant en France, citée comme telle.
+- L'aménagement est réduit au dernier objectif (lit, réfrigérateur, table, double des clés). Le reste est dans « Aide », « Conseils d'aménagement ».
+- Couleurs : bleu ciel, plâtre et bois, à la place du jaune et du lilas ; nuit en bleu marine.
+
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.

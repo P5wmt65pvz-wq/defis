@@ -76,6 +76,9 @@ Les deux se mènent en même temps.
 - Double des clés : ne pas s'étendre, accompagner l'aménagement, pas de cuisine. **Fait** : chaque meuble dessiné est un vrai meuble à trouver. La vie quotidienne (cuisine, lessive, ménage) est rangée dans `cles/cote/`, pour plus tard si besoin.
 - Double des clés : on ne comprend pas comment l'utiliser concrètement ; il faut une explication en arrivant, et accompagner aussi l'administratif. **Fait.**
 - Double des clés : une barre où l'on pose sa question à une petite IA spécialisée. **Fait** dans la page d'essai ; sur un site public, il faudra un serveur et une clé payante, à décider.
+- Double des clés, un vrai accompagnement (24/12/2026) : un seul parcours avec des objectifs ; chaque objectif fini débloque des meubles dans la mini-maison, et la maison meublée veut dire qu'on est installé ; ton formel ; nouvelles couleurs. **Fait.**
+- Double des clés : s'adapter aux démarches qui prennent du temps. **Fait** : l'étape attend avec une date, le parcours continue. De vraies notifications demanderaient un serveur : plus tard.
+- Double des clés : conseiller où acheter chaque meuble selon son budget, sans s'étaler sur la décoration ; l'accompagnement reste le cœur. **Fait.**
 - Double des clés, suite (24/12/2026) :
   - **le cœur : les démarches administratives**, avec l'accompagnement autour. **Fait** (version 7).
   - un vocabulaire normal, pas familier, inspiré des autres applis pour parler aux gens. **Fait** : « vous » partout.
