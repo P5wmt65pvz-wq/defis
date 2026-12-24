@@ -29,5 +29,12 @@ Ne pas rajouter de texte sans en enlever.
 `essai/construire.py <dossier>` prépare la page privée ; avec `zero`, celle qui repart de zéro à chaque ouverture (`essai/zero.js`, bouton « Repartir à 0 », mémoire à part). Demandée par monsieur le 24/12/2026 pour juger l'accompagnement : « c'est pas trop mal ». `essai/` n'est jamais chargé par la vraie appli.
 L'accompagnement ne laisse pas en plan : quand une démarche a un outil, le bouton principal ouvre l'outil ; une fois les deux chiffres mis dans Argent, « C'est fait, la suite » coche la démarche et enchaîne. Une date déjà passée s'écrit « Dès maintenant ».
 
+## Version 3 : comprendre en arrivant (24/12/2026)
+Demande d'Adrien : « plus facile à l'accès, compréhensible ». Design inchangé.
+- Arrivée : ce que fait l'appli en une phrase, trois réponses visibles sans défiler, menu caché tant qu'on n'a pas répondu (`body.arrivee`).
+- Une seule règle, dite une fois par le petit bonhomme (`.regle`) : chaque chose faite vide un carton (démarche, `vides`) ou gagne un meuble (geste). On alterne les deux.
+- La carte agit directement (`outil()`), sans fenêtre qui répète la même phrase. « Plus tard » au lieu de « Autre chose ».
+- Argent : on essaie un loyer, on n'est pas censé connaître le sien.
+
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.

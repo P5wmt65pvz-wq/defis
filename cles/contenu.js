@@ -19,9 +19,9 @@ const ESSAIS = [
 
 /* ---- le compte à rebours. j = jours par rapport à l'emménagement ; pour : 'loc' (vide ou meublé), 'res' (résidence, internat, Crous), rien = tout le monde ---- */
 const DEMARCHES = [
-  { id: 'budget', j: -90, t: 'Savoir combien tu peux payer', d: 'Avant de regarder la moindre annonce. Deux chiffres suffisent.', va: 'argent' },
-  { id: 'dossier', j: -75, pour: 'loc', t: 'Faire ton dossier', d: 'Gratuit, fait par l’État : tu déposes tes papiers une fois, tu envoies un lien.', l: ['DossierFacile', 'https://www.dossierfacile.logement.gouv.fr/'] },
-  { id: 'visale', j: -75, pour: 'loc', t: 'Demander un garant gratuit : Visale', d: 'Tes parents ne peuvent pas être garants ? Visale peut, gratuitement. À demander avant de signer.', l: ['Visale', 'https://www.visale.fr/'] },
+  { id: 'budget', j: -90, t: 'Voir ce qu’il te restera par jour', d: 'Essaie un loyer. Tu sauras tout de suite si ça passe.', va: 'argent' },
+  { id: 'dossier', j: -75, pour: 'loc', t: 'Faire ton dossier', d: 'Gratuit, fait par l’État : tu déposes tes papiers une fois, tu envoies un lien.', l: ['DossierFacile', 'https://www.dossierfacile.logement.gouv.fr/'], b: 'Ouvrir le site' },
+  { id: 'visale', j: -75, pour: 'loc', t: 'Demander un garant gratuit : Visale', d: 'Tes parents ne peuvent pas être garants ? Visale peut, gratuitement. À demander avant de signer.', l: ['Visale', 'https://www.visale.fr/'], b: 'Ouvrir le site' },
   { id: 'crous', j: -75, pour: 'res', t: 'Demander ce qui est fourni', d: 'Draps, vaisselle, internet, laverie : demande la liste écrite.' },
   { id: 'visite', j: -60, pour: 'loc', t: 'Visiter avec les bonnes questions', d: 'Ouvre un robinet. Regarde ton réseau. Cherche l’humidité dans les coins.' },
   { id: 'arnaque', j: -60, pour: 'loc', t: 'Repérer une fausse annonce', d: 'De l’argent demandé avant la visite ? C’est une arnaque. On ne paie rien avant d’avoir visité et signé.', l: ['Reconnaître une arnaque', 'https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/arnaques-location-immobiliere'] },
@@ -29,13 +29,13 @@ const DEMARCHES = [
   { id: 'assurance', j: -15, t: 'Prendre une assurance habitation', d: 'Obligatoire pour un locataire. Sans attestation, pas de clés. En résidence, demande si on l’exige.', l: ['Assurance du locataire', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F1349'] },
   { id: 'elec', j: -15, pour: 'loc', t: 'Mettre l’électricité à ton nom', d: 'Choisis un fournisseur. Il te faut le numéro du compteur : demande-le au propriétaire.' },
   { id: 'internet', j: -15, pour: 'loc', t: 'Lancer internet', d: 'Il faut parfois attendre un technicien. D’ici là, partage de connexion.' },
-  { id: 'adresse', j: -7, t: 'Prévenir du changement d’adresse', d: 'Un seul formulaire officiel prévient plusieurs organismes d’un coup.', l: ['Changer d’adresse en ligne', 'https://www.service-public.gouv.fr/particuliers/vosdroits/R11193'] },
+  { id: 'adresse', j: -7, t: 'Prévenir du changement d’adresse', d: 'Un seul formulaire officiel prévient plusieurs organismes d’un coup.', l: ['Changer d’adresse en ligne', 'https://www.service-public.gouv.fr/particuliers/vosdroits/R11193'], b: 'Ouvrir le site' },
   { id: 'sac', j: -2, t: 'Faire le sac de la première nuit', d: 'Draps, serviette, papier toilette, chargeur, ampoule, à manger. Garde-le avec toi, pas dans le camion.' },
   { id: 'edl', j: 0, t: 'Tout photographier avant de signer', d: 'Prends tout en photo avant de signer. C’est ce qui te rendra ton dépôt.', va: 'etat-des-lieux' },
   { id: 'fiche', j: 0, t: 'Coller tes étiquettes', d: 'Quatre étiquettes à coller chez toi. Le jour où ça tourne mal, la réponse est déjà sur le mur.', va: 'etiquettes' },
   { id: 'fumee', j: 0, t: 'Tester le détecteur de fumée', d: 'Appuie sur le bouton : il doit sonner.' },
   { id: 'boite', j: 1, t: 'Mettre ton nom sur la boîte aux lettres', d: 'Pas de nom, pas de courrier. Un bout de papier suffit pour commencer.' },
-  { id: 'apl', j: 1, t: 'Demander l’aide au logement, tout de suite', d: 'Chaque mois de retard est un mois perdu. Vois d’abord avec tes parents : leurs aides à eux peuvent changer.', l: ['Simuler sur caf.fr', 'https://www.caf.fr/'] },
+  { id: 'apl', j: 1, t: 'Demander l’aide au logement, tout de suite', d: 'Chaque mois de retard est un mois perdu. Vois d’abord avec tes parents : leurs aides à eux peuvent changer.', l: ['Simuler sur caf.fr', 'https://www.caf.fr/'], b: 'Ouvrir le site' },
   { id: 'voisin', j: 5, t: 'Dire bonjour à un voisin', d: '« Bonjour, je viens d’arriver. » Ça suffit.' },
   { id: 'reserve', j: 9, t: 'Relire ton état des lieux, dernier jour ou presque', d: 'Tu as 10 jours pour faire ajouter un défaut que tu n’avais pas vu.', va: 'etat-des-lieux' },
   { id: 'double', j: 14, t: 'Confier un double des clés', d: 'À quelqu’un de confiance, pas trop loin.' },

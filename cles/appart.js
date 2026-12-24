@@ -151,7 +151,7 @@ const APPART = (() => {
     cloisons(); fixes();
     for (const [k, [p, f]] of Object.entries(O)) if (etat.objets.has(k)) { ctx = { p, o: k }; f() }
     for (const [k, [p, f]] of Object.entries(T)) if (etat.soucis.has(k)) { ctx = { p, o: k }; f() }
-    const reste = Object.keys(O).length - etat.objets.size; let n = Math.ceil(reste / 3);
+    const reste = Object.keys(O).length - etat.objets.size; let n = Math.ceil(reste / 3) - (e.vides || 0); /* vides : une démarche faite = un carton vidé */
     const libreIci = (p, x, y, t) => !formes.some(f => f.o && f.b[5] > .05 && f.b[0] < x + t && x < f.b[3] && f.b[1] < y + t && y < f.b[4]);
     for (const [p, x, y, t] of CARTONS) if (n > 0 && libreIci(p, x, y, t)) { ctx = { p, o: 'carton' }; carton(x, y, t); n-- }
     const sols = formes.filter(f => f.b[5] <= .02), hauts = formes.filter(f => f.b[5] > .02);
