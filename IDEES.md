@@ -31,6 +31,13 @@ Monsieur : une appli doit résoudre un problème ; en trouver un qui touche éno
 ### Un domaine large où chercher l'idée (24/12/2026)
 Monsieur veut un domaine plutôt qu'un problème, pour trouver l'idée lui-même. Proposé : **manger au quotidien** (décider, faire les courses, cuisiner, le frigo, manger à plusieurs, le budget). Tout le monde, tous les jours, et les persos peuvent mélanger un animal et un aliment, comme il l'avait voulu. À éviter : calories, poids, régime. En réserve : ranger et s'occuper de la maison ; les trajets et l'attente.
 
+### Un domaine peu exploité (24/12/2026)
+« Manger au quotidien » refusé : trop d'applis. Monsieur veut un domaine peu exploité. Proposé : **oser, le courage du quotidien** (appeler, dire non, s'excuser, demander, réclamer, aller vers quelqu'un).
+- Repère : 49 % des 18-25 ans interrogés préfèrent écrire plutôt que téléphoner au travail (AXA Belgique, 2025, 600 jeunes ; pas de chiffre français trouvé).
+- Voisins, peu nombreux et récents, surtout « anxiété + IA » : Cello, KallyConfidence, Cherry, Happy Shy People, ShyMind, PhoneFilter.
+- Regardés et écartés : objets prêtés (au moins 8 applis), grands-parents et petits-enfants (beaucoup d'applis).
+- Attention : ne jamais se présenter comme un soin.
+
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
 
