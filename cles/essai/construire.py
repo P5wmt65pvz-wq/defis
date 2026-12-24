@@ -2,7 +2,7 @@
 import os, re, shutil, sys
 ici = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); s = os.path.abspath(sys.argv[1]); zero = 'zero' in sys.argv[2:]
 if os.path.exists(s) and os.listdir(s): sys.exit('Ce dossier n’est pas vide : ' + s)
-shutil.copytree(ici, s, dirs_exist_ok=True, ignore=shutil.ignore_patterns('tests', 'essai', 'LISEZ-MOI.md', 'sw.js', 'manifest.webmanifest', 'icone-*.png'))
+shutil.copytree(ici, s, dirs_exist_ok=True, ignore=shutil.ignore_patterns('tests', 'essai', 'cote', 'LISEZ-MOI.md', 'sw.js', 'manifest.webmanifest', 'icone-*.png'))
 def change(f, *l):
     p = os.path.join(s, f); t = open(p, encoding='utf8').read()
     for a, b in l:

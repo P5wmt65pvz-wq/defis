@@ -72,6 +72,8 @@ Les deux se mènent en même temps.
 - Se filmer, poster, les amis voient et ça valide le jour. **Fait**, sans serveur : à deux en ligne en même temps.
 - Voir sa progression, petits objectifs avec les persos. **Fait.**
 - Double des clés : trop d'infos, on ne sait pas par où commencer, il faut s'en souvenir le jour du problème ; il aime la maison et le petit bonhomme, et le côté argent s'il devient pratique. **Fait** : une chose à la fois, étiquettes à coller, rappels dans l'agenda.
+- Double des clés : guider pas à pas, partout (« tu dis quoi faire, mais tu le guides pas du tout »). **Fait.**
+- Double des clés : ne pas s'étendre, accompagner l'aménagement, pas de cuisine. **Fait** : chaque meuble dessiné est un vrai meuble à trouver. La vie quotidienne (cuisine, lessive, ménage) est rangée dans `cles/cote/`, pour plus tard si besoin.
 
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**

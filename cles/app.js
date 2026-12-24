@@ -43,14 +43,12 @@
 
   /* ---- ce que les données veulent dire ---- */
   const essai = o => ESSAIS.find(e => e.o === o);
-  const objets = () => new Set([...Object.keys(st.essais), ...ESSAIS.filter(e => st.essais[e.o]).flatMap(e => e.avec || [])]), appris = () => ESSAIS.filter(e => st.essais[e.o]).length, depuisQuand = o => st.essais[o] || st.essais[(ESSAIS.find(e => e.avec && e.avec.includes(o)) || {}).o];
-  const prochain = () => ESSAIS.find(e => !st.essais[e.o]);
+  const fourni = () => st.type === 'res' ? FOURNI.res : st.meuble ? FOURNI.meuble : [], mesMeubles = () => ESSAIS.filter(e => !fourni().includes(e.o)), aInstaller = () => mesMeubles().filter(e => !st.essais[e.o]);
+  const objets = () => new Set([...fourni(), ...Object.keys(st.essais), ...ESSAIS.filter(e => st.essais[e.o]).flatMap(e => e.avec || [])]);
   const mesDemarches = () => {
-    const base = DEMARCHES.filter(d => !d.pour || d.pour === (st.type === 'res' ? 'res' : 'loc')).filter(d => !(d.id === 'reserve' && st.date && joursAvant() < -10)).filter(d => !(chezToi() && (d.j < -15 || d.id === 'sac')));
+    const base = DEMARCHES.filter(d => !d.pour || d.pour === (st.type === 'res' ? 'res' : 'loc')).filter(d => !d.si || st[d.si]).filter(d => !(d.id === 'reserve' && st.date && joursAvant() < -10)).filter(d => !(chezToi() && (d.j < -15 || d.id === 'sac')));
     return [...base, ...st.perso.map(p => ({ ...p, perso: true }))].map(d => ({ ...d, le: d.perso ? (d.date ? deTexte(d.date) : null) : st.date ? plus(deTexte(st.date), d.j) : null, fait: !!st.faits[d.id] })).sort((a, b) => (a.le ? +a.le : a.j != null ? 9e14 + a.j * 1e6 : 9e15) - (b.le ? +b.le : b.j != null ? 9e14 + b.j * 1e6 : 9e15));
   };
-  const mesRoutines = () => ROUTINES.filter(r => !r.si || depuisQuand(r.si)).map(r => { const depuis = st.routines[r.id] || (r.si && depuisQuand(r.si) > st.debut ? depuisQuand(r.si) : st.debut) || enTexte(auj()), p = plus(deTexte(depuis), st.routines[r.id] ? r.n : 0); return { ...r, le: p, du: ecart(p, auj()), retard: ecart(auj(), deTexte(depuis)) - r.n } });
-  const soucis = () => new Set(chezToi() ? mesRoutines().filter(r => r.souci && r.retard > Math.max(1, r.n * .5)).map(r => r.souci) : []);
   const nuit = () => { const t = document.documentElement.dataset.theme, h = new Date().getHours(); return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches || h >= 21 || h < 7 };
 
   const NOMS = { outils: 'une boîte à outils', machine: 'une machine à laver', etendoir: 'un étendoir', casserole: 'une casserole', bureau: 'un bureau', lit: 'un lit', chevet: 'une lampe', tapis: 'un tapis', cadre: 'un cadre', frigo: 'un frigo', clefs: 'un meuble d’entrée', velo: 'un vélo', miroir: 'un miroir', etagere: 'une étagère', armoire: 'une armoire', table: 'une table', plante: 'une plante', basse: 'une table basse', canape: 'un canapé', enceinte: 'une enceinte' };
@@ -66,23 +64,23 @@
   /* le bouton d'une démarche : son outil, son site officiel, ou rien (alors « C'est fait » passe devant) */
   const outil = (d, cl = 'fort') => d.va ? '<a class="' + cl + '" href="#' + d.va + '" data-a="ferme">' + ({ argent: 'Faire le calcul', etiquettes: 'Faire mes étiquettes', 'etat-des-lieux': 'Commencer les photos' })[d.va] + '</a>' : d.b ? '<a class="' + cl + '" href="' + d.l[1] + '" target="_blank" rel="noopener">' + d.b + '</a>' : '';
   function suites() {
-    const chez = chezToi(), l = [], d = mesDemarches().filter(x => !x.fait && x.le && ecart(x.le, auj()) <= (chez ? 0 : 7)).slice(0, 3), r = chez ? mesRoutines().filter(x => x.du <= 0).sort((a, b) => !!b.souci - !!a.souci || b.retard / b.n - a.retard / a.n).slice(0, 2) : [], e = ESSAIS.filter(x => !st.essais[x.o]).slice(0, 4);
-    const D = d.map(x => ({ t: esc(x.t), s: esc(x.d || ''), b: (x.e ? '<button class="fort" type="button" data-a="demarche" data-v="' + x.id + '">' + comment(x.id, x.e) + '</button>' : outil(x)) + (!x.e && (x.va === 'argent' || x.va === 'etiquettes') ? '' /* l'outil coche tout seul */ : '<button class="' + (x.e || outil(x) ? 'doux2' : 'fort') + '" type="button" data-a="fait" data-v="' + esc(x.id) + '">C’est fait</button>') })), R = r.map(x => ({ t: x.t, s: x.d, b: '<button class="fort" type="button" data-a="routine" data-v="' + x.id + '">C’est fait</button><button class="doux2" type="button" data-a="maison" data-v="' + x.id + '">Comment faire ?</button>' })), X = e.map(x => ({ o: x.o, t: x.t, s: x.d.replace(/^./, c => c.toUpperCase()) + ', et tu gagnes ' + gagne(x) + '.', b: '<button class="fort" type="button" data-a="essai" data-v="' + x.o + '">' + comment(x.o, x.e) + '</button>' }));
-    /* on alterne : une démarche, puis un geste qui ramène un meuble, sauf quand le départ est tout proche */
-    const n = joursAvant(); if (!chez && n > 15 && Object.keys(st.faits).length > Object.keys(st.essais).length) l.push(...X.splice(0, 1));
-    if (soucis().size) l.push(...R.splice(0, 1)); l.push(...D.splice(0, 1), ...R.splice(0, 1), ...X.splice(0, 1), ...D, ...X); return l;
+    const chez = chezToi(), n = joursAvant(), l = [], tout = mesDemarches().filter(x => !x.fait), e = n !== null && n <= 30 ? aInstaller().slice(0, 4) : []; let d = tout.filter(x => !st.date || x.le && ecart(x.le, auj()) <= (chez ? 0 : 7)).slice(0, 3); if (!d.length && !e.length) d = tout.slice(0, 1);
+    const D = d.map(x => ({ t: esc(x.t), s: esc(x.d || ''), b: (x.e ? '<button class="fort" type="button" data-a="demarche" data-v="' + x.id + '">' + comment(x.id, x.e) + '</button>' : outil(x)) + (!x.e && (x.va === 'argent' || x.va === 'etiquettes') ? '' /* l'outil coche tout seul */ : '<button class="' + (x.e || outil(x) ? 'doux2' : 'fort') + '" type="button" data-a="fait" data-v="' + esc(x.id) + '">C’est fait</button>') })), X = e.map(x => ({ o: x.o, t: x.t, s: x.d, b: '<button class="fort" type="button" data-a="essai" data-v="' + x.o + '">' + comment(x.o, x.e) + '</button><button class="doux2" type="button" data-a="appris" data-v="' + x.o + '">C’est fait</button>' }));
+    /* on alterne une démarche et un meuble ; avant d'avoir trouvé où aller (plus de 30 jours, ou pas de date), rien à acheter */
+    if ((chez || n > 15) && Object.keys(st.faits).length > Object.keys(st.essais).length) l.push(...X.splice(0, 1));
+    l.push(...D.splice(0, 1), ...X.splice(0, 1), ...D, ...X); return l;
   }
   const gagne = e => { const n = [e.o, ...(e.avec || [])].map(o => NOMS[o]); return n.length < 2 ? n[0] : n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1] };
-  const suite = () => { const l = suites(); return l.length ? { ...l[passe % l.length], autre: l.length > 1 } : { t: 'Ton appart est complet. Toi aussi.', s: 'Le reste, tu l’apprendras en vivant dedans.', b: '' } };
+  const suite = () => { const l = suites(); return l.length ? { ...l[passe % l.length], autre: l.length > 1 } : { t: 'Tout est installé. Bienvenue chez toi.', s: 'Garde « Au secours » sous la main, le reste est fait.', b: '' } };
   function appart() {
     const o = objets(), n = nuit(), et = etiquette(), pos = APPART.point(5.35, 7.45, 0);
-    const scene = '<section class="scene"><div class="vitrine">' + (st.pret ? '<button type="button" class="etiq" data-a="reglages" aria-label="' + et[0] + ', ' + et[1] + '. ' + et[2] + '"><span><b>' + et[0] + '</b>' + et[1] + '</span></button>' : '') + APPART.dessine({ vides: Object.keys(st.faits).length, objets: o, soucis: soucis(), nuit: n, neuf }) + (st.pret && st.coloc ? '<button type="button" class="coloc" data-a="coloc" style="left:' + pos[0].toFixed(1) + '%;top:' + pos[1].toFixed(1) + '%" aria-label="' + colocNom() + ', ton coloc"><img src="colocs/' + st.coloc + (neuf ? '-joie' : '') + '.webp" alt="" width="320" height="320"></button>' : '') + '</div></section>';
+    const scene = '<section class="scene"><div class="vitrine">' + (st.pret ? '<button type="button" class="etiq" data-a="reglages" aria-label="' + et[0] + ', ' + et[1] + '. ' + et[2] + '"><span><b>' + et[0] + '</b>' + et[1] + '</span></button>' : '') + APPART.dessine({ vides: Object.keys(st.faits).length, objets: o, nuit: n, neuf }) + (st.pret && st.coloc ? '<button type="button" class="coloc" data-a="coloc" style="left:' + pos[0].toFixed(1) + '%;top:' + pos[1].toFixed(1) + '%" aria-label="' + colocNom() + ', ton coloc"><img src="colocs/' + st.coloc + (neuf ? '-joie' : '') + '.webp" alt="" width="320" height="320"></button>' : '') + '</div></section>';
     neuf = '';
-    const regle = st.pret && !Object.keys(st.faits).length && !Object.keys(st.essais).length ? '<div class="bulle regle">Chaque chose faite vide un carton ou te gagne un meuble. On commence ?</div></div></section>' : '</div></section>';
+    const regle = st.pret && !Object.keys(st.faits).length && !Object.keys(st.essais).length ? '<div class="bulle regle">Chaque chose faite vide un carton ou installe un meuble. On commence ?</div></div></section>' : '</div></section>';
     const s = st.pret ? suite() : null, c = s && s.o && APPART.centre(APPART.pieceDe(s.o), .3), scene2 = c ? scene.replace('</div></section>', () => '<button type="button" class="ici" data-a="essai" data-v="' + s.o + '" style="left:' + c[0].toFixed(1) + '%;top:' + c[1].toFixed(1) + '%" aria-label="Commencer ici : ' + s.t + '">Ici</button>' + regle) : scene.replace('</div></section>', () => regle);
     if (!st.pret) return '<div class="appart">' + scene + '<div class="dessous">' + depart() + '</div></div>';
     return '<div class="appart">' + scene2 + '<div class="dessous"><section class="suite"><p class="doux">À faire maintenant</p><h1>' + s.t + '</h1><p>' + s.s + '</p><div class="boutons">' + s.b + (s.autre ? '<button class="tard" type="button" data-a="autre">Plus tard</button>' : '') + '</div></section>' +
-      '<details class="plus"><summary>Voir toutes les pièces</summary><div class="pieces">' + Object.entries(APPART.PIECES).map(([p, q]) => { const l = ESSAIS.filter(e => APPART.pieceDe(e.o) === p), f = l.filter(e => st.essais[e.o]).length; return '<button type="button" class="piece" style="background:' + q.mur + '" data-a="piece" data-v="' + p + '"><b>' + q.nom + '</b><span>' + (f === l.length ? 'complète' : 'encore ' + (l.length - f) + (l.length - f > 1 ? ' choses' : ' chose')) + '</span></button>' }).join('') + '</div></details></div></div>';
+      '<details class="plus"><summary>Voir toutes les pièces</summary><div class="pieces">' + Object.entries(APPART.PIECES).map(([p, q]) => { const l = mesMeubles().filter(e => APPART.pieceDe(e.o) === p), f = l.filter(e => st.essais[e.o]).length; return '<button type="button" class="piece" style="background:' + q.mur + '" data-a="piece" data-v="' + p + '"><b>' + q.nom + '</b><span>' + (f === l.length ? 'installée' : 'encore ' + (l.length - f) + (l.length - f > 1 ? ' choses' : ' chose')) + '</span></button>' }).join('') + '</div></details></div></div>';
   }
   const edlReste = () => 10 + (joursAvant() ?? -99);
   const questions = (d = {}) => {
@@ -109,23 +107,22 @@
   }
   const colocNom = () => (COLOCS.find(c => c[0] === st.coloc) || COLOCS[0])[1];
   function parole() {
-    const s = soucis(), n = joursAvant(), l = [];
-    if (s.has('poubelle')) l.push('Ça sent un peu, non ? La poubelle.'); if (s.has('vaisselle')) l.push('Je mange où, moi ? Il n’y a plus une assiette propre.'); if (s.has('linge')) l.push('Le tas de linge a bougé. J’ai vu.'); if (s.has('plante')) l.push('La plante fait la tête. Un verre d’eau ?');
-    if (l.length) return l[Math.floor(Math.random() * l.length)];
+    const n = joursAvant(), l = [];
     if (n !== null && n > 0 && n < 8) l.push('Plus que ' + n + (n > 1 ? ' jours' : ' jour') + '. Tu as pensé au papier toilette ?');
     if (n === 0) l.push('C’est ici, alors. On est bien.'); if (nuit()) l.push('Il est tard. Ferme bien la porte à clé.');
     if (!objets().has('lit')) l.push('On dort par terre ce soir ?'); if (!objets().has('frigo')) l.push('J’ai cherché le frigo. Il n’y a pas de frigo.'); if (objets().has('canape')) l.push('Le canapé, c’est mon côté.'); if (objets().has('plante')) l.push('J’ai donné un nom à la plante. Je ne te dirai pas lequel.');
     if (!st.fiche.eau) l.push('Tu sais où on coupe l’eau, ici ? Colle une étiquette dessus.');
-    l.push('Tu fais quoi à manger ?', 'Moi, je n’aurais pas mis les cartons là.'); return l[Math.floor(Math.random() * l.length)];
+    l.push('Tu as mesuré la porte, au moins ?', 'Moi, je n’aurais pas mis les cartons là.'); return l[Math.floor(Math.random() * l.length)];
   }
   function ouvrePiece(p) {
     const q = APPART.PIECES[p], c = APPART.centre(p, .6), s = $('.vitrine svg');
     if (s) { s.style.transformOrigin = c[0] + '% ' + c[1] + '%'; s.style.transform = 'scale(1.45)' }
-    const l = ESSAIS.filter(e => APPART.pieceDe(e.o) === p);
-    feuille(q.nom, '<ul class="liste">' + l.map(e => ligne('essai', e.o, e.t, st.essais[e.o] ? 'Fait' : e.d, !!st.essais[e.o])).join('') + '</ul>');
+    const l = mesMeubles().filter(e => APPART.pieceDe(e.o) === p), la = fourni().filter(o => APPART.pieceDe(o) === p).map(o => NOMS[o]);
+    feuille(q.nom, (l.length ? '<ul class="liste">' + l.map(ligneMeuble).join('') + '</ul>' : '') + (la.length ? '<p class="conseil"><b>Normalement déjà là :</b> ' + la.join(', ') + '. ' + (st.type === 'res' ? 'Demande la liste à la résidence avant d’acheter.' : 'Vérifie le jour des clés.') + '</p>' : ''));
   }
+  const ligneMeuble = e => ligne('essai', e.o, e.t, st.essais[e.o] ? 'Installé' : e.d, !!st.essais[e.o]);
   function ouvreEssai(o) {
-    const e = essai(o), f = st.essais[o]; const bout = f ? '<button class="doux2" type="button" data-a="desapprend" data-v="' + o + '">Je veux le refaire</button>' : '<button class="fort" type="button" data-a="appris" data-v="' + o + '">J’ai réussi</button>'; feuille(e.t, guide(o, e.e, bout));
+    const e = essai(o), f = st.essais[o]; const bout = f ? '<button class="doux2" type="button" data-a="desapprend" data-v="' + o + '">Remettre à faire</button>' : '<button class="fort" type="button" data-a="appris" data-v="' + o + '">C’est fait</button>'; feuille(e.t, guide(o, e.e, bout));
   }
 
   /* ---- 2. à faire ---- */
@@ -133,11 +130,11 @@
     const l = mesDemarches(), reste = l.filter(d => !d.fait), ok = l.filter(d => d.fait), chez = chezToi();
     const rel = j => j == null ? '' : j < -45 ? Math.round(-j / 30) + ' mois avant' : j < 0 ? -j + ' jours avant' : j === 0 ? 'le jour même' : j + (j > 1 ? ' jours après' : ' jour après');
     const dit = d => d.le ? (ecart(d.le, auj()) < 0 ? 'Dès que possible' : quandDit(d.le).replace(/^./, c => c.toUpperCase())) : d.perso ? 'Quand tu veux' : rel(d.j).replace(/^./, c => c.toUpperCase());
-    const lig = (d, i, z) => ligne('demarche', d.id, esc(d.t), z && d.le && ecart(d.le, auj()) < 0 ? (i ? 'Ensuite' : 'Maintenant') : dit(d)), r = chez ? mesRoutines().sort((a, b) => a.du - b.du) : [], rl = x => ligne('routine', x.id, x.t, st.routines[x.id] === enTexte(auj()) ? 'Fait, la prochaine fois ' + quandDit(x.le) : x.du <= 0 ? 'Aujourd’hui' : quandDit(x.le).replace(/^./, c => c.toUpperCase()), st.routines[x.id] === enTexte(auj()), x.du < 0 && st.routines[x.id] ? 'retard' : '').replace('</li>', '<button type="button" class="aide-r" data-a="maison" data-v="' + x.id + '" aria-label="Comment faire : ' + x.t + '">?</button></li>');
+    const lig = (d, i, z) => ligne('demarche', d.id, esc(d.t), z && d.le && ecart(d.le, auj()) < 0 ? (i ? 'Ensuite' : 'Maintenant') : dit(d));
     const plie = (t, x, ouvert) => x ? '<details class="plus"' + (ouvert ? ' open' : '') + '><summary>' + t + '</summary>' + x + '</details>' : '';
     return '<div class="tete"><div><h1>' + (reste.length ? 'Ta liste, dans l’ordre' : 'Tout est fait') + '</h1></div></div><div class="page"><ul class="liste">' + reste.slice(0, 3).map(lig).join('') + '</ul>' +
       (st.date && reste.length ? '<section class="conseil bloc2"><h3>Pas envie d’y penser ?</h3><p>Mets les dates dans ton agenda. Ton téléphone te préviendra.</p><button class="fort" type="button" data-a="agenda">Mettre dans mon agenda</button></section>' : st.date ? '' : '<button class="doux2" type="button" data-a="reglages">Mettre une date de départ</button>') +
-      plie('Les ' + (reste.length - 3) + ' suivantes', reste.length > 3 ? '<ul class="liste">' + reste.slice(3).map(d => lig(d, 1, 1)).join('') + '</ul>' : '') + plie('La maison', chez ? '<ul class="liste">' + r.map(rl).join('') + '</ul>' : '', true) + plie('Déjà fait, ' + ok.length, ok.length ? '<ul class="liste">' + ok.map(d => ligne('demarche', d.id, esc(d.t), '', true)).join('') + '</ul>' : '') +
+      plie('Les ' + (reste.length - 3) + ' suivantes', reste.length > 3 ? '<ul class="liste">' + reste.slice(3).map(d => lig(d, 1, 1)).join('') + '</ul>' : '') + plie('Les meubles, dans l’ordre', '<ul class="liste">' + [...aInstaller(), ...mesMeubles().filter(e => st.essais[e.o])].map(ligneMeuble).join('') + '</ul>', chez) + plie('Déjà fait, ' + ok.length, ok.length ? '<ul class="liste">' + ok.map(d => ligne('demarche', d.id, esc(d.t), '', true)).join('') + '</ul>' : '') +
       plie('Ajouter quelque chose', '<form id="f-ajout" class="deux" style="align-items:end"><label class="champ">Quoi<input name="t" maxlength="120" placeholder="Récupérer le micro-ondes de mamie" required></label><label class="champ">Pour quand<input type="date" name="date"></label><button class="doux2">Ajouter</button></form>') + '<a class="doux2" href="#etat-des-lieux">Mon état des lieux</a></div>';
   }
   /* l'agenda : chaque démarche datée devient un rappel à 18 h, la veille n'a pas besoin d'être retenue */
@@ -153,7 +150,6 @@
     const va = outil(d, d.fait ? 'doux2' : 'fort');
     feuille(esc(d.t), (d.d ? '<p>' + esc(d.d) + '</p>' : '') + (d.b ? '' : lien(d.l)) + '<div class="boutons">' + va + '<button class="' + (va ? 'doux2' : 'fort') + '" type="button" data-a="fait" data-v="' + esc(id) + '">' + (d.fait ? 'Remettre à faire' : 'C’est fait') + '</button>' + (d.perso ? '<button class="doux2" type="button" data-a="retire" data-v="' + esc(id) + '">Supprimer</button>' : '') + '</div>', sous);
   }
-  function ouvreMaison(id) { const x = ROUTINES.find(r => r.id === id); feuille(x.t, pas(x.e.map(phrase), '', '', { aide: x.e.map(aide), bout: '<button class="fort" type="button" data-a="maison-fait" data-v="' + id + '">C’est fait</button>' })) }
 
   /* ---- 3. argent ---- */
   const RENTRE = [['salaire', 'Ce que tu touches', 'par mois : paie, bourse, parents'], ['apl', 'Aide au logement', 'simulation sur caf.fr']];
@@ -262,8 +258,8 @@
     accordeDate($('#f-reglages'));
   }
   const accordeDate = f => { const q = $('[name=quand]:checked', f)?.value, d = $('#q-date', f); d.hidden = !q || q === 'reve'; $('span', d).textContent = q === 'deja' ? 'Tu as eu les clés quand ?' : 'Quel jour as-tu les clés ?'; $('#q-meuble', f).hidden = $('[name=type]:checked', f)?.value === 'res' };
-  const mentions = () => { const s = new Map(); SECOURS.forEach(x => x.l && s.set(x.l[1], x.l[0])); DEMARCHES.forEach(x => (x.e || []).forEach(e => e[1]?.l && s.set(e[1].l[1], x.t + ' : ' + e[1].l[1].split('/')[2].replace('www.', '')))); SOURCES.forEach(([t, u]) => s.set(u, t));
-    return '<div class="tete"><div><h1>Mentions et sources</h1></div></div><div class="page"><section><h2>Ce que c’est</h2><p>Une aide gratuite pour quitter le domicile de ses parents, en France. Les règles ont été vérifiées le ' + VERIFIE + ' sur des sites officiels. Elles changent : en cas de désaccord ou de grosse somme, vérifie à la source ou appelle l’ADIL de ton département, c’est gratuit. Cette appli ne remplace ni un juriste ni un médecin.</p></section><section><h2>Tes données</h2><p>Rien n’est envoyé. Pas de compte, pas de publicité, pas de mesure d’audience. Tes réponses et tes photos restent dans ce navigateur, et « Tout effacer », dans les réglages, les supprime.</p></section><section><h2>Sources</h2><ul>' + [...s].map(([u, t]) => '<li style="margin:8px 0"><a href="' + u + '" target="_blank" rel="noopener">' + t + '</a></li>').join('') + '</ul></section><section><h2>Polices</h2><p>Gabarito et Figtree, sous licence libre SIL OFL 1.1.</p></section></div>' };
+  const mentions = () => { const s = new Map(); SECOURS.forEach(x => x.l && s.set(x.l[1], x.l[0])); [...DEMARCHES, ...ESSAIS].forEach(x => (x.e || []).forEach(e => e[1]?.l && s.set(e[1].l[1], x.t + ' : ' + e[1].l[1].split('/')[2].replace('www.', '')))); SOURCES.forEach(([t, u]) => s.set(u, t));
+    return '<div class="tete"><div><h1>Mentions et sources</h1></div></div><div class="page"><section><h2>Ce que c’est</h2><p>Une aide gratuite pour emménager dans son premier logement, en France. Les règles ont été vérifiées le ' + VERIFIE + ' sur des sites officiels. Elles changent : en cas de désaccord ou de grosse somme, vérifie à la source ou appelle l’ADIL de ton département, c’est gratuit. Cette appli ne remplace pas un juriste.</p></section><section><h2>Tes données</h2><p>Rien n’est envoyé. Pas de compte, pas de publicité, pas de mesure d’audience. Tes réponses et tes photos restent dans ce navigateur, et « Tout effacer », dans les réglages, les supprime.</p></section><section><h2>Sources</h2><ul>' + [...s].map(([u, t]) => '<li style="margin:8px 0"><a href="' + u + '" target="_blank" rel="noopener">' + t + '</a></li>').join('') + '</ul></section><section><h2>Polices</h2><p>Gabarito et Figtree, sous licence libre SIL OFL 1.1.</p></section></div>' };
 
   /* ---- quelle page ---- */
   const PAGES = { appart: ['Mon appart', appart, 'appart'], 'a-faire': ['À faire', aFaire, 'a-faire'], argent: ['Argent', argent, 'argent'], 'au-secours': ['Au secours', secours, 'au-secours'], etiquettes: ['Mes étiquettes', etiquettes, 'au-secours'], fiche: ['Mes infos', fiche, 'au-secours'], 'etat-des-lieux': ['État des lieux', edl, 'a-faire'], mentions: ['Mentions', mentions, ''] };
@@ -281,17 +277,16 @@
   /* ---- les gestes ---- */
   const A = {
     pas(v) { PAS.i = Math.max(0, Math.min(PAS.l.length - 1, PAS.i + +v)); if (PAS.cle) { PAS.i ? st.etape[PAS.cle] = PAS.i : delete st.etape[PAS.cle]; PAS.touche = 1; garde() } F.scrollTop = 0; $('#pas').innerHTML = unPas(); $('#pas .grand').focus({ preventScroll: true }) },
-    maison: ouvreMaison, 'maison-fait'(id) { ferme(); if (st.routines[id] !== enTexte(auj())) A.routine(id) }, 'copie-ici': (_, b) => copie(b.previousElementSibling.textContent),
+    'copie-ici': (_, b) => copie(b.previousElementSibling.textContent),
     autre() { passe++; rend() }, agenda, planche, tag(i) { st.tag = +i; if (+i >= ETIQUETTES.length && !st.faits.fiche) st.faits.fiche = enTexte(auj()); garde(); rend(); scrollTo(0, 0) },
     'q-quand'(v) { q0.quand = v; q0.n = v === 'reve' ? 2 : 1; rend() },
     'q-type'(v) { const [t, m] = v.split(' '); st.date = q0.quand === 'reve' ? '' : q0.date; st.type = t; st.meuble = m === 'oui'; if (chezToi()) st.debut = enTexte(auj()); st.pret = true; q0 = { n: 0 }; garde(); rend(); scrollTo(0, 0) },
     ferme, reglages, sauvegarde, piece: ouvrePiece, essai: ouvreEssai, demarche: ouvreDemarche, sos: ouvreSos, 'edl-fichier': edlFichier, 'edl-copie': () => copie(edlTexte(st.edl.mode)),
-    appris(o) { st.essais[o] = enTexte(auj()); delete st.etape[o]; PAS = null; garde(); neuf = o; ferme(); if (ici !== 'appart') location.hash = 'appart'; else rend(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); const e = essai(o); passe = 0; mot(appris() === ESSAIS.length ? 'Complet. C’est chez toi.' : 'Tu gagnes ' + gagne(e) + '.') },
+    appris(o) { st.essais[o] = enTexte(auj()); delete st.etape[o]; PAS = null; garde(); neuf = o; ferme(); if (ici !== 'appart') location.hash = 'appart'; else rend(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); const e = essai(o); passe = 0; mot(!aInstaller().length ? 'Tout est installé. C’est chez toi.' : 'Voilà ' + gagne(e) + '.') },
     desapprend(o) { delete st.essais[o]; garde(); ferme(); rend() },
     compte(id) { st.faits[id] = enTexte(auj()); garde(); passe = 0; location.hash = 'appart'; mot(moins()) },
-    fait(id) { const f = st.faits[id]; if (f) delete st.faits[id]; else st.faits[id] = enTexte(auj()); delete st.etape[id]; PAS = null; garde(); passe = 0; ferme(); rend(); if (!f) { mot(moins()); if (ici === 'appart') scrollTo({ top: 0, behavior: 'smooth' }) } },
+    fait(id) { const f = st.faits[id]; if (f) delete st.faits[id]; else st.faits[id] = enTexte(auj()); delete st.etape[id]; PAS = null; garde(); passe = 0; ferme(); rend(); if (!f) { mot(moins()); if (ici === 'appart') scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) } },
     retire(id) { st.perso = st.perso.filter(p => p.id !== id); delete st.faits[id]; garde(); ferme(); rend() },
-    routine(id) { const t = enTexte(auj()); if (st.routines[id] === t) { const a = st.routines['_' + id]; a ? st.routines[id] = a : delete st.routines[id] } else { if (st.routines[id]) st.routines['_' + id] = st.routines[id]; else delete st.routines['_' + id]; st.routines[id] = t; mot('C’est fait.') } garde(); rend() },
     coloc() { const b = $('.coloc'), s = $('.vitrine'); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute'); $('.bulle')?.remove(); const d = document.createElement('div'); d.className = 'bulle'; d.setAttribute('role', 'status'); d.textContent = parole(); s.append(d); clearTimeout(A.t); A.t = setTimeout(() => d.remove(), 4200) },
     'edl-mode'(m) { st.edl.mode = m; garde(); rend() }, 'edl-piece'(p) { st.edl.piece = p; garde(); rend() },
     'edl-bon'() { const e = st.edl, z = (e[e.mode][e.piece] ||= {}); points(e.piece).forEach(q => { if (!z[q]?.e) z[q] = { ...z[q], e: 'Bon' } }); garde(); rend(); mot('Vérifie quand même chaque ligne.') },

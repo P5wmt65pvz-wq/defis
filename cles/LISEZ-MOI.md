@@ -1,10 +1,10 @@
 # Double des clés
 
-Site statique, sans serveur, pour quitter le domicile de ses parents (public : 12 à 25 ans environ, France). Un appartement en 3D, vide au départ, se meuble à mesure qu'on apprend à se débrouiller ; derrière, de vrais outils.
+Site statique, sans serveur, pour quitter le domicile de ses parents (public : 12 à 25 ans environ, France). **L'idée, dite par monsieur : accompagner un aménagement, sans s'étendre.** Un appartement en 3D, vide au départ, se remplit à mesure qu'on s'installe pour de vrai ; derrière, de vrais outils. Pas de cuisine, pas de ménage, pas de vie quotidienne.
 
 ## Fichiers
 - `appart.js` : la scène. SVG isométrique fabriqué par code (`boite`, `cyl`, `libre`), tri par profondeur (`range`). `APPART.dessine({objets, soucis, nuit, neuf})`. Aucune image.
-- `contenu.js` : tous les textes. `ESSAIS` (12 gestes, trois étapes au plus, un ou plusieurs meubles gagnés : `o` et `avec`), `DEMARCHES` (jours par rapport aux clés), `ROUTINES`, `ETIQUETTES` (4 à coller chez soi), `SECOURS` (13 pannes, une étape par écran, `p` = affichée d'emblée, `{eau}` etc. viennent de la fiche), `EDL_*`, `FICHE`, `SOURCES`.
+- `contenu.js` : tous les textes. `ESSAIS` (12 meubles ou coins à installer, chacun guidé : `o` et `avec`), `FOURNI` (déjà là en meublé ou en résidence), `DEMARCHES` (jours par rapport aux clés), `ETIQUETTES` (4 à coller chez soi), `SECOURS` (9 pannes, une étape par écran, `p` = affichée d'emblée, `{eau}` etc. viennent de la fiche), `EDL_*`, `FICHE`, `SOURCES`.
 - `app.js` : l'appli (pages par `#ancre`, état `st`, photos en IndexedDB). `style.css`, `polices/` (OFL).
 - `colocs/` : copies des images de `pompes/persos/`. Un petit plus, qu'on peut retirer dans les réglages.
 - `sw.js` : hors connexion. **Changer `V` à chaque mise en ligne** et tenir la liste des fichiers.
@@ -44,6 +44,14 @@ Demande d'Adrien : « tu dis quoi faire, mais tu le guides pas du tout […] fai
 - « Au secours » a aussi ses messages prêts à envoyer.
 - Règles contrôlées le 24/12/2026 sur les pages entières : service-public F1349, F1169, F920, F31269, F19950, F33453 (Visale), R11193, et caf.fr (aide au logement étudiant).
 - Connues seulement par des extraits de recherche, à relire avant une mise en ligne : visale.fr (durée du visa), énergie-info, Arcep, cybermalveillance, DossierFacile, et le délai de deux mois du premier versement de la Caf.
+
+## Version 5 : recentrée sur l'aménagement (24/12/2026)
+Demande d'Adrien : « ça sert à rien de trop s'étendre, l'idée c'est d'accompagner un aménagement, ça sert à rien de parler de cuisine ».
+- Les 12 gestes (cuisiner, lessive, courses, factures…) sont remplacés par les 12 choses à installer : mesurer, transport, lit, frigo, vaisselle, salle d'eau, table, rangement, machine ou laverie, bureau, déco, canapé. Le meuble dessiné apparaît quand le vrai est là.
+- Meublé et résidence : ce qui est normalement fourni est déjà dessiné, on ne propose que le reste (7 et 4 choses). Démarche ajoutée : vérifier les meubles fournis (F34769, page lue en entier).
+- Aucun meuble proposé avant J-30, ni sans date : on n'achète rien tant qu'on ne sait pas où on va.
+- Retirés : tout le ménage (`ROUTINES`), le voisin, les comptes du mois, et dans « Au secours » loyer, dépôt, départ, moral. **Rien n'est effacé : `cote/vie-quotidienne.js`, chargé nulle part.** Les versions 1 à 4 ci-dessus parlent encore de « gestes » : c'est l'historique.
+- Lu par extraits de recherche seulement : punaises de lit (ARS), délai avant de brancher un frigo (Liebherr, Electro Dépôt), réservation de place par la mairie (délais variables selon la ville).
 
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.
