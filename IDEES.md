@@ -13,6 +13,13 @@ La boucle, toujours la même :
 3. Le bocal est plein avant dimanche soir ? On a gagné une sortie. On choisit l'idée, le jour, et chacun répond.
 4. On y va, on accroche la photo au mur, et ma créature grandit.
 
+### Nouvelles pistes : une idée où les persos sont indispensables (24/12/2026)
+Monsieur : inutile de rivaliser avec les applis de sport ; les personnages ont un vrai style, mais ils ne doivent pas être que de la déco. Quatre pistes proposées, concurrence cherchée avant :
+1. **Le public** (préférée) : tu répètes ton oral devant les six persos. Ils bâillent, s'endorment, se réveillent ou applaudissent selon ta voix (débit, silences, monotonie, temps). Payé une fois. Voisins : Oralia (jury par IA, 59 €), Motiv (9,99 €), VirtualSpeech (public réaliste). Oraux du bac : vers le 21 juin 2027, dates à confirmer par académie.
+2. **L'élève** : tu expliques ton cours à un perso ; ce que tu expliques mal, il le comprend de travers. S'appuie sur Mémoclass. Voisins : Explain2Win, FEYNIT, Feynman AI.
+3. **Le matin sans crier** : un perso s'habille et se brosse les dents en même temps que l'enfant ; les parents paient. Voisins : Joon, Brili.
+4. **On y va ?** : un perso se prépare à ta place à l'écran et tu vois si tu es en retard. Voisins : Lately, Shoes On, Ready Time.
+
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
 
