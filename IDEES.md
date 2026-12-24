@@ -43,7 +43,13 @@ Monsieur veut un domaine plutôt qu'un problème, pour trouver l'idée lui-même
 - Domaines refusés, ils ne l'inspirent pas : manger au quotidien ; oser au quotidien.
 - Domaine proposé : **gagner son premier argent** (petits boulots, job d'été, stage, premier CV, revendre, mettre de côté).
 - Repères lus dans des résumés : 92 % des 15-17 ans et 87 % des 18-25 ans jugent le premier emploi difficile à décrocher (Unédic, décembre 2026) ; l'emploi et l'avenir professionnel, première préoccupation des jeunes, 56 % (Ifop, décembre 2026) ; sur 556 offres regardées par un site, une seule parlait des lycéens (octobre 2026, petit relevé).
-- À vérifier avant de construire : les règles de travail des mineurs, et ce qu'on a le droit de faire payer à quelqu'un qui cherche un emploi.
+- **Domaine saturé ? Oui, au centre** (recherche du 24/12, dans des résumés) :
+  - annonces pour mineurs : Youngs Job (16-18 ans, créé en 2023 par un lycéen, passé dans Forbes et franceinfo) ;
+  - jobs étudiants : StaffMe, Student Pop, Side, Jobaviz, StudentJob, Wizbii ; stages : 1jeune1solution et plateformes locales ;
+  - CV : Canva, CVDesignR et beaucoup d'autres, gratuits ; suivi de candidatures : Jobbyn, Zen Z, JobTracker ; argent : Pixpay, Kard, Revolut, banques.
+  - Moins occupé : les 12-15 ans sans contrat (KidsHustle au Royaume-Uni, rien trouvé en France, mais règles strictes et sécurité des mineurs) ; comprendre et vérifier sa première paie (que des guides, aucune appli trouvée).
+  - Règle : interdit de faire payer quelqu'un qui cherche un emploi pour un service de placement (Code du travail, L5321-3).
+  - Conseil donné : ne pas y aller de front.
 
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
