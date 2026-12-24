@@ -74,6 +74,14 @@ Les deux se mènent en même temps.
 - Double des clés : trop d'infos, on ne sait pas par où commencer, il faut s'en souvenir le jour du problème ; il aime la maison et le petit bonhomme, et le côté argent s'il devient pratique. **Fait** : une chose à la fois, étiquettes à coller, rappels dans l'agenda.
 - Double des clés : guider pas à pas, partout (« tu dis quoi faire, mais tu le guides pas du tout »). **Fait.**
 - Double des clés : ne pas s'étendre, accompagner l'aménagement, pas de cuisine. **Fait** : chaque meuble dessiné est un vrai meuble à trouver. La vie quotidienne (cuisine, lessive, ménage) est rangée dans `cles/cote/`, pour plus tard si besoin.
+- Double des clés : on ne comprend pas comment l'utiliser concrètement ; il faut une explication en arrivant, et accompagner aussi l'administratif. **Fait.**
+- Double des clés : une barre où l'on pose sa question à une petite IA spécialisée. **Fait** dans la page d'essai ; sur un site public, il faudra un serveur et une clé payante, à décider.
+- Vérifier la concurrence avant de se lancer, c'est la priorité (24/12/2026). Recherche du jour, à refaire avant toute décision :
+  - *Double des clés* : beaucoup de guides à lire et de listes à cocher, Papernest pour les contrats, MovePlan (en anglais) qui fait un plan avec une IA. Rien trouvé en français qui guide tout le parcours d'un jeune ; ça ne prouve pas que ça n'existe pas.
+  - *Trouver quand les amis sont libres* : saturé (Howbout, Free to Hang, HangTime, Hungout, Schedgehog, Holler).
+  - *Budget et tickets de caisse* : saturé (Bankin', Tabulo, Tikita).
+  - *Emploi du temps, trajet, réveil* : Flashring y est, plus des projets de passionnés (Moyeo, Réveil EcoleDirecte).
+  - *Pronote et révisions avec une IA* : déjà très occupé (Lykeo, Gradia, Memorix).
 
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**

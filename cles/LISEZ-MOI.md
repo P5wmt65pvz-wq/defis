@@ -53,5 +53,14 @@ Demande d'Adrien : « ça sert à rien de trop s'étendre, l'idée c'est d'accom
 - Retirés : tout le ménage (`ROUTINES`), le voisin, les comptes du mois, et dans « Au secours » loyer, dépôt, départ, moral. **Rien n'est effacé : `cote/vie-quotidienne.js`, chargé nulle part.** Les versions 1 à 4 ci-dessus parlent encore de « gestes » : c'est l'historique.
 - Lu par extraits de recherche seulement : punaises de lit (ARS), délai avant de brancher un frigo (Liebherr, Electro Dépôt), réservation de place par la mairie (délais variables selon la ville).
 
+## Version 6 : mode d'emploi, administratif, questions (24/12/2026)
+Demande d'Adrien : il bloque sur « comment l'utiliser concrètement, comment ça marche » ; en arrivant on cherche une explication ; accompagner aussi l'administratif ; une petite barre où poser une question à une IA spécialisée.
+- `notice()` : le mode d'emploi en trois écrans, ouvert une fois à l'arrivée, puis derrière « Comment ça marche ? » (accueil et réglages).
+- `questions.js` : `QUESTIONS`, les réponses courtes (62 mots au plus), toutes tirées de pages officielles lues le 24/12/2026, avec leur lien ; `CHERCHE()` : la recherche, dans la page, qui supporte fautes et phrases de tous les jours. Page `#questions`, barre sur l'accueil et dès l'arrivée.
+- **L'IA ne marche que dans la page privée claude.ai** (capacité `sample`, à déclarer) : elle reçoit nos réponses et n'a le droit de s'appuyer que sur elles ; sans fiche derrière, rien ne s'affiche. Refusée, en panne ou absente : la réponse toute prête. Sur un site public il faudrait un serveur et une clé payante : à décider avec monsieur.
+- Rien de sûr ? On le dit, et on renvoie vers l'ADIL.
+- Deux démarches ajoutées : `locapass` et `papiers` (carte grise, vote, médecin, impôts, journée défense).
+- Ajouter une réponse : lire la page officielle d'abord, puis une ligne dans `QUESTIONS`, et une phrase de tous les jours dans `dites`, dans le test.
+
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.

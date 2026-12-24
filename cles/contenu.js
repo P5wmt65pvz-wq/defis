@@ -28,6 +28,7 @@ const DEMARCHES = [
   { id: 'visite', j: -60, pour: 'loc', t: 'Visiter avec les bonnes questions', d: 'Ouvre un robinet. Regarde ton réseau. Cherche l’humidité dans les coins.' },
   { id: 'arnaque', j: -60, pour: 'loc', t: 'Repérer une fausse annonce', d: 'De l’argent demandé avant la visite ? C’est une arnaque. On ne paie rien avant d’avoir visité et signé.' },
   { id: 'bail', j: -30, pour: 'loc', t: 'Lire le bail avant de signer', d: 'On regarde ensemble ce qui compte. Dix minutes, et tu sais ce que tu signes.' },
+  { id: 'locapass', j: -25, pour: 'loc', t: 'Pas l’argent du dépôt ? Emprunte-le sans intérêts', d: 'L’avance Loca-Pass prête jusqu’à 1 200 €. Tu n’en as pas besoin ? Coche, et passe.' },
   { id: 'assurance', j: -15, t: 'Prendre une assurance habitation', d: 'On te demandera l’attestation le jour des clés. Ça se fait en ligne.' },
   { id: 'elec', j: -15, pour: 'loc', t: 'Mettre l’électricité à ton nom', d: 'Sinon il peut être coupé. À faire 15 jours avant.' },
   { id: 'internet', j: -15, pour: 'loc', t: 'Lancer internet', d: 'Il faut parfois attendre un technicien. D’ici là, partage de connexion.' },
@@ -40,6 +41,7 @@ const DEMARCHES = [
   { id: 'boite', j: 1, t: 'Mettre ton nom sur la boîte aux lettres', d: 'Pas de nom, pas de courrier. Un bout de papier suffit pour commencer.' },
   { id: 'apl', j: 1, t: 'Demander l’aide au logement, tout de suite', d: 'Chaque mois de retard est un mois perdu. Vois d’abord avec tes parents : leurs aides à eux peuvent changer.' },
   { id: 'reserve', j: 9, t: 'Relire ton état des lieux, dernier jour ou presque', d: 'Tu as 10 jours pour faire ajouter un défaut que tu n’avais pas vu.', va: 'etat-des-lieux' },
+  { id: 'papiers', j: 11, t: 'Mettre tes autres papiers à jour', d: 'Carte grise, vote, médecin, impôts, journée défense : on regarde ce qui te concerne.' },
   { id: 'double', j: 14, t: 'Confier un double des clés', d: 'À quelqu’un de confiance, pas trop loin.' }
 ];
 
@@ -83,6 +85,18 @@ const GUIDES = {
     'Vérifie les noms, l’adresse, la date d’entrée et la durée.',
     ['Vérifie ce qui doit être joint : les diagnostics du logement et la notice d’information.', { n: 'Meublé ? La liste des meubles se fait et se signe le jour des clés.', l: ['Ce qu’un bail doit contenir', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F920'] }],
     ['Une phrase t’échappe ? Demande avant de signer. Ensuite, garde ton exemplaire.', { n: 'L’ADIL de ton département répond gratuitement. Avant 18 ans, fais-le avec un parent.', l: ['Trouver ton ADIL', 'https://www.anil.org/lanil-et-les-adil/votre-adil/'] }]
+  ],
+  locapass: [
+    ['Regarde si tu y as droit.', { n: 'Par exemple : moins de 30 ans et en recherche d’emploi, en alternance ou en contrat court ; étudiant boursier ; salarié du privé. La liste complète est sur la page officielle.', l: ['Voir la liste', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F18490'] }],
+    ['Fais la demande en ligne à Action Logement, au plus tard deux mois après ton entrée.', { n: 'Le bouton est sur la même page. Il y a un petit test, puis tes papiers à déposer. Avant 18 ans, fais-le avec un parent.', l: ['Ouvrir la page officielle', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F18490'] }],
+    ['Prévois de le rendre petit à petit.', { n: 'C’est un prêt, sans intérêts ni frais de dossier. La durée dépend de ton bail. Tu pars avant la fin ? Tu as trois mois pour rendre le reste.' }]
+  ],
+  papiers: [
+    ['Une voiture ou un scooter à ton nom ? Change l’adresse de la carte grise.', { n: 'Tu as un mois. Les trois premières fois sont gratuites.', l: ['La carte grise', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F12118'] }],
+    ['Tu as 18 ans ? Inscris-toi pour voter dans ta nouvelle commune.', { n: 'Il faut un justificatif de domicile de moins de trois mois.', l: ['S’inscrire pour voter', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F1367'] }],
+    ['Trop loin de ton médecin ? Choisis-en un près de chez toi.', { n: 'À partir de 16 ans, c’est toi qui choisis. Il peut le déclarer en ligne pendant le rendez-vous.', l: ['Le médecin traitant', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F163'] }],
+    ['Parle des impôts avec tes parents.', { n: 'Majeur, tu peux rester sur leur déclaration avant 21 ans, ou 25 ans si tu étudies. Sinon, tu fais la tienne.', l: ['Le rattachement', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F3085'] }],
+    ['Moins de 25 ans ? Préviens ton centre du service national.', { n: 'C’est pour la journée défense et citoyenneté. Chaque déménagement se signale.', l: ['Je pars de chez mes parents', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F34635'] }]
   ],
   assurance: [
     ['Prépare ça : l’adresse, la surface, le nombre de pièces, la date des clés et ton RIB.', { n: 'L’adresse et la surface sont dans le bail.' }],
