@@ -18,6 +18,11 @@ Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au
 
 **Décision de monsieur, 24/12/2026 :** le site actuel est mis de côté (rien n'est supprimé, on s'appuie dessus). On crée quelque chose de nouveau pour régler ce problème ; les points sont à explorer ensemble avant de construire.
 Le côté amis est mis de côté lui aussi : ce sera un plus. Le nouveau projet doit marcher pour quelqu'un tout seul.
+Pour qui (monsieur, 24/12) : **les débutants, ceux qui se lancent mais ne tiennent pas.** Jugé pertinent. Repères trouvés le 24/12 (lus dans des résumés, pas dans les études elles-mêmes) :
+- environ la moitié des nouveaux inscrits en salle arrêtent avant trois mois (étude de 2016 sur 5 240 personnes au Brésil ; selon qui la cite, de 47 % en deux mois à 63 % en trois mois) ;
+- 38 % de ceux qui lâchent reviennent dans l'année (2019, même salle) ;
+- de simples messages d'encouragement par WhatsApp n'ont rien changé à la venue en salle (2026, 61 personnes, petite étude) : des rappels ne suffisent pas ;
+- concurrents déjà bons pour dire quoi faire : Caliber, Hevy, Fitbod, Planfit. La place à prendre : tenir les premiers mois et revenir après avoir lâché.
 
 Ce qui ne va pas encore face à ce problème (analyse du 24/12, version 22) :
 - la salle de sport n'existe pas dans le site (aucune machine, aucun poids, aucun programme de débutant) ;
