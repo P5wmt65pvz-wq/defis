@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px
 .marque{display:flex;align-items:center;gap:8px;font:800 21px/1 var(--titre);color:inherit;text-decoration:none;margin-right:auto;min-height:44px}.marque svg{width:28px}
 #b-reglages{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:50%;margin-right:-8px}
 header svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#b-reglages svg{width:25px}
-nav{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:var(--fond);border-top:1px solid var(--trait);padding:4px 6px calc(4px + var(--bas));color:var(--doux)}
+nav{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);background:var(--fond);border-top:1px solid var(--trait);padding:4px 6px calc(4px + var(--bas));color:var(--doux)}
 nav a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;color:inherit;text-decoration:none;font-size:13px;font-weight:600;border-radius:14px}
 nav svg{width:25px;height:25px}nav a[aria-current]{color:var(--ink)}nav a[aria-current] svg{background:var(--jaune);color:#24163A;border-radius:12px;padding:3px 12px;width:52px;height:29px}
 main{padding-bottom:calc(76px + var(--bas));min-height:calc(100% - 60px)}
@@ -119,7 +119,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);outline:0}
 .ajout{display:grid;place-items:center;text-align:center;font-weight:600;font-size:14px;cursor:pointer;border:2px dashed var(--doux);padding:6px;line-height:1.2}.ajout:has(:focus-visible){outline:3px solid var(--bleu)}.ajout input{position:absolute;opacity:0;width:1px;height:1px}
 .deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 
-#mot{position:fixed;z-index:50;left:50%;bottom:calc(88px + var(--bas));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#24163A;color:#fff;border-radius:15px;padding:12px 18px;font-weight:600;width:max-content;max-width:calc(100% - 32px);transition:.25s var(--sortie);transition-property:transform,opacity}#mot.on{opacity:1;transform:translate(-50%,0)}
+#mot{position:fixed;z-index:50;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:#24163A;color:#fff;border-radius:15px;padding:12px 18px;font-weight:600;width:max-content;max-width:calc(100% - 32px);transition:.25s var(--sortie);transition-property:transform,opacity}#mot.on{opacity:1;transform:translate(-50%,0)}
 .persos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border:0;padding:0;margin:0}.persos legend{font:700 19px/1.2 var(--titre);margin-bottom:8px;padding:0}.persos label{border:2px solid var(--trait);border-radius:15px;padding:5px;cursor:pointer;display:grid;place-items:center;text-align:center;font-size:14px;font-weight:600;min-height:72px}.persos label:has(:checked){border-color:var(--bleu);background:color-mix(in srgb,var(--bleu) 10%,var(--fond))}.persos label:has(:focus-visible){outline:3px solid var(--bleu)}.persos input{position:absolute;opacity:0}.persos img{width:100%;height:auto}
 
 /* une chose à la fois */
@@ -134,7 +134,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);outline:0}
 
 @media(min-width:860px){
   header{height:68px;padding-inline:28px}nav{position:static;display:flex;background:none;border:0;padding:0;color:inherit;gap:4px}nav a{display:flex;align-items:center;font-size:16px;padding:0 15px;min-height:44px}nav svg{display:none}nav a[aria-current]{background:var(--sur-champ);color:var(--champ)}
-  main{padding-bottom:0}#mot{bottom:30px}.page{padding-top:32px}
+  main{padding-bottom:0}.page{padding-top:32px}
   .appart{display:grid;grid-template-columns:minmax(0,1.350fr) minmax(360px,1fr);min-height:calc(100dvh - 68px)}.scene{display:grid;align-items:center;padding:0 12px}.vitrine{width:100%}.dessous{margin:0;padding:34px 34px 48px;align-content:start;overflow:auto;max-height:calc(100dvh - 68px)}.etiq{left:28px;top:22px}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
@@ -149,3 +149,33 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);outline:0}
 .liste>li:has(.aide-r){display:flex;align-items:center}.aide-r{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--bloc);color:var(--ink);font:700 18px/1 var(--titre)}
 .demande{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.demande label{min-width:0}.demande input{width:100%;min-width:0}.demande .doux2{min-height:50px}dialog .demande,.dessous .demande{border-top:1px solid var(--trait);padding-top:18px}
 #rep{display:grid;gap:14px}.dit{font-size:19px;line-height:1.45}.attend{color:var(--doux)}#f-titre:focus{outline:0}dialog .demande .doux2{background:var(--bloc)}.dessous>.tard{justify-self:start}
+
+/* ---- version 7 : la maison où l'on s'entraîne ---- */
+.ici{padding:0 14px;white-space:nowrap;background:var(--bleu-fond)}
+.vitrine [data-o^="c-"]{cursor:pointer}.vitrine .sol{outline:0}
+.moments{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bloc);border-radius:16px;padding:4px}.moments button{border:0;background:none;border-radius:13px;min-height:46px;padding:6px 4px;font-weight:600;font-size:15px;line-height:1.15;color:var(--doux)}.moments [aria-pressed=true]{background:var(--jaune);color:#24163A}
+.dessous .suite .fort{flex:1;min-height:58px;max-width:420px}
+.jeu,.lecon,.vrai{display:grid;gap:12px}.jeu .grand{min-height:0;margin-bottom:6px;font-size:24px}.jeu .reponse{display:flex;align-items:center;gap:12px}.jeu .reponse i{flex:none;width:30px;height:30px;border-radius:10px;background:var(--vert);color:var(--fond);display:grid;place-items:center;font-style:normal}.jeu .bon{background:color-mix(in srgb,var(--vert) 14%,var(--fond));color:var(--ink)}
+.jeu .deux{grid-template-columns:1fr 1fr}.jeu .deux .reponse{justify-content:center;text-align:center;padding-inline:10px}.jeu .tard{justify-self:start}
+.papier{background:#FFFDF6;color:#24163A;border-radius:6px 22px 6px 6px;padding:10px;display:grid;gap:2px;box-shadow:0 0 0 1px #24163a24,0 5px 0 #24163a14}.papier button{border:0;background:none;color:inherit;text-align:left;border-radius:10px;padding:9px 12px;min-height:46px;font-weight:500;line-height:1.3;border-bottom:1px dashed #24163a30}.papier button:last-child{border-bottom:0}.papier button:hover{background:#FFCE3A55}.papier .louche{background:#D63A24;color:#fff;font-weight:700}.papier .louche:hover{background:#D63A24}.papier small{display:block;font-weight:500;font-size:14px;margin-top:3px}
+.papier.seul{min-height:120px;place-items:center;font:700 24px/1.2 var(--titre);text-align:center;padding:20px}
+.loupe{position:relative;margin:0 -20px;background:var(--champ);cursor:crosshair;overflow:hidden}.loupe svg{display:block;width:100%;height:auto;user-select:none}.loupe i{position:absolute;width:44px;height:44px;border:5px solid var(--rouge-fond);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:entre2 .25s var(--sortie)}@keyframes entre2{from{scale:1.7;opacity:0}}
+.trouves{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-weight:600}.trouves li::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--rouge-fond);margin-right:9px}
+.verdict{font:800 27px/1.1 var(--titre)}.lecon .dit:focus{outline:0}.vrai{background:var(--bloc);border-radius:20px;padding:16px;margin-top:4px}.vrai h3{font-size:20px}.vrai .boutons{align-items:center}.vrai .fort{flex:1 1 120px}
+a.ligne{color:inherit;text-decoration:none}.page section>.doux2{margin:10px 0 6px}
+/* l'accompagnement : avancement, retenir, assistant, messages à trous, document rédigé */
+.avance{display:grid;gap:7px;color:var(--doux);font-weight:600;font-size:15px}.avance .jauge{margin:0;background:var(--trait)}.dessous .plus{margin-top:4px}.dessous .plus h3{margin:14px 0 2px}
+.ligne.ok b{color:var(--doux);font-weight:500}.ligne.ok::before{content:"";flex:none;width:13px;height:7px;border:solid var(--vert);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.retenir{background:var(--bloc);border-radius:20px;padding:16px 18px 18px;display:grid;gap:6px}.retenir h3{font-size:16px;color:var(--doux)}.colonne{display:grid!important;gap:8px}.colonne .tard{justify-self:center}.colonne button{width:100%}
+.coches{display:grid;gap:2px}.coches label{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--trait);cursor:pointer;line-height:1.4;font-weight:500}.coches input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--vert)}.coches label:has(:checked) span{color:var(--doux);text-decoration:line-through}.coches .doux2{justify-self:start;margin:10px 0 12px 40px}
+.puces{margin:0;padding:0 0 0 20px;display:grid;gap:9px;line-height:1.45}
+.mtexte{line-height:2.1}.message input.trou{display:inline-block;width:auto;min-height:32px;font:inherit;font-weight:600;color:var(--ink);background:var(--fond);border:0;border-bottom:2px solid var(--bleu);border-radius:6px 6px 0 0;padding:1px 6px;margin:0 1px;max-width:100%;vertical-align:baseline;field-sizing:content;min-width:60px}.trou::placeholder{color:var(--doux);font-weight:500;opacity:1}.trou:focus{outline:3px solid var(--bleu);outline-offset:1px}
+.lettre{white-space:pre-line;padding:22px 20px;line-height:1.6}#feuille-in>.champ+.champ{margin-top:2px}
+/* ses humeurs : seulement quand on le touche */
+.signe{position:absolute;left:62%;top:-8%;font:800 24px/1 var(--titre);color:var(--sur-champ);font-style:normal;white-space:nowrap;animation:signe 1s var(--sortie) both}@keyframes signe{from{transform:translateY(16px) scale(.4);opacity:0}}
+.coloc.rit img{animation:rit .22s linear 8}@keyframes rit{25%{transform:rotate(-4deg) translateY(-2px)}75%{transform:rotate(4deg) translateY(-2px)}}
+.coloc.sursaute img{animation:sursaute .55s var(--sortie)}@keyframes sursaute{15%{transform:scale(1.1,.86)}40%{transform:translateY(-34px) scale(.92,1.12)}80%{transform:scale(1.06,.94)}}
+.coloc.dort img{animation:dort 1.6s ease-in-out infinite alternate}@keyframes dort{from{transform:rotate(9deg) scale(1.02,.95)}to{transform:rotate(12deg) scale(1.05,.9)}}
+.coloc.danse img{animation:danse .7s ease-in-out 4}@keyframes danse{25%{transform:translateX(-9px) rotate(-9deg)}75%{transform:translateX(9px) rotate(9deg)}}
+.coloc.boude img{animation:boude 3s var(--sortie)}@keyframes boude{15%,85%{transform:scaleX(-1) scale(1,.94)}}
+@media(max-width:859px){.dessous{padding-top:16px;gap:20px}.vitrine{max-width:min(100%,62dvh)}}

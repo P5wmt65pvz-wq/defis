@@ -76,6 +76,17 @@ Les deux se mènent en même temps.
 - Double des clés : ne pas s'étendre, accompagner l'aménagement, pas de cuisine. **Fait** : chaque meuble dessiné est un vrai meuble à trouver. La vie quotidienne (cuisine, lessive, ménage) est rangée dans `cles/cote/`, pour plus tard si besoin.
 - Double des clés : on ne comprend pas comment l'utiliser concrètement ; il faut une explication en arrivant, et accompagner aussi l'administratif. **Fait.**
 - Double des clés : une barre où l'on pose sa question à une petite IA spécialisée. **Fait** dans la page d'essai ; sur un site public, il faudra un serveur et une clé payante, à décider.
+- Double des clés, suite (24/12/2026) :
+  - **le cœur : les démarches administratives**, avec l'accompagnement autour. **Fait** (version 7).
+  - un vocabulaire normal, pas familier, inspiré des autres applis pour parler aux gens. **Fait** : « vous » partout.
+  - rien à payer pour un site qui ne rapporte rien. **Fait** : la barre de questions marche avec un programme gratuit dans la page.
+  - tout tourne autour de la maison, qui avance quand on avance ; pas un jeu pour meubler. **Fait.**
+  - chaque carton apprend quelque chose, et les leçons se retrouvent ensuite. **Fait** : le carnet.
+  - le petit bonhomme a des émotions, seulement quand on le touche. **Fait.**
+  - comme une formation parfaite, sans cocher « ça c'est fait, ça c'est fait » : on comprend, puis l'appli aide à faire. **Commencé**, à poursuivre avec ses retours.
+  - ne plus avoir la page « À faire ». **Fait.**
+  - tourner autour de l'appart en 3D : écarté ensuite par monsieur, « ça sert à rien de trop s'y étaler ».
+  - créer un compte : demande un serveur et des règles pour les données de mineurs ; à décider. La sauvegarde par fichier existe.
 - Vérifier la concurrence avant de se lancer, c'est la priorité (24/12/2026). Recherche du jour, à refaire avant toute décision :
   - *Double des clés* : beaucoup de guides à lire et de listes à cocher, Papernest pour les contrats, MovePlan (en anglais) qui fait un plan avec une IA. Rien trouvé en français qui guide tout le parcours d'un jeune ; ça ne prouve pas que ça n'existe pas.
   - *Trouver quand les amis sont libres* : saturé (Howbout, Free to Hang, HangTime, Hungout, Schedgehog, Holler).

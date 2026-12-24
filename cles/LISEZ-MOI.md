@@ -1,13 +1,14 @@
 # Double des clés
 
-Site statique, sans serveur, pour quitter le domicile de ses parents (public : 12 à 25 ans environ, France). **L'idée, dite par monsieur : accompagner un aménagement, sans s'étendre.** Un appartement en 3D, vide au départ, se remplit à mesure qu'on s'installe pour de vrai ; derrière, de vrais outils. Pas de cuisine, pas de ménage, pas de vie quotidienne.
+Site statique, sans serveur, pour quitter le domicile de ses parents (public : 12 à 25 ans environ, France). **Le cœur, choisi par monsieur le 24/12/2026 : les démarches administratives, faites avec la personne, et l'accompagnement autour (« tout ce que tu ne sais pas faire quand tu aménages »).** Une maison en 3D avance à chaque étape terminée. Pas de cuisine, pas de ménage, pas de vie quotidienne.
 
 ## Fichiers
 - `appart.js` : la scène. SVG isométrique fabriqué par code (`boite`, `cyl`, `libre`), tri par profondeur (`range`). `APPART.dessine({objets, soucis, nuit, neuf})`. Aucune image.
-- `contenu.js` : tous les textes. `ESSAIS` (12 meubles ou coins à installer, chacun guidé : `o` et `avec`), `FOURNI` (déjà là en meublé ou en résidence), `DEMARCHES` (jours par rapport aux clés), `ETIQUETTES` (4 à coller chez soi), `SECOURS` (9 pannes, une étape par écran, `p` = affichée d'emblée, `{eau}` etc. viennent de la fiche), `EDL_*`, `FICHE`, `SOURCES`.
+- `contenu.js` : tous les textes. `MAISON` (trois moments, les étapes dans l'ordre), `DEMARCHES` et `GUIDES` (le pas à pas), `ESSAIS` (l'aménagement), `SITUATIONS` (la question du début), `MOI` et `ASSISTANT` (les questions posées, puis la réponse personnelle), `LETTRES` (documents rédigés), `CHAMPS` (les trous des messages), `ETIQUETTES` (4 à coller chez soi), `SECOURS` (9 pannes, une étape par écran, `p` = affichée d'emblée, `{eau}` etc. viennent de la fiche), `EDL_*`, `FICHE`, `SOURCES`.
 - `app.js` : l'appli (pages par `#ancre`, état `st`, photos en IndexedDB). `style.css`, `polices/` (OFL).
 - `colocs/` : copies des images de `pompes/persos/`. Un petit plus, qu'on peut retirer dans les réglages.
 - `sw.js` : hors connexion. **Changer `V` à chaque mise en ligne** et tenir la liste des fichiers.
+- `questions.js` : les réponses vérifiées et le programme gratuit qui choisit la bonne. `tests/questions.cjs` le mesure.
 - `tests/essai.cjs` : tout le parcours. `node cles/tests/essai.cjs [360|700|1280|light|dark]`, serveur sur 8131 à la racine.
 
 ## Règles
@@ -16,6 +17,8 @@ Site statique, sans serveur, pour quitter le domicile de ses parents (public : 1
 - Pas de loyer moyen, de SMIC ni de montant d'aide : trop variables. L'utilisateur met ses chiffres.
 - Rien ne sort de l'appareil : aucune requête externe (le test le vérifie).
 - Textes sans genre quand on s'adresse à la personne.
+- **On dit « vous »**, avec des phrases simples et posées. Pas d'argot, pas de blague dans les démarches ; « tu » seulement dans les messages à envoyer à un proche (le test le vérifie).
+- **Aucune IA payante** (monsieur, 24/12/2026) : le site ne rapporte rien, il ne doit rien coûter.
 
 ## Version 2 : une chose à la fois (24/12/2026)
 Retour d'Adrien sur la version 1 : « on comprend pas du tout par où commencer », trop long, trop d'infos, rien de pratique à retenir ; il aime la maison et le petit bonhomme.
@@ -61,6 +64,19 @@ Demande d'Adrien : il bloque sur « comment l'utiliser concrètement, comment ç
 - Rien de sûr ? On le dit, et on renvoie vers l'ADIL.
 - Deux démarches ajoutées : `locapass` et `papiers` (carte grise, vote, médecin, impôts, journée défense).
 - Ajouter une réponse : lire la page officielle d'abord, puis une ligne dans `QUESTIONS`, et une phrase de tous les jours dans `dites`, dans le test.
+
+## Version 7 : les démarches, faites avec la personne (24/12/2026)
+Demandes de monsieur : un cœur, les démarches administratives ; un vocabulaire moins familier et moins bizarre, inspiré des autres applis ; une maison au centre qui avance quand on avance ; des cartons qui apprennent quelque chose, à retrouver ensuite ; pas de liste où l'on coche « c'est fait » ; une page « À faire » incompréhensible, retirée ; rien de payant.
+- **Trois onglets** : Ma maison, Carnet, Urgences. À l'arrivée, deux questions, puis une étape à la fois.
+- **Une étape** (`ouvreCarton`) : une situation courte, ce qu'il faut retenir (rangé dans le carnet), puis « M'aider à le faire ». Terminée, elle ajoute un objet ou peint une pièce. « Plus tard » laisse passer les suivantes. Une seule liste, repliée : « Voir toutes les étapes ».
+- **L'assistant** (`assiste`) : dossier, garant, dépôt, aide au logement. Il pose seulement ce qu'il ne sait pas encore (`st.moi`), puis donne la liste de papiers ou les conditions de la personne. Règles lues en entier le 24/12/2026 : F1169, F33453, F18490, F12006.
+- **Messages à trous** (`remplis`) : nom, date, adresse se remplissent une fois pour toutes (`st.infos`) ; `{lieu}` et `{autre}` ne sont pas gardés. L'attestation d'hébergement est rédigée et se télécharge.
+- **Questions** : `CHERCHE(question, précédente)` comprend les fautes, le langage courant et les suites de conversation. Il choisit une réponse vérifiée, il n'en écrit pas. Sur 40 questions jamais vues avant l'essai : 35 bonnes du premier coup ; après réglages, 39 sur 40. Rien de sûr : on le dit, avec l'ADIL. Un danger ouvre les gestes tout de suite.
+- Le petit bonhomme ne réagit que quand on le touche (six émotions).
+- **Ton** : comparé à DossierFacile, Visale et Service Public, qui vouvoient.
+- **À surveiller** : DossierFacile est fermé depuis le 16/12/2026, réouverture annoncée le 7/01/2027 (`GUIDES.dossier`) ; visale.fr affichait une page de travaux le 24/12/2026 (`GUIDES.visale`). **Relire ces deux phrases avant toute mise en ligne.**
+- Un compte pour retrouver ses données partout demande un serveur : à décider avec monsieur. En attendant, la sauvegarde par fichier est dans les réglages.
+Les parties sur l'IA, « À faire » et l'agenda dans les versions 2 à 6 ci-dessus sont de l'histoire ancienne.
 
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.

@@ -1,6 +1,6 @@
 /* L'appartement vu en coupe, en 3D isométrique, dessiné en SVG. Aucune image : des boîtes, des cylindres, une seule lumière (de gauche).
    x descend vers la droite, y descend vers la gauche, z monte. Une unité = 50 cm environ.
-   APPART.dessine({ objets: Set, soucis: Set, nuit: bool }) rend le SVG ; chaque forme porte data-p (la pièce) et data-o (l'objet). */
+   APPART.dessine({ objets: Set, cartons: [{ id, p, x, y }], brut: Set de pièces pas encore peintes, nuit, neuf: Set }) rend le SVG ; chaque forme porte data-p (la pièce) et data-o (l'objet, ou c-id pour un carton). */
 const APPART = (() => {
   const L = 11, P = 8, H = 2.7, U = 40, C = Math.cos(Math.PI / 6), S = .5;
   const PIECES = {
@@ -32,9 +32,9 @@ const APPART = (() => {
   };
   const rx = r => (r * U * 1.2247).toFixed(1), ry = r => (r * U * .7071).toFixed(1);
   const rond = (x, y, z, r, f, extra = '') => { const [a, b] = px(x, y, z); return '<ellipse cx="' + a.toFixed(1) + '" cy="' + b.toFixed(1) + '" rx="' + rx(r) + '" ry="' + ry(r) + '" fill="' + f + '" ' + extra + '/>' };
-  let nGrad = 0;
+  let nGrad = 0, tourG = 0;
   const cyl = (x, y, z, r, h, c, o = {}) => {
-    const r2 = o.r2 ?? r, [a, b] = px(x, y, z), [, d] = px(x, y, z + h), A = +rx(r), B = +ry(r), A2 = +rx(r2), B2 = +ry(r2), id = 'g' + nGrad++;
+    const r2 = o.r2 ?? r, [a, b] = px(x, y, z), [, d] = px(x, y, z + h), A = +rx(r), B = +ry(r), A2 = +rx(r2), B2 = +ry(r2), id = 'g' + tourG + '-' + nGrad++;
     pose([x - r, y - r, z, x + r, y + r, z + h],
       '<linearGradient id="' + id + '"><stop offset=".1" stop-color="' + ton(c, .12, o.lueur) + '"/><stop offset="1" stop-color="' + ton(c, -.24, o.lueur) + '"/></linearGradient>' +
       '<path d="M' + (a - A2).toFixed(1) + ' ' + d.toFixed(1) + 'L' + (a - A).toFixed(1) + ' ' + b.toFixed(1) + 'A' + A + ' ' + B + ' 0 0 0 ' + (a + A).toFixed(1) + ' ' + b.toFixed(1) + 'L' + (a + A2).toFixed(1) + ' ' + d.toFixed(1) + 'Z" fill="url(#' + id + ')"/>' +
@@ -54,6 +54,7 @@ const APPART = (() => {
     s += poly([[0, P, -.45], [L, P, -.45], [L, P, 0], [0, P, 0]], ton('#F4E9EE')) + poly([[L, 0, -.45], [L, P, -.45], [L, P, 0], [L, 0, 0]], ton('#F4E9EE', -.2));
     for (const [k, p] of Object.entries(PIECES)) {
       const [x0, x1] = p.x, [y0, y1] = p.y;
+      if (etat.brut.has(k)) { s += '<g data-p="' + k + '" class="sol">' + poly([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], ton('#D3C7D6')) + '</g>'; continue }
       s += '<g data-p="' + k + '" class="sol">' + poly([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], ton(p.sol));
       if (k === 'chambre' || k === 'sejour') { for (let y = y0 + .5, i = 0; y < y1; y += .5, i++) { s += trait([x0, y, 0], [x1, y, 0], ton(p.sol, -.16), 1); for (let x = x0 + (i % 3) * .9 + .6; x < x1; x += 2.6) s += trait([x, y - .5, 0], [x, y, 0], ton(p.sol, -.16), 1) } }
       if (k === 'eau') { for (let y = y0; y <= y1; y += .5) s += trait([x0, y, 0], [x1, y, 0], ton('#A9D6CB'), 1); for (let x = x0; x <= x1; x += .56) s += trait([x, y0, 0], [x, y1, 0], ton('#A9D6CB'), 1) }
@@ -63,10 +64,11 @@ const APPART = (() => {
     }
     /* murs du fond, avec leur tranche blanche */
     const m = (k, svg) => '<g data-p="' + k + '" class="mur">' + svg + '</g>';
-    s += m('sejour', murG(4, 8, 0, H, ton(PIECES.sejour.mur))) + m('chambre', murG(0, 4, 0, H, ton(PIECES.chambre.mur)) + murD(0, 4.6, 0, H, ton(PIECES.chambre.mur, -.16)));
-    s += m('eau', murD(4.6, 7.4, 0, H, ton('#CFEFE6', -.1)) + murD(4.6, 7.4, 0, 1.5, ton(PIECES.eau.mur, -.12)));
-    for (let x = 4.6; x < 7.4; x += .4) s += trait([x, 0, 0], [x, 0, 1.5], ton(PIECES.eau.mur, .25), 1); for (let z = .3; z <= 1.5; z += .3) s += trait([4.6, 0, z], [7.4, 0, z], ton(PIECES.eau.mur, .25), 1);
-    s += m('cuisine', murD(7.4, 11, 0, H, ton(PIECES.cuisine.mur, -.08)));
+    const c = k => etat.brut.has(k) ? '#ECE3ED' : PIECES[k].mur, sec = etat.brut.has('eau');
+    s += m('sejour', murG(4, 8, 0, H, ton(c('sejour')))) + m('chambre', murG(0, 4, 0, H, ton(c('chambre'))) + murD(0, 4.6, 0, H, ton(c('chambre'), -.16)));
+    s += m('eau', murD(4.6, 7.4, 0, H, ton(sec ? '#ECE3ED' : '#CFEFE6', -.1)) + (sec ? '' : murD(4.6, 7.4, 0, 1.5, ton(PIECES.eau.mur, -.12))));
+    if (!sec) { for (let x = 4.6; x < 7.4; x += .4) s += trait([x, 0, 0], [x, 0, 1.5], ton(PIECES.eau.mur, .25), 1); for (let z = .3; z <= 1.5; z += .3) s += trait([4.6, 0, z], [7.4, 0, z], ton(PIECES.eau.mur, .25), 1) }
+    s += m('cuisine', murD(7.4, 11, 0, H, ton(c('cuisine'), -.08)));
     s += murG(0, 8, 0, .14, ton(B)) + murD(0, 11, 0, .14, ton(B, -.12));
     const ep = .16;
     s += poly([[0, 0, H], [0, P, H], [-ep, P, H], [-ep, -ep, H], [L, -ep, H], [L, 0, H]], ton(B)) + poly([[-ep, P, -.45], [0, P, -.45], [0, P, H], [-ep, P, H]], ton('#F4E9EE')) + poly([[L, -ep, -.45], [L, 0, -.45], [L, 0, H], [L, -ep, H]], ton('#F4E9EE', -.2));
@@ -124,15 +126,24 @@ const APPART = (() => {
     velo: ['entree', () => libre(8.55, 7.55, 0, .7, 1.2, '<g stroke-linecap="round" stroke-linejoin="round" fill="none" transform="matrix(.866 .5 0 1 0 -21)"><g stroke="' + ton('#4B3B57') + '" stroke-width="3.500"><circle cx="-25" r="17"/><circle cx="25" r="17"/></g><path d="M-25 0L-9 -24H16L-2 1H-25M-2 1L-11 -30M25 0L14 -32h9" stroke="' + ton('#FFD23F') + '" stroke-width="4"/><path d="M-17 -31h12" stroke="' + ton('#4B3B57') + '" stroke-width="5"/></g>')],
     clefs: ['entree', () => { boite(7.5, 4.12, 0, 1.35, .42, .85, '#FFFFFF', { plus: (X, Y, Z) => trait([8.17, Y, .08], [8.17, Y, Z - .08], ton('#C9B8C6'), 1.6) + rond(8.05, 4.32, Z, .13, ton('#3657E8')) + rond(8.05, 4.32, Z, .09, ton('#FFD23F')) }) }],
     plante: ['sejour', () => { const m = etat.soucis.has('plante'), v = m ? '#B7A24A' : '#3E9B5C'; cyl(6.75, 7.35, 0, .2, .42, '#F25C45', { r2: .27, dessus: '#6B4630' }); libre(6.75, 7.35, .4, .25, 1.4, '<g class="' + (m ? 'fane' : 'feuilles') + '" stroke-linecap="round">' + (m ? [[-26, -8], [-15, -26], [0, -32], [16, -24], [27, -6]] : [[-24, -34], [-13, -52], [2, -62], [16, -50], [26, -32]]).map(([x, y], i) => '<path d="M0 0Q' + x * .3 + ' ' + y * .9 + ' ' + x + ' ' + y + 'Q' + x * .95 + ' ' + y * .35 + ' 0 0Z" fill="' + ton(v, i % 2 ? .14 : -.05) + '"/>').join('') + '</g>') }],
+    parapluie: ['entree', () => { cyl(10.55, 4.5, 0, .2, .55, '#3657E8', { dessus: '#2A1D3F' }); libre(10.55, 4.5, .55, .12, .8, '<path d="M-3 4L-7 -24q-1-9 6-9M5 4l3-28" stroke="' + ton('#F25C45') + '" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-7 -24q-1-9 6-9" stroke="' + ton('#4B3B57') + '" stroke-width="4" fill="none" stroke-linecap="round"/>') }],
+    box: ['sejour', () => { boite(4.2, 4.1, 0, .62, .36, .46, '#FFFFFF'); boite(4.28, 4.16, .46, .46, .24, .12, '#4B3B57'); libre(4.5, 4.28, .58, .1, .7, '<path d="M-7 0V-13M7 0V-13" stroke="' + ton('#4B3B57') + '" stroke-width="3" stroke-linecap="round"/><path d="M-9 -20a13 13 0 0 1 18 0M-4.500 -14.500a6.500 6.500 0 0 1 9 0" stroke="' + ton('#3657E8', .2, true) + '" stroke-width="3" fill="none" stroke-linecap="round"/>') }],
+    boite: ['entree', () => { boite(9.55, 4.3, 0, .08, .08, .75, '#4B3B57'); boite(9.3, 4.14, .75, .6, .4, .42, '#FFD23F', { plus: (X, Y, Z) => poly([[9.4, Y, Z - .16], [9.8, Y, Z - .16], [9.8, Y, Z - .1], [9.4, Y, Z - .1]], ton('#7A5210')) }) }],
+    fumee: ['chambre', () => pose([2.62, .01, 2.2, 3, .06, 2.6], '<g transform="translate(' + px(2.8, 0, 2.42).map(n => n.toFixed(1)).join(' ') + ') matrix(.866 .5 0 1 0 0)"><circle r="9" fill="' + ton('#FFFFFF') + '"/><circle r="9" fill="none" stroke="' + ton('#C9B8C6') + '" stroke-width="1.500"/><circle r="2.500" fill="' + ton('#F25C45', 0, true) + '"/></g>')],
+    tirelire: ['sejour', () => { boite(6.72, 4.12, 0, .55, .45, .6, '#B8753C'); libre(6.99, 4.34, .6, .2, .5, '<path d="M-9 -2v5M8 -2v5" stroke="' + ton('#C65F80') + '" stroke-width="5" stroke-linecap="round"/><ellipse cy="-9" rx="15" ry="11" fill="' + ton('#F79AB5') + '"/><ellipse cx="13" cy="-8" rx="4.500" ry="5" fill="' + ton('#C65F80') + '"/><path d="M4 -19l6-5 1 8z" fill="' + ton('#C65F80') + '"/><path d="M-6 -19h8" stroke="' + ton('#4B3B57') + '" stroke-width="2.500" stroke-linecap="round"/>') }],
     enceinte: ['sejour', () => { boite(3.3, 4.12, 0, .6, .38, .5, '#B8753C'); boite(3.38, 4.16, .5, .42, .3, .5, '#4B3B57', { plus: (X, Y) => { const [a, b] = px(3.59, Y, .74); return '<g transform="matrix(.866 .5 0 1 ' + a.toFixed(1) + ' ' + b.toFixed(1) + ')"><circle r="6" fill="' + ton('#F79AB5') + '"/><circle r="2.500" fill="' + ton('#4B3B57') + '"/></g>' } }) }]
   };
   /* ce qui traîne quand la maison ne tourne plus */
   const T = {
+    /* les quatre défauts à repérer dans la situation « état des lieux » */
+    moisi: ['sejour', () => pose([.01, 7.1, .2, .02, 7.9, 1.6], [[7.12, .5, 5], [7.22, .78, 8], [7.34, .55, 11], [7.45, 1.02, 7], [7.5, .74, 12], [7.6, .5, 8], [7.68, .95, 10], [7.8, .68, 9], [7.36, 1.28, 4], [7.58, 1.3, 6], [7.78, 1.2, 4], [7.9, .92, 5], [7.88, .45, 6]].map(([y, z, r]) => { const [a, b] = px(0, y, z); return '<ellipse cx="' + a.toFixed(1) + '" cy="' + b.toFixed(1) + '" rx="' + r * .75 + '" ry="' + r * .9 + '" fill="' + ton('#3F4A3A') + '" opacity=".5"/>' }).join(''))],
+    vitre: ['chambre', () => pose([.01, 1.4, 1.05, .02, 2.9, 2.25], [[[1.5, 2.15], [2, 1.8]], [[2, 1.8], [1.75, 1.5]], [[2, 1.8], [2.45, 1.95]], [[2, 1.8], [2.3, 1.3]], [[2.45, 1.95], [2.8, 2.15]], [[1.75, 1.5], [1.5, 1.2]]].map(([a, b]) => trait([0, ...a], [0, ...b], '#24163A', 3)).join(''))],
+    flaque: ['cuisine', () => { pose([8.7, 1.1, 0, 10, 2.3, .01], rond(9.35, 1.7, 0, .5, ton('#5AA7EE')) + rond(9.75, 1.45, 0, .28, ton('#5AA7EE')) + rond(9.25, 1.62, 0, .22, ton('#BFE6FF'))); }],
+    carreau: ['entree', () => pose([8.3, 6.2, 0, 10.1, 7.6, .01], poly([[8.3, 6.4, 0], [9.2, 6.4, 0], [9.2, 7.2, 0], [8.3, 7.2, 0]], ton('#8A3A25')) + trait([8.3, 6.6, 0], [8.9, 6.9, 0], ton('#F6E7D0'), 3) + trait([8.9, 6.9, 0], [9.2, 6.5, 0], ton('#F6E7D0'), 3) + trait([8.9, 6.9, 0], [8.75, 7.2, 0], ton('#F6E7D0'), 3))],
     linge: ['chambre', () => libre(2.75, 2.1, 0, .35, .4, '<path d="M-24 4q2-18 16-16q6-9 17-2q15-1 15 14q-2 10-24 10t-24-6z" fill="' + ton('#3657E8') + '"/><path d="M-12 -11q8 6 3 16l-9 3M8 -13q-3 8 6 14" stroke="' + ton('#3657E8', -.3) + '" stroke-width="2" fill="none"/><path d="M-1 -9q10-3 12 7l-11 5z" fill="' + ton('#FFD23F') + '"/>')],
     vaisselle: ['cuisine', () => { for (let i = 0; i < 4; i++) cyl(8.85 + i % 2 * .03, .5, 1 + i * .07, .2, .06, i % 2 ? '#DDEBF7' : '#FFFFFF') }],
     poubelle: ['cuisine', () => libre(9.1, 3.2, 0, .3, .8, '<path d="M-17 2q-6-24 9-34l-4-7h22l-4 7q17 10 11 34q-17 8-34 0z" fill="' + ton('#4B3B57') + '"/><path d="M-8 -31h13" stroke="' + ton('#F25C45') + '" stroke-width="4" stroke-linecap="round"/>')]
   };
-  const CARTONS = [['sejour', 2.2, 5.3, .9], ['sejour', 4.3, 6.5, .75], ['chambre', 1.2, 1.4, .95], ['cuisine', 8.7, 2.2, .7], ['entree', 8.4, 5.9, .8], ['sejour', 5.6, 5.1, .85], ['chambre', 3.3, 1.7, .7]];
   const carton = (x, y, t) => boite(x, y, 0, t, t * .85, t * .72, '#D9A066', { plus: (X, Y, Z) => poly([[x + t * .4, y, Z], [x + t * .58, y, Z], [x + t * .58, Y, Z], [x + t * .4, Y, Z]], ton('#F6DDB0')) + poly([[x + t * .4, Y, Z - .2], [x + t * .58, Y, Z - .2], [x + t * .58, Y, Z], [x + t * .4, Y, Z]], ton('#F6DDB0', -.1)) });
 
   /* du plus loin au plus près : une forme passe avant une autre si elle est derrière, à gauche ou dessous */
@@ -144,20 +155,23 @@ const APPART = (() => {
     l.map((f, i) => [f.b[0] + f.b[1] + f.b[2] * .1, i]).sort((a, b) => a[0] - b[0]).forEach(([, i]) => va(i));
     return out;
   }
-  let etat;
+  let etat, places = {};
   const CADRE = [-P * C * U - 26, -H * U - 26, (L + P) * C * U + 52, (L + P) * S * U + H * U + 74];
   function dessine(e) {
-    etat = { objets: e.objets || new Set(), soucis: e.soucis || new Set(), neuf: e.neuf }; nuit = !!e.nuit; formes = []; nGrad = 0; ctx = {};
+    etat = { objets: e.objets || new Set(), soucis: e.soucis || new Set(), neuf: e.neuf || new Set(), brut: e.brut || new Set() }; nuit = !!e.nuit; formes = []; nGrad = 0; tourG++; ctx = {};
     cloisons(); fixes();
     for (const [k, [p, f]] of Object.entries(O)) if (etat.objets.has(k)) { ctx = { p, o: k }; f() }
     for (const [k, [p, f]] of Object.entries(T)) if (etat.soucis.has(k)) { ctx = { p, o: k }; f() }
-    const reste = Object.keys(O).length - etat.objets.size; let n = Math.ceil(reste / 3) - (e.vides || 0); /* vides : une démarche faite = un carton vidé */
-    const libreIci = (p, x, y, t) => !formes.some(f => f.o && f.b[5] > .05 && f.b[0] < x + t && x < f.b[3] && f.b[1] < y + t && y < f.b[4]);
-    for (const [p, x, y, t] of CARTONS) if (n > 0 && libreIci(p, x, y, t)) { ctx = { p, o: 'carton' }; carton(x, y, t); n-- }
+    /* chaque carton cherche une place libre dans sa pièce, au plus près de l'endroit voulu ; places[id] = où poser l'étiquette */
+    places = {}; const T0 = .8, prend = (x, y, t) => formes.some(f => f.b[5] > .05 && f.b[2] < t && f.b[0] < x + t && x < f.b[3] && f.b[1] < y + t && y < f.b[4]);
+    for (const k of e.cartons || []) {
+      const { x: [x0, x1], y: [y0, y1] } = PIECES[k.p], l = []; for (const t of [T0, .62, .5]) { for (let x = x0 + .15; x + t < x1 - .1; x += .25) for (let y = y0 + .15; y + t * .85 < y1 - .1; y += .25) if (!prend(x, y, t)) l.push([(x - k.x) ** 2 + (y - k.y) ** 2, x, y, t]); if (l.length) break }
+      const [, x, y, t] = l.sort((a, b) => a[0] - b[0])[0] || [0, k.x, k.y, .5]; ctx = { p: k.p, o: 'c-' + k.id }; carton(x, y, t); places[k.id] = point(x + t / 2, y + t * .42, t * .72);
+    }
     const sols = formes.filter(f => f.b[5] <= .02), hauts = formes.filter(f => f.b[5] > .02);
-    const g = f => '<g' + (f.p ? ' data-p="' + f.p + '"' : '') + (f.o ? ' data-o="' + f.o + '"' : '') + (f.o && f.o === etat.neuf ? ' class="neuf"' : '') + '>' + f.svg + '</g>';
+    const g = f => '<g' + (f.p ? ' data-p="' + f.p + '"' : '') + (f.o ? ' data-o="' + f.o + '"' : '') + (f.o && etat.neuf.has(f.o) ? ' class="neuf"' : '') + '>' + f.svg + '</g>';
     /* ombres au sol, d'un seul tenant par objet */
-    const om = {}; for (const f of hauts) if (f.b[2] < .1 && f.p && f.o !== 'velo') { const k = f.o === 'carton' ? f.o + f.b[0].toFixed(0) + f.p : f.o || f.p + f.b[0], q = om[k] ||= [9e9, 9e9, -9e9, -9e9]; q[0] = Math.min(q[0], f.b[0]); q[1] = Math.min(q[1], f.b[1]); q[2] = Math.max(q[2], f.b[3]); q[3] = Math.max(q[3], f.b[4]) }
+    const om = {}; for (const f of hauts) if (f.b[2] < .1 && f.p && f.o !== 'velo') { const k = f.o || f.p + f.b[0], q = om[k] ||= [9e9, 9e9, -9e9, -9e9]; q[0] = Math.min(q[0], f.b[0]); q[1] = Math.min(q[1], f.b[1]); q[2] = Math.max(q[2], f.b[3]); q[3] = Math.max(q[3], f.b[4]) }
     const sh = Object.values(om).filter(q => q[2] > 0).map(q => ombre(q[0] + .05, q[1] + .05, q[2] - q[0] + .1, q[3] - q[1] + .1)).join('');
     let lum = '';
     if (nuit) { const halo = (x, y, z, r, k) => { const [a, b] = px(x, y, z); return '<circle cx="' + a.toFixed(0) + '" cy="' + b.toFixed(0) + '" r="' + r + '" fill="url(#halo)" opacity="' + k + '"/>' }; lum = (etat.objets.has('chevet') ? halo(2.77, .4, 1, 190, 1) : '') + halo(3.6, 6, 1.2, 250, .95) + halo(9.4, 1.8, 1.2, 190, .95) + halo(6, 2, 1, 130, .7) }
@@ -167,6 +181,6 @@ const APPART = (() => {
   /* où se trouve une pièce dans l'image, en pourcentage : pour y poser une étiquette ou y zoomer */
   const centre = (k, z = 0) => { const p = PIECES[k], [a, b] = px((p.x[0] + p.x[1]) / 2, (p.y[0] + p.y[1]) / 2, z); return [(a - CADRE[0]) / CADRE[2] * 100, (b - CADRE[1]) / CADRE[3] * 100] };
   const point = (x, y, z) => { const [a, b] = px(x, y, z); return [(a - CADRE[0]) / CADRE[2] * 100, (b - CADRE[1]) / CADRE[3] * 100] };
-  return { dessine, centre, point, PIECES, OBJETS: Object.keys(O), pieceDe: k => (O[k] || T[k] || [])[0] };
+  return { dessine, centre, point, place: id => places[id], PIECES, DEFAUTS: { moisi: [0, 7.5, .95], vitre: [0, 2.1, 1.7], flaque: [9.4, 1.65, 0], carreau: [8.75, 6.8, 0] }, OBJETS: Object.keys(O), pieceDe: k => (O[k] || T[k] || [])[0] };
 })();
 if (typeof module !== 'undefined') module.exports = APPART;
