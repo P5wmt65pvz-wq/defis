@@ -13,6 +13,21 @@ La boucle, toujours la même :
 3. Le bocal est plein avant dimanche soir ? On a gagné une sortie. On choisit l'idée, le jour, et chacun répond.
 4. On y va, on accroche la photo au mur, et ma créature grandit.
 
+### Le problème à régler (monsieur, 24/12/2026)
+Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
+
+Ce qui ne va pas encore face à ce problème (analyse du 24/12, version 22) :
+- la salle de sport n'existe pas dans le site (aucune machine, aucun poids, aucun programme de débutant) ;
+- l'arrivée ne demande ni le temps qu'on a, ni où on s'entraîne, ni ce qui bloque ; la première phrase ne parle pas du problème ;
+- rien sous 10 minutes, à part les pompes ;
+- après une absence, aucun accueil : « Série cassée », une note sur 20, « le premier qui rate a perdu » ;
+- seul, le site est presque vide ; avec des amis, les nouvelles ne passent que si deux applis sont ouvertes en même temps ;
+- rappels peu sûrs sans serveur ;
+- trop de choses : 5 onglets, 35 fenêtres, 8 jeux ;
+- 50 pompes donnent 50 billes, une séance de 20 minutes en donne 20 ;
+- les progrès en force ne se voient pas (ni poids, ni séries d'une fois sur l'autre) ;
+- jamais essayé par de vrais gens.
+
 Toute nouvelle idée passe cette question : est-ce qu'elle aide quelqu'un à faire sa séance, ou la bande à se voir ?
 
 ## Déjà dans le site
