@@ -16,6 +16,8 @@ La boucle, toujours la même :
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
 
+**Décision de monsieur, 24/12/2026 :** le site actuel est mis de côté (rien n'est supprimé, on s'appuie dessus). On crée quelque chose de nouveau pour régler ce problème ; les points sont à explorer ensemble avant de construire.
+
 Ce qui ne va pas encore face à ce problème (analyse du 24/12, version 22) :
 - la salle de sport n'existe pas dans le site (aucune machine, aucun poids, aucun programme de débutant) ;
 - l'arrivée ne demande ni le temps qu'on a, ni où on s'entraîne, ni ce qui bloque ; la première phrase ne parle pas du problème ;
