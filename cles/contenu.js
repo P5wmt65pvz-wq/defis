@@ -17,62 +17,50 @@ const ESSAIS = [
   { o: 'machine', t: 'Choisir entre machine et laverie', d: 'Le bon choix dépend de la place disponible et de la durée de votre séjour.', e: [['Vérifiez s’il y a un robinet et une évacuation prévus pour une machine.', { n: 'Ils se trouvent en général dans la salle d’eau ou près de l’évier. S’il n’y en a pas, la laverie est la solution la plus simple.' }], ['Comparez le prix d’une machine d’occasion avec celui d’une laverie chaque semaine.', { n: 'Pensez aussi au transport de la machine, à l’arrivée comme au départ.' }], ['Si vous achetez une machine, demandez à la voir fonctionner et venez à deux pour la porter.', { n: 'Sur une machine neuve, retirez les vis de transport à l’arrière avant de l’allumer. La notice l’explique.' }], 'Dans les deux cas, prévoyez un étendoir pliant.'] },
   { o: 'bureau', t: 'Installer un bureau', d: 'L’idéal est un endroit près d’une fenêtre et d’une prise.', e: ['Choisissez un endroit avec de la lumière sur le côté et une prise à proximité.', ['Une planche et deux tréteaux suffisent pour commencer.', { n: 'Si la place manque, la table des repas convient aussi.' }], 'Si vous y passez du temps, consacrez plutôt votre budget à une bonne chaise.', 'Ajoutez une lampe et une multiprise. Ne branchez jamais une multiprise sur une autre.'] },
   { o: 'tapis', t: 'Décorer le logement', d: 'Une lampe, un tapis ou une affiche suffisent pour commencer.', e: ['Commencez par la lumière. Une ou deux petites lampes rendent une pièce plus agréable.', ['Pour accrocher sans percer, utilisez de la pâte à fixer ou des crochets adhésifs.', { n: 'Faites d’abord un essai dans un coin discret, car certains abîment la peinture.' }], ['Si vous percez, gardez un pot d’enduit pour reboucher les trous.', { n: 'C’est au locataire de reboucher les trous des cadres et des miroirs avant de partir.', l: ['La règle officielle', SPU + 'F31697'] }]] },
-  { o: 'canape', t: 'Trouver un canapé', d: 'Il peut attendre : ce n’est pas une urgence les premiers mois.', e: [['Vérifiez que vous avez la place et le budget.', { va: ['Ouvrir mon budget', 'argent'] }], ['Mesurez le canapé, la porte et l’escalier avant de payer.', { n: 'Un modèle démontable passe plus facilement.' }], ['S’il est d’occasion, examinez les coutures et le dessous des coussins.', { n: 'De petites taches noires peuvent indiquer des punaises de lit. Dans ce cas, ne le prenez pas.', m: 'Bonjour, votre canapé m’intéresse. Est-il toujours disponible ? Pouvez-vous me donner ses dimensions et me dire s’il se démonte ? Merci, {nom}' }]] }
+  { o: 'canape', t: 'Trouver un canapé', d: 'Il peut attendre : ce n’est pas une urgence les premiers mois.', e: [['Mesurez le canapé, la porte et l’escalier avant de payer.', { n: 'Un modèle démontable passe plus facilement.' }], ['S’il est d’occasion, examinez les coutures et le dessous des coussins.', { n: 'De petites taches noires peuvent indiquer des punaises de lit. Dans ce cas, ne le prenez pas.', m: 'Bonjour, votre canapé m’intéresse. Est-il toujours disponible ? Pouvez-vous me donner ses dimensions et me dire s’il se démonte ? Merci, {nom}' }]] }
 ];
 /* ---- les démarches : un titre, une phrase. Celles qui ne sont pas des cartons s'ouvrent depuis une question ---- */
 const DEMARCHES = {
-  budget: { t: 'Calculer votre budget', d: 'Vous saurez quel loyer vous pouvez payer, et ce qu’il vous restera pour vivre.' },
-  dossier: { t: 'Préparer votre dossier', d: 'Nous établissons la liste de vos papiers, selon votre situation.' },
-  visale: { t: 'Trouver un garant', d: 'Si personne ne peut se porter garant, l’État propose une solution gratuite, Visale.' },
-  crous: { t: 'Préparer votre arrivée en résidence', d: 'Demandez ce qui est fourni avant d’acheter quoi que ce soit.' },
-  visite: { t: 'Préparer vos visites', d: 'Les points à vérifier sur place, les questions à poser et les arnaques à éviter.' },
+  budget: { t: 'Calculer votre budget', d: 'Donnez vos revenus : nous calculons le loyer à chercher.' },
+  dossier: { t: 'Préparer votre dossier', d: 'Prenez vos papiers en photo : nous en faisons un seul fichier, prêt à envoyer.' },
+  visale: { t: 'Trouver un garant', d: 'Répondez à quelques questions pour savoir si la garantie gratuite de l’État est pour vous.' },
+  crous: { t: 'Préparer votre arrivée en résidence', d: 'Le message pour la résidence est déjà écrit. Il reste à l’envoyer.' },
+  visite: { t: 'Préparer vos visites', d: 'Le message au propriétaire est déjà écrit, et la liste des points à vérifier est prête.' },
   arnaque: { t: 'Reconnaître une fausse annonce', d: 'Une demande d’argent avant la visite est le signe le plus fréquent.' },
-  bail: { t: 'Vérifier le bail avant de signer', d: 'Les points importants à contrôler, expliqués simplement.' },
-  locapass: { t: 'Payer le dépôt de garantie', d: 'S’il vous manque de l’argent pour le dépôt, une avance sans intérêts existe.' },
-  assurance: { t: 'Assurer le logement', d: 'L’attestation vous sera demandée le jour de la remise des clés.' },
-  elec: { t: 'Ouvrir un contrat d’électricité', d: 'À faire environ 15 jours avant d’emménager.' },
-  internet: { t: 'Choisir une offre internet', d: 'Il faut parfois attendre le passage d’un technicien : mieux vaut s’y prendre tôt.' },
-  adresse: { t: 'Déclarer votre nouvelle adresse', d: 'Un seul formulaire prévient les impôts, la Caf et l’Assurance maladie.' },
-  edl: { t: 'Faire l’état des lieux d’entrée', d: 'Ce document vous protège : il évite de payer des défauts qui existaient avant vous.' },
-  fourni: { t: 'Vérifier les meubles fournis', d: 'La loi fixe la liste de ce qu’un logement meublé doit contenir.' },
-  fumee: { t: 'Tester le détecteur de fumée', d: 'Une vérification rapide, à faire dès le premier jour.' },
-  apl: { t: 'Demander l’aide au logement', d: 'À faire dès votre arrivée : les mois passés ne sont pas remboursés.' },
-  papiers: { t: 'Mettre à jour vos autres papiers', d: 'Carte grise, liste électorale, médecin, impôts et journée défense.' },
-  double: { t: 'Confier un double des clés', d: 'Une personne de confiance pourra vous dépanner si la porte claque.' }
+  bail: { t: 'Vérifier le bail avant de signer', d: 'Nous vous montrons ce qu’il faut contrôler, une ligne après l’autre.' },
+  locapass: { t: 'Payer le dépôt de garantie', d: 'Répondez à deux questions pour savoir si une avance sans intérêts est possible.' },
+  assurance: { t: 'Assurer le logement', d: 'Nous écrivons votre demande de prix. Il reste à l’envoyer.' },
+  elec: { t: 'Ouvrir un contrat d’électricité', d: 'Nous écrivons le message au propriétaire, puis nous vous menons au comparateur officiel.' },
+  internet: { t: 'Choisir une offre internet', d: 'Nous vous menons au site officiel qui montre ce qui est disponible à votre adresse.' },
+  adresse: { t: 'Déclarer votre nouvelle adresse', d: 'Un seul formulaire officiel à remplir. Nous vous y menons.' },
+  edl: { t: 'Faire l’état des lieux d’entrée', d: 'Nous vous guidons pièce par pièce. Vous aurez un fichier avec vos photos.' },
+  fourni: { t: 'Vérifier les meubles fournis', d: 'La liste officielle est prête. Il reste à faire le tour du logement.' },
+  fumee: { t: 'Tester le détecteur de fumée', d: 'Un bouton à presser. S’il ne sonne pas, le message au propriétaire est prêt.' },
+  apl: { t: 'Demander l’aide au logement', d: 'Nous vous donnons la liste des documents, puis nous vous menons au site de la Caf.' },
+  papiers: { t: 'Mettre à jour vos autres papiers', d: 'Carte grise, vote, médecin, impôts : nous vous menons aux bonnes pages.' },
+  double: { t: 'Confier un double des clés', d: 'Le message à une personne de confiance est déjà écrit.' }
 };
 
 /* ---- les guides : COMMENT faire, pas seulement quoi. Une étape à l'écran à la fois, 27 mots au plus dans la grande phrase.
-   'phrase' ou ['phrase', { n: petite précision, l: [nom, adresse], m: message prêt à copier, va: page de l'appli }] ---- */
+   'phrase' ou ['phrase', { n: petite précision, l: [nom, adresse] (« Ouvrir… » = le gros bouton, sinon une source), m: message prêt à envoyer (q = la question pour {autre}), copie: c'est une liste, va: page de l'appli, x ou f: une case à remplir sur place, oui / non: une question qui termine l'étape ou mène à la suite, b: le mot du bouton }] ---- */
 const GUIDES = {
-  dossier: [
-    ['Réunissez les papiers de votre liste et prenez-les en photo ou en scan bien lisible.', { n: 'Si vous avez perdu un document, demandez-en une copie : la plupart se téléchargent en ligne.' }],
-    ['Écrivez sur chaque copie « Pour la location d’un logement », avec la date.', { n: 'Ainsi, personne ne peut s’en servir pour autre chose. Cet outil gratuit de l’État le fait pour vous.', l: ['Ouvrir FiligraneFacile', 'https://filigrane.beta.gouv.fr/'] }],
-    ['Rassemblez tout dans un seul dossier, prêt à envoyer.', { n: 'DossierFacile, le service gratuit de l’État, permet d’envoyer un simple lien. Il est fermé par mesure de sécurité, avec une réouverture prévue le 7 janvier 2027. D’ici là, envoyez vos documents directement au propriétaire ou à l’agence.', l: ['Voir DossierFacile', 'https://www.dossierfacile.logement.gouv.fr/'] }],
-    ['Envoyez votre dossier avec votre demande de visite.', { n: 'Si l’on vous demande un document qui n’est pas dans la liste officielle, vous pouvez refuser.', m: 'Bonjour, votre logement situé à {lieu} m’intéresse. Est-il toujours disponible ? Je peux le visiter cette semaine. Mon dossier est complet et je le joins à ce message. Merci, {nom}', l: ['La liste officielle', SPU + 'F1169'] }]
-  ],
+  dossier: ['Prenez vos papiers en photo, un par un.'], /* fabriqué par l'appli : voir papiers() dans app.js */
   visale: [
-    ['Faites la demande avant de signer le bail. Après la signature, il est trop tard.', { n: 'Le propriétaire doit aussi accepter Visale : parlez-lui-en dès la visite.' }],
-    ['Créez votre compte sur visale.fr, puis demandez un « visa ». C’est le nom de l’attestation.', { n: 'Un code vous est envoyé par e-mail. Le site n’était pas accessible lors de notre vérification du 24 décembre 2026 : s’il ne s’ouvre pas, réessayez plus tard.', l: ['Ouvrir Visale', 'https://www.visale.fr/'] }],
-    ['La réponse arrive en quelques jours ouvrés. Téléchargez votre visa dès que vous le recevez.', { n: 'Le loyer maximum est indiqué dessus. Le visa est valable 3 mois, ou 6 mois pour les étudiants et les alternants.' }],
+    ['Créez votre compte sur visale.fr, puis demandez un « visa ». C’est le nom de l’attestation.', { n: 'À faire avant de signer le bail : après, il est trop tard. Parlez-en aussi au propriétaire dès la visite, car il doit accepter Visale. Le site n’était pas accessible lors de notre vérification du 24 décembre 2026 : s’il ne s’ouvre pas, réessayez plus tard.', l: ['Ouvrir Visale', 'https://www.visale.fr/'] }],
+    ['La réponse arrive en quelques jours ouvrés. Téléchargez votre visa dès que vous le recevez.', { b: 'J’ai mon visa', n: 'Le loyer maximum est indiqué dessus. Le visa est valable 3 mois, ou 6 mois pour les étudiants et les alternants.' }],
     ['Remettez le visa au propriétaire. Il doit activer la garantie au plus tard le jour de la signature.', { n: 'Demandez-lui de vous le confirmer, car le visa seul ne suffit pas.', m: 'Bonjour, je bénéficie de la garantie Visale, qui est gratuite pour vous comme pour moi. Vous trouverez mon visa ci-joint. Pour l’activer, il faut créer un compte sur visale.fr et saisir mon nom et le numéro du visa, avant la signature du bail. Merci, {nom}' }]
   ],
-  budget: [
-    ['Indiquez ce que vous touchez chaque mois et un loyer, pour voir ce qu’il vous restera par jour.', { va: ['Ouvrir mon budget', 'argent'] }],
-    'Essayez plusieurs loyers. Vous verrez à partir de quel montant le budget devient trop serré.',
-    ['Regardez aussi la somme à prévoir pour le premier jour.', { n: 'Elle comprend le premier loyer, le dépôt de garantie, parfois les frais d’agence, et les premiers achats.' }]
-  ],
+  budget: ['Indiquez vos revenus.'], /* calculé par l'appli : voir budget() dans app.js */
   crous: [
     ['Envoyez ce message à la résidence.', { m: 'Bonjour, j’arrive le {date}. Pouvez-vous me dire ce qui est fourni dans la chambre (draps, vaisselle, internet), comment fonctionne la laverie, et quels papiers apporter le premier jour ? Une assurance habitation est-elle demandée ? Merci, {nom}' }],
     'Comparez la réponse avec ce que vous avez déjà, et notez ce qui manque.',
     'Avant d’acheter, montrez la liste à vos proches. Ils ont peut-être de quoi vous dépanner.'
   ],
   visite: [
+    ['Un logement vous plaît ? Envoyez ce message au propriétaire ou à l’agence.', { n: 'Joignez le dossier que vous avez préparé.', m: 'Bonjour, votre logement situé à {lieu} m’intéresse. Est-il toujours disponible ? Je peux le visiter cette semaine, à l’heure qui vous convient. Mon dossier est prêt. Merci, {nom}' }],
     ['Ne versez jamais d’argent avant d’avoir visité le logement et signé le bail.', { n: 'Une demande d’argent pour réserver une visite est interdite. Méfiez-vous aussi d’un propriétaire « à l’étranger » qui propose d’envoyer les clés.', l: ['La règle officielle', SPU + 'F1169'] }],
-    ['Demandez la visite avec ce message.', { m: 'Bonjour, votre annonce pour le logement situé à {lieu} m’intéresse. Est-il toujours disponible ? Je peux le visiter cette semaine, à l’heure qui vous convient. Mon dossier est prêt. Merci, {nom}' }],
-    ['Sur place, essayez les robinets, les fenêtres et la chasse d’eau, et regardez les prises.', { n: 'Si possible, venez à deux : l’un discute pendant que l’autre observe.' }],
-    'Cherchez les traces d’humidité dans les coins, derrière les meubles et autour des fenêtres.',
-    ['Posez ces questions avant de partir.', { m: 'Que comprennent les charges ? Le chauffage est-il électrique ou collectif ? Combien coûte l’électricité par mois ? Le logement a-t-il la fibre ? À partir de quand est-il disponible ? Quel est le montant du dépôt de garantie ?', copie: 'Copier les questions' }],
-    ['Vérifiez que votre téléphone capte, et écoutez le bruit dans la chambre.', { n: 'Demandez si vous pouvez prendre des photos, pour comparer ensuite.' }]
+    ['Pendant la visite, vérifiez ces points.', { m: 'Les robinets et la chasse d’eau, les fenêtres, les prises, les traces d’humidité dans les coins et derrière les meubles, le bruit dans la chambre, le réseau de votre téléphone.', copie: 'Copier la liste' }],
+    ['Avant de partir, posez ces questions.', { m: 'Que comprennent les charges ? Le chauffage est-il électrique ou collectif ? Combien coûte l’électricité par mois ? Le logement a-t-il la fibre ? À partir de quand est-il disponible ? Quel est le montant du dépôt de garantie ?', copie: 'Copier les questions' }]
   ],
   arnaque: [
     ['Méfiez-vous d’un loyer très bas, ou d’un propriétaire qui refuse de vous rencontrer.', { n: 'La phrase la plus courante : « Je suis à l’étranger, je vous envoie les clés. »' }],
@@ -82,8 +70,8 @@ const GUIDES = {
   ],
   bail: [
     ['Demandez à recevoir le bail quelques jours avant la signature, pour le lire tranquillement.', { m: 'Bonjour, pourriez-vous m’envoyer le bail avant la signature, afin que je puisse le lire ? Merci, {nom}' }],
-    ['Vérifiez les chiffres : le loyer, les charges, la surface et le dépôt de garantie.', { n: 'Le dépôt est limité à un mois de loyer sans les charges pour un logement vide, et à deux mois pour un meublé.', l: ['La règle du dépôt', SPU + 'F31269'] }],
-    'Vérifiez aussi les noms, l’adresse, la date d’entrée et la durée du bail.',
+    ['Recopiez le loyer écrit sur le bail. Nous calculons le dépôt de garantie maximum.', { x: 'depot', n: 'Il est limité à un mois de loyer sans les charges pour un logement vide, et à deux mois pour un meublé.', l: ['La règle du dépôt', SPU + 'F31269'] }],
+    ['Vérifiez ces lignes du bail.', { m: 'Les noms, l’adresse, la surface, le montant des charges, la date d’entrée, la durée du bail.', copie: 'Copier la liste' }],
     ['Assurez-vous que les diagnostics du logement et la notice d’information sont joints au bail.', { n: 'Pour un meublé, la liste des meubles est établie le jour de la remise des clés, et signée par les deux parties.', l: ['Ce que doit contenir un bail', SPU + 'F920'] }],
     ['Si une phrase n’est pas claire, demandez une explication avant de signer. Gardez ensuite votre exemplaire.', { n: 'L’ADIL de votre département vous renseigne gratuitement. Avant 18 ans, c’est un parent ou un tuteur qui signe.', l: ['Trouver votre ADIL', 'https://www.anil.org/lanil-et-les-adil/votre-adil/'] }]
   ],
@@ -93,15 +81,14 @@ const GUIDES = {
     ['Prévoyez le remboursement : il commence trois mois après le versement.', { n: 'Le minimum est de 20 € par mois, sans intérêts ni frais. En cas de départ avant la fin du bail, vous avez trois mois pour rembourser le reste.' }]
   ],
   papiers: [
-    ['Si un véhicule est à votre nom, changez l’adresse de la carte grise dans le mois.', { n: 'La démarche se fait en ligne. Les trois premiers changements sont gratuits.', l: ['La carte grise', SPU + 'F12118'] }],
+    ['Si un véhicule est à votre nom, changez l’adresse de la carte grise dans le mois.', { n: 'La démarche se fait en ligne. Les trois premiers changements sont gratuits.', l: ['Ouvrir la page carte grise', SPU + 'F12118'] }],
     ['À partir de 18 ans, inscrivez-vous sur la liste électorale de votre nouvelle commune.', { n: 'Il faut un justificatif de domicile de moins de trois mois.', l: ['S’inscrire pour voter', SPU + 'F1367'] }],
     ['Si votre médecin est devenu trop loin, vous pouvez en choisir un autre.', { n: 'À partir de 16 ans, c’est vous qui choisissez. Le médecin peut faire la déclaration en ligne pendant le rendez-vous.', l: ['Le médecin traitant', SPU + 'F163'] }],
     ['Décidez avec vos parents si vous restez sur leur déclaration d’impôts.', { n: 'Après 18 ans, c’est possible jusqu’à 21 ans, ou 25 ans pour les étudiants. Sinon, vous faites votre propre déclaration.', l: ['Le rattachement', SPU + 'F3085'] }],
     ['Avant 25 ans, signalez aussi votre déménagement au centre du service national.', { n: 'C’est nécessaire pour la journée défense et citoyenneté.', l: ['Quitter le domicile de ses parents', SPU + 'F34635'] }]
   ],
   assurance: [
-    ['Préparez votre bail et votre RIB.', { n: 'On vous demandera l’adresse, la surface, le nombre de pièces et la date de remise des clés. Tout est écrit dans le bail.' }],
-    ['Demandez un devis à votre banque, à l’assureur de vos parents et à un troisième assureur.', { n: 'Un devis est gratuit et ne vous engage pas.', m: 'Bonjour, je cherche une assurance habitation de locataire à partir du {date}, pour un logement de {surface} m² et {pieces} pièce(s), situé à {adresse}. Quel serait le prix par mois, en couvrant aussi mes affaires, le vol et les dégâts causés aux voisins ? Quel serait le montant de la franchise ? Merci, {nom}' }],
+    ['Demandez un devis à votre banque, à l’assureur de vos parents et à un troisième assureur.', { n: 'Un devis est gratuit et ne vous engage pas. La surface et le nombre de pièces sont écrits dans le bail.', m: 'Bonjour, je cherche une assurance habitation de locataire à partir du {date}, pour un logement de {surface} m² et {pieces} pièce(s), situé à {adresse}. Quel serait le prix par mois, en couvrant aussi mes affaires, le vol et les dégâts causés aux voisins ? Quel serait le montant de la franchise ? Merci, {nom}' }],
     ['Comparez les prix, mais aussi ce qui est remboursé.', { n: 'Le minimum obligatoire, appelé « risques locatifs », ne couvre que le logement. Demandez aussi une couverture pour vos affaires et pour les voisins. La franchise est la somme qui reste à votre charge.' }],
     ['Faites commencer le contrat le jour de la remise des clés.', { n: 'Avant 18 ans, faites cette démarche avec un parent.' }],
     ['Téléchargez l’attestation et envoyez-la au propriétaire.', { n: 'Il peut vous la redemander chaque année.', m: 'Bonjour, vous trouverez ci-joint mon attestation d’assurance habitation, valable à partir du {date}. Bonne journée, {nom}', l: ['La règle officielle', SPU + 'F1349'] }]
@@ -133,18 +120,18 @@ const GUIDES = {
     ['Faites le tour du logement avec la liste officielle.', { m: 'Literie avec couette ou couverture, volets ou rideaux dans la chambre, plaques de cuisson, four ou micro-ondes, réfrigérateur, congélateur ou compartiment, vaisselle, ustensiles, table, sièges, étagères, luminaires, matériel d’entretien.', copie: 'Copier la liste', l: ['La règle officielle', SPU + 'F34769'] }],
     'Vérifiez que le réfrigérateur est froid, que les plaques chauffent et que le lit est stable.',
     ['Comparez avec l’inventaire à signer, et faites écrire ce qui manque ou ce qui est abîmé.', { n: 'Ce document servira de nouveau à votre départ.' }],
-    ['S’il manque quelque chose, écrivez aussitôt au propriétaire.', { m: 'Bonjour, il manque les éléments suivants dans le logement meublé : {autre}. Pourriez-vous les fournir rapidement ? Merci, {nom}' }]
+    ['S’il manque quelque chose, écrivez aussitôt au propriétaire.', { q: 'Que manque-t-il ?', m: 'Bonjour, il manque les éléments suivants dans le logement meublé : {autre}. Pourriez-vous les fournir rapidement ? Merci, {nom}' }]
   ],
   fumee: [
     'Repérez le détecteur : un petit boîtier rond, fixé au plafond.',
-    'Appuyez quelques secondes sur le bouton central. Le détecteur doit sonner.',
-    ['S’il ne sonne pas, changez la pile. S’il ne fonctionne toujours pas ou s’il manque, écrivez au propriétaire.', { n: 'L’installation est à sa charge. Dans un logement vide, la pile est à la vôtre. Dans un meublé, tout est à la charge du propriétaire. Pensez aussi à prévenir votre assurance que le logement est équipé.', m: 'Bonjour, le logement n’a pas de détecteur de fumée en état de marche. Pourriez-vous en faire installer un rapidement ? Merci, {nom}', l: ['La règle officielle', SPU + 'F19950'] }]
+    ['Appuyez quelques secondes sur le bouton central. Est-ce qu’il sonne ?', { oui: 'Oui, il sonne', non: 'Non, ou il n’y en a pas' }],
+    ['Changez la pile. Si rien ne change, ou s’il n’y a pas de détecteur, envoyez ce message au propriétaire.', { n: 'L’installation est à sa charge. Dans un logement vide, la pile est à la vôtre. Dans un meublé, tout est à la charge du propriétaire. Pensez aussi à prévenir votre assurance que le logement est équipé.', m: 'Bonjour, le logement n’a pas de détecteur de fumée en état de marche. Pourriez-vous en faire installer un rapidement ? Merci, {nom}', l: ['La règle officielle', SPU + 'F19950'] }]
   ],
   apl: [
     ['Parlez-en d’abord avec vos parents.', { n: 'S’ils touchent des aides de la Caf pour vous, votre demande peut les arrêter. Comparez ensemble les deux solutions.' }],
     ['Faites la simulation sur caf.fr pour estimer le montant. Elle ne vous engage pas.', { l: ['Ouvrir caf.fr', 'https://www.caf.fr/'] }],
     ['Faites la demande en ligne dès que vous avez emménagé.', { n: 'Le droit commence le mois qui suit votre arrivée. Les mois passés ne sont pas remboursés.', l: ['Ouvrir caf.fr', 'https://www.caf.fr/'] }],
-    ['Prévoyez de payer le loyer en entier au début.', { n: 'La Caf met en moyenne 36,5 jours à traiter un dossier complet.', va: ['Ouvrir mon budget', 'argent'], l: ['L’APL, page officielle', SPU + 'F12006'] }]
+    ['Prévoyez de payer le loyer en entier au début.', { n: 'La Caf met en moyenne 36,5 jours à traiter un dossier complet.', l: ['L’APL, page officielle', SPU + 'F12006'] }]
   ],
   reserve: [
     'Refaites le tour du logement après quelques jours. Certains défauts ne se voient qu’à l’usage.',
@@ -154,7 +141,7 @@ const GUIDES = {
   double: [
     'Faites faire un double chez un serrurier ou un cordonnier.',
     ['Confiez-le à une personne de confiance qui habite à proximité.', { m: 'Bonjour ! Est-ce que tu accepterais de garder un double de mes clés, au cas où ma porte claquerait ? Merci, {nom}' }],
-    ['Notez son nom dans vos informations. Il s’affichera dans « Urgences » si votre porte claque.', { va: ['Ouvrir mes informations', 'fiche'] }]
+    ['À qui l’avez-vous confié ? Son nom s’affichera dans « Urgences » si votre porte claque.', { f: 'double' }]
   ]
 };
 
@@ -188,10 +175,11 @@ const ASSISTANT = {
   locapass: { q: m => ['fais', m.fais === 'etudes' && 'bourse', m.fais !== 'etudes' && 'age'], r: m => {
     const s = ['Les conditions officielles', SPU + 'F18490'], oui = m.fais === 'etudes' ? m.bourse === 'oui' : m.fais === 'alternance' || m.fais === 'cherche' ? m.age !== '30' : true;
     return oui ? { t: m.fais === 'travail' ? 'Vous y avez droit si vous travaillez dans le privé' : 'Vous pouvez demander l’avance Loca-Pass', p: m.fais === 'travail' ? 'Avant 30 ans, un contrat court dans le public convient aussi.' : '', l: ['Jusqu’à 1 200 € pour payer le dépôt de garantie', 'Sans intérêts ni frais de dossier', 'À rembourser à partir du troisième mois, 20 € par mois au minimum'], s } : { t: 'Vérifiez votre situation', p: m.fais === 'etudes' ? 'Sans bourse, il faut un CDD ou un stage d’au moins trois mois. Sinon, le fonds de solidarité pour le logement de votre département peut vous aider.' : 'À partir de 30 ans, cette avance est réservée aux salariés du privé. Sinon, le fonds de solidarité pour le logement de votre département peut vous aider.', l: [], s } } },
-  apl: { q: () => ['age'], r: m => ({ t: 'Préparez ces documents', cases: 1, l: ['Votre bail, ou l’attestation remise par la résidence', 'Un RIB à votre nom', 'Une adresse e-mail', 'Les coordonnées du propriétaire, ou le numéro Siret de l’agence'], n: m.age === '16' ? 'Il n’y a pas d’âge minimum. Vos parents signent le bail, mais la quittance de loyer peut être à votre nom.' : 'La demande se fait uniquement en ligne, en créant un compte sur caf.fr.', s: ['L’APL, page officielle', SPU + 'F12006'] }) }
+  apl: { q: () => ['age'], r: m => ({ t: 'Préparez ces documents', b: 'J’ai tout, continuer', l: ['Votre bail, ou l’attestation remise par la résidence', 'Un RIB à votre nom', 'Une adresse e-mail', 'Les coordonnées du propriétaire, ou le numéro Siret de l’agence'], n: m.age === '16' ? 'Il n’y a pas d’âge minimum. Vos parents signent le bail, mais la quittance de loyer peut être à votre nom.' : 'La demande se fait uniquement en ligne, en créant un compte sur caf.fr.', s: ['L’APL, page officielle', SPU + 'F12006'] }) }
 };
 /* les documents que l'appli rédige elle-même */
 const LETTRES = { hebergement: { t: 'Attestation d’hébergement', champs: ['hote', 'hoteadresse', 'nom', 'ville'], c: 'Je soussigné(e) {hote}, demeurant au {hoteadresse}, atteste sur l’honneur que {nom} réside à mon domicile.\n\nFait à {ville}, le {jour}.\n\nSignature :' } };
+const DEMANDES = { nom: 'Votre prénom et nom', date: 'Date de remise des clés', adresse: 'Adresse du logement', surface: 'Surface en m²', pieces: 'Nombre de pièces', lieu: 'Adresse ou quartier du logement' };
 const CHAMPS = { nom: 'votre prénom et nom', date: 'la date d’entrée', adresse: 'l’adresse du logement', surface: 'surface', pieces: 'nombre', lien: 'le lien', lieu: 'adresse ou quartier', autre: 'à compléter', hote: 'Prénom et nom de la personne qui vous loge', hoteadresse: 'Son adresse complète', ville: 'Ville' };
 
 /* ---- urgences. Ici, et ici seulement, des ordres courts : on n'a pas le temps de lire. Une étape à l'écran à la fois. g = grave ; tel = toujours visible ;
@@ -209,7 +197,7 @@ const SECOURS = [
 ];
 
 /* ---- LA MAISON : tout tourne autour d'elle. Trois moments. Le cœur, ce sont les démarches ; l'installation vient autour.
-   Une étape = une situation courte pour comprendre, ce qu'il faut retenir (rangé dans le carnet), puis l'aide pour la faire. Quand elle est faite, la maison avance.
+   Une étape = l'action tout de suite, déjà préparée par l'appli ; ce qu'il faut retenir vient après, et se range dans le carnet. Quand elle est faite, la maison avance.
    id ; n = le mot écrit sur le carton ; p = la pièce où il est posé ; x, y = l'endroit préféré ; pour, si = seulement pour certains logements ; a = ce qui apparaît (rien : la pièce se peint) ; t, d = le titre et une phrase ;
    e = comment faire ; r = ce qu'on retient ; ok = le mot du bouton quand c'est déjà réglé ; m = 1 : meuble, pas démarche ---- */
 const de = o => ({ ...ESSAIS.find(e => e.o === o), m: 1 }), dem = id => ({ ...DEMARCHES[id], e: GUIDES[id] });
@@ -250,7 +238,7 @@ const MAISON = [
     { id: 'canape', n: 'Canapé', p: 'sejour', x: .8, y: 5.6, a: ['canape', 'basse', 'enceinte'], ...de('canape'), ok: 'J’en ai déjà un', r: 'Avant d’acheter un canapé d’occasion, examinez les coutures. De petites taches noires peuvent indiquer des punaises de lit.' }
   ] }
 ];
-/* ---- LES SITUATIONS : une courte mise en situation avant chaque étape. Rien d'inventé : chaque règle est déjà sourcée plus haut ou dans questions.js.
+/* ---- LES SITUATIONS : une courte mise en situation, dans le carnet, pour se tester. Jamais avant l'action. Rien d'inventé : chaque règle est déjà sourcée plus haut ou dans questions.js.
    s = la situation ; b = le bon choix dans c. Autres formes : trouve = des lignes à lire, celles qui posent problème portent leur explication ; tri = des papiers à donner (1) ou à refuser (0) ;
    ordre = des gestes, écrits dans le bon ordre ; defauts = des choses à repérer dans la maison, avec leur nom ---- */
 const SITUATIONS = {
@@ -286,7 +274,9 @@ const SITUATIONS = {
   tapis: { s: 'Vous voulez accrocher un cadre, mais il faut percer le mur. En avez-vous le droit ?', c: ['Non, c’est interdit aux locataires', 'Oui, en rebouchant le trou avant de partir'], b: 1 },
   canape: { s: 'Un canapé d’occasion vous plaît, mais ses coutures portent de petites taches noires. Que faites-vous ?', c: ['Je le nettoie', 'Je ne le prends pas'], b: 1 }
 };
-MAISON.forEach(m => m.l.forEach(x => Object.assign(x, SITUATIONS[x.id])));
+/* le gros bouton de chaque étape : il dit exactement ce qui va se passer */
+const BOUTONS = { budget: 'Calculer mon loyer', dossier: 'Préparer mon dossier', visale: 'Trouver mon garant', crous: 'Écrire à la résidence', visite: 'Demander une visite', bail: 'Vérifier mon bail', locapass: 'Voir si j’y ai droit', assurance: 'Demander un prix', elec: 'Ouvrir mon contrat', internet: 'Vérifier mon adresse', adresse: 'Déclarer mon adresse', transport: 'Organiser mon transport', edl: 'Faire mon état des lieux', fourni: 'Voir la liste', fumee: 'Tester le détecteur', apl: 'Demander mon aide', papiers: 'Mettre à jour mes papiers', double: 'Confier un double', outils: 'Prendre mes mesures', lit: 'Choisir mon lit', frigo: 'Trouver un réfrigérateur', casserole: 'Voir la liste', miroir: 'Équiper ma salle d’eau', table: 'Trouver ma table', etagere: 'Prévoir mes rangements', machine: 'Choisir une solution', bureau: 'Installer mon bureau', tapis: 'Décorer mon logement', canape: 'Trouver un canapé' };
+MAISON.forEach(m => m.l.forEach(x => Object.assign(x, SITUATIONS[x.id], { go: BOUTONS[x.id] })));
 const CHOSES = MAISON.flatMap((m, i) => m.l.map(x => ({ ...x, quand: i })));
 
 /* ---- les étiquettes : l’info est collée là où ça arrive ----
@@ -317,6 +307,8 @@ const COLOCS = [['panda', 'Pandodo'], ['tortue', 'Tortulotus'], ['fennec', 'Fenn
 /* ---- d'où viennent les règles (en plus des liens déjà donnés plus haut) ---- */
 const VERIFIE = '24 décembre 2026';
 const SOURCES = [
+  ['Le tiers des revenus : un usage, pas une loi (PAP)', 'https://www.pap.fr/locataire/constituer-dossier/location-faut-il-vraiment-gagner-3-fois-le-loyer-pour-louer/a28159'],
+  ['DossierFacile', 'https://www.dossierfacile.logement.gouv.fr/'],
   ['Assurance multirisque, DGCCRF', 'https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/assurance-multirisque-habitation-renseignez-vous'],
   ['Visale, questions des locataires', 'https://www.visale.fr/vos-questions/faq-locataires/ma-demande-de-visa/'],
   ['État des lieux', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F31270'],

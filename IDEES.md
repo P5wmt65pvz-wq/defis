@@ -85,6 +85,7 @@ Les deux se mènent en même temps.
   - le petit bonhomme a des émotions, seulement quand on le touche. **Fait.**
   - comme une formation parfaite, sans cocher « ça c'est fait, ça c'est fait » : on comprend, puis l'appli aide à faire. **Commencé**, à poursuivre avec ses retours.
   - ne plus avoir la page « À faire ». **Fait.**
+  - **tout doit « tomber tout cuit dans le bec »**, être guidé du début à la fin, « sinon l'application n'a aucun intérêt ». **Fait** (version 8) : un seul gros bouton par écran, messages écrits, dossier en un seul fichier.
   - tourner autour de l'appart en 3D : écarté ensuite par monsieur, « ça sert à rien de trop s'y étaler ».
   - créer un compte : demande un serveur et des règles pour les données de mineurs ; à décider. La sauvegarde par fichier existe.
 - Vérifier la concurrence avant de se lancer, c'est la priorité (24/12/2026). Recherche du jour, à refaire avant toute décision :

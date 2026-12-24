@@ -179,3 +179,17 @@ a.ligne{color:inherit;text-decoration:none}.page section>.doux2{margin:10px 0 6p
 .coloc.danse img{animation:danse .7s ease-in-out 4}@keyframes danse{25%{transform:translateX(-9px) rotate(-9deg)}75%{transform:translateX(9px) rotate(9deg)}}
 .coloc.boude img{animation:boude 3s var(--sortie)}@keyframes boude{15%,85%{transform:scaleX(-1) scale(1,.94)}}
 @media(max-width:859px){.dessous{padding-top:16px;gap:20px}.vitrine{max-width:min(100%,62dvh)}}
+
+/* un seul gros bouton par écran ; le reste est petit, en dessous */
+.petits{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}.petits:empty{display:none}.suite .petits{max-width:420px}.petits .tard{text-align:center}
+.note{border-top:1px solid var(--trait);padding-top:14px;color:var(--doux);font-size:15.5px;line-height:1.45;display:grid;gap:6px;justify-items:start}.source{color:inherit;padding-block:4px;text-decoration:underline;text-underline-offset:3px}
+dialog .boutons>.fort,#pas .boutons>.fort{flex:1 1 100%;min-height:58px;font-size:18px}dialog .boutons>.doux2{flex:1 1 auto}
+#pas .grand,.jeu .grand{min-height:0}
+.a-voir{list-style:none;padding:0;font-size:18px;gap:0}.a-voir li{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--trait)}.a-voir li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--bleu);margin-top:.5em}
+.message .mtexte{line-height:1.55;font-size:17px}.message .lien{padding:0}
+#f-infos,#f-budget{display:grid;gap:16px}
+.prendre{cursor:pointer;position:relative}.prendre input{position:absolute;opacity:0;width:1px;height:1px}.prendre:has(:focus-visible){outline:3px solid var(--bleu);outline-offset:3px}
+label.fort{display:inline-flex;align-items:center;justify-content:center;border-radius:16px;background:var(--bleu-fond);color:#fff;font:700 18px/1.2 var(--titre);padding:12px 22px}label.doux2{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;background:var(--bloc);font-weight:600;padding:10px 18px}
+.gros-euro{position:relative;display:block}.gros-euro::after{content:"€";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:700 26px/1 var(--titre);color:var(--doux)}.gros-euro input{width:100%;font:800 32px/1.1 var(--titre)!important;padding-right:52px!important;min-height:68px}
+.somme{font:800 clamp(56px,17vw,84px)/.95 var(--titre);letter-spacing:-.02em;color:var(--bleu)}.resultat{font-size:19px}.resultat b{font:800 26px/1 var(--titre)}
+.dessous .moments{margin:14px 0 6px}.retour{padding:0 16px 32px;max-width:760px;margin:auto}.retour .fort{width:100%;min-height:58px}

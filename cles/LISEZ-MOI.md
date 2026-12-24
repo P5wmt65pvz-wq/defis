@@ -78,5 +78,17 @@ Demandes de monsieur : un cœur, les démarches administratives ; un vocabulaire
 - Un compte pour retrouver ses données partout demande un serveur : à décider avec monsieur. En attendant, la sauvegarde par fichier est dans les réglages.
 Les parties sur l'IA, « À faire » et l'agenda dans les versions 2 à 6 ci-dessus sont de l'histoire ancienne.
 
+## Version 8 : tout arrive prêt (24/12/2026)
+Retour de monsieur sur la version 7 : « y'a du mieux mais je comprends pas ce qu'il faut faire, ça doit me tomber tout cuit dans le bec », puis « faut être guidé, sinon l'application n'a aucun intérêt ». **C'est la règle de l'appli. Devant chaque écran : quelqu'un qui ne lit presque rien sait-il où appuyer ?**
+- **Un seul gros bouton bleu par écran**, et son texte dit ce qui se passe (`BOUTONS`). Le reste est en petit, dessous. Le test le vérifie sur chaque écran de chaque étape.
+- **Plus de question ni de leçon avant l'action.** Ce qu'il faut retenir s'affiche après, sur l'accueil et dans le carnet ; les mises en situation ne servent plus qu'à se tester depuis le carnet.
+- **Le budget** (`budget`) : une question, un loyer. Le tiers des revenus est un usage, pas une loi : c'est écrit.
+- **Le dossier** (`papiers`, `finDossier`, `pagesTimbrees`, `pdf`) : un papier par écran, en photo, puis un seul PDF avec « Pour la location d'un logement » et la date en travers de chaque page. Tout se fait sur l'appareil, sans bibliothèque. Les photos sont dans la base `double-des-cles` avec `m: 'dossier'`, jamais dans la sauvegarde, et un bouton les efface.
+- **Les messages** (`unGuide`, `DEMANDES`) : l'appli demande seulement ce qui manque, puis affiche le message fini. Sur téléphone, « Envoyer ce message » ouvre le partage ; ailleurs, elle copie.
+- Le bouton change une fois l'action faite (`st.agi`) : « C'est envoyé, continuer ». Un détour par une page de l'appli ramène à l'étape (`depuis`).
+- « Plus tard » (`st.tard`) fait passer la suivante ; une étape commencée reste devant.
+- Les trois moments sont rangés dans « Voir toutes les étapes ».
+- **À surveiller avant une mise en ligne** : la phrase sur DossierFacile est maintenant dans `finDossier`.
+
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.
