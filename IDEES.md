@@ -61,6 +61,10 @@ Monsieur veut un domaine plutôt qu'un problème, pour trouver l'idée lui-même
   - Conduite accompagnée : écarté, plusieurs applis gratuites (Coach AAC, Ma conduite accompagnée).
   - Enregistrer et réviser ses cours (Mémoclass) : très gros concurrents (Turbo AI, Coconote).
 
+### Retenu : partir de chez ses parents (24/12/2026)
+Accepté par monsieur, qui laisse carte blanche. Appli « Double des clés », dossier `cles/` : un appartement en 3D qui se meuble quand on apprend à se débrouiller, avec les démarches datées, le budget, l'état des lieux et les pannes. Première version complète le 24/12/2026.
+Idées pour la suite, non faites : partager l'appart à plusieurs en coloc (qui fait quoi, qui doit combien), choisir ses couleurs et ses meubles, liste d'achats du premier jour, rappels.
+
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
 

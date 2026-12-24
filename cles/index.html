@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Double des clés</title>
+<meta name="claude:search" content="Application française pour partir de chez ses parents. Un appartement en 3D se meuble à mesure qu'on apprend à vivre seul. On y trouve le compte à rebours du déménagement, le calcul du budget, l'état des lieux avec photos et des solutions pas à pas quand quelque chose casse. Fond jaune, appartement coloré vu en coupe.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Partir de chez ses parents, sans rien oublier. Ton appartement se meuble à mesure que tu apprends à vivre seul.">
+<meta name="theme-color" content="#FFCE3A" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2A1742" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="saut" href="#vue">Aller au contenu</a>
+<header>
+  <a class="marque" href="#appart"><svg viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.3"/><path d="M15.5 15.500L28 28M23 23l4-4M27 27l3-3"/></g></svg>Double des clés</a>
+  <nav aria-label="Pages">
+    <a href="#appart"><svg viewBox="0 0 24 24"><path d="M3.5 11.500L12 4l8.5 7.500M6 10v9.500h12V10M10 19.500v-5h4v5"/></svg>Mon appart</a>
+    <a href="#a-faire"><svg viewBox="0 0 24 24"><path d="M4 6.500l1.7 1.700L8.5 5M4 13l1.7 1.7 2.8-3.200M4 19.500l1.7 1.7 2.8-3.200M12 7h8M12 13.500h8M12 20h8"/></svg>À faire</a>
+    <a href="#argent"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.700a4.6 4.6 0 1 0 0 6.600M7 11h5.500M7 13.500h5"/></svg>Argent</a>
+    <a href="#au-secours"><svg viewBox="0 0 24 24"><path d="M12 3.500L21.5 20h-19zM12 10v4.500M12 17.300v.2"/></svg>Au secours</a>
+  </nav>
+  <button id="b-reglages" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
+</header>
+<main id="vue" tabindex="-1"></main>
+<dialog id="feuille"><div id="feuille-in"></div></dialog>
+<div id="mot" role="status" aria-live="polite"></div>
+<noscript>Double des clés a besoin de JavaScript pour fonctionner.</noscript>
+<script src="appart.js"></script>
+<script src="contenu.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
