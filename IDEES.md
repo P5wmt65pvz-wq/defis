@@ -53,6 +53,14 @@ Monsieur veut un domaine plutôt qu'un problème, pour trouver l'idée lui-même
 - **Décision de monsieur (24/12/2026) : on part sur les jobs pour mineurs**, en faisant autre chose que Youngs Job.
   - Youngs Job (https://youngsjob.com/), lu dans des résumés, site pas ouvert d'ici : 16-18 ans ; annonces par métier et région ; pas de CV demandé, un questionnaire crée le profil ; autorisation des parents signée en ligne ; 29 € par annonce, payés par l'employeur, sans abonnement.
 
+### Après les jobs pour mineurs (24/12/2026)
+- **Jobs pour mineurs : abandonné par monsieur** le jour même (« leur site est ultra complet »). L'idée reste notée plus haut.
+- Domaines testés AVANT d'être proposés (recherches lues dans des résumés) :
+  - **Partir de chez ses parents / son premier chez-soi : proposé.** En français, beaucoup de guides et de listes, l'appli de la Caf, mais aucune appli trouvée qui accompagne du début à la fin. Aux États-Unis, plusieurs petites applis (Adulted, Adulting Academy, MoveOut). Trois jeunes sur quatre ont déjà vécu hors du domicile familial à 23-24 ans (Insee, 2025). Point faible : ne touche pas les 12-15 ans.
+  - Vivre entre deux maisons (parents séparés), côté ados : en réserve. Beaucoup d'applis pour les parents, aucune trouvée pour les ados. Environ 480 000 mineurs en résidence alternée en 2020 (Insee). Sujet sensible.
+  - Conduite accompagnée : écarté, plusieurs applis gratuites (Coach AAC, Ma conduite accompagnée).
+  - Enregistrer et réviser ses cours (Mémoclass) : très gros concurrents (Turbo AI, Coconote).
+
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
 
