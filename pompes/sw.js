@@ -1,8 +1,8 @@
 /* Défis entre amis : fonctionne hors connexion (fichiers du site seulement) et sonne en arrière-plan quand le téléphone l'autorise.
    À chaque mise en ligne : node tests/version.cjs (le même numéro ici et dans index.html, pour ne jamais mélanger deux versions). */
-const V = 'pompes-v21', N = '?v=' + V.split('-v')[1];
+const V = 'pompes-v22', N = '?v=' + V.split('-v')[1];
 const FICHIERS = ['./', 'index.html', 'mentions-legales.html', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
-  ...['ciel.js', 'persos.js', 'billes.js', 'musique.js', 'pantin.js', 'peints.js', 'betes.js', 'eclats.js', 'peint.js', 'mascotte.js', 'app.js', 'cour.js', 'mots.js', 'seances.js','sorties.js','aide.js','jeux.js', 'style.css'].map(f => f + N),
+  ...['ciel.js', 'persos.js', 'billes.js', 'musique.js', 'pantin.js', 'peints.js', 'betes.js', 'eclats.js', 'peint.js', 'mascotte.js', 'app.js', 'cour.js', 'mots.js', 'gestes.js', 'seances.js','sorties.js','carte.js','aide.js','jeux.js', 'style.css'].map(f => f + N),
   'lib/lean-qr-nano.mjs', ...['bagel', 'rubik', 'ecole'].map(f => `polices/${f}.woff2`),
   ...['batons', 'but', 'case', 'cercle', 'chat', 'coeur', 'couronne', 'etoile', 'fleche', 'fleur', 'fusee', 'lignes', 'lune', 'marelle', 'morpion', 'rature', 'rond', 'soleil', 'trait', 't-accepte', 't-encouragements', 't-fait', 't-felicitations', 't-gagne', 't-mieux', 't-plein', 't-rate', 't-refuse'].map(f => `decor/${f}.webp`),
   ...['panda', 'tortue', 'fennec', 'mouton', 'chat', 'cerbere'].flatMap(p => [`persos/vif/${p}-1.webp`, ...['', '-c1', '-c2', '-c3'].flatMap(c => ['', '-joie', '-effort', '-compte'].map(h => `persos/${p}${c}${h}.webp`))]), 'persos/vif/panda-1d.webp', 'persos/vif/eclats.webp'];

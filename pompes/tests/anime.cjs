@@ -7,6 +7,7 @@ const { chromium } = require('playwright'), { bande } = require('./bande.js'), Q
   const un = async id => {
     const p = await b.newPage({ viewport: { width: 390, height: 760 } }), err = []; p.on('pageerror', e => err.push(e.message)); await p.addInitScript(bande, { amis: 0 });
     await p.addInitScript(() => { const file = []; let n = 0, k = 0; const reel = performance.now.bind(performance); window.__fige = () => { n = reel(); performance.now = () => n; window.requestAnimationFrame = f => { file.push(f); return ++k }; window.__avance = ms => { n += ms; const l = file.splice(0); for (const f of l) f(n) } } });
+    /* ici on juge le geste seul : la règle « jamais devant un texte » (autour.cjs place) est mise de côté, sinon elle va se ranger */ await p.route('**/app.js*', async r => { const x = await r.fetch(), t = await x.text(); if (!t.includes('genes:()=>GENES()')) throw new Error('app.js a changé'); await r.fulfill({ response: x, body: t.replace('genes:()=>GENES()', 'genes:null') }) });
     await p.goto('http://localhost:8131/pompes/?lumiere=jour'); await p.waitForTimeout(700);
     await p.evaluate(id => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); E.moi.persos[id] = auj(); E.compagnon = id; ecrit(); dessineCompagnon(); parle = () => { } }, id); await p.waitForTimeout(1200);
     const r = await p.evaluate(async id => {

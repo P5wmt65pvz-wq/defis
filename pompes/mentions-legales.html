@@ -7,8 +7,8 @@
 <meta name="description" content="Mentions légales, données personnelles, cookies, santé et crédits de Défis entre amis.">
 <meta name="theme-color" content="#3E7BF2">
 <link rel="icon" href="icone-192.png">
-<script src="ciel.js?v=21"></script>
-<link rel="stylesheet" href="style.css?v=21">
+<script src="ciel.js?v=22"></script>
+<link rel="stylesheet" href="style.css?v=22">
 <style>
 .legal{max-width:680px;margin:0 auto;padding:calc(18px + var(--haut)) 18px calc(56px + var(--bas));display:grid;gap:20px}
 .legal h1{font:400 clamp(38px,11vw,60px)/.95 Bagel,sans-serif;margin:10px 0 0;color:var(--craie);text-shadow:var(--ox) 4px 0 var(--trait);max-width:11ch}
@@ -60,13 +60,16 @@
 <li><b>Les photos.</b> Quand tu ajoutes un souvenir, ta photo est collée sur une carte dans ton téléphone ; les informations cachées dans le fichier (lieu, appareil) n’y sont pas reprises. Si tu as des amis dans ta bande, la carte leur est envoyée dès que vos applis sont ouvertes en même temps. Demande leur accord aux personnes qu’on y voit, et aussi à leurs parents si elles sont mineures.</li>
 <li><b>La vidéo</b> est enregistrée sur ton téléphone. Elle ne part que si tu choisis de l’envoyer (bouton « Envoyer », qui ouvre le menu de partage de ton téléphone) ou si tu es relié à des amis (ci-dessous). Ne filme que toi, ou des personnes d’accord pour être filmées.</li>
 <li><b>La musique.</b> Les morceaux proposés ont été composés pour ce site. Si tu choisis un fichier à toi, il reste sur ton téléphone, mais il s’entend dans la vidéo que tu envoies : avant de la publier, vérifie que tu as le droit d’utiliser ce morceau.</li>
-<li><b>Tes amis.</b> Si tu relies ton appli à celle d’un ami (avec ton lien ou un code), vos téléphones s’échangent directement, par une connexion chiffrée (WebRTC), votre prénom, vos séances (nom, durée, exercices, jour et heure), vos pompes de chaque jour, votre promesse de la semaine, l’heure de votre prochaine séance si vous l’annoncez, votre date de début, l’heure de votre rappel, votre perso, son petit nom, votre bille et ce que vous avez gagné, le nom de la bande et son pacte, les sorties proposées (idée, jour, heure, rendez-vous) avec vos réponses et vos présences, vos petits mots, les jours où vous passez votre tour et vos réponses, vos caps, vos résultats aux jeux, les derniers événements racontés dans « Quoi de neuf ? », vos photos, vos vidéos de preuve, ainsi que la liste de vos amis (leur prénom et l’identifiant de leur appli).</li>
+<li><b>Tes amis.</b> Si tu relies ton appli à celle d’un ami (avec ton lien ou un code), vos téléphones s’échangent directement, par une connexion chiffrée (WebRTC), votre prénom, vos séances (nom, durée, exercices, jour et heure), vos pompes de chaque jour, votre promesse de la semaine, l’heure de votre prochaine séance si vous l’annoncez, votre date de début, l’heure de votre rappel, votre perso, son petit nom, votre bille et ce que vous avez gagné, le nom de la bande et son pacte, les sorties proposées (idée, jour, heure, rendez-vous) avec vos réponses et vos présences, les moments où vous êtes libres si vous les indiquez, vos petits mots, les jours où vous passez votre tour et vos réponses, vos caps, vos résultats aux jeux, les derniers événements racontés dans « Quoi de neuf ? », vos photos, vos vidéos de preuve, ainsi que la liste de vos amis (leur prénom et l’identifiant de leur appli).</li>
 <li><b>Ton lien d’invitation</b> contient ton prénom et un identifiant tiré au hasard, différent de ta clé. Toute personne qui l’a peut entrer dans ta bande et rencontrer tes amis : envoie-le seulement à des gens que tu connais. Il s’éteint 30 jours après son dernier envoi, et tu peux retirer quelqu’un dans les réglages.</li>
 <li><b>Sauvegarde croisée.</b> Pour que tu ne perdes jamais rien, chaque ami garde dans son téléphone une copie de ces données et te la renvoie quand vos applis se retrouvent. Si tu retires un ami, son historique reste gardé sur ton téléphone (pour pouvoir le rajouter) jusqu’à ce que tu effaces les données du site. Ta <b>clé de récupération</b> est l’identifiant de ton appli : avec elle, un nouveau téléphone récupère tes données auprès d’un ami. Ne la donne à personne d’autre. Le <b>fichier de sauvegarde</b> (Réglages) contient toutes tes données, tes photos et tes vidéos : il reste là où tu le ranges.</li>
 <li><b>Mise en relation.</b> Pour se trouver, les téléphones passent par le serveur public gratuit de PeerJS (0.peerjs.com, bibliothèque PeerJS sous licence MIT) et par un serveur STUN de Google (stun.l.google.com) : ces serveurs voient l’adresse IP de chaque téléphone et un identifiant tiré au hasard, jamais vos séances, vos photos ni vos vidéos. Si une connexion directe est impossible, les données chiffrées peuvent transiter par un relais de PeerJS (eu-0 ou us-0.turn.peerjs.com) qui ne peut pas les lire.</li>
 <li><b>Le rappel, les rendez-vous et les sorties</b> que tu mets dans ton agenda sont de simples fichiers créés sur ton téléphone ; rien n’est envoyé.</li>
 <li><b>L’aide</b> cherche dans des réponses déjà écrites sur ce site. Ce que tu y tapes n’est ni envoyé ni gardé, et aucune intelligence artificielle n’y répond.</li>
-<li><b>La lumière de l’appli</b> suit l’heure de ton téléphone. Ta position n’est jamais demandée.</li>
+<li><b>La lumière de l’appli</b> suit l’heure de ton téléphone. Elle n’a pas besoin de ta position.</li>
+<li><b>Ta ville.</b> Dans « Autour de toi », tu écris ta ville, ou tu touches « Me localiser » : ton navigateur te demande alors ton accord. Ta ville et ta position restent sur ton téléphone. La carte et les endroits sont des fichiers de ce site : aucun service de cartographie n’est appelé. Seuls les fichiers de ta région sont chargés, et GitHub, qui héberge le site, peut donc voir de quelle grande zone il s’agit. Un endroit caché l’est seulement chez toi.</li>
+<li><b>Les liens d’un endroit</b> (son site, « Y aller », « Chercher ses horaires ») ouvrent un autre site, parfois Google, qui a ses propres règles. Rien ne part tant que tu ne les touches pas.</li>
+<li><b>Ton programme</b> (jours, durée, envies, exercices trop durs, ton avis après une séance) reste sur ton téléphone. La voix qui te guide est celle de ton téléphone.</li>
 <li>Comme tout hébergeur web, GitHub peut enregistrer des informations techniques au chargement des pages (adresse IP notamment). Voir la <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a>.</li>
 <li><b>Tout effacer :</b> dans les réglages de ton navigateur, supprime les données de ce site. Tes amis gardent leur copie de tes séances, de tes photos et de tes vidéos : demande-leur de te retirer puis d’effacer les données du site s’ils doivent les supprimer.</li>
 <li><b>Protection du stockage.</b> L’appli demande au navigateur de ne pas effacer ses données pour faire de la place (« stockage persistant ») ; cela ne transmet rien.</li>
@@ -84,7 +87,7 @@
 <ul>
 <li>L’appli est gratuite et fournie telle quelle, sans garantie : le comptage automatique peut se tromper, tu peux le corriger avec « − 1 » ou compter en touchant l’écran.</li>
 <li>Le pacte et les caps sont des idées entre amis : choisissez quelque chose de gentil, jamais d’argent ni rien de dangereux ou d’humiliant.</li>
-<li>Tu restes responsable des photos et des vidéos que tu envoies, et des sorties que tu proposes.</li>
+<li>Tu restes responsable des photos et des vidéos que tu envoies, et des sorties que tu proposes. Réserver se passe chez l’endroit choisi, jamais ici.</li>
 <li>Rien n’est vendu sur ce site : il n’y a ni paiement ni remboursement.</li>
 </ul>
 </section>
@@ -96,11 +99,14 @@
 <li>Liaison entre deux téléphones : PeerJS (licence MIT, <a href="lib/LICENSE-peerjs.txt">texte de la licence</a>).</li>
 <li>Carré à viser de l’invitation (QR code) : Lean QR (licence MIT, <a href="lib/LICENSE-lean-qr.txt">texte de la licence</a>).</li>
 <li>Polices : Bagel Fat One, Rubik et Playwrite France Traditionnelle (SIL Open Font License 1.1 : <a href="polices/OFL-bagel.txt">Bagel</a>, <a href="polices/OFL-rubik.txt">Rubik</a>, <a href="polices/OFL-ecole.txt">Playwrite</a>), servies par ce site.</li>
+<li>Endroits de « Autour de toi » : © Overture Maps Foundation, version du 16 décembre 2026 (Meta, Microsoft et d’autres contributeurs, licence <a href="https://cdla.dev/permissive-2-0/">CDLA Permissive 2.0</a>), triés et corrigés pour ce site. Il peut rester des erreurs, et les horaires n’y sont pas : vérifie avant de partir.</li>
+<li>Routes, rivières et noms de villes de la carte : © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licence ODbL, par Overture Maps.</li>
+<li>Ce site n’est lié à aucun des endroits montrés, et aucun ne paie pour y être.</li>
 <li>Persos : images générées par intelligence artificielle pour ce site, puis découpées et animées ici.</li>
 <li>Billes, dessins à la craie, sons et musiques : faits pour ce site.</li>
 </ul>
 </section>
-<p class="fin">Mis à jour le 23 décembre 2026.</p>
+<p class="fin">Mis à jour le 24 décembre 2026.</p>
 </main>
 </body>
 </html>

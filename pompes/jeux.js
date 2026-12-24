@@ -172,11 +172,13 @@ const VISITE=[['accueil','','Je te fais visiter','Touche à tout, défile, chang
   ['accueil','#filBox','Quoi de neuf ?','Qui a bougé, qui propose une sortie, qui te lance un défi : tout arrive ici. Et si tu touches un ami, en haut de la page, tu peux lui écrire ou le défier.'],
   ['accueil','#pacteBox','Le pacte','Vous écrivez ce que vous faites si le bocal est plein, et ce qui se passe s\u2019il ne l\u2019est pas. Ensuite, chacun signe.'],
   ['accueil','#goRelier','Faire venir tes amis','Envoie ton lien, ou fais scanner le carré. Une seule fois suffit : après, vos téléphones se retrouvent tout seuls quand vos applis sont ouvertes.'],
-  ['jeux','#promesse','Ta promesse','Tu choisis combien de séances de sport tu fais cette semaine, et l\u2019heure de la prochaine si tu veux. Ta bande le voit : c\u2019est ce qui aide à tenir.'],
-  ['jeux','#zones','Une séance toute prête','Choisis ce que tu veux travailler et combien de temps. Je te montre chaque geste, et le chrono tourne tout seul. Tu as déjà ta séance ? Écris-la, elle compte pareil.'],
+  ['jeux','#sdjBox','Ta séance du jour','Je te la choisis selon ce que tu as déjà travaillé cette semaine. Touche « Commencer » : je te montre chaque mouvement, je compte avec toi et je te dis quand souffler. Un exercice est trop dur ? Il y a toujours une version plus facile.'],
+  ['jeux','#semS','Ta semaine','Réponds à quatre petites questions, et chaque jour ta séance est prête. Ta bande voit combien de séances tu as promis : c\u2019est ce qui aide à tenir.'],
+  ['jeux','#zones','Ou choisis toi-même','Touche ce que tu veux travailler, et dis combien de temps. Tu as déjà ta séance ? Écris-la, elle compte pareil.'],
   ['jeux','#pompesBox','Le défi pompes','Une pompe le premier jour, une de plus chaque jour. Le premier qui rate un jour a perdu, mais on peut passer son tour une fois par semaine. Ce défi n\u2019est pas obligatoire.'],
   ['jeux','#combien','Les jeux','Tir à la corde en direct, 1, 2, 3, soleil, marelle, morpion… Choisis si vous jouez seul, à deux ou en bande, et je te montre lesquels vont bien.'],
   ['sorties','#soProp','Les sorties','Propose une idée et un jour, et chacun répond s\u2019il vient. Après, vos photos se rangent en bas de cette page.'],
+  ['sorties','#carteBox','Autour de toi','Donne ta ville : je te montre les bowlings, les patinoires, les escape games et les autres endroits du coin, avec leur site pour réserver. Dis aussi quand tu es libre, et je trouve le moment qui va à tout le monde.'],
   ['persos','#collec','L\u2019album','On est six. Les autres te rejoignent quand tu tiens plusieurs jours d\u2019affilée, quand tu sors avec ta bande ou quand tu gagnes des billes. Tu peux aussi changer leur couleur et leur donner un petit nom.'],
   ['progres','#bulletin','Ton bulletin','Tes résultats, à côté de ceux d\u2019un ami. Plus bas, il y a les graphiques, les bocaux des semaines passées et le calendrier.'],
   ['reglages','#rHeure','Les réglages','L\u2019heure du rappel, le jour ou la nuit, les sons. Il y a aussi ta clé : garde-la, elle sert à tout retrouver si tu changes de téléphone.'],
@@ -257,7 +259,7 @@ $('bGo').onclick=()=>{const n=texte($('bNom').value,20);if(!n){if(pasB>1)pasBien
 /* prépare les onglets cachés pendant un temps mort : le premier passage dessus ne fait plus d'à-coup */
 function prechauffe(){const l=[['jeux',rendreJeux],['progres',rendreProgres],['persos',rendrePersos]];const un=()=>{const x=l.shift();if(!x||!E.moi.nom)return;const v=$('v-'+x[0]);if(!v.classList.contains('on')){x[1]();v.classList.add('chauffe');void v.offsetHeight;requestAnimationFrame(()=>v.classList.remove('chauffe'))}setTimeout(()=>inactif(un,{timeout:3000}),160)};setTimeout(()=>inactif(un,{timeout:3000}),1500)}
 function reveilCour(){CIEL.applique();rendreDecor();rendre();verifieCocotte()}
-SPORT.init();SORTIES.init();PHOTOS.init();AIDE.init();remplirReglages();sauve();rendreDecor();rendre();etatPill();enLigne();tientGrille();etatStockage();dessineCompagnon();prechauffe();if(E.moi.nom&&!document.querySelector('dialog[open]'))MA.vit();
+SPORT.init();SORTIES.init();CARTE.init();PHOTOS.init();AIDE.init();remplirReglages();sauve();rendreDecor();rendre();etatPill();enLigne();tientGrille();etatStockage();dessineCompagnon();prechauffe();if(E.moi.nom&&!document.querySelector('dialog[open]'))MA.vit();
 /* le nom de la bande se mesure avec sa vraie police : on le refait quand elle arrive */
 if(document.fonts){const refait=()=>{$('goBande').dataset.k='';ajusteBande();ajusteSalut()};document.fonts.load('62px Bagel').then(refait,()=>{});document.fonts.ready.then(refait)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){reveilCour();enLigne();appelle();toque();tientGrille();rappelOuverture();setTimeout(bilanLundi,900);setTimeout(MOTS.annonce,1600)}});
