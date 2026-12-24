@@ -50,6 +50,8 @@ Monsieur veut un domaine plutôt qu'un problème, pour trouver l'idée lui-même
   - Moins occupé : les 12-15 ans sans contrat (KidsHustle au Royaume-Uni, rien trouvé en France, mais règles strictes et sécurité des mineurs) ; comprendre et vérifier sa première paie (que des guides, aucune appli trouvée).
   - Règle : interdit de faire payer quelqu'un qui cherche un emploi pour un service de placement (Code du travail, L5321-3).
   - Conseil donné : ne pas y aller de front.
+- **Décision de monsieur (24/12/2026) : on part sur les jobs pour mineurs**, en faisant autre chose que Youngs Job.
+  - Youngs Job (https://youngsjob.com/), lu dans des résumés, site pas ouvert d'ici : 16-18 ans ; annonces par métier et région ; pas de CV demandé, un questionnaire crée le profil ; autorisation des parents signée en ligne ; 29 € par annonce, payés par l'employeur, sans abonnement.
 
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
