@@ -67,7 +67,7 @@ Idées pour la suite, non faites : partager l'appart à plusieurs en coloc (qui 
 
 ### Version simple des défis, et retour sur Double des clés (monsieur, 24/12/2026)
 Les deux se mènent en même temps.
-- Défis entre potes à long terme, « qu'il faut pas abandonner » : on arrive, on choisit ; pompes et d'autres types. Jouer sur le début d'année, puis toute l'année. **Fait** (`defi/`).
+- Défis entre potes à long terme, « qu'il faut pas abandonner » : on arrive, on choisit ; pompes et d'autres types. Jouer sur le début d'année, puis toute l'année. Essayé à part (`defi/`), rendu refusé le 24/12 : à reprendre dans `pompes/`, sans toucher au design, quand monsieur le demande.
 - Quelque chose à gagner : le perdant paie le resto, ou autre chose. **Fait.**
 - Se filmer, poster, les amis voient et ça valide le jour. **Fait**, sans serveur : à deux en ligne en même temps.
 - Voir sa progression, petits objectifs avec les persos. **Fait.**
