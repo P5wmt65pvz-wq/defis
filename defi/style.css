@@ -98,7 +98,7 @@ input:not([type=radio],[type=file]),textarea{width:100%;min-height:52px;padding:
 
 /* ---- fenêtres ---- */
 dialog{border:0;padding:0;color:var(--sur-carte);background:var(--carte);max-width:100%;overscroll-behavior:contain}dialog::backdrop{background:#120A38b8}
-#feuille{width:min(520px,100%);max-height:92dvh;margin:auto auto 0;border-radius:30px 30px 0 0;border:4px solid var(--trait);border-bottom:0;overflow:hidden auto}#feuille[open]{animation:entre .3s var(--doux)}@keyframes entre{from{translate:0 60px;opacity:0}}
+#feuille{scrollbar-width:thin;scrollbar-color:#8a7fb0 transparent;width:min(520px,100%);max-height:92dvh;margin:auto auto 0;border-radius:30px 30px 0 0;border:4px solid var(--trait);border-bottom:0;overflow:hidden auto}#feuille[open]{animation:entre .3s var(--doux)}@keyframes entre{from{translate:0 60px;opacity:0}}
 #f-corps{padding:20px 18px calc(24px + var(--bas));display:grid;gap:18px}#f-corps section{display:grid;gap:10px}#f-corps>.sous{margin-top:-10px}.f-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.f-tete h2{font-size:28px;padding-top:8px}
 @media(min-width:640px){#feuille{margin:auto;border-radius:30px;border-bottom:4px solid var(--trait)}}
 .qr{display:grid;justify-items:center;gap:8px;text-align:center;font-size:15px}.qr canvas{width:176px;height:176px;image-rendering:pixelated;border-radius:14px}
