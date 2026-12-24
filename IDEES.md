@@ -65,6 +65,14 @@ Monsieur veut un domaine plutôt qu'un problème, pour trouver l'idée lui-même
 Accepté par monsieur, qui laisse carte blanche. Appli « Double des clés », dossier `cles/` : un appartement en 3D qui se meuble quand on apprend à se débrouiller, avec les démarches datées, le budget, l'état des lieux et les pannes. Première version complète le 24/12/2026.
 Idées pour la suite, non faites : partager l'appart à plusieurs en coloc (qui fait quoi, qui doit combien), choisir ses couleurs et ses meubles, liste d'achats du premier jour, rappels.
 
+### Version simple des défis, et retour sur Double des clés (monsieur, 24/12/2026)
+Les deux se mènent en même temps.
+- Défis entre potes à long terme, « qu'il faut pas abandonner » : on arrive, on choisit ; pompes et d'autres types. Jouer sur le début d'année, puis toute l'année. **Fait** (`defi/`).
+- Quelque chose à gagner : le perdant paie le resto, ou autre chose. **Fait.**
+- Se filmer, poster, les amis voient et ça valide le jour. **Fait**, sans serveur : à deux en ligne en même temps.
+- Voir sa progression, petits objectifs avec les persos. **Fait.**
+- Double des clés : trop d'infos, on ne sait pas par où commencer, il faut s'en souvenir le jour du problème ; il aime la maison et le petit bonhomme, et le côté argent s'il devient pratique. **Fait** : une chose à la fois, étiquettes à coller, rappels dans l'agenda.
+
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
 

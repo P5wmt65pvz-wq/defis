@@ -12,6 +12,7 @@ Dépôt de tout ce qui concerne les défis sportifs d'Adrien (créé le 22/12/20
 ## Ce qu'il y a ici
 - `IDEES.md` : toutes ses idées, triées (faites, plus tard, à décider, écartées). Il y tient beaucoup : ne jamais en effacer une, y ajouter chaque nouvelle.
 - `pompes/` : le site, « Défis entre amis » (nom provisoire). Lire `pompes/LISEZ-MOI.md` avant d'y toucher (idée, fichiers, données, essais, décisions). Le dossier garde son nom : l'adresse et les données des gens en dépendent.
+- `defi/` : « Défis entre amis », la version simple (24/12/2026, projet actuel avec `cles/`). Lire `defi/LISEZ-MOI.md`. Pas en ligne.
 - `cles/` : « Double des clés », l'appli pour partir de chez ses parents (24/12/2026, projet actuel ; `pompes/` est mis de côté, pas abandonné). Lire `cles/LISEZ-MOI.md`. Pas en ligne.
 - `outils/creatures/` : la fabrique des créatures (du dessin au squelette animé). Pas publié.
 - `outils/lieux/` : fabrique les fichiers d'endroits et de villes de `pompes/lieux/` (données ouvertes Overture Maps). Pas publié.

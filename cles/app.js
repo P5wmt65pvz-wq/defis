@@ -28,21 +28,26 @@
   const ferme = () => F.open && F.close();
   F.addEventListener('close', () => { const s = $('.vitrine svg'); if (s) s.style.transform = ''; const f = retour; retour = null; f?.() });
   F.addEventListener('click', e => { if (e.target === F) ferme() });
+  /* une étape à l'écran à la fois : rien à retenir, on avance quand c'est fait */
+  let PAS = null; const pas = (l, fin, haut = '') => { PAS = { l, fin, haut, i: 0 }; return '<div id="pas">' + unPas() + '</div>' };
+  const unPas = () => { const { l, fin, haut, i } = PAS, der = i === l.length - 1; return '<div class="points" role="img" aria-label="Étape ' + (i + 1) + ' sur ' + l.length + '">' + l.map((_, k) => '<i' + (k <= i ? ' class="on"' : '') + '></i>').join('') + '</div><p class="grand" tabindex="-1">' + l[i] + '</p>' + haut + (der ? fin : '') + '<div class="boutons">' + (der ? PAS.bout || '' : '<button class="fort" type="button" data-a="pas" data-v="1">Fait, la suite</button>') + (i ? '<button class="doux2" type="button" data-a="pas" data-v="-1">Revenir</button>' : '') + '</div>' };
   const etapes = l => '<ol class="etapes">' + l.map(x => '<li><span>' + x + '</span></li>').join('') + '</ol>';
   const lien = l => l ? '<p><a href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + '</a></p>' : '';
   const ligne = (a, v, t, d, fait, cl = '') => '<li><button type="button" class="ligne ' + (fait ? 'fait ' : '') + cl + '" data-a="' + a + '" data-v="' + esc(v) + '"' + (fait === undefined ? '' : ' aria-pressed="' + !!fait + '"') + '>' + (fait === undefined ? '' : '<i class="rond"></i>') + '<span><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span>' + (fait === undefined ? '<i class="fleche"></i>' : '') + '</button></li>';
 
   /* ---- ce que les données veulent dire ---- */
   const essai = o => ESSAIS.find(e => e.o === o);
-  const objets = () => new Set(ESSAIS.filter(e => st.essais[e.o]).map(e => e.o));
+  const objets = () => new Set([...Object.keys(st.essais), ...ESSAIS.filter(e => st.essais[e.o]).flatMap(e => e.avec || [])]), appris = () => ESSAIS.filter(e => st.essais[e.o]).length, depuisQuand = o => st.essais[o] || st.essais[(ESSAIS.find(e => e.avec && e.avec.includes(o)) || {}).o];
   const prochain = () => ESSAIS.find(e => !st.essais[e.o]);
   const mesDemarches = () => {
     const base = DEMARCHES.filter(d => !d.pour || d.pour === (st.type === 'res' ? 'res' : 'loc')).filter(d => !(d.id === 'reserve' && st.date && joursAvant() < -10)).filter(d => !(chezToi() && (d.j < -15 || d.id === 'sac')));
     return [...base, ...st.perso.map(p => ({ ...p, perso: true }))].map(d => ({ ...d, le: d.perso ? (d.date ? deTexte(d.date) : null) : st.date ? plus(deTexte(st.date), d.j) : null, fait: !!st.faits[d.id] })).sort((a, b) => (a.le ? +a.le : a.j != null ? 9e14 + a.j * 1e6 : 9e15) - (b.le ? +b.le : b.j != null ? 9e14 + b.j * 1e6 : 9e15));
   };
-  const mesRoutines = () => ROUTINES.filter(r => !r.si || st.essais[r.si]).map(r => { const depuis = st.routines[r.id] || (r.si && st.essais[r.si] > st.debut ? st.essais[r.si] : st.debut) || enTexte(auj()), p = plus(deTexte(depuis), st.routines[r.id] ? r.n : 0); return { ...r, le: p, du: ecart(p, auj()), retard: ecart(auj(), deTexte(depuis)) - r.n } });
+  const mesRoutines = () => ROUTINES.filter(r => !r.si || depuisQuand(r.si)).map(r => { const depuis = st.routines[r.id] || (r.si && depuisQuand(r.si) > st.debut ? depuisQuand(r.si) : st.debut) || enTexte(auj()), p = plus(deTexte(depuis), st.routines[r.id] ? r.n : 0); return { ...r, le: p, du: ecart(p, auj()), retard: ecart(auj(), deTexte(depuis)) - r.n } });
   const soucis = () => new Set(chezToi() ? mesRoutines().filter(r => r.souci && r.retard > Math.max(1, r.n * .5)).map(r => r.souci) : []);
   const nuit = () => { const t = document.documentElement.dataset.theme, h = new Date().getHours(); return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches || h >= 21 || h < 7 };
+
+  const NOMS = { outils: 'une boîte à outils', machine: 'une machine à laver', etendoir: 'un étendoir', casserole: 'une casserole', bureau: 'un bureau', lit: 'un lit', chevet: 'une lampe', tapis: 'un tapis', cadre: 'un cadre', frigo: 'un frigo', clefs: 'un meuble d’entrée', velo: 'un vélo', miroir: 'un miroir', etagere: 'une étagère', armoire: 'une armoire', table: 'une table', plante: 'une plante', basse: 'une table basse', canape: 'un canapé', enceinte: 'une enceinte' };
 
   /* ---- 1. l'appart ---- */
   let neuf = '';
@@ -51,23 +56,23 @@
     if (n > 0) return ['J-' + n, 'avant tes clés', 'Changer la date'];
     return n === 0 ? ['Aujourd’hui', 'tu as les clés', 'Changer la date'] : ['Jour ' + (1 - n), 'chez toi', 'Changer la date'];
   }
-  function suite() {
-    const d = mesDemarches().find(x => !x.fait && x.le && ecart(x.le, auj()) <= (chezToi() ? 0 : 7)); const r = chezToi() ? mesRoutines().filter(x => x.du <= 0).sort((a, b) => !!b.souci - !!a.souci || b.retard / b.n - a.retard / a.n)[0] : null, e = prochain();
-    if (d && !(r && soucis().size && ecart(d.le, auj()) < -14)) return { t: esc(d.t), s: esc(d.d || ''), b: '<button class="fort" type="button" data-a="demarche" data-v="' + esc(d.id) + '">Voir comment faire</button>' };
-    if (r) return { t: r.t, s: r.d, b: '<button class="fort" type="button" data-a="routine" data-v="' + r.id + '">C’est fait</button>' };
-    if (e) return { t: e.t, s: 'Compte ' + e.d + '. À la clé : ' + e.nom.replace(/^./, c => c.toLowerCase()) + '.', b: '<button class="fort" type="button" data-a="essai" data-v="' + e.o + '">Je m’y mets</button>' };
-    return { t: 'Ton appart est complet. Toi aussi.', s: 'Tu sais faire les vingt choses qui comptent. Le reste, tu l’apprendras en vivant dedans.', b: '' };
+  let passe = 0;
+  function suites() {
+    const chez = chezToi(), l = [], d = mesDemarches().filter(x => !x.fait && x.le && ecart(x.le, auj()) <= (chez ? 0 : 7)).slice(0, 3), r = chez ? mesRoutines().filter(x => x.du <= 0).sort((a, b) => !!b.souci - !!a.souci || b.retard / b.n - a.retard / a.n).slice(0, 2) : [], e = ESSAIS.filter(x => !st.essais[x.o]).slice(0, 4);
+    const D = d.map(x => ({ t: esc(x.t), s: esc(x.d || ''), b: '<button class="fort" type="button" data-a="demarche" data-v="' + esc(x.id) + '">On y va</button>' })), R = r.map(x => ({ t: x.t, s: x.d, b: '<button class="fort" type="button" data-a="routine" data-v="' + x.id + '">C’est fait</button>' })), X = e.map(x => ({ o: x.o, t: x.t, s: x.d.replace(/^./, c => c.toUpperCase()) + ', et tu gagnes ' + gagne(x) + '.', b: '<button class="fort" type="button" data-a="essai" data-v="' + x.o + '">On y va</button>' }));
+    if (soucis().size) l.push(...R.splice(0, 1)); l.push(...D.splice(0, 1), ...R.splice(0, 1), ...X.splice(0, 1), ...D, ...X); return l;
   }
+  const gagne = e => { const n = [e.o, ...(e.avec || [])].map(o => NOMS[o]); return n.length < 2 ? n[0] : n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1] };
+  const suite = () => { const l = suites(); return l.length ? { ...l[passe % l.length], autre: l.length > 1 } : { t: 'Ton appart est complet. Toi aussi.', s: 'Le reste, tu l’apprendras en vivant dedans.', b: '' } };
   function appart() {
     const o = objets(), n = nuit(), et = etiquette(), pos = APPART.point(5.35, 7.45, 0);
     const scene = '<section class="scene"><div class="vitrine">' + (st.pret ? '<button type="button" class="etiq" data-a="reglages" aria-label="' + et[0] + ', ' + et[1] + '. ' + et[2] + '"><span><b>' + et[0] + '</b>' + et[1] + '</span></button>' : '') + APPART.dessine({ objets: o, soucis: soucis(), nuit: n, neuf }) + (st.pret && st.coloc ? '<button type="button" class="coloc" data-a="coloc" style="left:' + pos[0].toFixed(1) + '%;top:' + pos[1].toFixed(1) + '%" aria-label="' + colocNom() + ', ton coloc"><img src="colocs/' + st.coloc + (neuf ? '-joie' : '') + '.webp" alt="" width="320" height="320"></button>' : '') + '</div></section>';
     neuf = '';
+    const s = st.pret ? suite() : null, c = s && s.o && APPART.centre(APPART.pieceDe(s.o), .3), scene2 = c ? scene.replace('</div></section>', '<button type="button" class="ici" data-a="essai" data-v="' + s.o + '" style="left:' + c[0].toFixed(1) + '%;top:' + c[1].toFixed(1) + '%" aria-label="Commencer ici : ' + s.t + '">Ici</button></div></section>') : scene;
     if (!st.pret) return '<div class="appart">' + scene + '<div class="dessous">' + depart() + '</div></div>';
-    const s = suite(), k = o.size;
-    return '<div class="appart">' + scene + '<div class="dessous"><section class="suite"><h1>' + s.t + '</h1><p class="doux">' + s.s + '</p><div class="boutons">' + s.b + '</div></section>' +
-      '<section><div class="quand"><h2>Tes pièces</h2><span class="doux">' + (k ? k + (k > 1 ? ' meubles sur ' : ' meuble sur ') + ESSAIS.length : 'tout est à gagner') + '</span></div><p class="doux petit" style="margin-bottom:12px">Chaque chose que tu apprends à faire apporte un meuble. Presque tout s’apprend déjà chez tes parents.</p><div class="pieces">' +
-      Object.entries(APPART.PIECES).map(([p, q]) => { const l = ESSAIS.filter(e => APPART.pieceDe(e.o) === p), f = l.filter(e => st.essais[e.o]).length; return '<button type="button" class="piece" style="background:' + q.mur + '" data-a="piece" data-v="' + p + '"><b>' + q.nom + '</b><span>' + (f === l.length ? 'complète' : f + ' sur ' + l.length) + '</span></button>' }).join('') + '</div></section>' +
-      (chezToi() && edlReste() >= 0 && !st.edl.fini ? '<section class="conseil"><h3>Ton état des lieux peut encore être complété</h3><p>' + (edlReste() === 0 ? 'C’est le dernier jour.' : 'Il te reste ' + edlReste() + (edlReste() > 1 ? ' jours.' : ' jour.')) + ' <a href="#etat-des-lieux">Vérifier</a></p></section>' : '') + '</div></div>';
+    const k = appris();
+    return '<div class="appart">' + scene2 + '<div class="dessous"><section class="suite"><p class="doux">À faire maintenant</p><h1>' + s.t + '</h1><p>' + s.s + '</p><div class="boutons">' + s.b + (s.autre ? '<button class="doux2" type="button" data-a="autre">Autre chose</button>' : '') + '</div></section>' +
+      '<details class="plus"><summary>Toutes les pièces, ' + k + ' sur ' + ESSAIS.length + '</summary><div class="pieces">' + Object.entries(APPART.PIECES).map(([p, q]) => { const l = ESSAIS.filter(e => APPART.pieceDe(e.o) === p), f = l.filter(e => st.essais[e.o]).length; return '<button type="button" class="piece" style="background:' + q.mur + '" data-a="piece" data-v="' + p + '"><b>' + q.nom + '</b><span>' + (f === l.length ? 'complète' : f + ' sur ' + l.length) + '</span></button>' }).join('') + '</div></details></div></div>';
   }
   const edlReste = () => 10 + (joursAvant() ?? -99);
   const questions = (d = {}) => {
@@ -77,7 +82,14 @@
       '<fieldset class="choix"><legend>Pour aller où ?</legend>' + c('type', 'loc', 'Un appart ou un studio, en solo ou à deux') + c('type', 'coloc', 'Une colocation') + c('type', 'res', 'Une résidence, un internat, un foyer') + '</fieldset>' +
       '<fieldset class="choix rang" id="q-meuble"' + (d.type === 'res' ? ' hidden' : '') + '><legend>Avec des meubles ?</legend>' + c('meuble', 'oui', 'Meublé') + c('meuble', 'non', 'Vide') + '</fieldset>';
   };
-  const depart = () => '<section class="suite"><h1>Voilà ton premier appart. Il est vide.</h1><p class="doux">Apprends à te débrouiller, il se meuble. Le jour du départ, tu auras les dates, les comptes et quoi faire quand ça casse.</p></section><form id="f-depart" class="suite" style="gap:24px">' + questions({ type: 'loc', meuble: 'non' }) + '<div class="boutons"><button class="fort">Entrer</button></div><p class="doux petit">Pas de compte, pas de pub. Ce que tu écris reste sur cet appareil.</p></form>';
+  /* l'arrivée : une question à la fois, un doigt suffit */
+  let q0 = { n: 0 };
+  const depart = () => {
+    const b = (a, v, t) => '<button type="button" class="reponse" data-a="' + a + '" data-v="' + v + '">' + t + '</button>';
+    if (q0.n === 0) return '<section class="suite"><h1>Voilà ton premier appart. Il est vide.</h1><p>Chaque chose que tu apprends à faire le remplit.</p><h2>Tu pars quand ?</h2>' + b('q-quand', 'reve', 'Un jour') + b('q-quand', 'date', 'Bientôt') + b('q-quand', 'deja', 'J’y suis déjà') + '</section>';
+    if (q0.n === 1) return '<form id="f-date" class="suite"><h1>' + (q0.quand === 'deja' ? 'Depuis quel jour ?' : 'Quel jour ?') + '</h1><input type="date" name="date" required aria-label="Date" value="' + esc(q0.date || enTexte(q0.quand === 'deja' ? auj() : plus(auj(), 60))) + '"><p class="doux">Même à peu près.</p><button class="fort">Continuer</button></form>';
+    return '<section class="suite"><h1>Pour aller où ?</h1>' + b('q-type', 'loc non', 'Un appart vide') + b('q-type', 'loc oui', 'Un appart meublé') + b('q-type', 'coloc oui', 'Une colocation') + b('q-type', 'res oui', 'Une résidence, un internat') + '</section>';
+  };
   function lisQuestions(f) {
     const d = Object.fromEntries(new FormData(f)); if (!d.quand) { mot('Dis-moi d’abord quand tu pars.'); $('[name=quand]', f).focus(); return false }
     if (d.quand !== 'reve' && !d.date) { mot('Il manque la date.'); $('[name=date]', f).focus(); return false }
@@ -92,19 +104,18 @@
     if (l.length) return l[Math.floor(Math.random() * l.length)];
     if (n !== null && n > 0 && n < 8) l.push('Plus que ' + n + (n > 1 ? ' jours' : ' jour') + '. Tu as pensé au papier toilette ?');
     if (n === 0) l.push('C’est ici, alors. On est bien.'); if (nuit()) l.push('Il est tard. Ferme bien la porte à clé.');
-    if (!st.essais.lit) l.push('On dort par terre ce soir ?'); if (!st.essais.frigo) l.push('J’ai cherché le frigo. Il n’y a pas de frigo.'); if (st.essais.canape) l.push('Le canapé, c’est mon côté.'); if (st.essais.plante) l.push('J’ai donné un nom à la plante. Je ne te dirai pas lequel.');
-    if (!st.fiche.eau) l.push('Tu sais où on coupe l’eau, ici ? Note-le dans ta fiche.');
+    if (!objets().has('lit')) l.push('On dort par terre ce soir ?'); if (!objets().has('frigo')) l.push('J’ai cherché le frigo. Il n’y a pas de frigo.'); if (objets().has('canape')) l.push('Le canapé, c’est mon côté.'); if (objets().has('plante')) l.push('J’ai donné un nom à la plante. Je ne te dirai pas lequel.');
+    if (!st.fiche.eau) l.push('Tu sais où on coupe l’eau, ici ? Colle une étiquette dessus.');
     l.push('Tu fais quoi à manger ?', 'Moi, je n’aurais pas mis les cartons là.'); return l[Math.floor(Math.random() * l.length)];
   }
   function ouvrePiece(p) {
     const q = APPART.PIECES[p], c = APPART.centre(p, .6), s = $('.vitrine svg');
     if (s) { s.style.transformOrigin = c[0] + '% ' + c[1] + '%'; s.style.transform = 'scale(1.45)' }
-    const l = ESSAIS.filter(e => APPART.pieceDe(e.o) === p), so = { cuisine: ['feu', 'gaz', 'eau'], eau: ['eau', 'wc', 'moisi'], entree: ['cles', 'courant'], chambre: ['froid', 'moisi'], sejour: ['froid', 'moral'] }[p];
-    feuille(q.nom, '<ul class="liste">' + l.map(e => ligne('essai', e.o, e.t, st.essais[e.o] ? e.nom + ' est à toi' : 'Pour gagner : ' + e.nom.replace(/^./, c => c.toLowerCase()), !!st.essais[e.o])).join('') + '</ul><div><h3>Si ça tourne mal ici</h3><ul class="liste">' + so.map(i => ligne('sos', i, SECOURS.find(x => x.id === i).t, '')).join('') + '</ul></div>');
+    const l = ESSAIS.filter(e => APPART.pieceDe(e.o) === p);
+    feuille(q.nom, '<ul class="liste">' + l.map(e => ligne('essai', e.o, e.t, st.essais[e.o] ? 'Fait' : e.d, !!st.essais[e.o])).join('') + '</ul>');
   }
   function ouvreEssai(o) {
-    const e = essai(o), f = st.essais[o];
-    feuille(e.t, etapes(e.e) + '<p class="conseil">' + e.a + '</p><div class="boutons">' + (f ? '<button class="doux2" type="button" data-a="desapprend" data-v="' + o + '">Je veux le refaire</button>' : '<button class="fort" type="button" data-a="appris" data-v="' + o + '">J’ai réussi sans aide</button>') + '</div>', f ? e.nom + ', gagné le ' + beau(deTexte(f)) : 'Compte ' + e.d);
+    const e = essai(o), f = st.essais[o]; const c = pas(e.e, ''); PAS.bout = f ? '<button class="doux2" type="button" data-a="desapprend" data-v="' + o + '">Je veux le refaire</button>' : '<button class="fort" type="button" data-a="appris" data-v="' + o + '">J’ai réussi</button>'; feuille(e.t, c);
   }
 
   /* ---- 2. à faire ---- */
@@ -112,36 +123,40 @@
     const l = mesDemarches(), reste = l.filter(d => !d.fait), ok = l.filter(d => d.fait), chez = chezToi();
     const rel = j => j == null ? '' : j < -45 ? Math.round(-j / 30) + ' mois avant' : j < 0 ? -j + ' jours avant' : j === 0 ? 'le jour même' : j + (j > 1 ? ' jours après' : ' jour après');
     const dit = d => d.le ? (ecart(d.le, auj()) < 0 ? 'Dès que possible' : quandDit(d.le).replace(/^./, c => c.toUpperCase())) : d.perso ? 'Quand tu veux' : rel(d.j).replace(/^./, c => c.toUpperCase());
-    const g = [['En premier', d => d.le && ecart(d.le, auj()) < 0], ['Cette semaine', d => d.le && ecart(d.le, auj()) >= 0 && ecart(d.le, auj()) < 8], [st.date ? 'Ensuite' : 'Dans l’ordre', () => true]]; const pris = new Set();
-    const blocs = g.map(([t, f]) => { const x = reste.filter(d => !pris.has(d) && f(d)); x.forEach(d => pris.add(d)); return x.length ? '<section><h2>' + t + '</h2><ul class="liste">' + x.map(d => ligne('demarche', d.id, esc(d.t), dit(d))).join('') + '</ul></section>' : '' }).join('');
-    const r = chez ? mesRoutines().sort((a, b) => a.du - b.du) : [];
-    return '<div class="tete"><div><h1>' + (st.date ? (chez ? 'Ce qui reste à faire' : 'Avant le ' + deTexte(st.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) : 'Tout, dans l’ordre') + '</h1><p>' + (l.length ? ok.length + ' sur ' + l.length + ' fait' + (ok.length > 1 ? 's' : '') + '.' : '') + (st.date ? '' : ' Donne une date et chaque ligne aura la sienne.') + '</p><div class="jauge"><i style="width:' + (l.length ? ok.length / l.length * 100 : 0) + '%"></i></div>' + (st.date ? '' : '<div class="boutons"><button class="doux2" type="button" data-a="reglages">Mettre une date</button></div>') + '</div></div><div class="page">' +
-      (chez ? '<section><h2>La maison</h2><p class="doux petit">Touche une ligne quand c’est fait. Si tu laisses traîner, ça se verra dans ton appart.</p><ul class="liste">' + r.map(x => ligne('routine', x.id, x.t, st.routines[x.id] === enTexte(auj()) ? 'Fait aujourd’hui, la prochaine fois ' + quandDit(x.le) : x.du < 0 && st.routines[x.id] ? 'À faire depuis ' + -x.du + (x.du < -1 ? ' jours' : ' jour') : x.du <= 0 ? 'À faire aujourd’hui' : quandDit(x.le).replace(/^./, c => c.toUpperCase()), st.routines[x.id] === enTexte(auj()), x.du < 0 && st.routines[x.id] ? 'retard' : '')).join('') + '</ul></section>' : '') +
-      '<a class="doux2" href="#etat-des-lieux">Ouvrir mon état des lieux</a>' + blocs +
-      '<form id="f-ajout" class="deux" style="align-items:end"><label class="champ">Ajouter quelque chose<input name="t" maxlength="120" placeholder="Récupérer le micro-ondes de mamie" required></label><label class="champ">Pour quand (facultatif)<input type="date" name="date"></label><button class="doux2">Ajouter</button></form>' +
-      (ok.length ? '<section><h2>Fait</h2><ul class="liste">' + ok.map(d => ligne('demarche', d.id, esc(d.t), '', true)).join('') + '</ul></section>' : '') + '</div>';
+    const lig = d => ligne('demarche', d.id, esc(d.t), dit(d)), r = chez ? mesRoutines().sort((a, b) => a.du - b.du) : [], rl = x => ligne('routine', x.id, x.t, st.routines[x.id] === enTexte(auj()) ? 'Fait, la prochaine fois ' + quandDit(x.le) : x.du <= 0 ? 'Aujourd’hui' : quandDit(x.le).replace(/^./, c => c.toUpperCase()), st.routines[x.id] === enTexte(auj()), x.du < 0 && st.routines[x.id] ? 'retard' : '');
+    const plie = (t, x, ouvert) => x ? '<details class="plus"' + (ouvert ? ' open' : '') + '><summary>' + t + '</summary>' + x + '</details>' : '';
+    return '<div class="tete"><div><h1>' + (reste.length ? 'Les prochaines choses' : 'Tout est fait') + '</h1></div></div><div class="page"><ul class="liste">' + reste.slice(0, 3).map(lig).join('') + '</ul>' +
+      (st.date && reste.length ? '<section class="conseil bloc2"><h3>Pas envie d’y penser ?</h3><p>Mets les dates dans ton agenda. Ton téléphone te préviendra.</p><button class="fort" type="button" data-a="agenda">Mettre dans mon agenda</button></section>' : st.date ? '' : '<button class="doux2" type="button" data-a="reglages">Mettre une date de départ</button>') +
+      plie('Ensuite, ' + (reste.length - 3), reste.length > 3 ? '<ul class="liste">' + reste.slice(3).map(lig).join('') + '</ul>' : '') + plie('La maison', chez ? '<ul class="liste">' + r.map(rl).join('') + '</ul>' : '', true) + plie('Déjà fait, ' + ok.length, ok.length ? '<ul class="liste">' + ok.map(d => ligne('demarche', d.id, esc(d.t), '', true)).join('') + '</ul>' : '') +
+      plie('Ajouter quelque chose', '<form id="f-ajout" class="deux" style="align-items:end"><label class="champ">Quoi<input name="t" maxlength="120" placeholder="Récupérer le micro-ondes de mamie" required></label><label class="champ">Pour quand<input type="date" name="date"></label><button class="doux2">Ajouter</button></form>') + '<a class="doux2" href="#etat-des-lieux">Mon état des lieux</a></div>';
+  }
+  /* l'agenda : chaque démarche datée devient un rappel à 18 h, la veille n'a pas besoin d'être retenue */
+  function agenda() {
+    const f = t => t.replace(/([,;\\])/g, '\\$1').replace(/\n/g, ' '), t = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), l = mesDemarches().filter(d => !d.fait && d.le).map(d => ({ ...d, le: ecart(d.le, auj()) < 0 ? plus(auj(), 1) : d.le }));
+    const ev = l.map(d => ['BEGIN:VEVENT', 'UID:' + d.id + '@double-des-cles', 'DTSTAMP:' + t, 'DTSTART:' + enTexte(d.le).replace(/-/g, '') + 'T180000', 'DURATION:PT15M', 'SUMMARY:' + f(d.t), 'DESCRIPTION:' + f(d.d || ''), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + f(d.t), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+    enregistre('mes-dates.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Double des cles//FR', ...ev, 'END:VCALENDAR', ''].join('\r\n'), 'text/calendar');
   }
   function ouvreDemarche(id) {
     const d = mesDemarches().find(x => x.id === id); if (!d) return;
-    const va = d.va ? '<a class="doux2" href="#' + d.va + '" data-a="ferme">' + ({ argent: 'Ouvrir Argent', fiche: 'Ouvrir ma fiche', 'etat-des-lieux': 'Ouvrir l’état des lieux' })[d.va] + '</a>' : '';
+    const va = d.va ? '<a class="doux2" href="#' + d.va + '" data-a="ferme">' + ({ argent: 'Faire le calcul', etiquettes: 'Faire mes étiquettes', 'etat-des-lieux': 'Commencer les photos' })[d.va] + '</a>' : '';
     feuille(esc(d.t), (d.d ? '<p>' + esc(d.d) + '</p>' : '') + lien(d.l) + '<div class="boutons"><button class="fort" type="button" data-a="fait" data-v="' + esc(id) + '">' + (d.fait ? 'Remettre à faire' : 'C’est fait') + '</button>' + va + (d.perso ? '<button class="doux2" type="button" data-a="retire" data-v="' + esc(id) + '">Supprimer</button>' : '') + '</div>', d.le ? beau(d.le) : '');
   }
 
   /* ---- 3. argent ---- */
-  const RENTRE = [['salaire', 'Salaire', 'net, celui qui arrive vraiment sur ton compte'], ['bourse', 'Bourse'], ['parents', 'Aide de tes parents'], ['apl', 'Aide au logement', 'fais la simulation sur caf.fr'], ['autre', 'Autre']];
-  const SORT = [['loyer', 'Loyer', 'sans les charges'], ['charges', 'Charges', 'écrites dans le bail'], ['elec', 'Électricité et gaz'], ['net', 'Internet et téléphone'], ['assur', 'Assurances'], ['transport', 'Transports'], ['abo', 'Abonnements', 'musique, films, sport…'], ['epargne', 'De côté pour les imprévus']];
-  const PREMIER = [['depot', 'Dépôt de garantie'], ['agence', 'Frais d’agence', 'zéro si tu loues à un particulier'], ['achats', 'Ce qu’il faut acheter', 'matelas, casseroles, draps…'], ['camion', 'Camion ou transport'], ['courses', 'Premières courses']];
+  const RENTRE = [['salaire', 'Ce qui rentre', 'chaque mois, tout compris'], ['apl', 'Aide au logement', 'simulation sur caf.fr']];
+  const SORT = [['loyer', 'Ton loyer', 'sans les charges'], ['charges', 'Charges', 'écrites dans le bail'], ['elec', 'Électricité et gaz'], ['net', 'Internet et téléphone'], ['assur', 'Assurances'], ['transport', 'Transports'], ['abo', 'Abonnements'], ['epargne', 'De côté']];
+  const PREMIER = [['depot', 'Dépôt de garantie'], ['agence', 'Frais d’agence'], ['achats', 'Meubles, vaisselle, draps'], ['camion', 'Camion'], ['courses', 'Premières courses']], ANCIENS = ['bourse', 'parents', 'autre'];
   const depotMax = () => st.type === 'res' ? 0 : nb(st.argent.loyer) * (st.meuble ? 2 : 1);
   const champEuro = ([k, t, s]) => '<div class="eur"><label for="e-' + k + '">' + t + '<small' + (k === 'depot' ? ' id="s-depot"' : '') + '>' + (s || '') + '</small></label><div><input id="e-' + k + '" data-e="' + k + '" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(st.argent[k] || '') + '"></div></div>';
   function calcule() {
-    const a = st.argent, S = l => l.reduce((t, [k]) => t + nb(a[k]), 0), r = S(RENTRE), s = S(SORT), logement = nb(a.loyer) + nb(a.charges), depot = a.depot !== undefined && a.depot !== '' ? nb(a.depot) : depotMax();
+    const a = st.argent, S = l => l.reduce((t, [k]) => t + nb(a[k]), 0), r = S(RENTRE) + ANCIENS.reduce((t, k) => t + nb(a[k]), 0), s = S(SORT), logement = nb(a.loyer) + nb(a.charges), depot = a.depot !== undefined && a.depot !== '' ? nb(a.depot) : depotMax();
     return { r, s, logement, reste: r - s, jour: (r - s) / 30.4, depot, un: logement + depot + nb(a.agence) + nb(a.achats) + nb(a.camion) + nb(a.courses), attente: nb(a.apl) * 2 };
   }
   function soldeHTML() {
     const c = calcule();
-    if (!c.r || !c.logement) return '<h1>Combien il te restera par jour ?</h1><p>Mets ce qui rentre et ton loyer, même au hasard : la réponse apparaît ici.</p>';
+    if (!c.r || !c.logement) return '<h1>Combien il te restera par jour ?</h1><p>Deux chiffres et tu le sais.</p>';
     const p = Math.max(c.r, c.s), autres = c.s - c.logement, seg = [['Logement', c.logement, '#2B4BDB'], ['Autres frais fixes', autres, '#F0442E'], ['Pour vivre', Math.max(0, c.reste), '#1F7A4D']].filter(x => x[1] > 0);
-    return (c.reste >= 0 ? '<p>Il te reste</p><strong>' + Math.floor(c.jour).toLocaleString('fr-FR') + ' € par jour</strong><p>pour manger, t’habiller et sortir. Soit ' + euro(c.reste) + ' par mois, une fois tout payé.</p>' : '<p>Il manque</p><strong>' + euro(-c.reste) + '</strong><p>chaque mois. Ce logement est trop cher pour l’instant : cherche moins cher, à plusieurs, ou regarde du côté du Crous et des foyers.</p>') +
+    return (c.reste >= 0 ? '<p>Il te reste</p><strong>' + Math.floor(c.jour).toLocaleString('fr-FR') + ' € par jour</strong><p>' + (autres ? 'pour manger, t’habiller et sortir.' : 'mais il manque encore l’électricité, internet, les transports… Ajoute-les plus bas.') + '</p>' : '<p>Il manque</p><strong>' + euro(-c.reste) + '</strong><p>chaque mois. Trop cher pour l’instant : cherche à plusieurs, ou du côté du Crous.</p>') +
       '<div class="barre" role="img" aria-label="' + seg.map(x => x[0] + ' ' + euro(x[1])).join(', ') + '">' + seg.map(x => '<i style="flex:' + x[1] / p + ';background:' + x[2] + '"></i>').join('') + '</div><div class="cles">' + seg.map(x => '<span style="--c:' + x[2] + '">' + x[0] + ' ' + euro(x[1]) + '</span>').join('') + '</div>';
   }
   function premierHTML() {
@@ -150,18 +165,22 @@
       (c.attente ? '<p class="conseil">Ajoute ' + euro(c.attente) + ' d’avance : l’aide au logement arrive environ deux mois après ton entrée, et il faut payer le loyer entier en attendant.</p>' : '') + (st.type !== 'res' && nb(st.argent.depot) > depotMax() ? '<p class="conseil"><b>Ce dépôt dépasse le maximum.</b> Pour un logement ' + (st.meuble ? 'meublé, c’est deux mois' : 'vide, c’est un mois') + ' de loyer sans les charges, donc ' + euro(depotMax()) + '. <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F31269" target="_blank" rel="noopener">La règle officielle</a></p>' : '');
   }
   const sousDepot = () => st.type === 'res' ? 'demande le montant à la résidence' : depotMax() ? 'au plus ' + euro(depotMax()) + ' pour un ' + (st.meuble ? 'meublé' : 'logement vide') + ', compté par défaut' : 'au plus ' + (st.meuble ? 'deux mois' : 'un mois') + ' de loyer sans charges';
-  const argent = () => '<div class="tete"><div class="solde" id="solde" aria-live="polite">' + soldeHTML() + '</div></div><div class="page"><section><h2>Ce qui rentre chaque mois</h2>' + RENTRE.map(champEuro).join('') + '</section><section><h2>Ce qui part, quoi qu’il arrive</h2>' + SORT.map(champEuro).join('') + '</section><section><h2>Le premier jour coûte plus cher</h2><p class="doux petit">Tout arrive en même temps. Autant le savoir avant.</p>' + PREMIER.map(champEuro).join('').replace('id="s-depot">', 'id="s-depot">' + sousDepot()) + '<div id="premier" aria-live="polite" style="margin-top:14px">' + premierHTML() + '</div></section></div>';
+  const argent = () => { const a = st.argent, plein = l => l.some(([k]) => nb(a[k])), P1 = [RENTRE[0], SORT[0]], P2 = [RENTRE[1], ...SORT.slice(1)]; return '<div class="tete"><div class="solde" id="solde" aria-live="polite">' + soldeHTML() + '</div></div><div class="page"><section class="gros">' + P1.map(champEuro).join('') + '</section><details class="plus"' + (plein(P2) ? ' open' : '') + '><summary>Être plus précis</summary>' + P2.map(champEuro).join('') + '</details><details class="plus"' + (plein(PREMIER) ? ' open' : '') + '><summary>Combien il faut le premier jour</summary>' + PREMIER.map(champEuro).join('').replace('id="s-depot">', 'id="s-depot">' + sousDepot()) + '<div id="premier" aria-live="polite" style="margin-top:14px">' + premierHTML() + '</div></details></div>' };
 
   /* ---- 4. au secours ---- */
-  const secours = () => '<div class="tete"><div><h1>Qu’est-ce qui se passe ?</h1><p>Tout marche sans internet, une fois la page ouverte.</p></div></div><div class="page"><div class="sos">' + SECOURS.map(s => '<button type="button" class="' + (s.g ? 'grave' : '') + '" data-a="sos" data-v="' + s.id + '">' + s.t + '<i class="fleche"></i></button>').join('') + '</div><section class="conseil"><h3>Ta fiche : ' + ficheN() + ' sur ' + FICHE.length + '</h3><p>Où couper l’eau, qui appeler. Remplis-la un jour où tout va bien.</p><a class="lien" href="#fiche">Ouvrir ma fiche</a></section></div>';
+  const secours = () => { const b = s => '<button type="button" class="' + (s.g ? 'grave' : '') + '" data-a="sos" data-v="' + s.id + '">' + s.t + '<i class="fleche"></i></button>'; return '<div class="tete"><div><h1>Qu’est-ce qui se passe ?</h1></div></div><div class="page"><div class="sos">' + SECOURS.filter(s => s.p).map(b).join('') + '</div><details class="plus"><summary>Autre chose</summary><div class="sos">' + SECOURS.filter(s => !s.p).map(b).join('') + '</div></details><section class="etiqs"><h2>Le jour où ça arrive, tu n’ouvriras pas l’appli.</h2><p>Alors colle la réponse là où ça arrive : quatre étiquettes, un bout de scotch.</p>' + etiqHTML(ETIQUETTES[0]) + '<a class="fort" href="#etiquettes">Faire mes étiquettes</a></section></div>' };
+  const etiqHTML = e => '<div class="tag"><i></i><div><b>' + e.g + '</b><span>' + e.s + (e.id === 'frigo' && (st.fiche.proprio || '').trim() ? ' Propriétaire : ' + esc(st.fiche.proprio.trim()) + '.' : '') + '</span></div></div>';
+  /* les étiquettes : une par écran, une question, un endroit où la coller */
+  const etiquettes = () => { const i = Math.min(st.tag || 0, ETIQUETTES.length), e = ETIQUETTES[i], f = e && FICHE.find(x => x.id === e.f); if (!e) return '<div class="tete"><div><h1>C’est collé. Tu peux oublier.</h1><p>Tout est sur tes murs, plus besoin de t’en souvenir.</p></div></div><div class="page">' + ETIQUETTES.map(etiqHTML).join('') + '<div class="boutons"><button class="fort" type="button" data-a="planche">La feuille à imprimer</button><button class="doux2" type="button" data-a="tag" data-v="0">Recommencer</button><a class="doux2" href="#fiche">Mes infos</a></div></div>';
+    return '<div class="tete"><div><h1>Colle-la ' + e.ou + '.</h1></div></div><div class="page"><div class="points" role="img" aria-label="Étiquette ' + (i + 1) + ' sur 4">' + ETIQUETTES.map((_, k) => '<i' + (k <= i ? ' class="on"' : '') + '></i>').join('') + '</div>' + etiqHTML(e) + '<p>Recopie-la sur un papier, ou imprime les quatre à la fin.</p><label class="champ">' + e.q + '<input data-f="' + e.f + '" maxlength="140" autocomplete="off" placeholder="' + f.ex + '" value="' + esc(st.fiche[e.f] || '') + '"></label><div class="boutons"><button class="fort" type="button" data-a="tag" data-v="' + (i + 1) + '">C’est collé</button><button class="doux2" type="button" data-a="tag" data-v="' + (i + 1) + '">Plus tard</button></div></div>' };
+  const planche = () => enregistre('mes-etiquettes.html', '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Mes étiquettes</title><style>body{font:22px/1.3 system-ui,sans-serif;margin:24px;color:#24163A}div{border:4px dashed #24163A;border-radius:26px;padding:22px 26px;margin:0 0 20px;break-inside:avoid;background:#FFCE3A;print-color-adjust:exact;-webkit-print-color-adjust:exact}b{display:block;font-size:52px;line-height:1.1}small{display:block;margin-top:8px}</style>' + ETIQUETTES.map(e => '<div><b>' + e.g + '</b>' + e.s + (e.id === 'frigo' && (st.fiche.proprio || '').trim() ? '<br>Propriétaire : ' + esc(st.fiche.proprio.trim()) : '') + '<small>À coller ' + e.ou + '</small></div>').join('') + '</html>', 'text/html');
   const ficheN = () => FICHE.filter(f => (st.fiche[f.id] || '').trim()).length;
   function ouvreSos(id) {
     const s = SECOURS.find(x => x.id === id), sub = t => t.replace(/\{(\w+)\}/g, (_, k) => { const f = FICHE.find(x => x.id === k), v = (st.fiche[k] || '').trim(); return v ? '<span class="perso-fiche">' + f.ph + esc(v) + '.</span>' : '' });
-    const manque = [...new Set((s.e.join(' ').match(/\{(\w+)\}/g) || []).map(x => x.slice(1, -1)))].filter(k => !(st.fiche[k] || '').trim());
     const tel = s.tel ? '<div class="tel' + (s.g ? '' : ' calme') + '">' + s.tel.map(([n, d]) => '<a href="' + (n === '114' ? 'sms:' : 'tel:') + n.replace(/\s/g, '') + '"><b>' + n + '</b><span>' + d + '</span></a>').join('') + '</div>' : '';
-    feuille(s.t, (s.id === 'gaz' ? etapes(s.e.map(sub)) + tel : tel + etapes(s.e.map(sub))) + (s.q ? '<p class="conseil">' + s.q + '</p>' : '') + lien(s.l) + (manque.length ? '<p class="doux petit">Pas encore dans ta fiche : ' + manque.map(k => FICHE.find(f => f.id === k).t.replace(/^./, c => c.toLowerCase())).join(', ') + '. <a href="#fiche" data-a="ferme">Compléter</a></p>' : ''));
+    const c = pas(s.e.map(sub), (s.tard ? tel : '') + (s.q ? '<p class="conseil">' + s.q + '</p>' : '') + lien(s.l), s.tard ? '' : tel); PAS.bout = '<button class="fort" type="button" data-a="ferme">Terminé</button>'; feuille(s.t, c);
   }
-  const fiche = () => '<div class="tete"><div><h1>Ma fiche</h1><p>Ce que tu chercheras partout le jour où ça arrivera. Les pannes d’« Au secours » s’en servent.</p></div></div><div class="page">' + FICHE.map(f => '<label class="champ">' + f.t + '<input data-f="' + f.id + '" maxlength="140" autocomplete="off" placeholder="' + f.ex + '" value="' + esc(st.fiche[f.id] || '') + '"></label>').join('') + '<div class="boutons"><a class="doux2" href="#au-secours">Retour à Au secours</a></div></div>';
+  const fiche = () => '<div class="tete"><div><h1>Mes infos</h1><p>« Au secours » te les ressort au bon moment.</p></div></div><div class="page">' + FICHE.map(f => '<label class="champ">' + f.t + '<input data-f="' + f.id + '" maxlength="140" autocomplete="off" placeholder="' + f.ex + '" value="' + esc(st.fiche[f.id] || '') + '"></label>').join('') + '<div class="boutons"><a class="doux2" href="#au-secours">Retour à Au secours</a></div></div>';
 
   /* ---- 5. l'état des lieux ---- */
   const PH = (() => { let b, mem = null; const ouvre = () => b ||= new Promise((ok, non) => { const r = indexedDB.open('double-des-cles', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => non(r.error); r.onblocked = () => non(new Error('bloqué')) });
@@ -232,20 +251,24 @@
     return '<div class="tete"><div><h1>Mentions et sources</h1></div></div><div class="page"><section><h2>Ce que c’est</h2><p>Une aide gratuite pour quitter le domicile de ses parents, en France. Les règles ont été vérifiées le ' + VERIFIE + ' sur des sites officiels. Elles changent : en cas de désaccord ou de grosse somme, vérifie à la source ou appelle l’ADIL de ton département, c’est gratuit. Cette appli ne remplace ni un juriste ni un médecin.</p></section><section><h2>Tes données</h2><p>Rien n’est envoyé. Pas de compte, pas de publicité, pas de mesure d’audience. Tes réponses et tes photos restent dans ce navigateur, et « Tout effacer », dans les réglages, les supprime.</p></section><section><h2>Sources</h2><ul>' + [...s].map(([u, t]) => '<li style="margin:8px 0"><a href="' + u + '" target="_blank" rel="noopener">' + t + '</a></li>').join('') + '</ul></section><section><h2>Polices</h2><p>Gabarito et Figtree, sous licence libre SIL OFL 1.1.</p></section></div>' };
 
   /* ---- quelle page ---- */
-  const PAGES = { appart: ['Mon appart', appart, 'appart'], 'a-faire': ['À faire', aFaire, 'a-faire'], argent: ['Argent', argent, 'argent'], 'au-secours': ['Au secours', secours, 'au-secours'], fiche: ['Ma fiche', fiche, 'au-secours'], 'etat-des-lieux': ['État des lieux', edl, 'a-faire'], mentions: ['Mentions', mentions, ''] };
+  const PAGES = { appart: ['Mon appart', appart, 'appart'], 'a-faire': ['À faire', aFaire, 'a-faire'], argent: ['Argent', argent, 'argent'], 'au-secours': ['Au secours', secours, 'au-secours'], etiquettes: ['Mes étiquettes', etiquettes, 'au-secours'], fiche: ['Mes infos', fiche, 'au-secours'], 'etat-des-lieux': ['État des lieux', edl, 'a-faire'], mentions: ['Mentions', mentions, ''] };
   let ici = '';
   function rend(haut) {
     let p = decodeURIComponent(location.hash.slice(1)); if (!PAGES[p]) p = 'appart'; const [, f, nav] = PAGES[p], change = p !== ici; ici = p;
-    document.documentElement.classList.toggle('nuit', nuit()); $('#vue').innerHTML = f();
+    document.documentElement.classList.toggle('nuit', nuit()); const titre = d => $('summary', d).textContent.replace(/\d+/g, ''), ouverts = change ? null : new Map($$('#vue details').map(d => [titre(d), d.open])); $('#vue').innerHTML = f(); if (ouverts) $$('#vue details').forEach(d => { const o = ouverts.get(titre(d)); if (o !== undefined) d.open = o });
     $$('nav a').forEach(a => a.hash === '#' + nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    if (p === 'etat-des-lieux') { photos(); $$('.onglets [aria-selected=true]').forEach(b => b.parentElement.scrollLeft = b.offsetLeft - 40) } if ($('#f-depart')) accordeDate($('#f-depart')); if (change && haut) { scrollTo(0, 0); $('#vue').focus({ preventScroll: true }) }
+    if (p === 'etat-des-lieux') { photos(); $$('.onglets [aria-selected=true]').forEach(b => b.parentElement.scrollLeft = b.offsetLeft - 40) } if (change && haut) { scrollTo(0, 0); $('#vue').focus({ preventScroll: true }) }
   }
   addEventListener('hashchange', () => { ferme(); rend(true) });
 
   /* ---- les gestes ---- */
   const A = {
+    pas(v) { PAS.i = Math.max(0, Math.min(PAS.l.length - 1, PAS.i + +v)); $('#pas').innerHTML = unPas(); $('#pas .grand').focus({ preventScroll: true }) },
+    autre() { passe++; rend() }, agenda, planche, tag(i) { st.tag = +i; if (+i >= ETIQUETTES.length && !st.faits.fiche) st.faits.fiche = enTexte(auj()); garde(); rend(); scrollTo(0, 0) },
+    'q-quand'(v) { q0.quand = v; q0.n = v === 'reve' ? 2 : 1; rend() },
+    'q-type'(v) { const [t, m] = v.split(' '); st.date = q0.quand === 'reve' ? '' : q0.date; st.type = t; st.meuble = m === 'oui'; if (chezToi()) st.debut = enTexte(auj()); st.pret = true; q0 = { n: 0 }; garde(); rend(); scrollTo(0, 0) },
     ferme, reglages, sauvegarde, piece: ouvrePiece, essai: ouvreEssai, demarche: ouvreDemarche, sos: ouvreSos, 'edl-fichier': edlFichier, 'edl-copie': () => copie(edlTexte(st.edl.mode)),
-    appris(o) { st.essais[o] = enTexte(auj()); garde(); neuf = o; ferme(); if (ici !== 'appart') location.hash = 'appart'; else rend(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); const e = essai(o), n = objets().size; mot(n === ESSAIS.length ? 'Dernier meuble. C’est chez toi.' : e.nom + ', c’est à toi.') },
+    appris(o) { st.essais[o] = enTexte(auj()); garde(); neuf = o; ferme(); if (ici !== 'appart') location.hash = 'appart'; else rend(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); const e = essai(o); passe = 0; mot(appris() === ESSAIS.length ? 'Complet. C’est chez toi.' : 'Tu gagnes ' + gagne(e) + '.') },
     desapprend(o) { delete st.essais[o]; garde(); ferme(); rend() },
     fait(id) { const f = st.faits[id]; if (f) delete st.faits[id]; else st.faits[id] = enTexte(auj()); garde(); ferme(); rend(); if (!f) mot('Une chose de moins.') },
     retire(id) { st.perso = st.perso.filter(p => p.id !== id); delete st.faits[id]; garde(); ferme(); rend() },
@@ -262,11 +285,11 @@
     efface() { feuille('Tout effacer ?', '<p>Tes meubles, tes comptes, ton état des lieux et ses photos disparaîtront de cet appareil. On ne pourra pas les retrouver.</p><div class="boutons"><button class="doux2" type="button" data-a="ferme">Non, je garde</button><button class="fort" style="background:var(--rouge-fond)" type="button" data-a="efface-oui">Oui, tout effacer</button></div>') },
     async 'efface-oui'() { await PH.vide().catch(() => { }); st = vide(); try { localStorage.removeItem(CLE) } catch { } ferme(); if (location.hash && location.hash !== '#appart') location.hash = 'appart'; else rend() }
   };
-  $('#b-reglages').onclick = () => st.pret ? reglages() : mot('Réponds d’abord aux trois questions.');
+  $('#b-reglages').onclick = () => st.pret ? reglages() : mot('Réponds d’abord à la question.');
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) return A[b.dataset.a](b.dataset.v, b); const p = st.pret && e.target.closest('.vitrine [data-p]'); if (p) ouvrePiece(p.dataset.p) });
   document.addEventListener('submit', e => {
     e.preventDefault(); const f = e.target;
-    if (f.id === 'f-depart' && lisQuestions(f)) { garde(); rend(); scrollTo(0, 0); mot('Touche une pièce pour commencer.') }
+    if (f.id === 'f-date') { const d = new FormData(f).get('date'), e = d ? ecart(deTexte(d), auj()) : 0; if (!d) return mot('Il manque la date.'); if (q0.quand === 'deja' && e > 0) return mot('Cette date n’est pas encore passée.'); q0.date = d; q0.n = 2; rend() }
     if (f.id === 'f-reglages' && lisQuestions(f)) { st.coloc = new FormData(f).get('coloc') || ''; garde(); ferme(); rend() }
     if (f.id === 'f-ajout') { const d = new FormData(f), t = d.get('t').trim(); if (t) { st.perso.push({ id: 'p' + Date.now().toString(36), t, date: d.get('date') || '' }); garde(); rend(); mot('Ajouté.') } }
     if (f.id === 'f-piece') { const n = new FormData(f).get('n').trim(); if (n) { if (!st.edl.pieces.includes(n)) st.edl.pieces.push(n); st.edl.piece = n; garde(); ferme(); rend() } }
@@ -279,7 +302,7 @@
     if ('note' in d) { const x = st.edl; ((x[x.mode][x.piece] ||= {})[t.closest('.point').dataset.q] ||= {}).n = t.value; garde() }
   });
   /* minuit passe, le thème change, un autre onglet écrit : on se remet à jour sans gêner une saisie */
-  let jour = enTexte(auj()); const calme = () => !F.open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName) && !$('#f-depart');
+  let jour = enTexte(auj()); const calme = () => !F.open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName) && st.pret;
   document.addEventListener('visibilitychange', () => { if (!document.hidden && jour !== enTexte(auj()) && calme()) { jour = enTexte(auj()); rend() } });
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => calme() && rend()); new MutationObserver(() => calme() && rend()).observe(document.documentElement, { attributeFilter: ['data-theme'] });
   addEventListener('storage', e => { if (e.key === CLE && e.newValue) try { st = complete(JSON.parse(e.newValue)); calme() && rend() } catch { } });
