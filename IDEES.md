@@ -24,6 +24,9 @@ Pour qui (monsieur, 24/12) : **les débutants, ceux qui se lancent mais ne tienn
 - de simples messages d'encouragement par WhatsApp n'ont rien changé à la venue en salle (2026, 61 personnes, petite étude) : des rappels ne suffisent pas ;
 - concurrents déjà bons pour dire quoi faire : Caliber, Hevy, Fitbod, Planfit. La place à prendre : tenir les premiers mois et revenir après avoir lâché.
 
+**Comment gagner de l'argent avec ?** (question de monsieur, 24/12). Proposé, à décider avec lui : un **pass « trois premiers mois »** payé une seule fois (idée de prix : 19 €), après une première semaine gratuite. Pas d'abonnement : cette cible s'en va avant de renouveler. Repères lus dans des résumés : 2,9 % de ceux qui téléchargent une appli de santé ou de sport paient (médiane, RevenueCat 2026) ; Hevy 23,99 $ par an ou 74,99 $ à vie ; Fitbod 95,99 $ par an.
+Écarté pour l'instant : la caution qu'on perd si on rate (semble efficace, mais il faut garder l'argent des gens), la publicité (il faut beaucoup de monde), la vente aux salles (démarchage).
+
 Ce qui ne va pas encore face à ce problème (analyse du 24/12, version 22) :
 - la salle de sport n'existe pas dans le site (aucune machine, aucun poids, aucun programme de débutant) ;
 - l'arrivée ne demande ni le temps qu'on a, ni où on s'entraîne, ni ce qui bloque ; la première phrase ne parle pas du problème ;
