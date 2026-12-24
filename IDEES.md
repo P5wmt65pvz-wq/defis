@@ -83,6 +83,15 @@ Les deux se mènent en même temps.
   - *Emploi du temps, trajet, réveil* : Flashring y est, plus des projets de passionnés (Moyeo, Réveil EcoleDirecte).
   - *Pronote et révisions avec une IA* : déjà très occupé (Lykeo, Gradia, Memorix).
 
+### « Avant 26 ans » : ne plus perdre ses avantages de jeune (24/12/2026)
+Monsieur demande une idée concrète, d'après tout ce qu'il a dit. Proposée, à décider avec lui. Nom provisoire.
+- Le mélange : un simulateur de droits + un compte à rebours. On met sa date de naissance, on voit ce qui s'ouvre, ce qui se ferme et combien de jours il reste ; chaque date va dans l'agenda du téléphone.
+- Le problème : crédit pass Culture non dépensé, 104 € en moyenne, un tiers de la somme (Cour des comptes, décembre 2024, ancien pass à 300 €, lu dans un résumé). Aujourd'hui : 50 € à 17 ans, 150 € à 18 ans, à dépenser avant 21 ans (service-public F34959, page lue).
+- Voisins : 1jeune1solution, La Boussole des jeunes, P'tit Tips (site pas ouvert, le plus proche, à essayer d'abord). Ils disent à quoi on a droit ; aucun outil trouvé qui prévient avant la fin.
+- Pour : la cible, c'est nous et nos amis, donc on peut le faire essayer ; pas de serveur ; les textes et la barre de questions de « Double des clés » resservent.
+- Contre : on y revient peu ; règles à revérifier souvent ; gagner de l'argent reste à prouver.
+- Écartés le même jour : dernier bus pour rentrer (Transit l'a déjà) ; heures et paie des petits boulots (Bsit, Babysittor et un projet libre).
+
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
 
