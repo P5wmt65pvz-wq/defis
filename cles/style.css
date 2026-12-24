@@ -138,3 +138,4 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);outline:0}
   .appart{display:grid;grid-template-columns:minmax(0,1.350fr) minmax(360px,1fr);min-height:calc(100dvh - 68px)}.scene{display:grid;align-items:center;padding:0 12px}.vitrine{width:100%}.dessous{margin:0;padding:34px 34px 48px;align-content:start;overflow:auto;max-height:calc(100dvh - 68px)}.etiq{left:28px;top:22px}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+#suite-argent:empty{display:none}#suite-argent .fort{width:100%}

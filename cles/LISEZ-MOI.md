@@ -25,5 +25,9 @@ Retour d'Adrien sur la version 1 : « on comprend pas du tout par où commencer 
 - Argent : deux chiffres suffisent, le reste est plié.
 Ne pas rajouter de texte sans en enlever.
 
+## Voir l'appli en partant de zéro
+`essai/construire.py <dossier>` prépare la page privée ; avec `zero`, celle qui repart de zéro à chaque ouverture (`essai/zero.js`, bouton « Repartir à 0 », mémoire à part). Demandée par monsieur le 24/12/2026 pour juger l'accompagnement : « c'est pas trop mal ». `essai/` n'est jamais chargé par la vraie appli.
+L'accompagnement ne laisse pas en plan : quand une démarche a un outil, le bouton principal ouvre l'outil ; une fois les deux chiffres mis dans Argent, « C'est fait, la suite » coche la démarche et enchaîne. Une date déjà passée s'écrit « Dès maintenant ».
+
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.

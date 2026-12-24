@@ -138,8 +138,8 @@
   }
   function ouvreDemarche(id) {
     const d = mesDemarches().find(x => x.id === id); if (!d) return;
-    const va = d.va ? '<a class="doux2" href="#' + d.va + '" data-a="ferme">' + ({ argent: 'Faire le calcul', etiquettes: 'Faire mes étiquettes', 'etat-des-lieux': 'Commencer les photos' })[d.va] + '</a>' : '';
-    feuille(esc(d.t), (d.d ? '<p>' + esc(d.d) + '</p>' : '') + lien(d.l) + '<div class="boutons"><button class="fort" type="button" data-a="fait" data-v="' + esc(id) + '">' + (d.fait ? 'Remettre à faire' : 'C’est fait') + '</button>' + va + (d.perso ? '<button class="doux2" type="button" data-a="retire" data-v="' + esc(id) + '">Supprimer</button>' : '') + '</div>', d.le ? beau(d.le) : '');
+    const va = d.va ? '<a class="' + (d.fait ? 'doux2' : 'fort') + '" href="#' + d.va + '" data-a="ferme">' + ({ argent: 'Faire le calcul', etiquettes: 'Faire mes étiquettes', 'etat-des-lieux': 'Commencer les photos' })[d.va] + '</a>' : '';
+    feuille(esc(d.t), (d.d ? '<p>' + esc(d.d) + '</p>' : '') + lien(d.l) + '<div class="boutons">' + va + '<button class="' + (va ? 'doux2' : 'fort') + '" type="button" data-a="fait" data-v="' + esc(id) + '">' + (d.fait ? 'Remettre à faire' : 'C’est fait') + '</button>' + (d.perso ? '<button class="doux2" type="button" data-a="retire" data-v="' + esc(id) + '">Supprimer</button>' : '') + '</div>', !d.le ? '' : !d.fait && ecart(d.le, auj()) < 0 ? 'Dès maintenant' : beau(d.le));
   }
 
   /* ---- 3. argent ---- */
@@ -165,7 +165,9 @@
       (c.attente ? '<p class="conseil">Ajoute ' + euro(c.attente) + ' d’avance : l’aide au logement arrive environ deux mois après ton entrée, et il faut payer le loyer entier en attendant.</p>' : '') + (st.type !== 'res' && nb(st.argent.depot) > depotMax() ? '<p class="conseil"><b>Ce dépôt dépasse le maximum.</b> Pour un logement ' + (st.meuble ? 'meublé, c’est deux mois' : 'vide, c’est un mois') + ' de loyer sans les charges, donc ' + euro(depotMax()) + '. <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F31269" target="_blank" rel="noopener">La règle officielle</a></p>' : '');
   }
   const sousDepot = () => st.type === 'res' ? 'demande le montant à la résidence' : depotMax() ? 'au plus ' + euro(depotMax()) + ' pour un ' + (st.meuble ? 'meublé' : 'logement vide') + ', compté par défaut' : 'au plus ' + (st.meuble ? 'deux mois' : 'un mois') + ' de loyer sans charges';
-  const argent = () => { const a = st.argent, plein = l => l.some(([k]) => nb(a[k])), P1 = [RENTRE[0], SORT[0]], P2 = [RENTRE[1], ...SORT.slice(1)]; return '<div class="tete"><div class="solde" id="solde" aria-live="polite">' + soldeHTML() + '</div></div><div class="page"><section class="gros">' + P1.map(champEuro).join('') + '</section><details class="plus"' + (plein(P2) ? ' open' : '') + '><summary>Être plus précis</summary>' + P2.map(champEuro).join('') + '</details><details class="plus"' + (plein(PREMIER) ? ' open' : '') + '><summary>Combien il faut le premier jour</summary>' + PREMIER.map(champEuro).join('').replace('id="s-depot">', 'id="s-depot">' + sousDepot()) + '<div id="premier" aria-live="polite" style="margin-top:14px">' + premierHTML() + '</div></details></div>' };
+  /* les deux chiffres sont là : la démarche « combien tu peux payer » est faite, on enchaîne sans revenir en arrière */
+  const suiteArgent = () => { const d = nb(st.argent.salaire) && nb(st.argent.loyer) && mesDemarches().find(x => x.va === 'argent' && !x.fait && (!x.le || ecart(x.le, auj()) <= 7)); return d ? '<button class="fort" type="button" data-a="compte" data-v="' + d.id + '">C’est fait, la suite</button>' : '' };
+  const argent = () => { const a = st.argent, plein = l => l.some(([k]) => nb(a[k])), P1 = [RENTRE[0], SORT[0]], P2 = [RENTRE[1], ...SORT.slice(1)]; return '<div class="tete"><div class="solde" id="solde" aria-live="polite">' + soldeHTML() + '</div></div><div class="page"><section class="gros">' + P1.map(champEuro).join('') + '</section><div id="suite-argent">' + suiteArgent() + '</div><details class="plus"' + (plein(P2) ? ' open' : '') + '><summary>Être plus précis</summary>' + P2.map(champEuro).join('') + '</details><details class="plus"' + (plein(PREMIER) ? ' open' : '') + '><summary>Combien il faut le premier jour</summary>' + PREMIER.map(champEuro).join('').replace('id="s-depot">', 'id="s-depot">' + sousDepot()) + '<div id="premier" aria-live="polite" style="margin-top:14px">' + premierHTML() + '</div></details></div>' };
 
   /* ---- 4. au secours ---- */
   const secours = () => { const b = s => '<button type="button" class="' + (s.g ? 'grave' : '') + '" data-a="sos" data-v="' + s.id + '">' + s.t + '<i class="fleche"></i></button>'; return '<div class="tete"><div><h1>Qu’est-ce qui se passe ?</h1></div></div><div class="page"><div class="sos">' + SECOURS.filter(s => s.p).map(b).join('') + '</div><details class="plus"><summary>Autre chose</summary><div class="sos">' + SECOURS.filter(s => !s.p).map(b).join('') + '</div></details><section class="etiqs"><h2>Le jour où ça arrive, tu n’ouvriras pas l’appli.</h2><p>Alors colle la réponse là où ça arrive : quatre étiquettes, un bout de scotch.</p>' + etiqHTML(ETIQUETTES[0]) + '<a class="fort" href="#etiquettes">Faire mes étiquettes</a></section></div>' };
@@ -270,6 +272,7 @@
     ferme, reglages, sauvegarde, piece: ouvrePiece, essai: ouvreEssai, demarche: ouvreDemarche, sos: ouvreSos, 'edl-fichier': edlFichier, 'edl-copie': () => copie(edlTexte(st.edl.mode)),
     appris(o) { st.essais[o] = enTexte(auj()); garde(); neuf = o; ferme(); if (ici !== 'appart') location.hash = 'appart'; else rend(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); const e = essai(o); passe = 0; mot(appris() === ESSAIS.length ? 'Complet. C’est chez toi.' : 'Tu gagnes ' + gagne(e) + '.') },
     desapprend(o) { delete st.essais[o]; garde(); ferme(); rend() },
+    compte(id) { st.faits[id] = enTexte(auj()); garde(); location.hash = 'appart'; mot('Une chose de moins.') },
     fait(id) { const f = st.faits[id]; if (f) delete st.faits[id]; else st.faits[id] = enTexte(auj()); garde(); ferme(); rend(); if (!f) mot('Une chose de moins.') },
     retire(id) { st.perso = st.perso.filter(p => p.id !== id); delete st.faits[id]; garde(); ferme(); rend() },
     routine(id) { const t = enTexte(auj()); if (st.routines[id] === t) { const a = st.routines['_' + id]; a ? st.routines[id] = a : delete st.routines[id] } else { if (st.routines[id]) st.routines['_' + id] = st.routines[id]; else delete st.routines['_' + id]; st.routines[id] = t; mot('C’est fait.') } garde(); rend() },
@@ -283,7 +286,7 @@
     photo(id) { const x = urls.get(id); if (x) feuille(esc(x.p), '<img alt="Photo de la pièce" style="width:100%;border-radius:16px;display:block" src="' + x.d + '"><div class="boutons"><button class="doux2" type="button" data-a="photo-ote" data-v="' + id + '">Supprimer cette photo</button></div>', new Date(x.t).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })) },
     async 'photo-ote'(id) { await PH.ote(id); ferme(); photos(); mot('Photo supprimée.') },
     efface() { feuille('Tout effacer ?', '<p>Tes meubles, tes comptes, ton état des lieux et ses photos disparaîtront de cet appareil. On ne pourra pas les retrouver.</p><div class="boutons"><button class="doux2" type="button" data-a="ferme">Non, je garde</button><button class="fort" style="background:var(--rouge-fond)" type="button" data-a="efface-oui">Oui, tout effacer</button></div>') },
-    async 'efface-oui'() { await PH.vide().catch(() => { }); st = vide(); try { localStorage.removeItem(CLE) } catch { } ferme(); if (location.hash && location.hash !== '#appart') location.hash = 'appart'; else rend() }
+    async 'efface-oui'() { await PH.vide().catch(() => { }); st = vide(); q0 = { n: 0 }; passe = 0; try { localStorage.removeItem(CLE) } catch { } ferme(); if (location.hash && location.hash !== '#appart') location.hash = 'appart'; else rend() }
   };
   $('#b-reglages').onclick = () => st.pret ? reglages() : mot('Réponds d’abord à la question.');
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) return A[b.dataset.a](b.dataset.v, b); const p = st.pret && e.target.closest('.vitrine [data-p]'); if (p) ouvrePiece(p.dataset.p) });
@@ -297,7 +300,7 @@
   document.addEventListener('change', e => { const t = e.target; if (t.name === 'quand' || t.name === 'type') accordeDate(t.form); if ('photo' in t.dataset && t.files.length) { ajoutePhotos([...t.files]); t.value = '' } if ('restaure' in t.dataset && t.files[0]) restaure(t.files[0]) });
   document.addEventListener('input', e => {
     const t = e.target, d = t.dataset;
-    if (d.e) { st.argent[d.e] = t.value; garde(); $('#solde').innerHTML = soldeHTML(); $('#premier').innerHTML = premierHTML(); $('#s-depot').textContent = sousDepot() }
+    if (d.e) { st.argent[d.e] = t.value; garde(); $('#solde').innerHTML = soldeHTML(); $('#premier').innerHTML = premierHTML(); $('#suite-argent').innerHTML = suiteArgent(); $('#s-depot').textContent = sousDepot() }
     if (d.f) { st.fiche[d.f] = t.value; garde() } if (d.i) { (st.edl.infos[st.edl.mode] ||= {})[d.i] = t.value; garde() } if ('oubli' in d) { st.edl.oubli = t.value; garde() }
     if ('note' in d) { const x = st.edl; ((x[x.mode][x.piece] ||= {})[t.closest('.point').dataset.q] ||= {}).n = t.value; garde() }
   });
