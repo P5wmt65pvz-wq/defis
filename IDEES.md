@@ -38,6 +38,13 @@ Monsieur veut un domaine plutôt qu'un problème, pour trouver l'idée lui-même
 - Regardés et écartés : objets prêtés (au moins 8 applis), grands-parents et petits-enfants (beaucoup d'applis).
 - Attention : ne jamais se présenter comme un soin.
 
+### Nouveau cadre fixé par monsieur (24/12/2026)
+- Cible : **les 12-25 ans, ou un peu plus**. Les persos sont un point positif, mais **le site ne tourne pas autour d'eux**.
+- Domaines refusés, ils ne l'inspirent pas : manger au quotidien ; oser au quotidien.
+- Domaine proposé : **gagner son premier argent** (petits boulots, job d'été, stage, premier CV, revendre, mettre de côté).
+- Repères lus dans des résumés : 92 % des 15-17 ans et 87 % des 18-25 ans jugent le premier emploi difficile à décrocher (Unédic, décembre 2026) ; l'emploi et l'avenir professionnel, première préoccupation des jeunes, 56 % (Ifop, décembre 2026) ; sur 556 offres regardées par un site, une seule parlait des lycéens (octobre 2026, petit relevé).
+- À vérifier avant de construire : les règles de travail des mineurs, et ce qu'on a le droit de faire payer à quelqu'un qui cherche un emploi.
+
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
 
