@@ -68,7 +68,7 @@ const GUIDES = {
     ['Envoie le lien de ton dossier avec chaque demande de visite.', { n: 'On ne peut pas te réclamer ta carte Vitale ni tes relevés de compte.', m: 'Bonjour, votre logement m’intéresse. Est-il toujours disponible ? Je peux le visiter cette semaine. Voici mon dossier complet : … Merci, …' }]
   ],
   visale: [
-    ['Fais-le avant de signer le bail. Après, c’est trop tard.', { n: 'De 18 à 30 ans, tu peux le demander quelle que soit ta situation : études, alternance, travail ou recherche d’emploi.' }],
+    ['Fais-le avant de signer le bail. Après, c’est trop tard.', { n: 'Avant 30 ans, études, travail ou rien encore : tu peux le demander. Le loyer ne doit pas dépasser un maximum.' }],
     ['Crée ton espace sur visale.fr, puis demande un « visa ».', { n: 'Un code d’activation arrive par mail. Regarde aussi dans les indésirables.', l: ['Ouvrir Visale', 'https://www.visale.fr/'] }],
     ['Attends la réponse, quelques jours, puis télécharge ton visa.', { n: 'Il dure 3 mois, 6 si tu es en études ou en alternance. Le loyer maximum est écrit dessus.' }],
     ['Donne le visa au propriétaire. C’est lui qui doit activer la garantie, au plus tard le jour de la signature.', { n: 'Le visa seul ne suffit pas : demande-lui la confirmation.', m: 'Bonjour, j’ai la garantie Visale, gratuite pour vous comme pour moi. Voici mon visa. Pour l’activer, il suffit de créer un compte sur visale.fr et d’entrer mon nom et le numéro du visa, avant la signature du bail. Merci, …' }]
@@ -95,13 +95,13 @@ const GUIDES = {
     ['Demande le bail quelques jours avant, pour le lire au calme.', { m: 'Bonjour, pouvez-vous m’envoyer le bail avant la signature, pour que je le lise tranquillement ? Merci, …' }],
     ['Vérifie les chiffres : le loyer, les charges, la surface et le dépôt.', { n: 'Le dépôt : un mois de loyer sans charges au plus pour un logement vide, deux pour un meublé.', l: ['La règle du dépôt', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F31269'] }],
     'Vérifie les noms, l’adresse, la date d’entrée et la durée.',
-    ['Vérifie ce qui doit être joint : les diagnostics du logement, la notice d’information, et la liste des meubles si c’est meublé.', { l: ['Ce qu’un bail doit contenir', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F920'] }],
+    ['Vérifie ce qui doit être joint : les diagnostics du logement et la notice d’information.', { n: 'Meublé ? La liste des meubles se fait et se signe le jour des clés.', l: ['Ce qu’un bail doit contenir', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F920'] }],
     ['Une phrase t’échappe ? Demande avant de signer. Ensuite, garde ton exemplaire.', { n: 'L’ADIL de ton département répond gratuitement. Avant 18 ans, fais-le avec un parent.', l: ['Trouver ton ADIL', 'https://www.anil.org/lanil-et-les-adil/votre-adil/'] }]
   ],
   assurance: [
     ['Prépare ça : l’adresse, la surface, le nombre de pièces, la date des clés et ton RIB.', { n: 'L’adresse et la surface sont dans le bail.' }],
-    ['Demande un prix à ta banque, à l’assurance de tes parents, et à une troisième en ligne.', { n: 'Un devis est gratuit et ne t’engage à rien.', m: 'Bonjour, je cherche une assurance habitation de locataire à partir du {date}, pour {logement} de … m², … pièces, à … Quel est le prix par mois, avec le vol et mes affaires ? Et la franchise ? Merci, …' }],
-    ['Compare ce qui est couvert, pas seulement le prix.', { n: '« Risques locatifs », le minimum obligatoire : le logement, pas tes affaires. « Multirisque » : tes affaires aussi, le vol souvent en option. La franchise, c’est ce qui reste à ta charge.' }],
+    ['Demande un prix à ta banque, à l’assurance de tes parents, et à une troisième en ligne.', { n: 'Un devis est gratuit et ne t’engage à rien.', m: 'Bonjour, je cherche une assurance habitation de locataire à partir du {date}, pour {logement} de … m², … pièces, à … Quel est le prix par mois, avec mes affaires, le vol et les dégâts chez les voisins ? Et la franchise ? Merci, …' }],
+    ['Compare ce qui est couvert, pas seulement le prix.', { n: 'Le minimum obligatoire, « risques locatifs », ne paie que le logement. Demande aussi tes affaires et les voisins : une fuite chez toi coule chez eux. La franchise, c’est ce qui reste à ta charge.' }],
     ['Choisis, et fais démarrer le contrat le jour où tu as les clés.', { n: 'Avant 18 ans, fais-le avec un parent.' }],
     ['Télécharge l’attestation et envoie-la au propriétaire.', { n: 'Il peut te la redemander chaque année.', m: 'Bonjour, voici mon attestation d’assurance habitation pour le logement, valable à partir du {date}. Bonne journée, …', l: ['La règle officielle', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F1349'] }]
   ],
@@ -118,7 +118,7 @@ const GUIDES = {
     ['Commande, et prends le rendez-vous du technicien pour un jour où tu es là.', { n: 'En attendant, partage la connexion de ton téléphone.' }]
   ],
   adresse: [
-    ['Fais le changement d’adresse officiel. Un seul formulaire prévient plusieurs services d’un coup.', { n: 'Il marche de 3 mois avant à 3 mois après. Il est gratuit.', l: ['Ouvrir le formulaire', 'https://www.service-public.gouv.fr/particuliers/vosdroits/R11193'] }],
+    ['Fais le changement d’adresse officiel. Un seul formulaire prévient plusieurs services d’un coup.', { n: 'C’est gratuit. Garde sous la main tes identifiants : Sécu, Caf, impôts.', l: ['Ouvrir le formulaire', 'https://www.service-public.gouv.fr/particuliers/vosdroits/R11193'] }],
     ['Préviens toi-même ta banque, ton école ou ton employeur, et tes assurances.', { n: 'Le formulaire ne le fait pas pour eux.', m: 'Bonjour, je change d’adresse à partir du {date}. Ma nouvelle adresse : … Pouvez-vous mettre mon dossier à jour ? Merci, …' }],
     'Demande à tes parents de te garder le courrier qui arrive encore chez eux.'
   ],
@@ -137,7 +137,7 @@ const GUIDES = {
   fumee: [
     'Trouve-le : un petit boîtier rond, au plafond.',
     'Appuie sur le bouton du milieu, quelques secondes. Il doit sonner fort.',
-    ['Rien ? Change la pile. Toujours rien, ou pas de détecteur ? Écris au propriétaire.', { n: 'C’est à lui de le fournir. À toi de le tester et, en général, de changer la pile.', m: 'Bonjour, il n’y a pas de détecteur de fumée qui marche dans le logement. Pouvez-vous en installer un rapidement ? Merci, …', l: ['La règle officielle', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F19950'] }]
+    ['Rien ? Change la pile. Toujours rien, ou pas de détecteur ? Écris au propriétaire.', { n: 'C’est à lui de l’installer. Logement vide : la pile, c’est pour toi. Meublé : tout est pour lui. Préviens aussi ton assurance qu’il y en a un.', m: 'Bonjour, il n’y a pas de détecteur de fumée qui marche dans le logement. Pouvez-vous en installer un rapidement ? Merci, …', l: ['La règle officielle', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F19950'] }]
   ],
   boite: [
     'Écris ton nom de famille en gros, sur un bout de papier. Scotche-le ce soir.',
@@ -147,7 +147,7 @@ const GUIDES = {
   apl: [
     ['Parles-en d’abord à tes parents.', { n: 'S’ils touchent des aides de la Caf pour toi, ta demande peut les arrêter. Comparez ce qui rapporte le plus.' }],
     ['Fais la simulation. Elle te dit combien, sans t’engager.', { l: ['Ouvrir caf.fr', 'https://www.caf.fr/'] }],
-    ['Prépare ton bail, un RIB à ton nom et une adresse mail.', { n: 'En résidence du Crous, prends plutôt l’attestation que donne le Crous.' }],
+    ['Prépare ton bail, un RIB à ton nom, une adresse mail et les coordonnées du propriétaire.', { n: 'C’est une agence ? Demande son numéro Siret. En résidence du Crous, prends plutôt l’attestation que donne le Crous.' }],
     ['Fais la demande dès que tu as emménagé.', { n: 'Le droit commence le mois suivant ton arrivée. Si tu demandes plus tard, les mois d’avant sont perdus.' }],
     ['Prévois de tenir deux mois sans : c’est souvent le temps du premier versement.', { va: ['Voir mon argent', 'argent'] }]
   ],

@@ -42,7 +42,8 @@ Demande d'Adrien : « tu dis quoi faire, mais tu le guides pas du tout […] fai
 - `{date}` et `{logement}` se remplissent seuls. L'étape atteinte est gardée (`st.etape`) : « Reprendre, étape 3 sur 5 ».
 - Budget, étiquettes et comptes du mois n'ont pas de guide : leur outil guide déjà.
 - « Au secours » a aussi ses messages prêts à envoyer.
-- Règles vérifiées le 24/12/2026 par des extraits de recherche des sites officiels (service-public, visale.fr, caf.fr, énergie-info, Arcep, cybermalveillance, DGCCRF). Les pages elles-mêmes n'ont pas pu être ouvertes depuis la session : à relire en entier avant une mise en ligne.
+- Règles contrôlées le 24/12/2026 sur les pages entières : service-public F1349, F1169, F920, F31269, F19950, F33453 (Visale), R11193, et caf.fr (aide au logement étudiant).
+- Connues seulement par des extraits de recherche, à relire avant une mise en ligne : visale.fr (durée du visa), énergie-info, Arcep, cybermalveillance, DossierFacile, et le délai de deux mois du premier versement de la Caf.
 
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.
