@@ -23,9 +23,13 @@ Monsieur : inutile de rivaliser avec les applis de sport ; les personnages ont u
 ### Un problème qui touche tout le monde : on se couche trop tard à cause du téléphone (24/12/2026)
 Monsieur : une appli doit résoudre un problème ; en trouver un qui touche énormément de gens, de tout âge, surtout jeunes. Proposé, à décider avec lui : **« Ne le réveille pas »**.
 - Le soir, on pose le téléphone et le perso s'endort dessus. On le reprend : il ouvre un œil et râle. On le laisse dormir : il fait un rêve, qu'on découvre le matin.
+- Avis de monsieur (24/12) : idée jugée mauvaise, mais gardée au cas où.
 - Repères lus dans des résumés : 6 h 50 de sommeil en semaine, contre 7 h 04 en 2025 (INSV, 2026) ; sans téléphone 30 minutes avant de dormir, environ 18 minutes de sommeil en plus (essai sur 38 étudiants) ; Pokémon Sleep, 30 millions de téléchargements.
 - Voisins : des bloqueurs d'applis (Nocturne, Bedline, Sunbreak, Cloody, Brick Night) et Pokémon Sleep.
 - Limites : un site ne peut pas bloquer les autres applis, l'écran doit rester allumé (téléphone branché) au moment de s'endormir. Ce n'est pas un traitement contre l'insomnie.
+
+### Un domaine large où chercher l'idée (24/12/2026)
+Monsieur veut un domaine plutôt qu'un problème, pour trouver l'idée lui-même. Proposé : **manger au quotidien** (décider, faire les courses, cuisiner, le frigo, manger à plusieurs, le budget). Tout le monde, tous les jours, et les persos peuvent mélanger un animal et un aliment, comme il l'avait voulu. À éviter : calories, poids, régime. En réserve : ranger et s'occuper de la maison ; les trajets et l'attente.
 
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
