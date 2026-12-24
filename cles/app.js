@@ -3,8 +3,8 @@
   'use strict';
   const CLE = 'double-des-cles.v1', $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const vide = () => ({ v: 1, pret: false, date: '', type: 'loc', meuble: false, coloc: 'panda', essais: {}, faits: {}, perso: [], routines: {}, debut: '', argent: {}, fiche: {}, edl: { mode: 'entree', piece: 'Entrée', entree: {}, sortie: {}, pieces: [...EDL_PIECES], infos: {}, oubli: '' } });
-  const complete = o => { const b = vide(), r = { ...b, ...(o && typeof o === 'object' ? o : {}) }; r.edl = { ...b.edl, ...(r.edl || {}) }; for (const k of ['essais', 'faits', 'routines', 'argent', 'fiche']) if (!r[k] || typeof r[k] !== 'object') r[k] = {}; if (!Array.isArray(r.perso)) r.perso = []; return r };
+  const vide = () => ({ v: 1, pret: false, date: '', type: 'loc', meuble: false, coloc: 'panda', essais: {}, faits: {}, etape: {}, perso: [], routines: {}, debut: '', argent: {}, fiche: {}, edl: { mode: 'entree', piece: 'Entrée', entree: {}, sortie: {}, pieces: [...EDL_PIECES], infos: {}, oubli: '' } });
+  const complete = o => { const b = vide(), r = { ...b, ...(o && typeof o === 'object' ? o : {}) }; r.edl = { ...b.edl, ...(r.edl || {}) }; for (const k of ['essais', 'faits', 'etape', 'routines', 'argent', 'fiche']) if (!r[k] || typeof r[k] !== 'object') r[k] = {}; if (!Array.isArray(r.perso)) r.perso = []; return r };
   let st, stockage = true; try { st = complete(JSON.parse(localStorage.getItem(CLE))) } catch { st = vide() }
   const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(st)); stockage = true } catch { if (stockage) mot('Ton navigateur refuse d’enregistrer. Fais une sauvegarde dans les réglages.'); stockage = false } };
 
@@ -26,11 +26,17 @@
   const F = $('#feuille'); let retour;
   const feuille = (titre, corps, sous = '') => { $('#feuille-in').innerHTML = '<div class="f-tete"><div><h2 id="f-titre">' + titre + '</h2>' + (sous ? '<p class="doux">' + sous + '</p>' : '') + '</div><button class="ferme" type="button" data-a="ferme">Fermer</button></div>' + corps; F.setAttribute('aria-labelledby', 'f-titre'); if (!F.open) F.showModal(); F.scrollTop = 0 };
   const ferme = () => F.open && F.close();
-  F.addEventListener('close', () => { const s = $('.vitrine svg'); if (s) s.style.transform = ''; const f = retour; retour = null; f?.() });
+  F.addEventListener('close', () => { if (F.open) return; /* rouverte aussitôt : l'étape en cours reste */ const vu = PAS?.touche; PAS = null; if (vu && ici === 'appart') rend(); const s = $('.vitrine svg'); if (s) s.style.transform = ''; const f = retour; retour = null; f?.() });
   F.addEventListener('click', e => { if (e.target === F) ferme() });
   /* une étape à l'écran à la fois : rien à retenir, on avance quand c'est fait */
-  let PAS = null; const pas = (l, fin, haut = '') => { PAS = { l, fin, haut, i: 0 }; return '<div id="pas">' + unPas() + '</div>' };
-  const unPas = () => { const { l, fin, haut, i } = PAS, der = i === l.length - 1; return '<div class="points" role="img" aria-label="Étape ' + (i + 1) + ' sur ' + l.length + '">' + l.map((_, k) => '<i' + (k <= i ? ' class="on"' : '') + '></i>').join('') + '</div><p class="grand" tabindex="-1">' + l[i] + '</p>' + haut + (der ? fin : '') + '<div class="boutons">' + (der ? PAS.bout || '' : '<button class="fort" type="button" data-a="pas" data-v="1">Fait, la suite</button>') + (i ? '<button class="doux2" type="button" data-a="pas" data-v="-1">Revenir</button>' : '') + '</div>' };
+  let PAS = null; const pas = (l, fin, haut = '', plus) => { PAS = { l, fin, haut, i: 0, ...plus }; return '<div id="pas">' + unPas() + '</div>' };
+  const unPas = () => { const { l, fin, haut, i } = PAS, der = i === l.length - 1; return '<div class="points" role="img" aria-label="Étape ' + (i + 1) + ' sur ' + l.length + '">' + l.map((_, k) => '<i' + (k <= i ? ' class="on"' : '') + '></i>').join('') + '</div><p class="grand" tabindex="-1">' + l[i] + '</p>' + (PAS.aide?.[i] || '') + haut + (der ? fin : '') + '<div class="boutons">' + (der ? PAS.bout || '' : '<button class="fort" type="button" data-a="pas" data-v="1">Fait, la suite</button>') + (i ? '<button class="doux2" type="button" data-a="pas" data-v="-1">Revenir</button>' : '') + (i || der ? '' : PAS.deja || '') + '</div>' };
+  /* un guide : chaque étape peut porter une précision, un message prêt à envoyer, un lien officiel ou une page de l'appli */
+  const phrase = x => Array.isArray(x) ? x[0] : x;
+  const remplis = t => t.replace('{date}', st.date ? (joursAvant() < 0 ? auj() : deTexte(st.date)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '…').replace('{logement}', st.type === 'res' ? 'une résidence' : st.type === 'coloc' ? 'une colocation' : st.meuble ? 'un appartement meublé' : 'un appartement vide');
+  const aide = x => { const a = Array.isArray(x) ? x[1] : null; return !a ? '' : (a.n ? '<p class="precis">' + a.n + '</p>' : '') + (a.m ? '<div class="message"><p>' + remplis(a.m) + '</p><button class="doux2" type="button" data-a="copie-ici">' + (a.copie || 'Copier le message') + '</button></div>' : '') + (a.l ? '<a class="doux2 vers" href="' + a.l[1] + '" target="_blank" rel="noopener">' + a.l[0] + '</a>' : '') + (a.va ? '<a class="doux2 vers" href="#' + a.va[1] + '" data-a="ferme">' + a.va[0] + '</a>' : '') };
+  const guide = (cle, e, bout, deja = '') => pas(e.map(phrase), '', '', { aide: e.map(aide), cle, bout, deja, i: Math.min(st.etape[cle] || 0, e.length - 1) });
+  const comment = (cle, e) => st.etape[cle] ? 'Reprendre, étape ' + (st.etape[cle] + 1) + ' sur ' + e.length : 'Voir comment faire';
   const etapes = l => '<ol class="etapes">' + l.map(x => '<li><span>' + x + '</span></li>').join('') + '</ol>';
   const lien = l => l ? '<p><a href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + '</a></p>' : '';
   const ligne = (a, v, t, d, fait, cl = '') => '<li><button type="button" class="ligne ' + (fait ? 'fait ' : '') + cl + '" data-a="' + a + '" data-v="' + esc(v) + '"' + (fait === undefined ? '' : ' aria-pressed="' + !!fait + '"') + '>' + (fait === undefined ? '' : '<i class="rond"></i>') + '<span><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span>' + (fait === undefined ? '<i class="fleche"></i>' : '') + '</button></li>';
@@ -61,7 +67,7 @@
   const outil = (d, cl = 'fort') => d.va ? '<a class="' + cl + '" href="#' + d.va + '" data-a="ferme">' + ({ argent: 'Faire le calcul', etiquettes: 'Faire mes étiquettes', 'etat-des-lieux': 'Commencer les photos' })[d.va] + '</a>' : d.b ? '<a class="' + cl + '" href="' + d.l[1] + '" target="_blank" rel="noopener">' + d.b + '</a>' : '';
   function suites() {
     const chez = chezToi(), l = [], d = mesDemarches().filter(x => !x.fait && x.le && ecart(x.le, auj()) <= (chez ? 0 : 7)).slice(0, 3), r = chez ? mesRoutines().filter(x => x.du <= 0).sort((a, b) => !!b.souci - !!a.souci || b.retard / b.n - a.retard / a.n).slice(0, 2) : [], e = ESSAIS.filter(x => !st.essais[x.o]).slice(0, 4);
-    const D = d.map(x => ({ t: esc(x.t), s: esc(x.d || '') + (x.l && !x.b ? ' <a href="' + x.l[1] + '" target="_blank" rel="noopener">' + x.l[0] + '</a>' : ''), b: outil(x) + (x.va === 'argent' || x.va === 'etiquettes' ? '' /* l'outil coche tout seul */ : '<button class="' + (outil(x) ? 'doux2' : 'fort') + '" type="button" data-a="fait" data-v="' + esc(x.id) + '">C’est fait</button>') })), R = r.map(x => ({ t: x.t, s: x.d, b: '<button class="fort" type="button" data-a="routine" data-v="' + x.id + '">C’est fait</button>' })), X = e.map(x => ({ o: x.o, t: x.t, s: x.d.replace(/^./, c => c.toUpperCase()) + ', et tu gagnes ' + gagne(x) + '.', b: '<button class="fort" type="button" data-a="essai" data-v="' + x.o + '">Voir comment faire</button>' }));
+    const D = d.map(x => ({ t: esc(x.t), s: esc(x.d || ''), b: (x.e ? '<button class="fort" type="button" data-a="demarche" data-v="' + x.id + '">' + comment(x.id, x.e) + '</button>' : outil(x)) + (!x.e && (x.va === 'argent' || x.va === 'etiquettes') ? '' /* l'outil coche tout seul */ : '<button class="' + (x.e || outil(x) ? 'doux2' : 'fort') + '" type="button" data-a="fait" data-v="' + esc(x.id) + '">C’est fait</button>') })), R = r.map(x => ({ t: x.t, s: x.d, b: '<button class="fort" type="button" data-a="routine" data-v="' + x.id + '">C’est fait</button><button class="doux2" type="button" data-a="maison" data-v="' + x.id + '">Comment faire ?</button>' })), X = e.map(x => ({ o: x.o, t: x.t, s: x.d.replace(/^./, c => c.toUpperCase()) + ', et tu gagnes ' + gagne(x) + '.', b: '<button class="fort" type="button" data-a="essai" data-v="' + x.o + '">' + comment(x.o, x.e) + '</button>' }));
     /* on alterne : une démarche, puis un geste qui ramène un meuble, sauf quand le départ est tout proche */
     const n = joursAvant(); if (!chez && n > 15 && Object.keys(st.faits).length > Object.keys(st.essais).length) l.push(...X.splice(0, 1));
     if (soucis().size) l.push(...R.splice(0, 1)); l.push(...D.splice(0, 1), ...R.splice(0, 1), ...X.splice(0, 1), ...D, ...X); return l;
@@ -119,7 +125,7 @@
     feuille(q.nom, '<ul class="liste">' + l.map(e => ligne('essai', e.o, e.t, st.essais[e.o] ? 'Fait' : e.d, !!st.essais[e.o])).join('') + '</ul>');
   }
   function ouvreEssai(o) {
-    const e = essai(o), f = st.essais[o]; const c = pas(e.e, ''); PAS.bout = f ? '<button class="doux2" type="button" data-a="desapprend" data-v="' + o + '">Je veux le refaire</button>' : '<button class="fort" type="button" data-a="appris" data-v="' + o + '">J’ai réussi</button>'; feuille(e.t, c);
+    const e = essai(o), f = st.essais[o]; const bout = f ? '<button class="doux2" type="button" data-a="desapprend" data-v="' + o + '">Je veux le refaire</button>' : '<button class="fort" type="button" data-a="appris" data-v="' + o + '">J’ai réussi</button>'; feuille(e.t, guide(o, e.e, bout));
   }
 
   /* ---- 2. à faire ---- */
@@ -127,7 +133,7 @@
     const l = mesDemarches(), reste = l.filter(d => !d.fait), ok = l.filter(d => d.fait), chez = chezToi();
     const rel = j => j == null ? '' : j < -45 ? Math.round(-j / 30) + ' mois avant' : j < 0 ? -j + ' jours avant' : j === 0 ? 'le jour même' : j + (j > 1 ? ' jours après' : ' jour après');
     const dit = d => d.le ? (ecart(d.le, auj()) < 0 ? 'Dès que possible' : quandDit(d.le).replace(/^./, c => c.toUpperCase())) : d.perso ? 'Quand tu veux' : rel(d.j).replace(/^./, c => c.toUpperCase());
-    const lig = (d, i, z) => ligne('demarche', d.id, esc(d.t), z && d.le && ecart(d.le, auj()) < 0 ? (i ? 'Ensuite' : 'Maintenant') : dit(d)), r = chez ? mesRoutines().sort((a, b) => a.du - b.du) : [], rl = x => ligne('routine', x.id, x.t, st.routines[x.id] === enTexte(auj()) ? 'Fait, la prochaine fois ' + quandDit(x.le) : x.du <= 0 ? 'Aujourd’hui' : quandDit(x.le).replace(/^./, c => c.toUpperCase()), st.routines[x.id] === enTexte(auj()), x.du < 0 && st.routines[x.id] ? 'retard' : '');
+    const lig = (d, i, z) => ligne('demarche', d.id, esc(d.t), z && d.le && ecart(d.le, auj()) < 0 ? (i ? 'Ensuite' : 'Maintenant') : dit(d)), r = chez ? mesRoutines().sort((a, b) => a.du - b.du) : [], rl = x => ligne('routine', x.id, x.t, st.routines[x.id] === enTexte(auj()) ? 'Fait, la prochaine fois ' + quandDit(x.le) : x.du <= 0 ? 'Aujourd’hui' : quandDit(x.le).replace(/^./, c => c.toUpperCase()), st.routines[x.id] === enTexte(auj()), x.du < 0 && st.routines[x.id] ? 'retard' : '').replace('</li>', '<button type="button" class="aide-r" data-a="maison" data-v="' + x.id + '" aria-label="Comment faire : ' + x.t + '">?</button></li>');
     const plie = (t, x, ouvert) => x ? '<details class="plus"' + (ouvert ? ' open' : '') + '><summary>' + t + '</summary>' + x + '</details>' : '';
     return '<div class="tete"><div><h1>' + (reste.length ? 'Ta liste, dans l’ordre' : 'Tout est fait') + '</h1></div></div><div class="page"><ul class="liste">' + reste.slice(0, 3).map(lig).join('') + '</ul>' +
       (st.date && reste.length ? '<section class="conseil bloc2"><h3>Pas envie d’y penser ?</h3><p>Mets les dates dans ton agenda. Ton téléphone te préviendra.</p><button class="fort" type="button" data-a="agenda">Mettre dans mon agenda</button></section>' : st.date ? '' : '<button class="doux2" type="button" data-a="reglages">Mettre une date de départ</button>') +
@@ -142,9 +148,12 @@
   }
   function ouvreDemarche(id) {
     const d = mesDemarches().find(x => x.id === id); if (!d) return;
+    const sous = !d.le ? '' : !d.fait && ecart(d.le, auj()) < 0 ? 'Dès maintenant' : beau(d.le), b = (cl, t) => '<button class="' + cl + '" type="button" data-a="fait" data-v="' + esc(id) + '">' + t + '</button>';
+    if (d.e) return feuille(esc(d.t), guide(id, d.e, d.fait ? b('doux2', 'Remettre à faire') : b('fort', 'C’est fait'), d.fait ? '' : b('tard', 'C’est déjà fait')), sous);
     const va = outil(d, d.fait ? 'doux2' : 'fort');
-    feuille(esc(d.t), (d.d ? '<p>' + esc(d.d) + '</p>' : '') + (d.b ? '' : lien(d.l)) + '<div class="boutons">' + va + '<button class="' + (va ? 'doux2' : 'fort') + '" type="button" data-a="fait" data-v="' + esc(id) + '">' + (d.fait ? 'Remettre à faire' : 'C’est fait') + '</button>' + (d.perso ? '<button class="doux2" type="button" data-a="retire" data-v="' + esc(id) + '">Supprimer</button>' : '') + '</div>', !d.le ? '' : !d.fait && ecart(d.le, auj()) < 0 ? 'Dès maintenant' : beau(d.le));
+    feuille(esc(d.t), (d.d ? '<p>' + esc(d.d) + '</p>' : '') + (d.b ? '' : lien(d.l)) + '<div class="boutons">' + va + '<button class="' + (va ? 'doux2' : 'fort') + '" type="button" data-a="fait" data-v="' + esc(id) + '">' + (d.fait ? 'Remettre à faire' : 'C’est fait') + '</button>' + (d.perso ? '<button class="doux2" type="button" data-a="retire" data-v="' + esc(id) + '">Supprimer</button>' : '') + '</div>', sous);
   }
+  function ouvreMaison(id) { const x = ROUTINES.find(r => r.id === id); feuille(x.t, pas(x.e.map(phrase), '', '', { aide: x.e.map(aide), bout: '<button class="fort" type="button" data-a="maison-fait" data-v="' + id + '">C’est fait</button>' })) }
 
   /* ---- 3. argent ---- */
   const RENTRE = [['salaire', 'Ce que tu touches', 'par mois : paie, bourse, parents'], ['apl', 'Aide au logement', 'simulation sur caf.fr']];
@@ -184,7 +193,7 @@
   function ouvreSos(id) {
     const s = SECOURS.find(x => x.id === id), sub = t => t.replace(/\{(\w+)\}/g, (_, k) => { const f = FICHE.find(x => x.id === k), v = (st.fiche[k] || '').trim(); return v ? '<span class="perso-fiche">' + f.ph + esc(v) + '.</span>' : '' });
     const tel = s.tel ? '<div class="tel' + (s.g ? '' : ' calme') + '">' + s.tel.map(([n, d]) => '<a href="' + (n === '114' ? 'sms:' : 'tel:') + n.replace(/\s/g, '') + '"><b>' + n + '</b><span>' + d + '</span></a>').join('') + '</div>' : '';
-    const c = pas(s.e.map(sub), (s.tard ? tel : '') + (s.q ? '<p class="conseil">' + s.q + '</p>' : '') + lien(s.l), s.tard ? '' : tel); PAS.bout = '<button class="fort" type="button" data-a="ferme">Terminé</button>'; feuille(s.t, c);
+    const c = pas(s.e.map(x => sub(phrase(x))), (s.tard ? tel : '') + (s.q ? '<p class="conseil">' + s.q + '</p>' : '') + lien(s.l), s.tard ? '' : tel, { aide: s.e.map(aide) }); PAS.bout = '<button class="fort" type="button" data-a="ferme">Terminé</button>'; feuille(s.t, c);
   }
   const fiche = () => '<div class="tete"><div><h1>Mes infos</h1><p>« Au secours » te les ressort au bon moment.</p></div></div><div class="page">' + FICHE.map(f => '<label class="champ">' + f.t + '<input data-f="' + f.id + '" maxlength="140" autocomplete="off" placeholder="' + f.ex + '" value="' + esc(st.fiche[f.id] || '') + '"></label>').join('') + '<div class="boutons"><a class="doux2" href="#au-secours">Retour à Au secours</a></div></div>';
 
@@ -253,7 +262,7 @@
     accordeDate($('#f-reglages'));
   }
   const accordeDate = f => { const q = $('[name=quand]:checked', f)?.value, d = $('#q-date', f); d.hidden = !q || q === 'reve'; $('span', d).textContent = q === 'deja' ? 'Tu as eu les clés quand ?' : 'Quel jour as-tu les clés ?'; $('#q-meuble', f).hidden = $('[name=type]:checked', f)?.value === 'res' };
-  const mentions = () => { const s = new Map(); [...DEMARCHES, ...SECOURS].forEach(x => x.l && s.set(x.l[1], x.l[0])); SOURCES.forEach(([t, u]) => s.set(u, t));
+  const mentions = () => { const s = new Map(); SECOURS.forEach(x => x.l && s.set(x.l[1], x.l[0])); DEMARCHES.forEach(x => (x.e || []).forEach(e => e[1]?.l && s.set(e[1].l[1], x.t + ' : ' + e[1].l[1].split('/')[2].replace('www.', '')))); SOURCES.forEach(([t, u]) => s.set(u, t));
     return '<div class="tete"><div><h1>Mentions et sources</h1></div></div><div class="page"><section><h2>Ce que c’est</h2><p>Une aide gratuite pour quitter le domicile de ses parents, en France. Les règles ont été vérifiées le ' + VERIFIE + ' sur des sites officiels. Elles changent : en cas de désaccord ou de grosse somme, vérifie à la source ou appelle l’ADIL de ton département, c’est gratuit. Cette appli ne remplace ni un juriste ni un médecin.</p></section><section><h2>Tes données</h2><p>Rien n’est envoyé. Pas de compte, pas de publicité, pas de mesure d’audience. Tes réponses et tes photos restent dans ce navigateur, et « Tout effacer », dans les réglages, les supprime.</p></section><section><h2>Sources</h2><ul>' + [...s].map(([u, t]) => '<li style="margin:8px 0"><a href="' + u + '" target="_blank" rel="noopener">' + t + '</a></li>').join('') + '</ul></section><section><h2>Polices</h2><p>Gabarito et Figtree, sous licence libre SIL OFL 1.1.</p></section></div>' };
 
   /* ---- quelle page ---- */
@@ -271,15 +280,16 @@
 
   /* ---- les gestes ---- */
   const A = {
-    pas(v) { PAS.i = Math.max(0, Math.min(PAS.l.length - 1, PAS.i + +v)); $('#pas').innerHTML = unPas(); $('#pas .grand').focus({ preventScroll: true }) },
+    pas(v) { PAS.i = Math.max(0, Math.min(PAS.l.length - 1, PAS.i + +v)); if (PAS.cle) { PAS.i ? st.etape[PAS.cle] = PAS.i : delete st.etape[PAS.cle]; PAS.touche = 1; garde() } F.scrollTop = 0; $('#pas').innerHTML = unPas(); $('#pas .grand').focus({ preventScroll: true }) },
+    maison: ouvreMaison, 'maison-fait'(id) { ferme(); if (st.routines[id] !== enTexte(auj())) A.routine(id) }, 'copie-ici': (_, b) => copie(b.previousElementSibling.textContent),
     autre() { passe++; rend() }, agenda, planche, tag(i) { st.tag = +i; if (+i >= ETIQUETTES.length && !st.faits.fiche) st.faits.fiche = enTexte(auj()); garde(); rend(); scrollTo(0, 0) },
     'q-quand'(v) { q0.quand = v; q0.n = v === 'reve' ? 2 : 1; rend() },
     'q-type'(v) { const [t, m] = v.split(' '); st.date = q0.quand === 'reve' ? '' : q0.date; st.type = t; st.meuble = m === 'oui'; if (chezToi()) st.debut = enTexte(auj()); st.pret = true; q0 = { n: 0 }; garde(); rend(); scrollTo(0, 0) },
     ferme, reglages, sauvegarde, piece: ouvrePiece, essai: ouvreEssai, demarche: ouvreDemarche, sos: ouvreSos, 'edl-fichier': edlFichier, 'edl-copie': () => copie(edlTexte(st.edl.mode)),
-    appris(o) { st.essais[o] = enTexte(auj()); garde(); neuf = o; ferme(); if (ici !== 'appart') location.hash = 'appart'; else rend(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); const e = essai(o); passe = 0; mot(appris() === ESSAIS.length ? 'Complet. C’est chez toi.' : 'Tu gagnes ' + gagne(e) + '.') },
+    appris(o) { st.essais[o] = enTexte(auj()); delete st.etape[o]; PAS = null; garde(); neuf = o; ferme(); if (ici !== 'appart') location.hash = 'appart'; else rend(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); const e = essai(o); passe = 0; mot(appris() === ESSAIS.length ? 'Complet. C’est chez toi.' : 'Tu gagnes ' + gagne(e) + '.') },
     desapprend(o) { delete st.essais[o]; garde(); ferme(); rend() },
     compte(id) { st.faits[id] = enTexte(auj()); garde(); passe = 0; location.hash = 'appart'; mot(moins()) },
-    fait(id) { const f = st.faits[id]; if (f) delete st.faits[id]; else st.faits[id] = enTexte(auj()); garde(); passe = 0; ferme(); rend(); if (!f) { mot(moins()); if (ici === 'appart') scrollTo({ top: 0, behavior: 'smooth' }) } },
+    fait(id) { const f = st.faits[id]; if (f) delete st.faits[id]; else st.faits[id] = enTexte(auj()); delete st.etape[id]; PAS = null; garde(); passe = 0; ferme(); rend(); if (!f) { mot(moins()); if (ici === 'appart') scrollTo({ top: 0, behavior: 'smooth' }) } },
     retire(id) { st.perso = st.perso.filter(p => p.id !== id); delete st.faits[id]; garde(); ferme(); rend() },
     routine(id) { const t = enTexte(auj()); if (st.routines[id] === t) { const a = st.routines['_' + id]; a ? st.routines[id] = a : delete st.routines[id] } else { if (st.routines[id]) st.routines['_' + id] = st.routines[id]; else delete st.routines['_' + id]; st.routines[id] = t; mot('C’est fait.') } garde(); rend() },
     coloc() { const b = $('.coloc'), s = $('.vitrine'); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute'); $('.bulle')?.remove(); const d = document.createElement('div'); d.className = 'bulle'; d.setAttribute('role', 'status'); d.textContent = parole(); s.append(d); clearTimeout(A.t); A.t = setTimeout(() => d.remove(), 4200) },

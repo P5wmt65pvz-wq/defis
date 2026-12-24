@@ -36,5 +36,13 @@ Demande d'Adrien : « plus facile à l'accès, compréhensible ». Design inchan
 - La carte agit directement (`outil()`), sans fenêtre qui répète la même phrase. « Plus tard » au lieu de « Autre chose ».
 - Argent : on essaie un loyer, on n'est pas censé connaître le sien.
 
+## Version 4 : guider, pas seulement dire quoi faire (24/12/2026)
+Demande d'Adrien : « tu dis quoi faire, mais tu le guides pas du tout […] fais ça pour tout le site ».
+- `GUIDES` (démarches), `GUIDES_MAISON` (tâches de la maison) et les gestes, dans `contenu.js` : une étape à l'écran à la fois, avec au besoin une précision (`n`), un message prêt à copier (`m`), un lien officiel (`l`) ou une page de l'appli (`va`). Phrase principale : 27 mots au plus.
+- `{date}` et `{logement}` se remplissent seuls. L'étape atteinte est gardée (`st.etape`) : « Reprendre, étape 3 sur 5 ».
+- Budget, étiquettes et comptes du mois n'ont pas de guide : leur outil guide déjà.
+- « Au secours » a aussi ses messages prêts à envoyer.
+- Règles vérifiées le 24/12/2026 par des extraits de recherche des sites officiels (service-public, visale.fr, caf.fr, énergie-info, Arcep, cybermalveillance, DGCCRF). Les pages elles-mêmes n'ont pas pu être ouvertes depuis la session : à relire en entier avant une mise en ligne.
+
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.

@@ -144,3 +144,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);outline:0}
 @media(min-width:860px){.arrivee nav,.arrivee #b-reglages{visibility:hidden}}
 .regle::before{content:"";position:absolute;left:29%;top:-7px;width:16px;height:16px;background:inherit;transform:rotate(45deg);border-radius:4px 0 0}
 .tard{min-height:46px;border:0;background:none;color:var(--doux);font-weight:600;padding:10px 8px;text-decoration:underline;text-underline-offset:3px}.suite .boutons{align-items:center}.suite .doux2{padding-inline:15px}.suite p a{color:inherit;display:inline-block;padding-block:2px}
+.precis{color:var(--doux);line-height:1.45}.message{background:var(--bloc);border-radius:16px;padding:14px 16px;display:grid;gap:12px;justify-items:start}.message .doux2{background:var(--fond)}.vers{justify-self:start}.vers[target]::after{content:"↗";margin-left:7px}
+#pas:has(.precis,.message,.vers) .grand{min-height:0}#pas .boutons{align-items:center}
+.liste>li:has(.aide-r){display:flex;align-items:center}.aide-r{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--bloc);color:var(--ink);font:700 18px/1 var(--titre)}
