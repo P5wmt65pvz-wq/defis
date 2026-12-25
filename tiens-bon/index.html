@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tiens bon</title>
+<meta name="description" content="Choisis tes règles, suis-les pendant 90 jours et avance avec tes amis.">
+<meta name="theme-color" content="#3E7BF2">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tiens bon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="images/icone-192.png">
+<link rel="apple-touch-icon" href="images/icone-180.png">
+<link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/rubik.woff2" as="font" type="font/woff2" crossorigin>
+<script src="ciel.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-vue="jour">
+<div id="appli">
+  <header class="tete" id="tete"></header>
+  <main id="page" tabindex="-1">
+    <section class="cour" id="cour" aria-label="Le bocal de la semaine" hidden>
+      <div class="rond" aria-hidden="true"></div>
+      <div class="guirlande" id="guirlande" aria-hidden="true" hidden></div>
+      <div class="craies" id="craies" aria-hidden="true">
+        <img class="g g-soleil" src="decor/soleil.webp" alt="" width="300" height="300"><img class="g g-lune" src="decor/lune.webp" alt="" width="260" height="260">
+        <img class="g g-morpion" src="decor/morpion.webp" alt="" width="320" height="320"><img class="g g-coeur" src="decor/coeur.webp" alt="" width="280" height="260">
+        <img class="g g-batons" src="decor/batons.webp" alt="" width="300" height="180"><img class="g g-fusee" src="decor/fusee.webp" alt="" width="240" height="380">
+        <img class="g g-etoile" src="decor/etoile.webp" alt="" width="260" height="260"><img class="g g-chat" src="decor/chat.webp" alt="" width="340" height="340">
+      </div>
+      <h1 class="bande"><span id="titre"></span></h1>
+      <div class="sol0" aria-hidden="true"></div>
+      <span class="appui" id="solCour" data-appui="debout"></span>
+      <div class="copains" id="copains"></div>
+      <div class="bocal" id="bocal" role="img" aria-label="Le bocal de la semaine">
+        <span class="appui" id="couvercle" data-appui></span>
+        <svg viewBox="0 0 236 292" aria-hidden="true"><ellipse cx="122" cy="284" rx="122" ry="11" fill="#2B1660" opacity=".28"/><path d="M168 36C206 2 236 18 230 40C222 66 180 62 164 50Z" fill="#D7E8FF" stroke="#2B1660" stroke-width="4"/><path d="M186 36C202 22 218 22 220 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="verre" d="M52 44C52 62 14 66 14 104V236C14 268 34 284 66 284H170C202 284 222 268 222 236V104C222 66 184 62 184 44Z"/></svg>
+        <canvas id="cvBocal" aria-hidden="true"></canvas>
+        <svg viewBox="0 0 236 292" aria-hidden="true"><path d="M52 44C52 62 14 66 14 104V236C14 268 34 284 66 284H170C202 284 222 268 222 236V104C222 66 184 62 184 44" fill="none" stroke="#2B1660" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M29 112C29 98 36 90 44 84M27 134V196" stroke-width="8"/><path d="M209 214V240" stroke-width="6" opacity=".8"/></g><rect x="44" y="30" width="148" height="17" rx="8" fill="#FF6A2B" stroke="#2B1660" stroke-width="4"/><path d="M56 37H120" stroke="#FFC09C" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <i class="tamp" id="bocalPlein" style="--m:url(decor/t-plein.webp)" hidden></i>
+      </div>
+      <div class="chutes" id="chutes" aria-hidden="true"></div>
+      <b class="gain" id="gain" aria-hidden="true" hidden></b>
+    </section>
+    <div class="corps" id="vue"></div>
+  </main>
+  <div class="mini" id="mini" aria-hidden="true"><i class="mb"><u></u></i><b></b></div>
+  <nav id="nav" aria-label="Les pages"></nav>
+</div>
+<div id="compagnon" hidden><button type="button" id="coBtn"><span id="coSvg"></span></button><div class="bulle" id="coBulle" role="status"></div></div>
+<dialog id="feuille"></dialog>
+<div id="plein" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:40px;font:18px sans-serif">Tiens bon a besoin de JavaScript pour fonctionner.</p></noscript>
+<script src="contenu.js"></script>
+<script src="pictos.js"></script>
+<script src="cartes-liste.js"></script>
+<script src="donnees.js"></script>
+<script src="monde.js"></script>
+<script src="outils.js"></script>
+<script src="cour.js"></script>
+<script src="compagnon.js"></script>
+<script src="partage.js"></script>
+<script src="questions.js"></script>
+<script src="cartes.js"></script>
+<script src="amis.js"></script>
+<script src="app.js"></script>
+<script src="pages.js"></script>
+<script>demarre()</script>
+</body>
+</html>

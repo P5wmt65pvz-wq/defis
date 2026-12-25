@@ -1,0 +1,131 @@
+/* Tout ce qui se calcule, sans écran : dates, journées, séries, pompes, cartes, agenda. Vérifié par outils/tiens-bon/essais/donnees.cjs. */
+const D = (() => {
+  const JR = 864e5, p2 = n => String(n).padStart(2, '0'), C = typeof module !== 'undefined' && typeof require !== 'undefined' ? require('./contenu.js') : { TECHNIQUES };
+  const cle = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  const date = c => { const [a, m, j] = c.split('-').map(Number); return new Date(a, m - 1, j, 12) }; /* midi : à l’abri des changements d’heure */
+  const plus = (c, n) => { const d = date(c); d.setDate(d.getDate() + n); return cle(d) };
+  const ecart = (a, b) => Math.round((date(b) - date(a)) / JR);
+  const jds = c => (date(c).getDay() + 6) % 7; /* 0 = lundi */
+  const lundi = c => plus(c, -jds(c));
+  const FIN = 3; /* la journée se termine à 3 h du matin : qui coche à minuit dix n’a rien perdu */
+  const maintenant = () => new Date(Date.now() + ((typeof window !== 'undefined' && window.DECALE) || 0));
+  const auj = (d = maintenant()) => cle(new Date(d.getTime() - FIN * 36e5));
+  const dit = (c, o = { day: 'numeric', month: 'long' }) => date(c).toLocaleDateString('fr-FR', o).replace(/^1 /, '1er ');
+
+  /* ---------- la journée ---------- */
+  const actives = (S, c) => S.regles.filter(r => r.d <= c && (!r.x || r.x > c));
+  /* objectif de la semaine d’une règle « n fois par semaine », réduit si elle commence en cours de semaine */
+  const but = (S, r, c) => { const l = lundi(c), d = r.d > S.debut ? r.d : S.debut, j = d > l ? 7 - jds(d) : 7; return Math.min(r.f, Math.ceil(r.f * j / 7)) };
+  const faitSem = (J, r, c, fin) => { let n = 0, k = lundi(c); for (let i = 0; i < 7 && k <= fin; i++, k = plus(k, 1)) if ((J[k] || {})[r.id]) n++; return n };
+  /* une règle hebdomadaire n’est due que quand on ne peut plus la repousser */
+  const due = (S, J, r, c) => r.f >= 7 || (() => { const manque = but(S, r, c) - (jds(c) ? faitSem(J, r, c, plus(c, -1)) : 0); return manque > 0 && manque >= 7 - jds(c) })();
+  const modeLe = (S, c) => { let m = S.mode; if (S.modes) for (const [d, x] of S.modes) if (d <= c) m = x; return m };
+  const seuil = (S, n, c) => modeLe(S, c) === 'doux' ? Math.max(1, Math.ceil(n * .7 - 1e-9)) : n;
+  function jour(E, c) {
+    const S = E.saison; if (!S || c < S.debut) return { hors: 1, L: [], total: 0, n: 0, part: 0 };
+    const f = E.jours[c] || {}, L = actives(S, c).map(r => ({ r, ok: !!f[r.id], due: due(S, E.jours, r, c) })), T = L.filter(x => x.due || x.ok), n = T.filter(x => x.ok).length, total = T.length, s = seuil(S, total, c);
+    return { L, total, n, seuil: s, part: total ? Math.min(1, n / s) : 0, libre: !total, pause: !!(E.pauses || {})[lundi(c)], tenu: total > 0 && n >= s, plein: total > 0 && n === total };
+  }
+  const fin = S => S.sansfin ? null : plus(S.debut, S.duree - 1);
+  const numero = (S, c) => ecart(S.debut, c) + 1;
+  const semaines = S => ecart(lundi(S.debut), lundi(plus(S.debut, S.duree - 1))) / 7 + 1;
+  const semaine = (S, c) => ecart(lundi(S.debut), lundi(c)) / 7; /* 0 = la première, du lundi au dimanche */
+
+  /* ---------- le bocal d’une semaine : une bille par règle tenue. Il est plein quand l’objectif y est ---------- */
+  function bocal(E, l) {
+    const S = E.saison, f = fin(S), pause = !!(E.pauses || {})[l], H = {}; let n = 0, compte = 0, tot = 0, jours = 0;
+    for (let i = 0; i < 7; i++) {
+      const c = plus(l, i); if (c < S.debut || (f && c > f)) continue; jours++; const d = E.jours[c] || {};
+      for (const r of actives(S, c)) { const ok = d[r.id] ? 1 : 0; n += ok; if (r.f >= 7) { tot++; compte += ok } else { const h = H[r.id] = H[r.id] || { f: r.f, j: 0, n: 0 }; h.j++; h.n += ok } }
+    }
+    for (const h of Object.values(H)) { const b = Math.min(h.f, Math.ceil(h.f * h.j / 7)); tot += b; compte += Math.min(h.n, b) } /* en faire plus que prévu ajoute des billes, sans remplacer une règle oubliée */
+    const o = Math.max(1, modeLe(S, plus(l, 6)) === 'doux' ? Math.ceil(tot * .7 - 1e-9) : tot);
+    return { l, n, but: o, manque: pause ? 0 : Math.max(0, o - compte), plein: !pause && jours > 0 && compte >= o, pause, jours };
+  }
+  /* l’étagère : tous les bocaux du parcours, dans l’ordre */
+  function bocaux(E, c) { const S = E.saison, ici = lundi(c), N = S.sansfin ? Math.max(13, semaine(S, c) + 1) : semaines(S), o = []; for (let w = 0; w < N; w++) { const l = plus(lundi(S.debut), 7 * w); o.push({ ...bocal(E, l), w, etat: l < ici ? 'passe' : l === ici ? 'ici' : 'futur' }) } return o }
+
+  /* le bilan du parcours jusqu’à c inclus */
+  function bilan(E, c) {
+    const S = E.saison; if (!S) return null; const f = fin(S), der = f && c > f ? f : c, L = [], R = {}; let serie = 0, rec = 0, tenus = 0, compte = 0, somme = 0, ici = 0;
+    for (let k = S.debut; k <= der; k = plus(k, 1)) {
+      const x = jour(E, k), a = { c: k, part: x.part, tenu: x.tenu, plein: x.plein, pause: x.pause, libre: x.libre, n: x.n, total: x.total }; L.push(a);
+      for (const y of x.L) { const r = R[y.r.id] = R[y.r.id] || { r: y.r, ok: 0, sur: 0 }; if (x.pause || (k === der && !y.ok)) continue; if (y.due || y.ok) { r.sur++; if (y.ok) r.ok++ } }
+      if (x.pause || x.libre) continue; if (k === c && !x.tenu) { ici = serie; continue } /* aujourd’hui n’est pas encore perdu */
+      compte++; somme += x.part; if (x.tenu) { tenus++; serie++; rec = Math.max(rec, serie) } else serie = 0; ici = serie;
+    }
+    const F = Object.values(R).filter(r => r.sur >= 3).sort((a, b) => a.ok / a.sur - b.ok / b.sur);
+    return { L, serie: ici, record: rec, tenus, compte, taux: compte ? somme / compte : 0, faible: F.length > 1 && F[0].ok / F[0].sur < .999 ? F[0] : null, solide: F.length > 1 ? F[F.length - 1] : null, regles: R };
+  }
+  /* une semaine gagnée : son bocal est plein (quatre jours au moins) */
+  const semainePleine = (E, l) => { const b = bocal(E, l); return b.plein && b.jours >= 4 };
+
+  /* ---------- 365 pompes : une le premier jour, 365 le dernier ---------- */
+  function pompes(P, c) {
+    const n = ecart(P.debut, c) + 1, dep = Math.max(0, Math.min(365, n)), du = dep * (dep + 1) / 2, fait = Object.entries(P.faits).reduce((s, [k, v]) => s + (k <= c ? v : 0), 0), auj = P.faits[c] || 0, avant = fait - auj, retard = Math.max(0, du - dep - avant);
+    return { n, but: dep, du, fait, auj, retard, reste: Math.max(0, du - fait), avance: Math.max(0, fait - du), fini: n >= 365 && fait >= 66795, attend: n < 1 ? 1 - n : 0 };
+  }
+  /* une idée pour les répartir : « 2 séries de 10, puis 4 » ; jusqu’à dix, il n’y a rien à répartir */
+  const coupe = n => { if (n <= 10) return ''; const k = n <= 40 ? 10 : n <= 120 ? 15 : n <= 220 ? 20 : 25, q = Math.floor(n / k), r = n - q * k; return (q > 1 ? q + ' séries de ' + k : k) + (r ? ', puis ' + r : '') };
+  /* un défi de 30 jours : 30 cases, une par jour ; un jour sauté ne remplit rien et n’efface rien */
+  const defi = (X, c) => { const n = Object.keys(X.faits).length; return { n, auj: !!X.faits[c], fini: n >= 30 } };
+
+  /* ---------- les cartes ---------- */
+  const T = C.TECHNIQUES.map(t => t.id), HAUT = 3; /* « vitrail » et au-dessus */
+  const CHANCES = [[620, 300, 65, 11, 3.5, .5], [0, 660, 260, 60, 17, 3], [0, 0, 760, 165, 62, 13]].map(l => l.map(v => v / 1000)); /* cartes 1 à 3, carte 4, carte 5 */
+  function tirage(cartes, espece, garantie, h = Math.random) {
+    const o = [], pris = new Set(), choix = l => { let x = h(), i = 0; while (i < 5 && (x -= l[i]) >= 0) i++; return i };
+    const prend = (t, e) => { let L = cartes.filter(c => c.t === T[t] && !pris.has(c.n) && (!e || c.p === e)); if (!L.length) L = cartes.filter(c => c.t === T[t] && !pris.has(c.n)); if (!L.length) L = cartes.filter(c => !pris.has(c.n)); const c = L[Math.floor(h() * L.length)]; pris.add(c.n); return c };
+    for (let i = 0; i < 5; i++) { let t = choix(CHANCES[i < 3 ? 0 : i - 2]); if (i === 4 && garantie >= 9 && t < HAUT && !o.some(c => T.indexOf(c.t) >= HAUT)) { const l = CHANCES[2].slice(HAUT), s = l.reduce((a, b) => a + b); let x = h() * s; t = HAUT; while (t < 5 && (x -= l[t - HAUT]) >= 0) t++ } o.push(prend(t, i === 0 || i === 4 ? espece : null)) }
+    return o;
+  }
+  /* ouvre un paquet : range les cartes, fond les doubles, tient la garantie (une très rare au moins tous les dix paquets) */
+  function ouvre(K, cartes, espece, h) {
+    const L = tirage(cartes, espece, K.garantie || 0, h), o = []; let ecl = 0;
+    for (const c of L) { const neuf = !K.album[c.n]; K.album[c.n] = (K.album[c.n] || 0) + 1; if (neuf) K.neuves[c.n] = 1; else ecl += C.TECHNIQUES[T.indexOf(c.t)].fonte; o.push({ n: c.n, neuf }) }
+    K.eclats += ecl; K.ouverts++; K.paquets = Math.max(0, K.paquets - 1); K.garantie = L.some(c => T.indexOf(c.t) >= HAUT) ? 0 : (K.garantie || 0) + 1; return { L: o, eclats: ecl };
+  }
+  const SERIES = { 7: 2, 14: 1, 30: 3, 45: 1, 60: 4, 75: 1, 90: 6 };
+  /* les paquets gagnés, une seule fois chacun */
+  function gains(E, c) {
+    const S = E.saison, K = E.cartes, o = [], don = (k, n, t) => { if (K.gagnes[k]) return; K.gagnes[k] = n; K.paquets += n; o.push({ n, t }) };
+    if (S) {
+      const id = S.debut + ':', b = bilan(E, c); for (const j of b.L.slice(-9)) if (j.tenu && !j.pause) don('j' + j.c, 1, j.c === c ? 'Journée réussie' : 'Journée du ' + dit(j.c));
+      for (const l of [lundi(c), plus(lundi(c), -7)]) if (plus(l, 6) >= S.debut && semainePleine(E, l)) don('s' + l, 1, 'Bocal plein');
+      for (const s in SERIES) if (b.record >= +s) don('r' + id + s, SERIES[s], s + ' jours de suite');
+    }
+    if (E.pompes) { const p = pompes(E.pompes, c); for (const k of [7, 30, 60, 100, 150, 200, 250, 300, 365]) if (p.n >= k && !p.reste) don('p' + E.pompes.debut + ':' + k, k === 365 ? 6 : 1, k === 365 ? '365 pompes, un an' : '365 pompes, jour ' + k) }
+    for (const i in E.defis || {}) { const n = Object.keys(E.defis[i].faits).length; for (const k of [10, 20, 30]) if (n >= k) don('d' + i + E.defis[i].debut + ':' + k, k === 30 ? 3 : 1, k === 30 ? 'Défi terminé' : k + ' cases remplies') }
+    return o;
+  }
+
+  /* l’album : un peu d’éclats toutes les dix cartes, davantage quand un personnage est complet */
+  const PALIERS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+  function primes(K, cartes) {
+    const o = [], P = K.paliers = K.paliers || {}, n = Object.keys(K.album).length, don = (k, e, t) => { if (P[k]) return; P[k] = 1; K.eclats += e; o.push({ e, t }) };
+    for (const p of PALIERS) if (n >= p) don('n' + p, 40, p + ' cartes'); for (const p of new Set(cartes.map(c => c.p))) if (cartes.every(c => c.p !== p || K.album[c.n])) don('p' + p, 200, p); if (n >= cartes.length) don('tout', 500, 'tout'); return o;
+  }
+  /* ce qui donnera le prochain paquet, du plus proche au plus lointain */
+  function prochains(E, c) {
+    const S = E.saison, o = []; if (!S || c < S.debut) return o; const f = fin(S), x = jour(E, c), b = bilan(E, c); if (f && c > f) return o;
+    if (!x.pause && !x.libre && !x.tenu) o.push({ id: 'jour', n: x.n, sur: x.seuil, p: 1 }); const w = bocal(E, lundi(c)); if (!w.pause && !w.plein && w.jours >= 4) o.push({ id: 'bocal', n: Math.max(0, w.but - w.manque), sur: w.but, p: 1 });
+    const s = Object.keys(SERIES).map(Number).find(k => k > b.serie && !E.cartes.gagnes['r' + S.debut + ':' + k]); if (s) o.push({ id: 'serie', n: b.serie, sur: s, p: SERIES[s] }); return o;
+  }
+
+  /* ---------- l’agenda : un rappel par soir, chacun son message ---------- */
+  function agenda(S, heure, textes, nom, adresse, depuis) {
+    const e = s => s.replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n'), pli = s => { const o = []; let l = '', n = 0; for (const ch of s) { const t = new TextEncoder().encode(ch).length; if (n + t > 73) { o.push(l); l = ' '; n = 1 } l += ch; n += t } o.push(l); return o.join('\r\n') };
+    const [h, m] = heure.split(':').map(Number), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tiens bon//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + e(nom)], t = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), f = fin(S) || plus(S.debut, S.duree - 1);
+    let i = 0; for (let c = depuis && depuis > S.debut ? depuis : S.debut; c <= f; c = plus(c, 1), i++) { const j = c.replace(/-/g, ''), b = p2(h) + p2(m) + '00', q = h * 60 + m + 10, d2 = q >= 1440 ? plus(c, 1).replace(/-/g, '') : j; L.push('BEGIN:VEVENT', 'UID:tiens-bon-' + S.debut + '-' + j + '@tiens-bon', 'DTSTAMP:' + t, 'DTSTART:' + j + 'T' + b, 'DTEND:' + d2 + 'T' + p2(Math.floor(q / 60) % 24) + p2(q % 60) + '00', 'SUMMARY:' + e(textes[i % textes.length]), 'DESCRIPTION:' + e('Jour ' + numero(S, c) + ' sur ' + S.duree + '.' + (adresse ? '\n' + adresse : '')), ...(adresse ? ['URL:' + adresse] : []), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(textes[i % textes.length]), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT') }
+    L.push('END:VCALENDAR'); return L.map(pli).join('\r\n') + '\r\n';
+  }
+
+  /* ---------- ce qu’on dit de soi à un ami : une lettre par jour depuis le début (0 à 8 = part faite, 9 = tenu, p = pause, l = libre) ---------- */
+  const trace = (E, c) => { const S = E.saison; if (!S) return null; const b = bilan(E, c); return { d: S.debut, s: b.L.map(x => x.pause ? 'p' : x.libre ? 'l' : x.tenu ? '9' : String(Math.min(8, Math.floor(x.part * 9)))).join('').slice(-400), n: numero(S, c), m: S.mode } };
+  const lit = (t, c) => { if (!t || !t.s) return ''; const fin = plus(t.d, t.n - 1), i = t.s.length - 1 - ecart(c, fin); return t.s[i] || '' };
+  /* la flamme d’un duo : jours de suite où les deux ont tenu (pause et jour libre n’éteignent rien) */
+  function flamme(a, b, c) { const etat = k => { const x = lit(a, k), y = lit(b, k); if (!x || !y) return 'x'; if ('pl'.includes(x) || 'pl'.includes(y)) return x === '9' || y === '9' ? 'n' : 'n'; return x === '9' && y === '9' ? 'o' : 'x' }; let n = 0, k = etat(c) === 'o' ? c : plus(c, -1); for (let i = 0; i < 400; i++, k = plus(k, -1)) { const e = etat(k); if (e === 'n') continue; if (e === 'x') break; n++ } return { n, auj: etat(c) === 'o' } }
+
+  return { cle, date, plus, ecart, jds, lundi, auj, maintenant, dit, actives, but, faitSem, due, seuil, jour, fin, numero, semaines, semaine, bocal, bocaux, bilan, semainePleine, pompes, coupe, defi, CHANCES, tirage, ouvre, SERIES, gains, PALIERS, primes, prochains, agenda, trace, lit, flamme, FIN };
+})();
+if (typeof module !== 'undefined') module.exports = D;
