@@ -176,4 +176,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);outline:2px sol
   .bilan,.scene+.colonne{min-height:60dvh}.carte{padding:26px}.trois{grid-template-columns:repeat(3,1fr)}.trois li{grid-template-columns:1fr;align-content:start;padding:22px;gap:8px}.trois .pic{grid-row:auto;margin-bottom:6px}
   .boutons>.fort{flex:1 1 auto}dialog .boutons>.fort{flex:1 1 100%}
 }
+@media(min-width:900px) and (max-height:700px){.appart>.colonne{padding-top:12px}.resultat1{padding-top:0}.constats{margin-top:4px;padding:13px 16px;gap:10px}.constats li:nth-child(n+3){display:none}} /* même règle qu'au téléphone : sur un écran d'ordinateur bas, le bouton bleu se voit sans défiler */
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}

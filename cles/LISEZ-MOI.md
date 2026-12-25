@@ -118,5 +118,24 @@ Demande de monsieur : « que le site avance en même temps que toi tu avances, a
 
 **Essais** : `node cles/tests/essai.cjs [360|700|1280|parcours|dates|light|dark]`, à lancer en parallèle. `parcours` : dix vies entières et 2 700 situations relues ; `dates` : dix calendriers calculés à la main, horloge réglée, et le fichier d'agenda relu selon la norme.
 
+## Version 11 : le ton (25/12/2026)
+Retour de monsieur : « le ton est à revoir ». Il avait déjà dit : « elles sonnent pas humaines, elles sonnent IA », « bizarrement dit », « drôlement familier », « un ton quand même formel », « t'inspirer d'autres applications pour le contact avec le client ». Tous les textes ont été relus et réécrits (335), sans changer un chiffre, un délai ni une règle : comparé automatiquement avec la version 10.
+
+**La charte**
+1. On parle à quelqu'un, au « vous », comme un conseiller posé et bienveillant. Formel, jamais froid.
+2. Un verbe d'action, puis ce que la personne y gagne : « Répondez à trois questions, et nous vous montrons les logements qui vous correspondent. »
+3. Quelqu'un agit toujours : « nous » préparons, « vous » envoyez. Refusé : « vos échéances se calculeront », « il reste à l'envoyer », « le point est à surveiller », « on ne verse jamais ».
+4. Une idée par phrase, des mots de tous les jours. Pas de slogan, pas de blague, pas d'argot (« toucher » de l'argent compris).
+5. Une mauvaise nouvelle se dit calmement, avec la suite : « Les mois d'avant ne sont pas versés », et non « sont perdus ».
+6. Si la phrase affirme plus que la source, on l'enlève.
+7. Aucun accord avec la personne (on ne connaît pas son genre), aucun emoji.
+8. Les urgences gardent leurs ordres courts. Les questions (`q`, `m`) et les messages à envoyer ne servent pas à parler à la personne : autre registre.
+
+Un mot par chose : « étape », « objectif », « parcours », « vos dates » (jamais « échéances »), « logement » pour le vrai, « maison » pour le dessin.
+L'essai (`ANCIEN` dans `tests/essai.cjs`) refuse ces tournures dans les 2 700 situations ; il en relève 26 dans la version 10.
+Repères lus : les règles d'écriture d'Apple (developer.apple.com/design/human-interface-guidelines/writing) et, sur l'App Store français le 25/12/2026, les textes de Doctolib, Jinka, Alan, Luko, Mon espace santé, Geev et SeLoger : « vous », un verbe, le bénéfice tout de suite.
+
+Au passage : DossierFacile et Visale revérifiés le 25/12/2026 (l'un annonce sa réouverture pour le 7 janvier 2027, l'autre était en travaux) ; sur un écran d'ordinateur bas (600 px), le bouton de « Votre parcours est prêt » se voit maintenant sans défiler ; l'écran du dernier objectif et celui de la fin ne disent plus la même phrase.
+
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.

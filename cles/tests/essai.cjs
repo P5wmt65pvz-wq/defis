@@ -7,6 +7,7 @@ const jour = k => { const x = new Date(); x.setDate(x.getDate() + k); return x.t
 const net = t => (t || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\u2060/g, '');
 const FAMILIER = /(^|[^\wàâéèêîôûç’-])(tu|ton|ta|tes|toi|appart|truc|pote|proprio)(?![\wàâéèêîôûç-])/i; /* on dit « vous » partout */
 const SALE = /[{}]|undefined|\[object|\bnull\b|\bNaN\b|\bfalse\b|=>/;
+const ANCIEN = /se calculeront|s’adapte|Il reste à |est à (préparer|surveiller|meubler)|sont à (préparer|changer|vérifier|refaire)|On ne (verse|loue)|Nous vous menons|sont perdus|touche[zr] ([0-9]|plus de)|en touchez/; /* le ton refusé le 25/12/2026 : des phrases où personne n’agit, ou trop familières (voir la charte dans LISEZ-MOI.md) */
 
 /* une page neuve, et de quoi agir dessus */
 async function ouvre(b, w, h, plus = {}) {
@@ -92,7 +93,7 @@ async function visite(b, w, h) {
 
   /* ---- ma situation a changé, vos réponses, revenir en arrière ---- */
   await p.goto(U + '#appart'); await a('change'); ok(await p.locator('dialog .option').count() === 3, 'trois autres situations'); await large('situation'); await a(':reponses'); await large('réponses'); await un('réponses'); await cap('reponses'); ok(await p.locator('dialog .ligne').count() >= 6, 'toutes les réponses sont visibles'); await a(':redemande', 'age'); await a(':rep', 'age 18'); ok((await st()).moi.age === '18' && (await st()).moi.fais === 'etudes' && await p.locator('dialog .ligne').count() >= 6, 'une réponse changée, on revient à la liste'); await a(':ferme');
-  await a('change'); await a(':rep', 'ou cherche'); ok(/à refaire/.test(await lit('dialog')) && (await st()).ou === 'signe', 'revenir en arrière demande une confirmation'); await un('recul'); await a(':recul-oui', 'cherche'); { const s = await st(); ok(s.ou === 'cherche' && !s.faits.bail && !s.faits.visite && s.faits.dossier && s.faits.budget && !s.date, 'le logement est à refaire, le dossier est gardé') } await h1('Quel logement recherchez-vous ?'); await a('passer-q', 'logement'); await h1('Préparer vos visites');
+  await a('change'); await a(':rep', 'ou cherche'); ok(/refaire les étapes/.test(await lit('dialog')) && (await st()).ou === 'signe', 'revenir en arrière demande une confirmation'); await un('recul'); await a(':recul-oui', 'cherche'); { const s = await st(); ok(s.ou === 'cherche' && !s.faits.bail && !s.faits.visite && s.faits.dossier && s.faits.budget && !s.date, 'le logement est à refaire, le dossier est gardé') } await h1('Quel logement recherchez-vous ?'); await a('passer-q', 'logement'); await h1('Préparer vos visites');
   /* une semaine sans visite : on commence par faire le point */
   await met({ visite: jour(-8) }); await p.reload(); await h1('Où en êtes-vous ?'); ok(/Faisons le point/.test(await lit('.carte')), 'après une semaine, on fait le point'); await large('le point'); await a('rep', 'ou cherche'); await h1('Préparer vos visites');
 
@@ -108,7 +109,7 @@ async function visite(b, w, h) {
 
   /* ---- revenir sur une étape ; un détour par une page de l'appli ---- */
   await repart({ ou: 'habite', arrive: '2m', arriveLe: jour(0), faits: { apl: jour(-1) }, vus: { apl: jour(-1) } }); await p.click('.autour summary:has-text("Déjà fait")'); await a('page', 'apl'); await a(':vrai', 'apl'); await a(':guide', 'apl'); while (await p.locator('dialog [data-v="1"][data-a=pas]').count()) await a(':pas', 1); await a(':defait', 'apl'); ok(!(await st()).faits.apl, 'on peut revenir sur une étape'); await h1('Demander l’aide au logement');
-  await repart({ ou: 'signe', date: jour(3) }); await p.click('.autour summary:has-text("suite")'); await large('suite du parcours'); await p.click('.chemin [data-v=edl]'); await a(':pas', 1); await a(':pas', 1); await a(':va'); await p.waitForSelector('.point'); await a('reprend'); await p.waitForSelector('#pas'); ok(/continuer/.test(await lit('#pas .fort')) && await p.locator('#pas .points .on').count() === 3, 'retour à la même étape'); await p.click('dialog .ferme'); ok(await p.locator('.retour').count() === 0, 'le bouton de retour a disparu');
+  await repart({ ou: 'signe', date: jour(3) }); await p.click('.autour summary:has-text("étapes suivantes")'); await large('suite du parcours'); await p.click('.chemin [data-v=edl]'); await a(':pas', 1); await a(':pas', 1); await a(':va'); await p.waitForSelector('.point'); await a('reprend'); await p.waitForSelector('#pas'); ok(/continuer/.test(await lit('#pas .fort')) && await p.locator('#pas .points .on').count() === 3, 'retour à la même étape'); await p.click('dialog .ferme'); ok(await p.locator('.retour').count() === 0, 'le bouton de retour a disparu');
   await repart({ ou: 'signe', date: jour(-1) }); await h1('Avez-vous reçu les clés ?'); await un('les clés'); await a('passe', 'habite'); await h1('Faire l’état des lieux d’entrée'); ok((await st()).date === jour(-1) && (await st()).entre, 'les clés en main : l’état des lieux d’abord');
 
   /* ---- mes aides ---- */
@@ -191,8 +192,8 @@ async function parcours(b) {
   }
   /* ce que l'appli dit et propose, dans toutes les situations possibles */
   const { p, c } = await ouvre(b, 390, 844); await p.goto(U);
-  const r = await p.evaluate(([source, familier, sale]) => {
-    const F = new RegExp(familier, 'i'), S = new RegExp(sale), l = eval(source), pb = new Set, textes = new Set, dit = (x, s) => typeof x === 'function' ? x(s) : x, voir = (t, ou) => { if (typeof t !== 'string' || !t) return pb.add(ou + ' vide'); textes.add(t); if (S.test(t)) pb.add(ou + ' cassé : ' + t.slice(0, 80)); if (F.test(t.replace(/\{\w+\}/g, ''))) pb.add(ou + ' familier : ' + t.slice(0, 80)) };
+  const r = await p.evaluate(([source, familier, sale, ancien]) => {
+    const A = new RegExp(ancien), F = new RegExp(familier, 'i'), S = new RegExp(sale), l = eval(source), pb = new Set, textes = new Set, dit = (x, s) => typeof x === 'function' ? x(s) : x, voir = (t, ou) => { if (typeof t !== 'string' || !t) return pb.add(ou + ' vide'); textes.add(t); if (A.test(t)) pb.add(ou + ' ancien ton : ' + t.slice(0, 80)); if (S.test(t)) pb.add(ou + ' cassé : ' + t.slice(0, 80)); if (F.test(t.replace(/\{\w+\}/g, ''))) pb.add(ou + ' familier : ' + t.slice(0, 80)) };
     for (const s of l) {
       for (const q of BILAN) { if (q.si && !q.si(s)) continue; voir(dit(q.t, s), q.k); if (q.p) voir(dit(q.p, s), q.k); if (q.sans) voir(dit(q.sans, s), q.k); if (q.c) { const o = q.c(s).filter(Boolean); if (o.length < 2 || new Set(o.map(x => x[0])).size !== o.length) pb.add(q.k + ' : choix ' + o.length); for (const x of o) { voir(x[1], q.k); if (x[2]) voir(x[2], q.k); if (!PICTO[x[3]] && !/^[\d+<−-]/.test(x[3])) pb.add(q.k + ' : picto ' + x[3]) } } }
       const ch = CHANGE.filter(x => x.si(s)); if (!ch.length) pb.add('aucun constat ' + JSON.stringify(s).slice(0, 90)); for (const x of ch) { voir(dit(x.t, s), 'constat'); voir(dit(x.d, s), 'constat'); if (!PICTO[x.pic[0]]) pb.add('picto ' + x.pic[0]) }
@@ -205,10 +206,10 @@ async function parcours(b) {
       if (s.type === 'res') { const t = [...ch.map(x => dit(x.t, s) + dit(x.d, s)), ...BILAN.filter(q => q.c && (!q.si || q.si(s))).flatMap(q => [dit(q.p, s), ...q.c(s).filter(Boolean).map(x => q.k === 'arrive' ? '' : x[1] + x[2])]), ...DATES.filter(x => !x.si || x.si(s)).map(x => x.t + x.d)].join(' '); if (/dix jours|10 jours/.test(t)) pb.add('résidence : dix jours, ' + s.ou + s.arrive) }
     }
     for (const x of REPERES) voir(x.t, 'repère'); for (const [k, m] of Object.entries(RELANCES)) { textes.add(m); if (!/\{jour\}/.test(m) || !/\{nom\}$/.test(m) || F.test(m.replace(/\{\w+\}/g, '')) || !GUIDES[k]?.some(e => e[1]?.m)) pb.add('relance ' + k) }
-    const va = (x, k) => typeof x === 'string' ? k !== 'm' && k !== 'id' && k !== 'f' && x !== 'proprio' && F.test(x.replace(/\{\w+\}/g, '')) && pb.add('familier : ' + x.slice(0, 80)) : x && typeof x === 'object' && Object.entries(x).forEach(([k, v]) => va(v, k)); va([ESSAIS, DEMARCHES, GUIDES, SECOURS, MAISON, ETIQUETTES, FICHE, QUESTIONS, LETTRES, MOI, BUTS, ACHATS, BUDGETS, TYPES, PASSAGES]);
+    const va = (x, k) => typeof x === 'string' ? (k !== 'id' && k !== 'f' && A.test(x) && pb.add('ancien ton : ' + x.slice(0, 80)), k !== 'm' && k !== 'id' && k !== 'f' && x !== 'proprio' && F.test(x.replace(/\{\w+\}/g, '')) && pb.add('familier : ' + x.slice(0, 80))) : x && typeof x === 'object' && Object.entries(x).forEach(([k, v]) => va(v, k)); va([ESSAIS, DEMARCHES, GUIDES, SECOURS, MAISON, ETIQUETTES, FICHE, QUESTIONS, LETTRES, MOI, BUTS, ACHATS, BUDGETS, TYPES, PASSAGES]);
     for (const f of QUESTIONS) if (f.r.split(/\s+/).length > 62 || f.g && !GUIDES[f.g] || f.l && !/^https:/.test(f.l[1])) pb.add('question ' + f.id); for (const [k, x] of Object.entries(ACHATS)) if (x.b.length !== 3) pb.add('adresses ' + k); else x.b.forEach((l, i) => { if (l.length > 3 || !l.length || new Set(l.map(y => y[0])).size !== l.length || l.some(y => !/^https:/.test(LIEUX[y[0]]?.[1]) || /\d+\s*€/.test(y[1]))) pb.add('adresses ' + k + i) });
     return [l.length, textes.size, [...pb]];
-  }, [SITUATIONS_POSSIBLES, FAMILIER.source, SALE.source]);
+  }, [SITUATIONS_POSSIBLES, FAMILIER.source, SALE.source, ANCIEN.source]);
   ok(r[0] > 1500 && r[1] > 250 && !r[2].length, r[0] + ' situations, ' + r[1] + ' textes : ' + r[2].slice(0, 6).join(' | ')); ok(!/claude\.use\('sample|\.json\(\[/.test(fs.readFileSync(__dirname + '/../app.js', 'utf8')), 'aucun appel à une IA payante');
 
   /* les données des versions d'avant : on en déduit le moment, rien n'est redemandé */
