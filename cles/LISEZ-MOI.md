@@ -9,7 +9,7 @@ Site statique, sans serveur, pour quitter le domicile de ses parents (public : 1
 - `colocs/` : copies des images de `pompes/persos/`. Un petit plus, qu'on peut retirer dans les réglages.
 - `sw.js` : hors connexion. **Changer `V` à chaque mise en ligne** et tenir la liste des fichiers.
 - `questions.js` : les réponses vérifiées et le programme gratuit qui choisit la bonne. `tests/questions.cjs` le mesure.
-- `tests/essai.cjs` : tout le parcours. `node cles/tests/essai.cjs [360|700|1280|light|dark]`, serveur sur 8131 à la racine.
+- `pictos.js` : les pictogrammes. `tests/essai.cjs` : tout le parcours. `node cles/tests/essai.cjs [360|700|1280|parcours|dates|light|dark]`, serveur sur 8131 à la racine.
 
 ## Règles
 - Ne jamais renommer la clé `double-des-cles.v1` ni la base `double-des-cles`.
@@ -99,6 +99,24 @@ Retour de monsieur : « un vrai accompagnement, un truc à suivre, pas des trucs
 - **Où acheter** (`LIEUX`, `ACHATS`, `BUDGETS`) : trois adresses au plus par meuble et par budget, sans prix d'enseigne (ils changent, et les sites n'étaient pas lisibles directement d'ici : adresses vérifiées par la recherche web, à rouvrir une par une avant une mise en ligne). Seul repère de dépense : l'estimation du site Étudiant en France, citée comme telle.
 - L'aménagement est réduit au dernier objectif (lit, réfrigérateur, table, double des clés). Le reste est dans « Aide », « Conseils d'aménagement ».
 - Couleurs : bleu ciel, plâtre et bois, à la place du jaune et du lilas ; nuit en bleu marine.
+
+## Version 10 : l'accompagnement avance avec la personne (25/12/2026)
+Demande de monsieur : « que le site avance en même temps que toi tu avances, au lieu de tout balancer d'un coup », « un accompagnement personnalisé en posant des questions » ; « un site professionnel, pas un site pour s'amuser », mais ni terne ni sans saveur ; s'inspirer (sans copier) du design et des couleurs de Youngs Job ; s'informer d'abord. Puis : regarder Flashring, comprendre pourquoi elle plaît, et en tirer ce qui améliore le nôtre.
+- **Les questions du départ** (`BILAN`) : une par écran, cinq ou six selon les réponses, avec la raison pour laquelle on la pose. Ensuite `resultat()` : ce que les réponses changent (`CHANGE`, trois au plus), puis une seule étape. Les réponses se relisent et se changent dans « Vos réponses ».
+- **Le parcours s'ouvre au fur et à mesure** : on ne voit que l'étape du jour et la suivante. Les étapes d'après s'ouvrent quand la vie avance (`st.ou` : cherche, trouve, signe, habite). « Ma situation a changé » fait avancer ou revenir en arrière ; après une semaine sans nouvelle, l'appli demande où on en est (`st.visite`).
+- **L'ordre** (`prochain()`) : l'étape déjà choisie, l'état des lieux le jour des clés, une réponse à relancer, la priorité donnée au départ, une date limite dans les dix jours, puis l'ordre normal.
+- **Mes aides** (`AIDES`) : celles qui peuvent concerner la personne, celles qui viendront plus tard, et pourquoi les autres ne la concernent pas.
+- **Vos dates** (`DATES`, `dates()`) : tout est calculé depuis la remise des clés ; un bouton crée un fichier d'agenda avec les rappels. Seulement des délais écrits sur une page officielle ; date inconnue = aucune date affichée.
+- **Au bon moment** : l'erreur à éviter dans les étapes où elle coûte cher (`ev`), un seul repère à la fois sous la carte (`REPERES`, `st.reperes`, `st.repereA`), une relance déjà écrite quand une réponse tarde (`RELANCES`).
+- **Règle des dix jours** (compléter l'état des lieux) : elle vaut pour un vrai bail ; jamais affichée pour une résidence ou un foyer (`enLocation`).
+- **Design** : ciel clair, blanc, titres bleu nuit avec un mot en bleu, un seul bleu pour agir (#2350E0), pictogrammes sur tuile de couleur (`pictos.js`). Rien n'est repris de Youngs Job : ni logo, ni dessins, ni textes.
+- **« Modifier mes réponses »** repose les questions en gardant les anciennes réponses cochées (`revu`) : avant, elle les effaçait.
+- Données des versions d'avant : le moment est déduit des étapes faites, rien n'est redemandé.
+
+**Ce qui a guidé ces choix** (lu le 24/12/2026) : étude FORS pour la Ville de Paris, septembre 2025, 494 jeunes Parisiens (à ne pas généraliser) : 47 % ne savent pas vers qui se tourner, 42 % connaissent Visale, 13 % Loca-Pass ; GOV.UK (une question par page, vérifier ses réponses) ; NN/g (jeunes adultes, aide au bon moment plutôt qu'un tutoriel) ; Nunes et Drèze 2006 (un premier pas déjà fait). Les études ont été lues en résumé, pas en entier.
+**Flashring** (vidéo de monsieur). Notre analyse : un seul problème, réglé une fois ; le premier geste est évident ; elle vient à vous (rappels) ; elle pense aux vrais cas de vie ; elle montre le geste difficile bouton par bouton. Repris : première étape déjà terminée, dates calculées, erreur à éviter, repères, relances. Laissé : pièces, boutique, pubs, séries.
+
+**Essais** : `node cles/tests/essai.cjs [360|700|1280|parcours|dates|light|dark]`, à lancer en parallèle. `parcours` : dix vies entières et 2 700 situations relues ; `dates` : dix calendriers calculés à la main, horloge réglée, et le fichier d'agenda relu selon la norme.
 
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.

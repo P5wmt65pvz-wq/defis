@@ -175,7 +175,7 @@ const APPART = (() => {
     const sh = Object.values(om).filter(q => q[2] > 0).map(q => ombre(q[0] + .05, q[1] + .05, q[2] - q[0] + .1, q[3] - q[1] + .1)).join('');
     let lum = '';
     if (nuit) { const halo = (x, y, z, r, k) => { const [a, b] = px(x, y, z); return '<circle cx="' + a.toFixed(0) + '" cy="' + b.toFixed(0) + '" r="' + r + '" fill="url(#halo)" opacity="' + k + '"/>' }; lum = (etat.objets.has('chevet') ? halo(2.77, .4, 1, 190, 1) : '') + halo(3.6, 6, 1.2, 250, .95) + halo(9.4, 1.8, 1.2, 190, .95) + halo(6, 2, 1, 130, .7) }
-    return '<svg viewBox="' + CADRE.map(n => n.toFixed(0)).join(' ') + '" role="img" aria-label="Ton appartement vu en coupe"><defs><radialGradient id="halo"><stop offset="0" stop-color="#B8742A" stop-opacity=".62"/><stop offset="1" stop-color="#5A2A10" stop-opacity="0"/></radialGradient></defs>' +
+    return '<svg viewBox="' + CADRE.map(n => n.toFixed(0)).join(' ') + '" role="img" aria-label="Votre logement vu en coupe"><defs><radialGradient id="halo"><stop offset="0" stop-color="#B8742A" stop-opacity=".62"/><stop offset="1" stop-color="#5A2A10" stop-opacity="0"/></radialGradient></defs>' +
       poly([[-.1, P + .7, -.75], [L + .7, P + .7, -.75], [L + .7, -.1, -.75], [2, 2, -.75]], '#22304A', 'opacity=".14"') + fond() + sols.map(g).join('') + sh + range(hauts).map(g).join('') + '<g style="pointer-events:none;mix-blend-mode:color-dodge">' + lum + '</g></svg>';
   }
   /* où se trouve une pièce dans l'image, en pourcentage : pour y poser une étiquette ou y zoomer */

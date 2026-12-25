@@ -79,6 +79,9 @@ Les deux se mènent en même temps.
 - Double des clés, un vrai accompagnement (24/12/2026) : un seul parcours avec des objectifs ; chaque objectif fini débloque des meubles dans la mini-maison, et la maison meublée veut dire qu'on est installé ; ton formel ; nouvelles couleurs. **Fait.**
 - Double des clés : s'adapter aux démarches qui prennent du temps. **Fait** : l'étape attend avec une date, le parcours continue. De vraies notifications demanderaient un serveur : plus tard.
 - Double des clés : conseiller où acheter chaque meuble selon son budget, sans s'étaler sur la décoration ; l'accompagnement reste le cœur. **Fait.**
+- Double des clés : le site avance en même temps que la personne, au lieu de tout montrer d'un coup ; un accompagnement personnalisé, par questions (monsieur, 24/12/2026). **Fait.**
+- Double des clés : un site professionnel, pas un jeu, mais pas terne non plus ; s'inspirer du design et des couleurs de Youngs Job. **Fait** (sans rien copier).
+- Double des clés : comprendre pourquoi Flashring plaît et en tirer des améliorations (monsieur, 24/12/2026). **Fait** : première étape déjà terminée après les questions, « Vos dates » calculées et envoyées dans l'agenda, l'erreur à éviter dans chaque étape à risque, un repère au bon moment, la relance déjà écrite. **Écarté** pour un site professionnel : pièces, boutique, publicités, séries.
 - Double des clés, suite (24/12/2026) :
   - **le cœur : les démarches administratives**, avec l'accompagnement autour. **Fait** (version 7).
   - un vocabulaire normal, pas familier, inspiré des autres applis pour parler aux gens. **Fait** : « vous » partout.
