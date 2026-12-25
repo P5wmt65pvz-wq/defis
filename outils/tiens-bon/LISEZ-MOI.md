@@ -1,0 +1,46 @@
+# Les fabriques de « Tiens bon »
+
+Rien ici n'est publié. Tout se lance depuis la racine du dépôt ; Python avec `PYTHONDONTWRITEBYTECODE=1`.
+
+## Feuille de style, moteur, pictogrammes, icônes
+- `style.py` : fabrique `tiens-bon/style.css` à partir de `pompes/style.css` et de `propre.css`. **Tout CSS neuf s'écrit dans `propre.css`.**
+- `monde.cjs` : met les moteurs de `pompes/` (personnages, billes, bocal, gestes) dans `tiens-bon/monde.js`. À relancer après un changement dans `pompes/`.
+- `pictos.py <dossier de @phosphor-icons/core>` : `tiens-bon/pictos.js`. `icones.cjs` : les icônes (site servi sur 8131).
+
+## Les 96 cartes (`cartes/`)
+Dossier de travail donné par `ATELIER` (défaut `/tmp/cartes`), avec `polices/` et `toiles/` remplis à la main. Dans l'ordre :
+1. `persos.cjs` : les six personnages en grand (site servi sur 8131).
+2. `tout.py [numéros ou technique]` : dessine les cartes dans `grand/`.
+3. `sort.py [idem]` : les écrit dans `tiens-bon/cartes/`, avec les planches `v-*.webp`.
+4. `sort_liste.py` : écrit `cartes-liste.js` depuis `liste.py` (légendes, slogans, raretés).
+5. `paquet.py` (paquets, à copier dans `tiens-bon/paquets/`), `dos.py` (dos des cartes), `planche.py` (pour regarder).
+Deux fabrications de suite donnent les mêmes images, au pixel près.
+
+`polices/` (Google Fonts, licence OFL) : `anton` Anton, `bowlby` Bowlby One, `fell`, `fell-i`, `fell-sc` IM FELL English (romain, italique, petites capitales), `hanken` Hanken Grotesk Bold, `lime` Limelight, `neon` Tilt Neon, `spectral`, `spectral-i` Spectral Medium.
+
+`toiles/` (Wikimedia Commons, domaine public) :
+| Fichier | Sur Commons |
+|---|---|
+| `aivazovsky-vague` | Hovhannes Aivazovsky - The Ninth Wave - Google Art Project.jpg |
+| `bambous` | 100 views edo 076.jpg |
+| `bierstadt-orage` | Albert Bierstadt - A Storm in the Rocky Mountains, Mt. Rosalie - Google Art Project.jpg |
+| `church-aurore` | Frederic Edwin Church - Aurora Borealis - Google Art Project.jpg |
+| `friedrich-glace` | Caspar David Friedrich - Das Eismeer - Hamburger Kunsthalle - 02.jpg |
+| `friedrich-mer` | Caspar David Friedrich - Wanderer above the sea of fog.jpg |
+| `monet-impression` | Monet - Impression, Sunrise.jpg |
+| `nuit-etoilee` | Van Gogh - Starry Night - Google Art Project.jpg |
+| `nympheas` | Claude Monet - Water Lilies - Google Art Project (462013).jpg |
+| `orage-fuji` | Lightnings below the summit.jpg |
+| `sohlberg` | Harald Sohlberg - Winter Night in the Mountains - Google Art Project.jpg |
+| `vesuve` | Pierre-Jacques Volaire - The Eruption of Vesuvius - 1978.426 - Art Institute of Chicago.jpg |
+
+## La page d'essai (`essai/`)
+`node outils/tiens-bon/essai/construire.cjs <dossier vide>` : l'appli avec des amis joués par l'ordinateur, une mémoire à part et un bouton « Essai » pour avancer dans le temps. Sert à montrer l'appli en page privée. Jamais chargée par la vraie appli.
+
+## Les essais (`essais/`)
+Site servi sur 8131 depuis la racine (`python3 -m http.server 8131`). Quatre en même temps au plus.
+- `donnees.cjs` : calculs, contenus, ton des textes, liste hors connexion (sans navigateur).
+- `parcours.cjs` (`PARTIE=1..4`) : l'appli vécue au doigt, du premier jour au jour 90.
+- `affichage.cjs <largeur> <jour|soir|nuit|matin> <hauteur>` (`MOITIE=1|2`, `CAPTURES=dossier`, `SEUL=mot`) : tous les écrans ; débordements, textes coupés, cibles trop petites, contrastes.
+- `liaison.cjs` : deux téléphones reliés. `horsligne.cjs` : sans réseau.
+- `essai.cjs` (`SITE=adresse PARTIE=1..3 L=390 H=844`) : la page d'essai.

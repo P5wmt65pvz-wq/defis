@@ -1,7 +1,7 @@
 # Les idées de monsieur
 
 Ici, rien ne s'efface. Une idée faite, reportée ou écartée reste écrite, avec sa date et la raison.
-Dernière mise à jour : 24 décembre 2026.
+Dernière mise à jour : 25 décembre 2026.
 
 ## L'idée principale
 
@@ -109,6 +109,14 @@ Monsieur demande une idée concrète, d'après tout ce qu'il a dit. Proposée, �
 - Pour : la cible, c'est nous et nos amis, donc on peut le faire essayer ; pas de serveur ; les textes et la barre de questions de « Double des clés » resservent.
 - Contre : on y revient peu ; règles à revérifier souvent ; gagner de l'argent reste à prouver.
 - Écartés le même jour : dernier bus pour rentrer (Transit l'a déjà) ; heures et paie des petits boulots (Bsit, Babysittor et un projet libre).
+
+### « Tiens bon » : des règles à suivre pendant 90 jours (monsieur, 25/12/2026)
+Monsieur a envoyé une vidéo, « winter » : une application qui marche, même si elle n'est pas très connue. Sa demande : en reprendre les fonctionnalités, puis « garder l'esprit de ce qu'on avait fait ». **Fait à l'essai**, dossier `tiens-bon/`, pas en ligne.
+- Repris : les questions du début, la liste de règles de la journée, la signature, le rappel du soir, 365 pompes, les défis de 30 jours, la photo du jour et son film, le parcours, les cartes à collectionner, les amis et les groupes, les images à partager.
+- À nous : le bocal commun, les billes, les six personnages animés, les couleurs de « Défis entre amis », les 96 cartes.
+- Laissé de côté : l'offre payante, la réduction à durée limitée, les publicités, la demande de note.
+- Son retour du 25/12 : « le ton est à revoir ». Tous les textes sont réécrits ; la charte est dans `tiens-bon/LISEZ-MOI.md`.
+- Pour plus tard : un classement entre inconnus, des widgets et de vraies notifications (il faut un serveur ou une vraie application) ; relier « Tiens bon » et « Défis entre amis ».
 
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
