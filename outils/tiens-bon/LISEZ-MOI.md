@@ -41,6 +41,7 @@ Deux fabrications de suite donnent les mêmes images, au pixel près.
 Site servi sur 8131 depuis la racine (`python3 -m http.server 8131`). Quatre en même temps au plus.
 - `donnees.cjs` : calculs, contenus, ton des textes, liste hors connexion (sans navigateur).
 - `parcours.cjs` (`PARTIE=1..4`) : l'appli vécue au doigt, du premier jour au jour 90.
-- `affichage.cjs <largeur> <jour|soir|nuit|matin> <hauteur>` (`MOITIE=1|2`, `CAPTURES=dossier`, `SEUL=mot`) : tous les écrans ; débordements, textes coupés, cibles trop petites, contrastes.
+- `accueil.cjs [390x664,1366x600…]` : les pages d'accueil tiennent dans l'écran sans défiler, et rien ne recouvre la bille à garder appuyée. À relancer dès qu'un mot de l'accueil change.
+- `affichage.cjs <largeur> <jour|soir|nuit|matin> <hauteur>` (`MOITIE=1|2`, `CAPTURES=dossier`, `SEUL=mot`) : tous les écrans ; débordements, textes coupés, cibles trop petites, contrastes, vide en bas de page.
 - `liaison.cjs` : deux téléphones reliés. `horsligne.cjs` : sans réseau.
 - `essai.cjs` (`SITE=adresse PARTIE=1..3 L=390 H=844`) : la page d'essai.
