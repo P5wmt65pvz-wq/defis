@@ -356,3 +356,5 @@ body[data-vue=parcours] .etagere{display:flex;gap:0;overflow-x:auto;scrollbar-wi
 /* le personnage a sa place en bas à droite : le bas de la page et les messages lui laissent la sienne */
 body.avec-perso #vue::after{content:"";display:block;height:72px;grid-column:1/-1;column-span:all}
 @media (max-width:959px){body.avec-perso>.toast{bottom:calc(190px + var(--bas))}}
+/* Santé : le questionnaire, puis la liaison étape par étape */
+.geste{margin-top:0;display:grid;gap:13px}.geste>p,.geste p{text-align:left}.geste .etapes{margin:0}.geste .etapes li{display:block;border-width:2.5px}.geste .etapes .gros{margin-top:4px;width:100%}.geste a.gros{text-decoration:none}.accord{padding-block:14px!important}.accord p{font-size:16px;line-height:1.38}.accord p+p{margin-top:11px}.bloc.lignes.accord{margin-top:14px}.note.droite{transform:none;margin:2px 0 6px}.ligne>em{font-style:normal;font-weight:700}
