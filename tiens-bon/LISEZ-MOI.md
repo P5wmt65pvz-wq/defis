@@ -1,6 +1,8 @@
-# Tiens bon
+# Stay Cold
 
-Site statique, sans serveur, pour suivre quelques règles pendant 90 jours, seul ou avec des amis (public : 12 à 25 ans environ). **Pas en ligne.** Demande de monsieur, 25/12/2026 : reprendre les fonctionnalités de l'appli de la vidéo « winter » (Winterarc), puis « garder l'esprit de ce qu'on avait fait ». D'où la règle de base :
+Nom choisi par monsieur le 26/12/2026 à la place de « Tiens bon ». **Le dossier `tiens-bon/`, les clés de stockage et les noms de fichiers ne changent pas.** Une marque de vêtements berlinoise s'appelle [Stay Cold Apparel](https://staycoldapparel.com/pages/about-us) ; le dépôt de la marque n'a pas été vérifié, à faire avant de vendre quoi que ce soit.
+
+Site statique (plus un tout petit serveur facultatif pour le rappel) pour suivre quelques règles pendant 90 jours, seul ou avec des amis (public : 12 à 25 ans environ). **Pas en ligne.** Demande de monsieur, 25/12/2026 : reprendre les fonctionnalités de l'appli de la vidéo « winter » (Winterarc), puis « garder l'esprit de ce qu'on avait fait ». D'où la règle de base :
 - **les fonctionnalités** viennent de l'exemple ; ni sa marque, ni ses images, ni ses textes ;
 - **l'univers** vient de « Défis entre amis » : le bocal, les billes, les six personnages animés, les couleurs vives, les amis au centre. `pompes/` n'a pas été touché.
 
@@ -9,7 +11,16 @@ Des questions à l'arrivée, puis une liste de règles pour la journée. On gard
 Avec les amis : le même bocal, une flamme à deux, des groupes jusqu'à 30, des encouragements.
 
 **Pas repris de l'exemple** : offre payante, réduction à durée limitée, demande de note, publicités, compte obligatoire, faux compteurs. Ni poids ni calories.
-**Impossible sans serveur ou sans vraie application** : classement mondial, widgets, écran verrouillé, Apple Santé, notifications, comptes. Le rappel du soir passe par l'agenda du téléphone (fichier `.ics`).
+**Impossible sans vraie application** : widgets, écran verrouillé, lecture directe d'Apple Santé. Classement mondial et comptes : volontairement absents.
+
+## Ajouté le 26/12/2026 (demandes de monsieur, site de Winterarc et 1 495 avis lus)
+- **Rappel** (`rappel.js`, `sw.js`, serveur dans `outils/tiens-bon/serveur/`) : une vraie notification, plus aucun fichier d'agenda. Un petit serveur Netlify réveille le téléphone à l'heure choisie avec un signal vide ; le message s'écrit sur le téléphone, et rien n'arrive si la journée est déjà réussie. Ne marche qu'une fois le site en ligne ; sur iPhone, seulement si l'appli est ajoutée à l'écran d'accueil ([WebKit](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)). Sans serveur, le rappel se montre à l'écran quand l'appli est ouverte.
+- **Santé** (`sante.js`) : un site ne peut pas lire Santé ; un raccourci iPhone envoie pas, sommeil et sport. `RACCOURCI` est vide : il faut créer le raccourci une fois sur un iPhone et y mettre son lien iCloud.
+- **Parcours** (`graphes.js`, `D.stats`) : trois onglets, Résumé, Évolution, Règles ; force des habitudes (score qui monte et descend doucement, demi-vie de 13 jours), calendrier, semaines, jours, records.
+- **Programmes** gratuits (`PROGRAMMES` dans `contenu.js`), compte à rebours, match de la semaine, règles modifiables sans perdre le passé.
+- **Cartes en relief** (`relief.js`) : l'image et sa carte de hauteur (`cartes/r-<n>.webp`) sont éclairées selon l'inclinaison, avec une matière par rareté. Une seule toile WebGL ; sans WebGL ou en mode calme, l'image simple reste.
+- **Album** : trois onglets, Raretés (une bande par rareté), Galerie (ses cartes en grand), Personnages (seize cartes chacun).
+- **Panda** : un seul dessin pour toutes ses poses. L'assise, la patte levée et les images fixes viennent toutes de `outils/tiens-bon/moteur/` ; les gestes s'enchaînent par suites logiques (`SUITES`). Les cartes gardent l'illustration au bambou, voulue.
 
 ## Le ton (revu le 25/12/2026 : « le ton est à revoir »)
 Avant, monsieur avait dit : « elles sonnent IA », « fais gaffe avec les mots », « drôlement familier ». Repère lu en entier : les [règles d'écriture d'Apple](https://developer.apple.com/design/human-interface-guidelines/writing).
@@ -27,13 +38,13 @@ Mots arrêtés : « règle validée » et « journée réussie » (jamais « ten
 ## Fichiers
 - `contenu.js` : tous les textes longs (règles, rythmes, défis, phrases du jour, rappels, conseils selon la date, voix des personnages, enjeux).
 - `donnees.js` : tous les calculs, sans écran (`D.*`). `outils.js` : mémoire, sons, feuilles, geste d'appui.
-- `questions.js` (arrivée, questions, signature, rappel), `app.js` (Aujourd'hui, règles, pompes, défis, photo), `pages.js` (Parcours, Réglages, partage, démarrage), `cartes.js`, `amis.js` (invitation, liaison entre téléphones), `partage.js` (images), `cour.js` (le bocal et les amis autour), `compagnon.js` (le personnage qui se promène et parle), `ciel.js` (jour ou nuit).
+- `questions.js` (arrivée, questions, signature, rappel), `app.js` (Aujourd'hui, règles, pompes, défis, photo), `pages.js` (Parcours, Réglages, partage, démarrage), `cartes.js`, `relief.js`, `graphes.js`, `rappel.js`, `sante.js`, `amis.js` (invitation, liaison entre téléphones), `partage.js` (images), `cour.js` (le bocal et les amis autour), `compagnon.js` (le personnage qui se promène et parle), `ciel.js` (jour ou nuit).
 - **Fabriqués, ne pas modifier à la main** (voir `outils/tiens-bon/LISEZ-MOI.md`) : `style.css`, `monde.js`, `pictos.js`, `cartes-liste.js`, `cartes/`, `paquets/`, les icônes.
 - `sw.js` : hors connexion. Augmenter `V` à chaque mise en ligne ; la liste des fichiers est vérifiée par les essais.
 - `mentions.html` : mentions légales, données, santé, crédits des tableaux.
 
 ## Données
-- `localStorage` `tiens-bon.v1`, photos dans la base `tiens-bon`. **Ne jamais renommer.** Rien ne sort du téléphone tant qu'on n'a invité personne ; ensuite, PeerJS met les deux téléphones en relation. Ni les règles ni les photos ne partent, jamais.
+- `localStorage` `tiens-bon.v1`, photos dans la base `tiens-bon`. **Ne jamais renommer.** Rien ne sort du téléphone tant qu'on n'a invité personne ; ensuite, PeerJS met les deux téléphones en relation. Ni les règles ni les photos ne partent, jamais. Le serveur du rappel ne garde que l'adresse de notification et l'heure.
 - La journée finit à 3 h du matin. Une journée s'écrit `jours['2026-12-25'] = { regle: 1 }`.
 
 ## Décisions

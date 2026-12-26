@@ -111,13 +111,21 @@ Monsieur demande une idée concrète, d'après tout ce qu'il a dit. Proposée, �
 - Contre : on y revient peu ; règles à revérifier souvent ; gagner de l'argent reste à prouver.
 - Écartés le même jour : dernier bus pour rentrer (Transit l'a déjà) ; heures et paie des petits boulots (Bsit, Babysittor et un projet libre).
 
-### « Tiens bon » : des règles à suivre pendant 90 jours (monsieur, 25/12/2026)
+### « Stay Cold » (d'abord « Tiens bon ») : des règles à suivre pendant 90 jours (monsieur, 25/12/2026)
 Monsieur a envoyé une vidéo, « winter » : une application qui marche, même si elle n'est pas très connue. Sa demande : en reprendre les fonctionnalités, puis « garder l'esprit de ce qu'on avait fait ». **Fait à l'essai**, dossier `tiens-bon/`, pas en ligne.
 - Repris : les questions du début, la liste de règles de la journée, la signature, le rappel du soir, 365 pompes, les défis de 30 jours, la photo du jour et son film, le parcours, les cartes à collectionner, les amis et les groupes, les images à partager.
 - À nous : le bocal commun, les billes, les six personnages animés, les couleurs de « Défis entre amis », les 96 cartes.
 - Laissé de côté : l'offre payante, la réduction à durée limitée, les publicités, la demande de note.
 - Son retour du 25/12 : « le ton est à revoir ». Tous les textes sont réécrits ; la charte est dans `tiens-bon/LISEZ-MOI.md`.
 - Pour plus tard : un classement entre inconnus, des widgets et de vraies notifications (il faut un serveur ou une vraie application) ; relier « Tiens bon » et « Défis entre amis ».
+- Le 26/12, monsieur demande :
+  - le nom « Stay Cold » (fait) ;
+  - un rappel qui marche, sans fichier à enregistrer (fait, sonnera une fois en ligne) ;
+  - relier l'appli à Santé comme Winterarc (fait par un raccourci iPhone, reste à créer le raccourci une fois) ;
+  - beaucoup plus d'infos et de graphiques dans Parcours (fait) ;
+  - lire les avis de Winterarc et corriger ce qui dérange (fait : règles modifiables, tout gratuit, statistiques, copie des données) ;
+  - des cartes rares avec du relief, rangées par personnages, et une galerie (fait) ;
+  - un panda au même style partout, avec des gestes naturels (fait).
 
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**

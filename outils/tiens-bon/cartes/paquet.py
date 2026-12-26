@@ -22,10 +22,12 @@ def paquet(nom, titre, teintes, sortie, seed=1, larg=500):
     l = np.clip(nx * -.42 + ny * -.60 + nz * .68, 0, 1); rx, ry = 2 * nz * nx, 2 * nz * ny
     film = spectre(.12 + rx * .55 + ry * .75 + v * .55 + u * .18 + mou * .5, teintes); lum = .20 + .95 * l + .28 * np.sin(ry * 4 + rx * 2.4 + 1); film = film * np.clip(lum, .1, 1.6)[..., None]; film = film + (l ** 30)[..., None] * .8; film = np.clip(film, 0, 1.15)
     # l'encre noire, réservée là où il y a la gravure et le texte
-    tr, A = traits(nom, larg, 470, W / 2, 742); T = Image.new('L', (W * 2, HH * 2)); q = ImageDraw.Draw(T); f = police('fell-sc', 176); q.text((W, 356), 'TIENS BON', font=f, fill=255, anchor='mm'); q.line([W - 380, 456, W - 118, 456], fill=235, width=3); q.line([W + 118, 456, W + 380, 456], fill=235, width=3); q.text((W, 456), 'cinq cartes', font=police('fell-i', 58), fill=255, anchor='mm'); q.text((W, 1616), titre, font=police('fell-sc', 104), fill=255, anchor='mm')
+    tr, A = traits(nom, larg, 470, W / 2, 742); T = Image.new('L', (W * 2, HH * 2)); q = ImageDraw.Draw(T); f = police('fell-sc', 176); q.text((W, 356), 'STAY COLD', font=f, fill=255, anchor='mm'); q.line([W - 380, 456, W - 118, 456], fill=235, width=3); q.line([W + 118, 456, W + 380, 456], fill=235, width=3); q.text((W, 456), 'cinq cartes', font=police('fell-i', 58), fill=255, anchor='mm'); q.text((W, 1616), titre, font=police('fell-sc', 104), fill=255, anchor='mm')
     T = arr(T.resize((W, HH), Image.LANCZOS)); T = T * (1 - np.clip(A * 1.4, 0, 1) * (y < 700)); cad = np.zeros((HH, W), np.float32); m1, m2 = 30, 36
     for m, e in ((26, 2.6), (36, 1.2)): dd = np.maximum(np.maximum(m - x, x - (W - m)), np.maximum(BD + m - y, y - (HH - BD - m))); cad = np.maximum(cad, np.clip(e - np.abs(dd), 0, 1))
     res = np.clip(np.maximum(np.maximum(tr, T), cad), 0, 1); encre = (~band) * (1 - res); enc = np.array([.030, .031, .040]) * (.6 + 1.1 * l[..., None]) + (l ** 9)[..., None] * .13 + (np.clip(np.sin(ry * 4 + rx * 2.4 + 1), 0, 1) ** 4 * l)[..., None] * .07 + film * .035
+    # le nom du perso et la petite ligne restent lisibles partout : l'argent n'y descend jamais dans le noir
+    clair = ((y > 760) | ((y > 200) & (y < 250))) * (T > .02); film = np.where(clair[..., None], np.maximum(film, .42 + .5 * film), film)
     o = film * (1 - encre[..., None]) + enc * encre[..., None]
     # le bord dentelé, coupé en haut et en bas
     dent = np.abs((x / 11) % 1 - .5) * 2 * 6; creux = 9 * (1 - (2 * v - 1) ** 2); al = np.clip(y - dent - 1, 0, 1) * np.clip(HH - 2 - dent - y, 0, 1) * np.clip(x - creux - 1 + .5, 0, 1) * np.clip(W - 2 - creux - x + .5, 0, 1); bordl = np.clip(np.minimum(x - creux, W - creux - x) / 12, 0, 1); o = o * (.45 + .55 * bordl[..., None])

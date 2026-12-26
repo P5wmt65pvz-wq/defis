@@ -1,4 +1,4 @@
-# Le dos des cartes : un guilloché et une empreinte de doigt dont les lignes montent en sommet (« tiens ton doigt, tiens bon »).
+# Le dos des cartes : un guilloché et une empreinte de doigt dont les lignes montent en sommet (« Stay Cold » : on garde le doigt posé).
 # Lancer : python3 outils/tiens-bon/cartes/dos.py ; écrit tiens-bon/images/dos.webp
 import os
 import numpy as np

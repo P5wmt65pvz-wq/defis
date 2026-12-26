@@ -166,7 +166,7 @@ def or_(nom, titre, sortie=None, metal='or'):
     h = gonfle(A, .5) * 62 + flou(Yn * A, 3) * 13 - flou(creux, 1.5) * 11 + flou((A > .5).astype(np.float32), 2.0) * 12
     h += np.clip((ro - (R - 26)) / 7, 0, 1) * np.clip((R - ro) / 7, 0, 1) * 13                 # le bord
     gr = 96; tt = (th / (2 * math.pi) * gr) % 1 - .5; dp = np.hypot(tt * 2 * math.pi * (R - 44) / gr, ro - (R - 44)); h += np.sqrt(np.clip(1 - (dp / 7.5) ** 2, 0, 1)) * 8   # le grènetis
-    f = police('fell-sc', 66); ins = texte_cercle(int(2 * R), R - 92, titre.upper() + ' · TIENS BON · MMXXVII', f, 1.06); I = np.zeros((HH, W), np.float32); z = arr(ins); y0, x0 = int(cy - z.shape[0] / 2), int(cx - z.shape[1] / 2); I[y0:y0 + z.shape[0], x0:x0 + z.shape[1]] = z; h += flou(I * (A < .5), 1.2) * 9
+    f = police('fell-sc', 66); ins = texte_cercle(int(2 * R), R - 92, titre.upper() + ' · STAY COLD · MMXXVII', f, 1.06); I = np.zeros((HH, W), np.float32); z = arr(ins); y0, x0 = int(cy - z.shape[0] / 2), int(cx - z.shape[1] / 2); I[y0:y0 + z.shape[0], x0:x0 + z.shape[1]] = z; h += flou(I * (A < .5), 1.2) * 9
     h += bruit(W, HH, 5, 1, 9) * 1.1 + bruit(W, HH, 40, 0, 11) * 5; gy, gx = np.gradient(flou(h, .8)); nz = 1 / np.sqrt(1 + (gx * .62) ** 2 + (gy * .62) ** 2); nx, ny = -gx * .62 * nz, -gy * .62 * nz
     l = np.clip(nx * -.45 + ny * -.62 + nz * .64, 0, 1); ref = 2 * nz * nz - 1; ex = 2 * nz * nx; ey = 2 * nz * ny; env = .5 + .5 * np.sin(ey * 3.3 + ex * 1.7 - 1.0); s = np.clip(l, 0, 1) ** 26
     ao = np.clip((flou(h, 14) - flou(h, 1)) / 14, 0, 1); v = np.clip(.17 + l * .50 + env * .30 - ao * .34, 0, 1); G = np.array({'or': [[.07, .03, .01], [.36, .19, .04], [.80, .53, .15], [1.0, .84, .44], [1.0, .97, .82]]}[metal], np.float32); pos = np.linspace(0, 1, 5)

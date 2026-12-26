@@ -1,10 +1,12 @@
-# Les fabriques de « Tiens bon »
+# Les fabriques de « Stay Cold » (dossier `tiens-bon/`)
 
 Rien ici n'est publié. Tout se lance depuis la racine du dépôt ; Python avec `PYTHONDONTWRITEBYTECODE=1`.
 
 ## Feuille de style, moteur, pictogrammes, icônes
 - `style.py` : fabrique `tiens-bon/style.css` à partir de `pompes/style.css` et de `propre.css`. **Tout CSS neuf s'écrit dans `propre.css`.**
-- `monde.cjs` : met les moteurs de `pompes/` (personnages, billes, bocal, gestes) dans `tiens-bon/monde.js`. À relancer après un changement dans `pompes/`.
+- `monde.cjs` : met les moteurs de `pompes/` dans `tiens-bon/monde.js`, sauf `betes.js` et `mascotte.js`, pris dans `moteur/` (nos versions : pose assise, patte qui se lève, suites de gestes). À relancer après un changement dans l'un ou l'autre.
+- `persos.cjs` : les images fixes du panda, avec le même moteur.
+- `serveur/` : les fonctions Netlify du rappel et du relais Santé. Pas en ligne.
 - `pictos.py <dossier de @phosphor-icons/core>` : `tiens-bon/pictos.js`. `icones.cjs` : les icônes (site servi sur 8131).
 
 ## Les 96 cartes (`cartes/`)
@@ -14,6 +16,7 @@ Dossier de travail donné par `ATELIER` (défaut `/tmp/cartes`), avec `polices/`
 3. `sort.py [idem]` : les écrit dans `tiens-bon/cartes/`, avec les planches `v-*.webp`.
 4. `sort_liste.py` : écrit `cartes-liste.js` depuis `liste.py` (légendes, slogans, raretés).
 5. `paquet.py` (paquets, à copier dans `tiens-bon/paquets/`), `dos.py` (dos des cartes), `planche.py` (pour regarder).
+6. `relief.py [numéros ou technique]` : les cartes de hauteur `r-<n>.webp`. À relancer pour toute carte redessinée.
 Deux fabrications de suite donnent les mêmes images, au pixel près.
 
 `polices/` (Google Fonts, licence OFL) : `anton` Anton, `bowlby` Bowlby One, `fell`, `fell-i`, `fell-sc` IM FELL English (romain, italique, petites capitales), `hanken` Hanken Grotesk Bold, `lime` Limelight, `neon` Tilt Neon, `spectral`, `spectral-i` Spectral Medium.
@@ -43,5 +46,6 @@ Site servi sur 8131 depuis la racine (`python3 -m http.server 8131`). Quatre en 
 - `parcours.cjs` (`PARTIE=1..4`) : l'appli vécue au doigt, du premier jour au jour 90.
 - `accueil.cjs [390x664,1366x600…]` : les pages d'accueil tiennent dans l'écran sans défiler, et rien ne recouvre la bille à garder appuyée. À relancer dès qu'un mot de l'accueil change.
 - `affichage.cjs <largeur> <jour|soir|nuit|matin> <hauteur>` (`MOITIE=1|2`, `CAPTURES=dossier`, `SEUL=mot`) : tous les écrans ; débordements, textes coupés, cibles trop petites, contrastes, vide en bas de page.
+- `rappel.cjs` (serveur et réglage du rappel), `notif.cjs` (ce que la notification écrit).
 - `liaison.cjs` : deux téléphones reliés. `horsligne.cjs` : sans réseau.
 - `essai.cjs` (`SITE=adresse PARTIE=1..3 L=390 H=844`) : la page d'essai.
