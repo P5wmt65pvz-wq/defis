@@ -57,7 +57,114 @@ const PROGRAMMES = [
   ['sommeil', 'Mieux dormir', 'Des soirées plus calmes et des nuits plus longues.', 'moon-stars', '#C9B8FF', ['couche', 'ecran', 'dodo', 'calme', 'lire', 'dehors']],
   ['calme', 'Me sentir plus calme', 'Un peu d’air, de calme et de temps pour toi.', 'leaf', '#9BE3A8', ['calme', 'dehors', 'merci', 'appel', 'ecran', 'etirer']]
 ].map(([id, n, d, p, c, r]) => ({ id, n, d, p, c, r }));
-const PICTOS_LIBRES = ['star', 'target', 'heart', 'brain', 'pencil-line', 'music-notes', 'paint-brush', 'dog', 'plant', 'soccer-ball', 'basketball', 'first-aid', 'cooking-pot', 'smiley', 'clock', 'hand-fist'], COULEURS = ['#FF8F6E', '#FFA173', '#FFB86B', '#FFC928', '#9BE3A8', '#8FE3C0', '#7FE0D6', '#7CC7F2', '#C9B8FF', '#FF9EC4'];
+const COULEURS = ['#FF8F6E', '#FFA173', '#FFB86B', '#FFC928', '#9BE3A8', '#8FE3C0', '#7FE0D6', '#7CC7F2', '#C9B8FF', '#FF9EC4'];
+
+/* ---------- écrire sa propre règle ---------- */
+/* des exemples à toucher, selon ce qu’on veut changer ; aucun n’est déjà dans REGLES */
+const EXEMPLES = {
+  laisse: ['Pas de sucreries', 'Pas de grignotage', 'Pas de téléphone au réveil', 'Pas de vidéos courtes', 'Ne pas remettre à demain'],
+  fais: ['Faire mon lit', 'Jouer de la guitare', 'Écrire cinq lignes', 'Préparer mon sac la veille', 'Faire mes devoirs avant 18 h'],
+  corps: ['Boire un verre d’eau au réveil', 'Prendre les escaliers', 'Me coucher avant 22 h 30', 'Manger un fruit', 'Marcher 15 minutes']
+};
+/* les dessins au choix, avec leur nom. famille : [couleur, « pictogramme Nom »…] */
+const DESSINS = {
+  'Sport': ['#FF8F6E', 'barbell Haltère', 'person-simple-run Course', 'person-simple-walk Marche', 'bicycle Vélo', 'person-simple-swim Natation', 'person-simple-hike Randonnée', 'person-simple-tai-chi Étirements', 'soccer-ball Football', 'basketball Basket', 'volleyball Volley', 'tennis-ball Tennis', 'ping-pong Ping-pong', 'boxing-glove Boxe', 'hand-fist Force', 'steps Escaliers', 'sneaker Chaussure'],
+  'École et travail': ['#7CC7F2', 'student Études', 'book-open Lecture', 'notebook Cahier', 'pencil-line Écriture', 'calculator Calcul', 'translate Langues', 'exam Devoirs', 'graduation-cap Diplôme', 'laptop Ordinateur', 'code Code', 'backpack Sac', 'target Objectif'],
+  'Loisirs': ['#C9B8FF', 'music-notes Musique', 'guitar Guitare', 'piano-keys Piano', 'microphone-stage Chant', 'headphones Écoute', 'paint-brush Dessin', 'camera Photo', 'film-slate Cinéma', 'puzzle-piece Puzzle', 'dice-five Jeux', 'scissors Atelier', 'game-controller Console'],
+  'Maison': ['#9BE3A8', 'house Maison', 'broom Ménage', 'bed Lit', 'washing-machine Linge', 't-shirt Habits', 'cooking-pot Cuisine', 'shopping-bag Courses', 'recycle Tri', 'dog Chien', 'cat Chat', 'potted-plant Plantes', 'piggy-bank Argent'],
+  'Santé': ['#7FE0D6', 'drop Eau', 'orange Fruit', 'carrot Légumes', 'coffee Matin', 'moon-stars Sommeil', 'tooth Dents', 'shower Douche', 'hand-soap Soin', 'pill Traitement', 'heartbeat Forme', 'leaf Calme', 'sun Dehors'],
+  'À éviter': ['#FFA173', 'prohibit Interdit', 'pint-glass Soda', 'hamburger Burger', 'cookie Sucre', 'popcorn Grignotage', 'wine Alcool', 'cigarette-slash Tabac', 'device-mobile-slash Téléphone', 'eye-slash Écran', 'television Télé', 'speaker-simple-slash Silence', 'hourglass Retard'],
+  'Les autres et moi': ['#FF9EC4', 'phone-call Appel', 'chats Discussion', 'hand-heart Aide', 'users Famille', 'smiley Sourire', 'smiley-angry Colère', 'hands-praying Prière', 'heart Cœur', 'brain Réflexion', 'lightbulb Idée', 'clock Heure', 'star Étoile']
+};
+/* les mots d’une règle donnent son dessin : [mots sans accent, dessin, fois par semaine proposées, dessin si c’est une règle à éviter].
+   Le mot placé le plus tôt dans la phrase l’emporte ; à égalité, le plus long. */
+const MOTS = [
+  ['cigarettes?|clopes?|fumer|tabac|puffs?|vapoter|vape|nicotine', 'cigarette-slash'],
+  ['alcool|bieres?|vin|aperos?|aperitifs?|cocktails?', 'wine'],
+  ['sodas?|coca|boissons? (?:sucrees?|energisantes?)|limonade|sirop', 'pint-glass'],
+  ['fast.?food|burgers?|kebabs?|tacos|frites|pizzas?', 'hamburger'],
+  ['sucre|sucreries?|bonbons?|gateaux?|desserts?|chocolat|biscuits?|glaces?|friandises?', 'cookie'],
+  ['grignot\\w*|chips|pop.?corn', 'popcorn'],
+  ['reseaux|tiktok|insta\\w*|snap\\w*|scroll\\w*|shorts|reels|notifications?|videos? courtes?', 'device-mobile-slash'],
+  ['telephones?|portables?', 'phone-call', 7, 'device-mobile-slash'],
+  ['ecrans?', 'laptop', 7, 'eye-slash'],
+  ['tele|television|series?|episodes?|netflix', 'television'],
+  ['jeux? videos?|console|gaming|manette', 'game-controller'],
+  ['achats?|shopping|depens\\w*|(?:faire )?(?:les|mes|des) courses', 'shopping-bag', 1],
+  ['gros mots?|insult\\w*|raler|me plaindre|critiquer|bruit|mentir', 'speaker-simple-slash'],
+  ['m.?enerver|enervement|colere|crier|disput\\w*', 'smiley-angry'],
+  ['remettre a|repousser|trainer|procrastin\\w*|(?:en )?retards?', 'hourglass'],
+  ['muscu\\w*|halteres?|salle|gym|sports?|entrainements?|m.?entrainer|fitness|seances?', 'barbell', 3],
+  ['pompes|abdos|gainage|squats?|tractions?', 'hand-fist'],
+  ['courir|course|footing|jogging|running', 'person-simple-run', 2],
+  ['bouger|march\\w+|\\d[\\d ]* pas|balades?|promen\\w*|me balader', 'person-simple-walk'],
+  ['velo|vtt|cyclisme', 'bicycle', 2],
+  ['nager|natation|piscine', 'person-simple-swim', 1],
+  ['rando\\w*|montagne|escalade', 'person-simple-hike', 1],
+  ['etirements?|m.?etirer|stretching|yoga|pilates|souplesse|posture|(?:me )?tenir droite?', 'person-simple-tai-chi'],
+  ['foot|football|futsal', 'soccer-ball', 2],
+  ['basket', 'basketball', 2],
+  ['volley\\w*|hand|handball|rugby', 'volleyball', 2],
+  ['ping.?pong|tennis de table', 'ping-pong', 1],
+  ['tennis|padel|badminton', 'tennis-ball', 1],
+  ['boxe|karate|judo|mma|arts martiaux|lutte', 'boxing-glove', 2],
+  ['(?:prendre )?les? escaliers?', 'steps'],
+  ['danse\\w*', 'music-notes', 2],
+  ['anglais|espagnol|allemand|italien|japonais|coreen|chinois|arabe|langues?|vocabulaire', 'translate'],
+  ['math\\w*|calcul|physique|chimie|comptes', 'calculator', 5],
+  ['(?:faire )?(?:mes |les |des )?(?:devoirs?|exercices?|exos?)', 'exam', 5],
+  ['revis\\w*|cours(?! d)|etudier|etudes|apprendre|lecons?|fiches?|travailler', 'student', 5],
+  ['bac|brevet|examens?|concours|permis|code de la route', 'graduation-cap', 5],
+  ['lire|lecture|livres?|romans?|bd|mangas?|pages?', 'book-open'],
+  ['ecrire|ecriture|journal|poemes?', 'pencil-line'],
+  ['agenda|planning|planifier|organis\\w*|cahier|noter', 'notebook'],
+  ['coder|codage|programm\\w*|python|javascript', 'code', 5],
+  ['ordinateur|ordi|mails?|montage', 'laptop', 5],
+  ['(?:preparer )?(?:mon |le )?(?:sac|cartable)', 'backpack', 5],
+  ['projets?|objectifs?|entreprise|avancer', 'target', 5],
+  ['(?:cours de )?(?:guitare|ukulele|basse)', 'guitar', 5],
+  ['(?:cours de )?(?:piano|synthe)', 'piano-keys', 5],
+  ['chant|chanter|chorale|rapper', 'microphone-stage', 3],
+  ['(?:cours de )?(?:musique|violon|batterie|flute|saxo\\w*|trompette|solfege|instrument)', 'music-notes', 5],
+  ['podcasts?|ecouter', 'headphones'],
+  ['dessin\\w*|peindre|peinture|croquis|aquarelle', 'paint-brush', 3],
+  ['photos?|photographier', 'camera'],
+  ['films?|cinema|videos?', 'film-slate', 1, 'television'],
+  ['puzzles?|sudoku|mots croises|echecs|enigmes?', 'puzzle-piece'],
+  ['jeux?(?: de societe)?|cartes|jouer avec', 'dice-five', 1, 'game-controller'],
+  ['couture|coudre|tricot\\w*|brico\\w*|fabriquer|maquettes?|broderie', 'scissors', 1],
+  ['(?:faire )?(?:mon|le) lit', 'bed'],
+  ['ranger|rangement|menage|nettoy\\w*|aspirateur|balai|poussiere|vaisselle|chambre|bureau', 'broom'],
+  ['linge|lessive|repasser|repassage', 'washing-machine', 1],
+  ['habits?|vetements?|tenue', 't-shirt'],
+  ['cuisin\\w*|recettes?|repas|diner|dejeuner|plats?', 'cooking-pot', 3],
+  ['(?:sortir |descendre )?(?:les |la )?poubelles?|tri|trier|recycl\\w*|compost', 'recycle', 2],
+  ['(?:promener |sortir )?(?:le |mon |ma )?chien(?:ne)?', 'dog'],
+  ['(?:nourrir |soigner )?(?:le |mon )?(?:chat|chaton)|litiere', 'cat'],
+  ['(?:arroser )?(?:les |mes )?plantes?|arros\\w*|jardin\\w*|potager|fleurs?', 'potted-plant', 2],
+  ['argent|econom\\w*|epargn\\w*|(?:mettre )?de cote|budget', 'piggy-bank', 1],
+  ['douches?|bain|me laver', 'shower'],
+  ['(?:boire )?(?:\\w+ verres? )?d.?eau|eau|boire|m.?hydrater|gourde|litres?', 'drop'],
+  ['legumes?|salade|soupe', 'carrot'],
+  ['fruits?|pomme|(?:mieux )?manger|equilibr\\w*', 'orange'],
+  ['petit.?dej\\w*|cafe|the|tisane|matin', 'coffee'],
+  ['dormir|sommeil|(?:me )?coucher|au lit|nuits?|sieste', 'moon-stars'],
+  ['(?:me )?lever|reveil', 'sun'],
+  ['(?:me )?brosser|dents?|dentifrice', 'tooth'],
+  ['creme|peau|visage|mains|ongles|cheveux|skincare', 'hand-soap'],
+  ['medicaments?|traitement|cachets?|vitamines?|pilule', 'pill'],
+  ['respir\\w*|medit\\w*|calme|pauses?|detente|me detendre|relax\\w*', 'leaf'],
+  ['dehors|soleil|air|sortir|nature|parc', 'sun'],
+  ['appel\\w*|telephoner', 'phone-call', 1],
+  ['messages?|parler|discut\\w*|amie?s?|voir', 'chats', 1],
+  ['aider|services?|benevol\\w*|gentil\\w*|compliments?', 'hand-heart', 2],
+  ['famille|parents?|mere|pere|maman|papa|mamie|papi|grands?.parents|freres?|soeurs?', 'users', 1],
+  ['souri\\w*|rire|humeur|positi\\w*|gratitude|remerci\\w*|merci', 'smiley'],
+  ['prier|prieres?|mosquee|eglise|messe', 'hands-praying'],
+  ['idees?|creer|invent\\w*|imaginer', 'lightbulb'],
+  ['reflechir|memoire|concentr\\w*', 'brain'],
+  ['a l.?heure|ponctuel\\w*|minuteur', 'clock']
+];
 
 const MODES = {
   fond: { n: 'À fond', p: 'flame', d: 'Toutes tes règles dès le premier jour. Il faut toutes les valider pour réussir la journée.' },
@@ -307,4 +414,4 @@ const TECHNIQUES = [
   { id: 'toile', n: 'Tableaux', un: 'Tableau', r: 'Chef-d’œuvre', c: '#FFB86B', forge: 560, fonte: 120 },
   { id: 'or', n: 'Médailles', un: 'Médaille', r: 'Secrète', c: '#FFD84D', forge: 1000, fonte: 300 }
 ];
-if (typeof module !== 'undefined') module.exports = { GROUPES, REGLES, DEPART, PROGRAMMES, MODES, DEFIS, PHRASES, PHRASES_LIBRES, RAPPELS, CONSEILS, ASTUCES, VOIX, ENJEUX, PERSOS, TECHNIQUES };
+if (typeof module !== 'undefined') module.exports = { GROUPES, REGLES, COULEURS, EXEMPLES, DESSINS, MOTS, DEPART, PROGRAMMES, MODES, DEFIS, PHRASES, PHRASES_LIBRES, RAPPELS, CONSEILS, ASTUCES, VOIX, ENJEUX, PERSOS, TECHNIQUES };

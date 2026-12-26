@@ -1,6 +1,6 @@
 /* Tout ce qui se calcule, sans écran : dates, journées, séries, pompes, cartes. Vérifié par outils/tiens-bon/essais/donnees.cjs. */
 const D = (() => {
-  const JR = 864e5, p2 = n => String(n).padStart(2, '0'), C = typeof module !== 'undefined' && typeof require !== 'undefined' ? require('./contenu.js') : { TECHNIQUES };
+  const JR = 864e5, p2 = n => String(n).padStart(2, '0'), C = typeof module !== 'undefined' && typeof require !== 'undefined' ? require('./contenu.js') : { TECHNIQUES, MOTS, DESSINS, REGLES };
   const cle = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
   const date = c => { const [a, m, j] = c.split('-').map(Number); return new Date(a, m - 1, j, 12) }; /* midi : à l’abri des changements d’heure */
   const plus = (c, n) => { const d = date(c); d.setDate(d.getDate() + n); return cle(d) };
@@ -31,6 +31,35 @@ const D = (() => {
   const semaines = S => ecart(lundi(S.debut), lundi(plus(S.debut, S.duree - 1))) / 7 + 1;
   const semaine = (S, c) => ecart(lundi(S.debut), lundi(c)) / 7; /* 0 = la première, du lundi au dimanche */
 
+  /* ---------- une règle écrite par la personne : ses mots donnent le dessin, la couleur et une fréquence ---------- */
+  const sansAccent = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[’`]/g, "'"), NOMBRES = { une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7 };
+  let motifs = null; const couleurDe = p => { const r = C.REGLES.find(r => r.p === p); if (r) return r.c; const d = Object.values(C.DESSINS).find(l => l.some(x => x.split(' ')[0] === p)); return d ? d[0] : '#FFC928' };
+  function devine(texte, g) {
+    motifs = motifs || C.MOTS.map(([m, p, f, q]) => [new RegExp('(^|[^a-z0-9])(' + m + ')(?![a-z0-9])'), p, f || 7, q]); const t = sansAccent(texte); let o = null;
+    for (const [re, p, f, q] of motifs) { const m = t.match(re); if (!m) continue; const i = m.index + m[1].length, l = m[2].length; if (!o || i < o.i || (i === o.i && l > o.l)) o = { i, l, p: g === 'laisse' && q ? q : p, f } }
+    const p = o ? o.p : { laisse: 'prohibit', corps: 'heartbeat' }[g] || 'star'; return { p, c: couleurDe(p), f: g === 'laisse' || !o ? 7 : o.f, su: !!o };
+  }
+  /* « piscine 2 fois par semaine » → « Piscine », 2 ; « pas de alcool. » → « Pas d’alcool » */
+  function propre(texte) {
+    let f = 0, n = texte.replace(/['`]/g, '’').replace(/\s+/g, ' ').trim(); const ote = (re, v) => { const m = n.match(re); if (!m) return; const q = n.replace(re, ' ').replace(/\s+/g, ' ').trim(); if (q.replace(/[^a-zà-ÿ]/gi, '').length < 2) return; n = q; f = typeof v === 'function' ? v(m) : v };
+    ote(/[\s,(]*\b([1-7]|une|deux|trois|quatre|cinq|six|sept) fois (?:par|la) semaine\b\)?/i, m => +m[1] || NOMBRES[m[1].toLowerCase()]); if (!f) ote(/[\s,(]*\b(?:chaque semaine|toutes les semaines)\b\)?/i, 1); if (!f) ote(/[\s,(]*\b(?:tous les jours|chaque jour)\b\)?/i, 7);
+    n = n.replace(/^(pas|plus) de (?=[aeiouyâàéèêëîïôûù])/i, '$1 d’').replace(/[\s.,;:]+$/, '').replace(/^./, m => m.toUpperCase()); return { n, f };
+  }
+  /* « lire plus » ne se vérifie pas : il manque une quantité. « Plus de soda » (= pas de soda) et tout ce qui contient un nombre conviennent. */
+  const flou = (texte, g) => { const t = sansAccent(texte); return /(^|\s)(plus|moins|mieux|davantage|souvent|beaucoup|trop|regulierement)(?=\s|$)/.test(t) && !/\d|(^|[\s’'])(une?|deux|trois|quatre|cinq|six|sept|huit|dix|demi) /.test(t) && !(g === 'laisse' && /^plus d/.test(t)) };
+  const deQuoi = n => (/^[aeiouhâàéèêëîïôûùœ]/i.test(n) && !/^h(?:amburger|aricot|ockey|and|ip|ard|omard|areng|asard|ors|uit)/i.test(n) ? 'd’' : 'de ') + n;
+  /* … alors on propose la même règle, avec de quoi la vérifier : « lire plus » → « Lire 10 pages » ; « moins de téléphone » → « 1 heure de téléphone au maximum » */
+  const DUREE = 'barbell person-simple-run person-simple-walk bicycle person-simple-swim person-simple-tai-chi soccer-ball basketball volleyball tennis-ball ping-pong boxing-glove student exam calculator translate pencil-line code laptop target guitar piano-keys music-notes microphone-stage paint-brush broom leaf sun headphones'.split(' '), TEMPS = 'device-mobile-slash eye-slash television game-controller'.split(' ');
+  function pistes(texte, g) {
+    const p = devine(texte, g).p, t = propre(texte).n; if (g === 'laisse') { const m = t.match(/(?:^|\s)(?:moins|trop) (?:de |d’)(.+)$/i); if (!m) return []; const q = deQuoi(m[1]); return TEMPS.includes(p) ? ['1 heure ' + q + ' au maximum', 'Pas ' + q + ' après 21 h', 'Pas ' + q + ' à table'] : ['Pas ' + q, 'Pas ' + q + ' en semaine'] }
+    if (p === 'orange' || p === 'carrot') return ['Manger un fruit', 'Manger des légumes à midi']; const Q = { 'moon-stars': ['8 heures', '9 heures'], drop: ['1 litre', '1,5 litre'], 'book-open': ['10 pages', '20 pages', '20 minutes'] }[p] || (DUREE.includes(p) ? ['10 minutes', '20 minutes', '30 minutes'] : []);
+    const m = t.match(/^(.*?)\s*(?:plus|davantage|beaucoup) (?:de |d’)(.+)$/i), reste = t.replace(/(^|\s)(?:plus|moins|mieux|davantage|souvent|beaucoup|trop|régulièrement)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim(); return Q.map(q => propre(m ? (m[1] ? m[1] + ' ' : '') + q + ' ' + deQuoi(m[2]) : reste + ' ' + q).n);
+  }
+  /* le nom d’origine a-t-il été gardé ? (« 20 pages de lecture » au lieu de 10 reste la même règle, mais le compte de pages change) */
+  const origine = (r, exact) => { const o = C.REGLES.find(q => q.id === r.id), k = n => sansAccent(n).replace(exact ? /^$/ : /[\d\s]/g, ''); return !!o && k(o.n) === k(r.n) };
+  /* toutes les versions d’une règle qu’on a modifiée en route, et son vrai premier jour */
+  const versions = (S, r) => { const L = S.regles.filter(q => q.id === r.id).sort((a, b) => a.d < b.d ? -1 : 1); let i = L.indexOf(r); if (i < 0) return [r]; let j = i; while (j > 0 && L[j - 1].x === L[j].d) j--; return L.slice(j, i + 1) };
+
   /* ---------- le bocal d’une semaine : une bille par règle tenue. Il est plein quand l’objectif y est ---------- */
   function bocal(E, l) {
     const S = E.saison, f = fin(S), pause = !!(E.pauses || {})[l], H = {}; let n = 0, compte = 0, tot = 0, jours = 0;
@@ -50,7 +79,7 @@ const D = (() => {
     const S = E.saison; if (!S) return null; const f = fin(S), der = f && c > f ? f : c, L = [], R = {}; let serie = 0, rec = 0, tenus = 0, compte = 0, somme = 0, ici = 0;
     for (let k = S.debut; k <= der; k = plus(k, 1)) {
       const x = jour(E, k), a = { c: k, part: x.part, tenu: x.tenu, plein: x.plein, pause: x.pause, libre: x.libre, n: x.n, total: x.total }; L.push(a);
-      for (const y of x.L) { const r = R[y.r.id] = R[y.r.id] || { r: y.r, ok: 0, sur: 0 }; if (x.pause || (k === der && !y.ok)) continue; if (y.due || y.ok) { r.sur++; if (y.ok) r.ok++ } }
+      for (const y of x.L) { const r = R[y.r.id] = R[y.r.id] || { r: y.r, ok: 0, sur: 0 }; r.r = y.r; if (x.pause || (k === der && !y.ok)) continue; if (y.due || y.ok) { r.sur++; if (y.ok) r.ok++ } }
       if (x.pause || x.libre) continue; if (k === c && !x.tenu) { ici = serie; continue } /* aujourd’hui n’est pas encore perdu */
       compte++; somme += x.part; if (x.tenu) { tenus++; serie++; rec = Math.max(rec, serie) } else serie = 0; ici = serie;
     }
@@ -127,16 +156,16 @@ const D = (() => {
     const billes = (l, j) => { let q = 0; for (let i = 0; i <= j; i++) { const k = plus(l, i); if (k >= S.debut && k <= c) q += Object.keys(J[k] || {}).filter(id => S.regles.some(r => r.id === id)).length } return q }, l0 = lundi(c), l1 = plus(l0, -7), ici = billes(l0, jds(c)), avant = l1 >= S.debut || plus(l1, 6) >= S.debut ? billes(l1, jds(c)) : null;
     /* chaque règle : sa force, ses jours, son heure habituelle */
     const regles = actives(S, c).map(r => {
-      const q = [], m = AMORTI(r.f); let f = 0, tot = 0, serie = 0, rec = 0, hs = 0, hn = 0; const jw = Array.from({ length: 7 }, () => [0, 0]);
-      for (let k = r.d > S.debut ? r.d : S.debut; k <= c; k = plus(k, 1)) {
-        const ok = !!(J[k] || {})[r.id], pa = !!(E.pauses || {})[lundi(k)], att = k === c && !ok; let v = ok ? 1 : 0; if (r.f < 7) { let w = 0; for (let i = 0; i < 7; i++) if ((J[plus(k, -i)] || {})[r.id]) w++; const vecu = Math.min(7, ecart(r.d > S.debut ? r.d : S.debut, k) + 1); v = Math.min(1, w / Math.max(1, r.f * vecu / 7)) }
-        if (!pa && !att) f = f * m + v * (1 - m); if (ok) { tot++; const t = (H[k] || {})[r.id]; if (t != null) { hs += t < 180 ? t + 1440 : t; hn++ } } if (!pa && !att) { const w = jw[jds(k)]; w[1]++; if (ok) w[0]++; if (r.f >= 7) { serie = ok ? serie + 1 : 0; rec = Math.max(rec, serie) } } q.push({ c: k, v: f, ok, pause: pa })
+      const q = [], V = versions(S, r), d0 = V[0].d > S.debut ? V[0].d : S.debut; let f = 0, tot = 0, serie = 0, rec = 0, hs = 0, hn = 0; const jw = Array.from({ length: 7 }, () => [0, 0]);
+      for (let k = d0; k <= c; k = plus(k, 1)) {
+        const v0 = V.find(z => !z.x || z.x > k) || r, m = AMORTI(v0.f), ok = !!(J[k] || {})[r.id], pa = !!(E.pauses || {})[lundi(k)], att = k === c && !ok; let v = ok ? 1 : 0; if (v0.f < 7) { let w = 0; for (let i = 0; i < 7; i++) if ((J[plus(k, -i)] || {})[r.id]) w++; const vecu = Math.min(7, ecart(d0, k) + 1); v = Math.min(1, w / Math.max(1, v0.f * vecu / 7)) }
+        if (!pa && !att) f = f * m + v * (1 - m); if (ok) { tot++; const t = (H[k] || {})[r.id]; if (t != null) { hs += t < 180 ? t + 1440 : t; hn++ } } if (!pa && !att) { const w = jw[jds(k)]; w[1]++; if (ok) w[0]++; if (v0.f >= 7) { serie = ok ? serie + 1 : 0; rec = Math.max(rec, serie) } } q.push({ c: k, v: f, ok, pause: pa })
       }
       const x = b.regles[r.id] || { ok: 0, sur: 0 }, a = q[Math.max(0, q.length - 8)]; return { r, q, force: f, avant: q.length > 7 ? a.v : null, tot, ok: x.ok, sur: x.sur, serie, record: rec, jours: jw, heure: hn > 2 ? Math.round(hs / hn) % 1440 : null };
     });
     /* à ce rythme : les jours réussis attendus à la fin, d’après les 14 derniers */
     const r14 = compte.slice(-14), taux = r14.length ? r14.filter(x => x.tenu).length / r14.length : 0, f = fin(S), reste = f ? Math.max(0, ecart(c, f)) + (L[der] && L[der].tenu ? 0 : c <= f ? 1 : 0) : 0;
-    return { ...b, force, semaine7, heures, nh, series, ici, avant, liste: regles, valides: S.regles.reduce((a, r) => a + L.filter(x => (J[x.c] || {})[r.id]).length, 0), prevu: f && r14.length >= 7 ? Math.min(S.duree, Math.round(b.tenus + reste * taux)) : null, parfaits: L.filter(x => x.plein && !x.pause).length };
+    return { ...b, force, semaine7, heures, nh, series, ici, avant, liste: regles, valides: [...new Set(S.regles.map(r => r.id))].reduce((a, i) => a + L.filter(x => (J[x.c] || {})[i]).length, 0), prevu: f && r14.length >= 7 ? Math.min(S.duree, Math.round(b.tenus + reste * taux)) : null, parfaits: L.filter(x => x.plein && !x.pause).length };
   }
 
   /* ---------- ce qu’on dit de soi à un ami : une lettre par jour depuis le début (0 à 8 = part faite, 9 = tenu, p = pause, l = libre) ---------- */
@@ -167,6 +196,6 @@ const D = (() => {
   /* les dates de départ communes : 1er janvier, 1er mars, 1er juin, 1er octobre */
   const DEPARTS = ['01-01', '03-01', '06-01', '10-01'], prochainDepart = c => { const a = +c.slice(0, 4), L = [a, a + 1].flatMap(y => DEPARTS.map(d => y + '-' + d)); return L.find(d => d > c) };
 
-  return { flammeSem, RANGS, rang, serieDe, duel, flammeGroupe, manquesSem, prochainDepart, cle, date, plus, ecart, jds, lundi, auj, maintenant, dit, actives, but, faitSem, due, seuil, jour, fin, numero, semaines, semaine, bocal, bocaux, bilan, stats, semainePleine, pompes, coupe, defi, CHANCES, tirage, ouvre, SERIES, gains, PALIERS, primes, prochains, trace, lit, flamme, FIN };
+  return { flammeSem, RANGS, rang, serieDe, duel, flammeGroupe, manquesSem, prochainDepart, cle, date, plus, ecart, jds, lundi, auj, maintenant, dit, actives, but, faitSem, due, seuil, jour, fin, numero, semaines, semaine, bocal, bocaux, bilan, stats, semainePleine, pompes, coupe, defi, CHANCES, tirage, ouvre, SERIES, gains, PALIERS, primes, prochains, trace, lit, flamme, FIN, devine, propre, flou, pistes, origine, versions, couleurDe };
 })();
 if (typeof module !== 'undefined') module.exports = D;
