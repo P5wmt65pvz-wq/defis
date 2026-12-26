@@ -15,7 +15,9 @@ const CLE = window.CLE_ESSAI || 'tiens-bon.v1', BASE = window.CLE_ESSAI ? 'tiens
 const VIDE = () => ({ v: 1, prenom: '', perso: 'panda', ton: 'doux', heure: '21:00', matin: '', rappel: '', bille: 'coccinelle', sons: 1, vibre: 1, saison: null, jours: {}, pauses: {}, archives: [], pompes: null, defis: {}, cartes: { eclats: 0, paquets: 0, ouverts: 0, garantie: 0, album: {}, neuves: {}, vitrine: [], gagnes: {} }, photos: {}, amis: { id: '', liste: {}, groupes: {} }, vu: {} });
 const complete = x => { const b = VIDE(); if (!x || typeof x !== 'object' || x.v !== 1) return b; const o = Object.assign(b, x); o.cartes = Object.assign(VIDE().cartes, x.cartes); o.amis = Object.assign(VIDE().amis, x.amis); return o };
 let E = VIDE(), MUETTE = false; try { E = complete(JSON.parse(localStorage.getItem(CLE))) } catch { MUETTE = true }
-const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); MUETTE = false } catch { if (!MUETTE) dis('Ton navigateur ne peut pas garder tes données. Quitte la navigation privée pour continuer.'); MUETTE = true } if (typeof RAPPEL !== 'undefined') RAPPEL.suit() };
+const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); MUETTE = false } catch { if (!MUETTE) dis('Ton navigateur ne peut pas garder tes données. Quitte la navigation privée pour continuer.'); MUETTE = true } if (typeof RAPPEL !== 'undefined') RAPPEL.suit(); pastille() };
+/* le nombre de règles qui restent, sur l’icône de l’appli installée (sur iPhone : si les notifications sont acceptées) */
+const pastille = () => { if (!navigator.setAppBadge || window.ESSAI) return; try { const c = D.auj(), x = enCours(c) ? D.jour(E, c) : null, n = x && !x.pause && !x.libre ? Math.max(0, x.seuil - x.n) : 0; (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => { }) } catch { } };
 /* à quelle heure chaque règle est validée : sert aux graphiques du parcours */
 const quand = (c, id) => { const d = D.maintenant(), H = E.h = E.h || {}; if (c === D.auj()) (H[c] = H[c] || {})[id] = d.getHours() * 60 + d.getMinutes() };
 const IMG = (() => { /* les photos du jour, dans une petite base à part */

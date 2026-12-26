@@ -11,16 +11,37 @@ Des questions à l'arrivée, puis une liste de règles pour la journée. On gard
 Avec les amis : le même bocal, une flamme à deux, des groupes jusqu'à 30, des encouragements.
 
 **Pas repris de l'exemple** : offre payante, réduction à durée limitée, demande de note, publicités, compte obligatoire, faux compteurs. Ni poids ni calories.
-**Impossible sans vraie application** : widgets, écran verrouillé, lecture directe d'Apple Santé. Classement mondial et comptes : volontairement absents.
+**Impossible sans vraie application** : widgets, écran verrouillé, lecture directe d'Apple Santé. Classement mondial et comptes : demandent un serveur, à décider avec monsieur.
 
 ## Ajouté le 26/12/2026 (demandes de monsieur, site de Winterarc et 1 495 avis lus)
 - **Rappel** (`rappel.js`, `sw.js`, serveur dans `outils/tiens-bon/serveur/`) : une vraie notification, plus aucun fichier d'agenda. Un petit serveur Netlify réveille le téléphone à l'heure choisie avec un signal vide ; le message s'écrit sur le téléphone, et rien n'arrive si la journée est déjà réussie. Ne marche qu'une fois le site en ligne ; sur iPhone, seulement si l'appli est ajoutée à l'écran d'accueil ([WebKit](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)). Sans serveur, le rappel se montre à l'écran quand l'appli est ouverte.
-- **Santé** (`sante.js`) : un site ne peut pas lire Santé ; un raccourci iPhone envoie pas, sommeil et sport. `RACCOURCI` est vide : il faut créer le raccourci une fois sur un iPhone et y mettre son lien iCloud.
+- **Santé** (`sante.js`) : un site ne peut pas lire Santé. Un questionnaire demande une autorisation par mesure (pas, sommeil, sport), puis si on valide tout seul ou en demandant, l'heure, l'âge (avant 15 ans, l'accord d'un parent) ; résumé, puis accord. Un raccourci iPhone envoie ensuite les pas et le sport ; le sommeil se note à la main, faute d'avoir pu essayer sur un iPhone. Tout se modifie ou se retire. `RACCOURCI` est vide : il faut créer le raccourci une fois sur un iPhone et y mettre son lien iCloud.
 - **Parcours** (`graphes.js`, `D.stats`) : trois onglets, Résumé, Évolution, Règles ; force des habitudes (score qui monte et descend doucement, demi-vie de 13 jours), calendrier, semaines, jours, records.
 - **Programmes** gratuits (`PROGRAMMES` dans `contenu.js`), compte à rebours, match de la semaine, règles modifiables sans perdre le passé.
 - **Cartes en relief** (`relief.js`) : l'image et sa carte de hauteur (`cartes/r-<n>.webp`) sont éclairées selon l'inclinaison, avec une matière par rareté. Une seule toile WebGL ; sans WebGL ou en mode calme, l'image simple reste.
 - **Album** : trois onglets, Raretés (une bande par rareté), Galerie (ses cartes en grand), Personnages (seize cartes chacun).
 - **Panda** : un seul dessin pour toutes ses poses. L'assise, la patte levée et les images fixes viennent toutes de `outils/tiens-bon/moteur/` ; les gestes s'enchaînent par suites logiques (`SUITES`). Les cartes gardent l'illustration au bambou, voulue.
+
+## Winterarc, fonction par fonction (relevé du 26/12/2026 : site, fiche de l'App Store, captures, vidéo)
+Tout est gratuit chez nous. Règles de calcul dans `donnees.js`, essayées dans `donnees.cjs` ; écrans dans `plus.cjs`.
+
+| Chez eux | Chez nous |
+|---|---|
+| Règles à suivre 90 jours, programmes, engagement signé | Fait ; huit programmes |
+| Résolutions (plusieurs), départ à une date commune | « Mes résolutions » de 1 à 12 ; départ aujourd'hui, demain, lundi, prochaine date commune (1er janvier, mars, juin, octobre) ou date au choix dans les 90 jours, modifiable tant que rien n'est validé |
+| Ouverture du jour J | Le bocal fermé, à ouvrir en trois touchers |
+| Cartes et paquets, cinq offerts au départ | 96 cartes, galerie, relief ; cinq paquets offerts |
+| Photo du jour 1 verrouillée jusqu'au jour 90 | Fait ; elle peut s'ouvrir avant, après confirmation ; comparaison côte à côte à partager |
+| Flamme des semaines et gel | `flammeSem` : la première semaine manquée est couverte, la suivante éteint ; un gel par tranche de 90 jours ; les semaines en pause ou de moins de quatre jours ne comptent pas |
+| Paliers de rang | `RANGS` : Argile 3, Cuivre 7, Argent 14, Or 30, Nacre 45, Diamant 60, Arc-en-ciel 90 jours de suite |
+| Duel à deux, départ à 100 | `duel` : un point de moins par journée manquée ; les deux téléphones calculent le même score |
+| Groupes, avec sortie du classement | Flamme du groupe ; groupe « tranquille » ou « exigeant » (retour le lundi, choix de notre côté) |
+| Classement | Classement des séries entre amis et groupes |
+| Partage | Affiche, sur sa photo, ou sans fond (PNG transparent) |
+| Rappels, Apple Santé | Rappel et relais Santé prêts, ils demandent la mise en ligne |
+| Widgets | **Impossible sur un site.** À la place : fond d'écran à enregistrer et nombre de règles restantes sur l'icône (iPhone : si les notifications sont acceptées, [WebKit](https://webkit.org/blog/14112/badging-for-home-screen-web-apps/)) |
+| Classement mondial, compte, notifications d'amis | Demandent un serveur et des comptes : à décider avec monsieur |
+| Offre payante, réduction à durée limitée, demande de note | Volontairement absents |
 
 ## Le ton (revu le 25/12/2026 : « le ton est à revoir »)
 Avant, monsieur avait dit : « elles sonnent IA », « fais gaffe avec les mots », « drôlement familier ». Repère lu en entier : les [règles d'écriture d'Apple](https://developer.apple.com/design/human-interface-guidelines/writing).
@@ -49,7 +70,7 @@ Mots arrêtés : « règle validée » et « journée réussie » (jamais « ten
 
 ## Décisions
 - Un seul gros bouton par écran. Contours épais, coins irréguliers, papier de cahier : le style de `pompes/`.
-- Le personnage se promène sur les cartes et commente les feuilles : voulu. S'il passe devant une règle au moment où on appuie, c'est la règle qui compte (essayé).
+- Le personnage reste dans son coin (en bas à droite) sur Aujourd'hui, Parcours, Cartes et Amis ; il regarde, réagit au toucher, se déplace au doigt et revient toujours. **La promenade a été retirée à la demande de monsieur (26/12/2026) : ne pas la remettre.**
 - Tenir compte des jours manqués sans punir : une étude de l'université de Londres (2009) trouve 66 jours en moyenne pour prendre une habitude, de 18 à 254 selon les gens, et un oubli isolé ne la casse pas ([UCL](https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit)).
 - Numéros et repères de santé vérifiés le 25/12/2026 (Tabac info service, sommeil, dents) : à relire avant une mise en ligne.
 

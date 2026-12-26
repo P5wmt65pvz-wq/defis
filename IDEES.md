@@ -127,6 +127,11 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
   - des cartes rares avec du relief, rangées par personnages, et une galerie (fait) ;
   - un panda au même style partout, avec des gestes naturels (fait).
 
+- **Demandes du 26/12/2026** :
+  - le personnage reste dans un coin, regarde, réagit au toucher, se déplace et revient (fait) ;
+  - toutes les fonctionnalités de Winterarc, mais gratuitement (fait, sauf les widgets et ce qui demande un serveur : voir le tableau de `tiens-bon/LISEZ-MOI.md`) ;
+  - Santé : un questionnaire sur ce que la personne autorise (fait).
+
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
 

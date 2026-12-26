@@ -1,8 +1,9 @@
 /* Les images à partager (1080 × 1920), dessinées sur place : la journée, le parcours, une carte. Rien sur les amis : c’est à toi seul. */
 const PARTAGE = (() => {
   const W = 1080, H = 1920, ENCRE = '#2B1660', CRAIE = '#FFF9EA', VIOLET = '#5D4B9A';
-  async function mur(fond, clair) {
-    await Promise.all(['700 90px Bagel', '700 40px Rubik', '400 40px Ecole'].map(f => document.fonts.load(f, 'Éà9’').catch(() => 0))); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = fond; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+  const polices = () => Promise.all(['700 90px Bagel', '700 40px Rubik', '400 40px Ecole'].map(f => document.fonts.load(f, 'Éà9’').catch(() => 0)));
+  async function mur(fond, clair, H = 1920) {
+    await polices(); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = fond; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
     const r = await image('decor/rond.webp'), t = document.createElement('canvas'); t.width = t.height = 700; const p = t.getContext('2d'); p.drawImage(r, 0, 0, 700, 700); p.globalCompositeOperation = 'source-in'; p.fillStyle = clair; p.fillRect(0, 0, 700, 700); g.drawImage(t, W / 2 - 720, 300, 1440, 1440); return [c, g];
   }
   const craie = async (g, n, x, y, l, a = 0) => { const i = await image('decor/' + n + '.webp'), h = l * i.naturalHeight / i.naturalWidth; g.save(); g.globalAlpha = .62; g.translate(x, y); g.rotate(a * Math.PI / 180); g.drawImage(i, -l / 2, -h / 2, l, h); g.restore() };
@@ -45,5 +46,28 @@ const PARTAGE = (() => {
     g.save(); g.translate(W / 2, 170 + h / 2); g.rotate(-2 * Math.PI / 180); const q = () => { g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 40) }; g.save(); g.translate(8, 24); q(); g.fillStyle = ENCRE; g.fill(); g.restore(); q(); g.save(); g.clip(); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); g.lineWidth = 12; g.strokeStyle = ENCRE; g.stroke(); g.restore();
     titre(g, PERSOS[c.p], 1360, 132); g.font = '400 42px Ecole'; const L = mots(g, c.c, 800).slice(0, 3); papier(g, 90, 1420, 900, 142 + L.length * 68, .5); const e = t.un + ', ' + t.r.toLowerCase(); g.font = '700 38px Rubik'; const l = g.measureText(e).width + 40; g.fillStyle = t.c; g.beginPath(); g.arc(W / 2 - l / 2 + 8, 1481, 15, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = ENCRE; g.stroke(); ecris(g, e, W / 2 + 18, 1494, '700 38px Rubik'); L.forEach((x, i) => ecris(g, x, W / 2, 1574 + i * 68, '400 42px Ecole', ENCRE)); await pied(g, ENCRE); return sort(cv);
   }
-  return { jour, parcours, carte };
+  /* les mêmes chiffres, sans l’affiche : sur sa photo, ou sans aucun fond (PNG transparent, à poser dans une story) */
+  const cadre = (g, i, x, y, w, h) => { const k = Math.max(w / i.naturalWidth, h / i.naturalHeight), a = w / k, b = h / k; g.drawImage(i, (i.naturalWidth - a) / 2, (i.naturalHeight - b) / 2, a, b, x, y, w, h) };
+  const charge = async b => { const u = URL.createObjectURL(b); try { const i = new Image(); i.src = u; await i.decode(); return i } finally { setTimeout(() => URL.revokeObjectURL(u), 4000) } };
+  async function colle(t, photo) {
+    await polices(); const a = D.auj(), S = E.saison, f = D.fin(S), c = f && a > f ? f : a, x = D.jour(E, c), b = D.bilan(E, c), n = D.numero(S, c), y0 = photo ? 1180 : 210, cv = document.createElement('canvas'); cv.width = W; cv.height = photo ? H : 900; const g = cv.getContext('2d');
+    if (photo) { cadre(g, await charge(photo), 0, 0, W, H); const d = g.createLinearGradient(0, 900, 0, H); d.addColorStop(0, 'rgba(43,22,96,0)'); d.addColorStop(1, 'rgba(43,22,96,.72)'); g.fillStyle = d; g.fillRect(0, 900, W, H - 900) }
+    titre(g, 'Jour ' + n + (S.sansfin ? '' : ' sur 90'), y0, 170); titre(g, t === 'jour' ? x.tenu ? 'Journée réussie' : s_(x.n, 'règle') + ' sur ' + x.seuil : s_(b.tenus, 'jour réussi', 'jours réussis'), y0 + 140, 96);
+    papier(g, 90, y0 + 200, 900, 190); if (t === 'jour') { const l0 = D.lundi(c); for (let i = 0; i < 7; i++) { const q = D.plus(l0, i), y = D.jour(E, q), xx = W / 2 + (i - 3) * 118; ecris(g, 'LMMJVSD'[i], xx, y0 + 258, '700 34px Rubik', q === c ? '#C81F36' : VIOLET); jourB(g, xx, y0 + 322, 38, y, { futur: y.hors || q > c }) } } else [[b.record, 'meilleure série'], [Math.round(b.taux * 100) + ' %', 'règles validées'], [D.flammeSem(E, c).n, D.flammeSem(E, c).n > 1 ? 'semaines de suite' : 'semaine de suite']].forEach(([v, k], i) => { const xx = W / 2 + (i - 1) * 290; ecris(g, String(v), xx, y0 + 306, '700 92px Bagel', ENCRE); ecris(g, k, xx, y0 + 358, '600 28px Rubik', VIOLET) });
+    const py = y0 + 420; papier(g, W / 2 - 200, py, 400, 104, -1); const e = await image('images/icone-192.png'); g.save(); g.beginPath(); g.roundRect(W / 2 - 168, py + 20, 64, 64, 18); g.clip(); g.drawImage(e, W / 2 - 168, py + 20, 64, 64); g.restore(); ecris(g, 'Stay Cold', W / 2 - 86, py + 70, '700 50px Bagel', ENCRE, 'left');
+    return photo ? sort(cv) : new Promise((ok, ko) => cv.toBlob(q => q ? ok(q) : ko(new Error('image')), 'image/png'));
+  }
+  /* le jour 1 et le dernier, côte à côte */
+  async function avantapres() {
+    const S = E.saison, L = photosDe(), P2 = [L[0], L[L.length - 1]], I = await Promise.all(P2.map(async j => charge(await IMG.lit(j)))), [cv, g] = await mur('#3E7BF2', '#5C95FF'); await craie(g, 'soleil', 130, 250, 170, -8); await craie(g, 'etoile', 960, 240, 140, 10); titre(g, 'Le chemin', 250, 150); titre(g, 'parcouru', 390, 150);
+    I.forEach((i, k) => { const x = 60 + k * 490, y = 520 + k * 40; papier(g, x, y, 470, 760, k ? 1.4 : -1.4, '#fff'); g.save(); g.translate(x + 235, y + 380); g.rotate((k ? 1.4 : -1.4) * Math.PI / 180); cadre(g, i, -211, -356, 422, 592); g.restore(); ecris(g, 'Jour ' + D.numero(S, P2[k]), x + 235, y + 700, '700 60px Bagel', ENCRE) });
+    const b = D.bilan(E, D.auj()); papier(g, 90, 1430, 900, 190); ecris(g, s_(b.tenus, 'jour réussi', 'jours réussis'), W / 2, 1520, '700 74px Bagel', ENCRE); ecris(g, 'Meilleure série : ' + s_(b.record, 'jour') + ' de suite', W / 2, 1580, '600 36px Rubik', VIOLET); await pied(g); return sort(cv);
+  }
+  /* le fond d’écran : une bille par jour, sous l’heure du téléphone */
+  async function fond() {
+    const h = 2340, S = E.saison, a = D.auj(), f = D.fin(S), c = f && a > f ? f : a, n = D.numero(S, c), [cv, g] = await mur('#33208A', '#40299F', h), d0 = Math.max(0, S.sansfin && n > 90 ? n - 90 : 0); await craie(g, 'lune', 900, 300, 150, 8); await craie(g, 'etoile', 150, 420, 130, -8);
+    titre(g, 'Jour ' + n, 1000, 190); for (let i = 0; i < 90; i++) { const q = D.plus(S.debut, d0 + i), x = W / 2 + (i % 10 - 4.5) * 92, y = 1130 + Math.floor(i / 10) * 92, z = D.jour(E, q), v = q > c; if (v || !z.tenu) { g.save(); g.globalAlpha = v ? .34 : .6; g.strokeStyle = CRAIE; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 31, 0, 7); g.stroke(); g.restore(); if (!v && z.part > .02 && !z.pause) boule(g, E.bille, x, y, 13 + 10 * Math.min(1, z.part)) } else boule(g, E.bille, x, y, 34); if (q === c) { g.strokeStyle = '#FFC928'; g.lineWidth = 7; g.beginPath(); g.arc(x, y, 41, 0, 7); g.stroke() } }
+    g.font = '400 42px Ecole'; mots(g, phrase(c), 860).slice(0, 2).forEach((t, i) => ecris(g, t, W / 2, 2050 + i * 66, '400 42px Ecole', CRAIE)); return sort(cv);
+  }
+  return { jour, parcours, carte, colle, avantapres, fond };
 })();

@@ -50,6 +50,8 @@ const DEPART = REGLES.slice(0, 9).map(r => r.id);
 const PROGRAMMES = [
   ['tout', 'Un peu de tout', 'Écrans, sport, sommeil et lecture.', 'jar', '#FF8F6E', DEPART],
   ['forme', 'Être en forme', 'Bouger, dormir et bien manger.', 'barbell', '#FFA98F', ['sport', 'pas', 'dodo', 'etirer', 'soda', 'fruits', 'eau']],
+  ['muscu', 'Me mettre à la musculation', 'Des séances régulières et du vrai repos.', 'hand-fist', '#FFB86B', ['sport', 'etirer', 'dodo', 'matin', 'fruits', 'eau']],
+  ['course', 'Me mettre à courir', 'Deux sorties par semaine, et de quoi récupérer.', 'person-simple-run', '#FFA173', ['courir', 'etirer', 'dehors', 'dodo', 'eau', 'fruits']],
   ['etudes', 'Mieux travailler', 'Révisions, lecture et moins de téléphone.', 'student', '#7CC7F2', ['reviser', 'lire', 'table', 'jeux', 'couche', 'dehors']],
   ['ecrans', 'Passer moins de temps sur les écrans', 'Des moments sans téléphone, et de quoi les remplir.', 'device-mobile-slash', '#7FE0D6', ['table', 'ecran', 'episode', 'dehors', 'lire', 'appel']],
   ['sommeil', 'Mieux dormir', 'Des soirées plus calmes et des nuits plus longues.', 'moon-stars', '#C9B8FF', ['couche', 'ecran', 'dodo', 'calme', 'lire', 'dehors']],
