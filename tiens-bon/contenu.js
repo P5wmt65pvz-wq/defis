@@ -46,6 +46,15 @@ const REGLES = [
   ['dents', 'Me brosser les dents matin et soir', 'corps', 'tooth', '#9BE3A8', 7]
 ].map(([id, n, g, p, c, f, s]) => ({ id, n, g, p, c, f, s: s || '' }));
 const DEPART = REGLES.slice(0, 9).map(r => r.id);
+/* des listes toutes prêtes, selon ce qu’on veut améliorer : on garde, on retire, on ajoute ensuite. id, titre, ce qu’on y trouve, dessin, couleur, règles */
+const PROGRAMMES = [
+  ['tout', 'Un peu de tout', 'Écrans, sport, sommeil et lecture.', 'jar', '#FF8F6E', DEPART],
+  ['forme', 'Être en forme', 'Bouger, dormir et bien manger.', 'barbell', '#FFA98F', ['sport', 'pas', 'dodo', 'etirer', 'soda', 'fruits', 'eau']],
+  ['etudes', 'Mieux travailler', 'Révisions, lecture et moins de téléphone.', 'student', '#7CC7F2', ['reviser', 'lire', 'table', 'jeux', 'couche', 'dehors']],
+  ['ecrans', 'Passer moins de temps sur les écrans', 'Des moments sans téléphone, et de quoi les remplir.', 'device-mobile-slash', '#7FE0D6', ['table', 'ecran', 'episode', 'dehors', 'lire', 'appel']],
+  ['sommeil', 'Mieux dormir', 'Des soirées plus calmes et des nuits plus longues.', 'moon-stars', '#C9B8FF', ['couche', 'ecran', 'dodo', 'calme', 'lire', 'dehors']],
+  ['calme', 'Me sentir plus calme', 'Un peu d’air, de calme et de temps pour toi.', 'leaf', '#9BE3A8', ['calme', 'dehors', 'merci', 'appel', 'ecran', 'etirer']]
+].map(([id, n, d, p, c, r]) => ({ id, n, d, p, c, r }));
 const PICTOS_LIBRES = ['star', 'target', 'heart', 'brain', 'pencil-line', 'music-notes', 'paint-brush', 'dog', 'plant', 'soccer-ball', 'basketball', 'first-aid', 'cooking-pot', 'smiley', 'clock', 'hand-fist'], COULEURS = ['#FF8F6E', '#FFA173', '#FFB86B', '#FFC928', '#9BE3A8', '#8FE3C0', '#7FE0D6', '#7CC7F2', '#C9B8FF', '#FF9EC4'];
 
 const MODES = {
@@ -296,4 +305,4 @@ const TECHNIQUES = [
   { id: 'toile', n: 'Tableaux', un: 'Tableau', r: 'Chef-d’œuvre', c: '#FFB86B', forge: 560, fonte: 120 },
   { id: 'or', n: 'Médailles', un: 'Médaille', r: 'Secrète', c: '#FFD84D', forge: 1000, fonte: 300 }
 ];
-if (typeof module !== 'undefined') module.exports = { GROUPES, REGLES, DEPART, MODES, DEFIS, PHRASES, PHRASES_LIBRES, RAPPELS, CONSEILS, ASTUCES, VOIX, ENJEUX, PERSOS, TECHNIQUES };
+if (typeof module !== 'undefined') module.exports = { GROUPES, REGLES, DEPART, PROGRAMMES, MODES, DEFIS, PHRASES, PHRASES_LIBRES, RAPPELS, CONSEILS, ASTUCES, VOIX, ENJEUX, PERSOS, TECHNIQUES };
