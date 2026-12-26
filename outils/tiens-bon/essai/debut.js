@@ -1,4 +1,4 @@
-/* Version d’essai de « Tiens bon » (page privée), chargé avant tout le reste : sa propre mémoire, une horloge qu’on peut avancer, et rien qui demande le réseau.
+/* Version d’essai de « Stay Cold » (page privée), chargé avant tout le reste : sa propre mémoire, une horloge qu’on peut avancer, et rien qui demande le réseau.
    Rien de ceci n’est dans la vraie appli. */
 window.ESSAI = 1; window.CLE_ESSAI = 'tiens-bon.essai'; window.PRESENTS = { zoezoezoezo1: 1, malikmalikm1: 1 };
 (() => {

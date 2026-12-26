@@ -1,4 +1,4 @@
-/* Tout ce qui se calcule, sans écran : dates, journées, séries, pompes, cartes, agenda. Vérifié par outils/tiens-bon/essais/donnees.cjs. */
+/* Tout ce qui se calcule, sans écran : dates, journées, séries, pompes, cartes. Vérifié par outils/tiens-bon/essais/donnees.cjs. */
 const D = (() => {
   const JR = 864e5, p2 = n => String(n).padStart(2, '0'), C = typeof module !== 'undefined' && typeof require !== 'undefined' ? require('./contenu.js') : { TECHNIQUES };
   const cle = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
@@ -112,12 +112,31 @@ const D = (() => {
     const s = Object.keys(SERIES).map(Number).find(k => k > b.serie && !E.cartes.gagnes['r' + S.debut + ':' + k]); if (s) o.push({ id: 'serie', n: b.serie, sur: s, p: SERIES[s] }); return o;
   }
 
-  /* ---------- l’agenda : un rappel par soir, chacun son message ---------- */
-  function agenda(S, heure, textes, nom, adresse, depuis) {
-    const e = s => s.replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n'), pli = s => { const o = []; let l = '', n = 0; for (const ch of s) { const t = new TextEncoder().encode(ch).length; if (n + t > 73) { o.push(l); l = ' '; n = 1 } l += ch; n += t } o.push(l); return o.join('\r\n') };
-    const [h, m] = heure.split(':').map(Number), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tiens bon//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + e(nom)], t = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), f = fin(S) || plus(S.debut, S.duree - 1);
-    let i = 0; for (let c = depuis && depuis > S.debut ? depuis : S.debut; c <= f; c = plus(c, 1), i++) { const j = c.replace(/-/g, ''), b = p2(h) + p2(m) + '00', q = h * 60 + m + 10, d2 = q >= 1440 ? plus(c, 1).replace(/-/g, '') : j; L.push('BEGIN:VEVENT', 'UID:tiens-bon-' + S.debut + '-' + j + '@tiens-bon', 'DTSTAMP:' + t, 'DTSTART:' + j + 'T' + b, 'DTEND:' + d2 + 'T' + p2(Math.floor(q / 60) % 24) + p2(q % 60) + '00', 'SUMMARY:' + e(textes[i % textes.length]), 'DESCRIPTION:' + e('Jour ' + numero(S, c) + ' sur ' + S.duree + '.' + (adresse ? '\n' + adresse : '')), ...(adresse ? ['URL:' + adresse] : []), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(textes[i % textes.length]), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT') }
-    L.push('END:VCALENDAR'); return L.map(pli).join('\r\n') + '\r\n';
+  /* ---------- l’évolution : tout ce que montrent les graphiques ----------
+     La force d’une habitude monte à chaque fois qu’on la tient et baisse un peu quand on la manque ; un oubli n’efface pas tout. Moyenne qui s’amortit de moitié en 13 jours, comme dans Loop Habit Tracker. */
+  const AMORTI = f => Math.pow(.5, Math.sqrt(Math.min(7, f) / 7) / 13);
+  function stats(E, c) {
+    const S = E.saison, b = bilan(E, c); if (!S || !b) return null; const L = b.L, der = L.length - 1, J = E.jours, H = E.h || {}, force = []; let s = 0;
+    L.forEach((x, i) => { if (!x.pause && !x.libre && !(i === der && !x.tenu)) s = s * AMORTI(7) + x.part * (1 - AMORTI(7)); force.push({ c: x.c, v: s }) });
+    const compte = L.filter((x, i) => !x.pause && !x.libre && !(i === der && !x.tenu)), moy = l => l.length ? l.reduce((a, x) => a + (x.total ? x.n / x.total : 0), 0) / l.length : null;
+    const semaine7 = Array.from({ length: 7 }, (_, j) => { const l = compte.filter(x => jds(x.c) === j); return { n: l.length, v: moy(l), tenus: l.filter(x => x.tenu).length } });
+    const heures = Array(24).fill(0); let nh = 0; for (const k in H) if (k >= S.debut && k <= c) for (const id in H[k]) if ((J[k] || {})[id]) { heures[Math.floor(H[k][id] / 60) % 24]++; nh++ }
+    /* les séries, de la plus longue à la plus courte */
+    const series = []; let d = null, n = 0, fin1 = null; const clot = () => { if (n) series.push({ d, f: fin1, n }); n = 0; d = null }; L.forEach((x, i) => { if (x.pause || x.libre) return; if (x.tenu) { if (!n) d = x.c; n++; fin1 = x.c } else if (i !== der) clot() }); clot(); series.sort((a, z) => z.n - a.n || (a.d < z.d ? 1 : -1));
+    /* cette semaine et la précédente, comptées jusqu’au même jour */
+    const billes = (l, j) => { let q = 0; for (let i = 0; i <= j; i++) { const k = plus(l, i); if (k >= S.debut && k <= c) q += Object.keys(J[k] || {}).filter(id => S.regles.some(r => r.id === id)).length } return q }, l0 = lundi(c), l1 = plus(l0, -7), ici = billes(l0, jds(c)), avant = l1 >= S.debut || plus(l1, 6) >= S.debut ? billes(l1, jds(c)) : null;
+    /* chaque règle : sa force, ses jours, son heure habituelle */
+    const regles = actives(S, c).map(r => {
+      const q = [], m = AMORTI(r.f); let f = 0, tot = 0, serie = 0, rec = 0, hs = 0, hn = 0; const jw = Array.from({ length: 7 }, () => [0, 0]);
+      for (let k = r.d > S.debut ? r.d : S.debut; k <= c; k = plus(k, 1)) {
+        const ok = !!(J[k] || {})[r.id], pa = !!(E.pauses || {})[lundi(k)], att = k === c && !ok; let v = ok ? 1 : 0; if (r.f < 7) { let w = 0; for (let i = 0; i < 7; i++) if ((J[plus(k, -i)] || {})[r.id]) w++; const vecu = Math.min(7, ecart(r.d > S.debut ? r.d : S.debut, k) + 1); v = Math.min(1, w / Math.max(1, r.f * vecu / 7)) }
+        if (!pa && !att) f = f * m + v * (1 - m); if (ok) { tot++; const t = (H[k] || {})[r.id]; if (t != null) { hs += t < 180 ? t + 1440 : t; hn++ } } if (!pa && !att) { const w = jw[jds(k)]; w[1]++; if (ok) w[0]++; if (r.f >= 7) { serie = ok ? serie + 1 : 0; rec = Math.max(rec, serie) } } q.push({ c: k, v: f, ok, pause: pa })
+      }
+      const x = b.regles[r.id] || { ok: 0, sur: 0 }, a = q[Math.max(0, q.length - 8)]; return { r, q, force: f, avant: q.length > 7 ? a.v : null, tot, ok: x.ok, sur: x.sur, serie, record: rec, jours: jw, heure: hn > 2 ? Math.round(hs / hn) % 1440 : null };
+    });
+    /* à ce rythme : les jours réussis attendus à la fin, d’après les 14 derniers */
+    const r14 = compte.slice(-14), taux = r14.length ? r14.filter(x => x.tenu).length / r14.length : 0, f = fin(S), reste = f ? Math.max(0, ecart(c, f)) + (L[der] && L[der].tenu ? 0 : c <= f ? 1 : 0) : 0;
+    return { ...b, force, semaine7, heures, nh, series, ici, avant, liste: regles, valides: S.regles.reduce((a, r) => a + L.filter(x => (J[x.c] || {})[r.id]).length, 0), prevu: f && r14.length >= 7 ? Math.min(S.duree, Math.round(b.tenus + reste * taux)) : null, parfaits: L.filter(x => x.plein && !x.pause).length };
   }
 
   /* ---------- ce qu’on dit de soi à un ami : une lettre par jour depuis le début (0 à 8 = part faite, 9 = tenu, p = pause, l = libre) ---------- */
@@ -126,6 +145,6 @@ const D = (() => {
   /* la flamme d’un duo : jours de suite où les deux ont tenu (pause et jour libre n’éteignent rien) */
   function flamme(a, b, c) { const etat = k => { const x = lit(a, k), y = lit(b, k); if (!x || !y) return 'x'; if ('pl'.includes(x) || 'pl'.includes(y)) return x === '9' || y === '9' ? 'n' : 'n'; return x === '9' && y === '9' ? 'o' : 'x' }; let n = 0, k = etat(c) === 'o' ? c : plus(c, -1); for (let i = 0; i < 400; i++, k = plus(k, -1)) { const e = etat(k); if (e === 'n') continue; if (e === 'x') break; n++ } return { n, auj: etat(c) === 'o' } }
 
-  return { cle, date, plus, ecart, jds, lundi, auj, maintenant, dit, actives, but, faitSem, due, seuil, jour, fin, numero, semaines, semaine, bocal, bocaux, bilan, semainePleine, pompes, coupe, defi, CHANCES, tirage, ouvre, SERIES, gains, PALIERS, primes, prochains, agenda, trace, lit, flamme, FIN };
+  return { cle, date, plus, ecart, jds, lundi, auj, maintenant, dit, actives, but, faitSem, due, seuil, jour, fin, numero, semaines, semaine, bocal, bocaux, bilan, stats, semainePleine, pompes, coupe, defi, CHANCES, tirage, ouvre, SERIES, gains, PALIERS, primes, prochains, trace, lit, flamme, FIN };
 })();
 if (typeof module !== 'undefined') module.exports = D;

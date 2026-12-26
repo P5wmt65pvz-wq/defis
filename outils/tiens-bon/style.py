@@ -5,7 +5,7 @@ ICI=os.path.dirname(os.path.abspath(__file__)); R=os.path.normpath(os.path.join(
 L=open(os.path.join(R,'pompes/style.css'),encoding='utf8').read().split('\n')
 g=lambda a,b:L[a-1:b]
 def tete(l): return [x for x in l if not x.startswith('#etatPote')]
-o=["/* « Tiens bon » : le design de « Défis entre amis » (la récré). La cour est plate (peinture, craie, encre), les jouets brillent (billes, persos).",
+o=["/* « Stay Cold » : le design de « Défis entre amis » (la récré). La cour est plate (peinture, craie, encre), les jouets brillent (billes, persos).",
 "   La lumière vient de ciel.js (html[data-ciel]), --ox est le côté des ombres. Tout ce qui s’écrit est sur du papier. */"]
 o+=g(4,17)
 base=g(18,45)

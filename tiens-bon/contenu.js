@@ -162,7 +162,7 @@ Encore deux jours. Fais-les comme les autres.
 Demain, c’est le dernier jour. Tu y es presque.
 C’est le dernier jour du parcours. Bravo à toi.`.split('\n'), PHRASES = PHRASES_JOUR.map(l => l.replace(/^~/, '')), PHRASES_LIBRES = PHRASES_JOUR.filter(l => l[0] === '~').map(l => l.slice(1));
 
-/* les messages du rappel du soir, mis dans l’agenda : directs ou doux, toujours respectueux */
+/* les messages du rappel du soir, écrits par le téléphone : directs ou doux, toujours respectueux */
 const RAPPELS = {
   direct: `Valide tes règles du jour.
 Regarde ce qu’il te reste à faire.

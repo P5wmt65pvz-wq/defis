@@ -1,4 +1,4 @@
-/* La version d’essai de « Tiens bon » : la vraie appli, plus le bouton « Essai » et des amis joués par l’ordinateur, dans un seul dossier à mettre en page privée.
+/* La version d’essai de « Stay Cold » : la vraie appli, plus le bouton « Essai » et des amis joués par l’ordinateur, dans un seul dossier à mettre en page privée.
    node construire.cjs <dossier vide>        (rien ici n’est servi par la vraie appli) */
 const fs = require('fs'), path = require('path'), SITE = path.resolve(__dirname, '../../../tiens-bon'), S = process.argv[2] && path.resolve(process.argv[2]);
 if (!S) { console.error('Donner le dossier de sortie.'); process.exit(1) }
@@ -13,7 +13,7 @@ for (const f of ['debut.js', 'fin.js']) fs.copyFileSync(__dirname + '/' + f, S +
 const change = (f, l) => { let t = fs.readFileSync(S + '/' + f, 'utf8'); for (const [a, b, plusieurs] of l) { const n = typeof a === 'string' ? t.split(a).length - 1 : (t.match(new RegExp(a.source, 'g')) || []).length; if (plusieurs ? !n : n !== 1) { console.error(f + ' : trouvé ' + n + ' fois → ' + a); process.exit(1) } t = typeof a === 'string' ? t.replace(a, () => b) : t.replace(new RegExp(a.source, 'g'), () => b) } fs.writeFileSync(S + '/' + f, t) };
 change('index.html', [
   [',viewport-fit=cover', ''], [/\n<link rel="manifest"[^>]*>/, ''], [/\n<link rel="apple-touch-icon"[^>]*>/, ''], [/\n<meta name="apple-[^>]*>/, '', 1],
-  ['<title>Tiens bon</title>', '<title>Tiens bon, version d’essai</title>\n<meta name="claude:search" content="Version d’essai privée de Tiens bon : quelques règles à suivre pendant 90 jours, seul ou avec des amis. On garde le doigt appuyé sur une règle pour la valider et une bille tombe dans le bocal de la semaine. Cartes à collectionner, 365 pompes, défis de 30 jours, photo du jour, groupes d’amis.">'],
+  ['<title>Stay Cold</title>', '<title>Stay Cold, version d’essai</title>\n<meta name="claude:search" content="Version d’essai privée de Stay Cold : quelques règles à suivre pendant 90 jours, seul ou avec des amis. On garde le doigt appuyé sur une règle pour la valider et une bille tombe dans le bocal de la semaine. Cartes à collectionner, 365 pompes, défis de 30 jours, photo du jour, groupes d’amis.">'],
   ['<script src="ciel.js"></script>', '<script src="essai/debut.js"></script>\n<script src="ciel.js"></script>'],
   ['<script>demarre()</script>', '<script src="essai/fin.js"></script>\n<script>demarre()</script>'],
 ]);

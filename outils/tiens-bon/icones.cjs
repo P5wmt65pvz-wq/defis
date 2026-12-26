@@ -1,4 +1,4 @@
-/* Les icônes de « Tiens bon » : le bocal et ses billes, dessinés par le site lui-même (cour.js, monde.js).
+/* Les icônes de « Stay Cold » : le bocal et ses billes, dessinés par le site lui-même (cour.js, monde.js).
    Le site doit être servi en local :  python3 -m http.server 8131   puis   node outils/tiens-bon/icones.cjs [adresse]
    Écrit tiens-bon/images/icone-180.png, icone-192.png, icone-512.png et icone-512-masque.png. */
 const GRAINE = +process.argv[3] || 42; /* l’arrangement des billes qu’on a gardé */

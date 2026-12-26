@@ -1,0 +1,16 @@
+# Stay Cold : le site (dossier tiens-bon/) et son petit serveur de rappel. À déployer depuis ce dossier.
+[build]
+  command = "node construire.mjs"
+  publish = "site"
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
