@@ -91,9 +91,6 @@ function appuie(b, e) {
   const pas = t => { if (MAINS.get(e.pointerId) !== m) return; const k = Math.max(0, Math.min(1, (t - m.t - 70) / TENUE)); if (k > 0 && !parti) { parti = 1; b.classList.add('tient'); if (!ok) SON.roule() } const v = doux(k); if (parti) b.style.setProperty('--p', ok ? 1 - v : v); if (k >= 1) { MAINS.delete(e.pointerId); SON.stop(); pose(b, !ok) } else requestAnimationFrame(pas) }; requestAnimationFrame(pas);
 }
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.regle[data-g]'); if (b && !b.disabled && !e.button) appuie(b, e) });
-let VOLE = 0; /* le personnage passe devant une règle au moment où on appuie : c’est la règle qui compte */
-document.addEventListener('pointerdown', e => { VOLE = 0; if (e.button || !e.target.closest || !e.target.closest('#coBtn') || $('#feuille').open) return; const x = document.elementsFromPoint(e.clientX, e.clientY).find(n => !n.closest('#compagnon')), b = x && x.closest('.regle[data-g]'); if (!b || b.disabled) return; VOLE = 1; e.stopPropagation(); appuie(b, e) }, true);
-document.addEventListener('click', e => { if (VOLE && e.target.closest && e.target.closest('#coBtn')) { VOLE = 0; e.stopPropagation(); e.preventDefault() } }, true);
 addEventListener('pointermove', e => { const m = MAINS.get(e.pointerId); if (m && Math.hypot(e.clientX - m.x, e.clientY - m.y) > 14) lache(e.pointerId) }, { passive: true });
 addEventListener('pointerup', e => lache(e.pointerId, true)); addEventListener('pointercancel', e => lache(e.pointerId)); addEventListener('blur', () => [...MAINS.keys()].forEach(k => lache(k)));
 document.addEventListener('contextmenu', e => { if (e.target.closest('.regle,.empreinte,.paquet,.c3d,.signe,.bocal,#coBtn')) e.preventDefault() });

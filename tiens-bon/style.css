@@ -557,3 +557,6 @@ body[data-vue=parcours] .etagere{display:flex;gap:0;overflow-x:auto;scrollbar-wi
 /* le match de la semaine, le compte à rebours */
 .match{margin-top:16px;padding:12px 14px 13px;background:#EDE8FB;border:3px solid #2B1660;border-radius:15px;color:#2B1660;text-align:center}.match>b{font-weight:700}.match p{font-size:15.5px;line-height:1.35}.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:5px 0 6px}.score span{display:flex;align-items:center;gap:7px;--t:24px;font-weight:700;min-width:0;overflow-wrap:anywhere}.score span:last-child{justify-content:flex-end}.score strong{font:700 34px/1 Bagel,sans-serif}.score i{margin:0 9px;font:600 16px Rubik,sans-serif}
 #rebours{margin:16px 0 18px}
+/* le personnage a sa place en bas à droite : le bas de la page et les messages lui laissent la sienne */
+body.avec-perso #vue::after{content:"";display:block;height:72px;grid-column:1/-1;column-span:all}
+@media (max-width:959px){body.avec-perso>.toast{bottom:calc(190px + var(--bas))}}
