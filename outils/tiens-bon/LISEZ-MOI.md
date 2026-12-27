@@ -4,7 +4,7 @@ Rien ici n'est publié. Tout se lance depuis la racine du dépôt ; Python avec 
 
 ## Feuille de style, moteur, pictogrammes, icônes
 - `style.py` : fabrique `tiens-bon/style.css` à partir de `pompes/style.css` et de `propre.css`. **Tout CSS neuf s'écrit dans `propre.css`.**
-- `monde.cjs` : met les moteurs de `pompes/` dans `tiens-bon/monde.js`, sauf `betes.js` et `mascotte.js`, pris dans `moteur/` (nos versions : pose assise, patte qui se lève, suites de gestes). À relancer après un changement dans l'un ou l'autre.
+- `monde.cjs` : met les moteurs de `pompes/` dans `tiens-bon/monde.js`, sauf `betes.js` et `mascotte.js`, pris dans `moteur/` (nos versions : pose assise, patte qui se lève, suites de gestes). Il y ajoute `moteur/gestes-plus.js`, les silhouettes des défis. À relancer après un changement dans l'un ou l'autre.
 - `persos.cjs` : les images fixes du panda, avec le même moteur.
 - `serveur/` : les fonctions Netlify du rappel et du relais Santé. Pas en ligne.
 - `pictos.py <dossier de @phosphor-icons/core>` : `tiens-bon/pictos.js`. `icones.cjs` : les icônes (site servi sur 8131).
@@ -49,5 +49,6 @@ Site servi sur 8131 depuis la racine (`python3 -m http.server 8131`). Quatre en 
 - `rappel.cjs` (serveur et réglage du rappel), `notif.cjs` (ce que la notification écrit).
 - `plus.cjs [largeur]` (`PARTIE=1..3`, `LUM=nuit`, `VUES=dossier`) : résolutions, dates, ouverture du jour 1 ; photo gardée, flamme des semaines, partage ; duel, classement, groupes, bilan des 90 jours.
 - `sante.cjs [largeur]` : le questionnaire Santé et ce qu'il autorise. `coin.cjs [largeur]` : le personnage reste à sa place.
+- `ecrans.cjs [largeur]` : les écrans repris de la vidéo « Win », les listes de règles envoyées, la protection des données. `regles.cjs [largeur]` : écrire, modifier et retirer une règle.
 - `liaison.cjs` : deux téléphones reliés. `horsligne.cjs` : sans réseau.
 - `essai.cjs` (`SITE=adresse PARTIE=1..3 L=390 H=844`) : la page d'essai.

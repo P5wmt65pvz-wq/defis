@@ -27,7 +27,7 @@ Tout est gratuit chez nous. Règles de calcul dans `donnees.js`, essayées dans 
 
 | Chez eux | Chez nous |
 |---|---|
-| Règles à suivre 90 jours, programmes, engagement signé | Fait ; huit programmes |
+| Règles à suivre 90 jours, programmes, engagement signé | Fait ; huit programmes ; modifier ses règles est gratuit (payant chez eux) |
 | Résolutions (plusieurs), départ à une date commune | « Mes résolutions » de 1 à 12 ; départ aujourd'hui, demain, lundi, prochaine date commune (1er janvier, mars, juin, octobre) ou date au choix dans les 90 jours, modifiable tant que rien n'est validé |
 | Ouverture du jour J | Le bocal fermé, à ouvrir en trois touchers |
 | Cartes et paquets, cinq offerts au départ | 96 cartes, galerie, relief ; cinq paquets offerts |
@@ -42,6 +42,49 @@ Tout est gratuit chez nous. Règles de calcul dans `donnees.js`, essayées dans 
 | Widgets | **Impossible sur un site.** À la place : fond d'écran à enregistrer et nombre de règles restantes sur l'icône (iPhone : si les notifications sont acceptées, [WebKit](https://webkit.org/blog/14112/badging-for-home-screen-web-apps/)) |
 | Classement mondial, compte, notifications d'amis | Demandent un serveur et des comptes : à décider avec monsieur |
 | Offre payante, réduction à durée limitée, demande de note | Volontairement absents |
+
+## Ajouté le 27/12/2026 (demande de monsieur : la vidéo « Win » copiée en détail, les avis, la règle personnelle)
+
+**La vidéo « Win », écran par écran.** Ce qui manquait encore chez nous, repris dans notre style :
+| Dans la vidéo | Chez nous |
+|---|---|
+| Hier (0:03) | La semaine en haut du cahier ; toucher un jour passé ouvre cette journée |
+| Accueil à faire glisser, photo du jour (0:47) | Cartes à faire glisser sous la liste |
+| Défis (1:01) et leur fiche (1:10) | Une silhouette fait le geste, trente cases, trois conseils, une version plus facile |
+| Code d'un ami (2:22), groupe avec places (2:26) | Coller une invitation ; places libres d'un groupe |
+| Cartes (5:04 à 6:55) : éclats, aide, carte ouverte | Bulle des éclats, feuille « ? », carte vedette |
+| Classement (5:27) | Podium |
+| Parcours (7:44), partage (8:20) | Tuiles du parcours ; l'image à partager montrée dans un téléphone |
+| Réglages, offre payante (29,99 € par an ou 14,99 € par mois) | Tout est gratuit |
+
+**Les avis.** 1 495 avis lus (Winterarc et applis proches), dont 623 de une à trois étoiles, triés par mots-clés. Mécontents / contents :
+| Sujet | Avis | Chez nous |
+|---|---|---|
+| Payer | 386 / 134 | Tout est gratuit, et c'est dit dès le premier écran |
+| Suivi clair | 106 / 251 | Bocal, semaine, trois onglets de parcours |
+| Ça plante | 97 / 32 | 46 essais automatiques avant chaque envoi |
+| Motivation | 29 / 223 | Personnages, cartes, amis |
+| Simple | 48 / 238 | Une action par écran |
+| Compte et vie privée | 69 / 98 | Aucun compte ; tout reste sur le téléphone |
+| Amis | 44 / 74 | Invitation par lien, code ou message à coller |
+| Modifier ses règles | 41 / 63 | Gratuit, sans perdre les journées passées |
+| Rappels | 42 / 83 | Vraie notification, une fois en ligne |
+| Tout perdre, recommencer | 40 / 30 | Données protégées, copie proposée ; une journée manquée ne remet pas à zéro |
+| Photos | 37 / 57 | Gardées sur le téléphone, effacées seulement si on le demande |
+| Corriger la veille | 22 / 25 | La journée d'hier se corrige ; la journée finit à 3 h |
+| Publicité | 24 / 9 | Aucune |
+Un tri par mots-clés compte des sujets, pas des opinions exactes : un même avis peut entrer dans plusieurs lignes.
+
+**Trois corrections tirées des avis**
+- *« Gratuit, sans compte, sans publicité »* sur le premier écran : beaucoup découvrent le prix après vingt questions.
+- *Données protégées* (`protege`, `fragile`, `copieA`) : Safari efface ce qu'un site a gardé après sept jours d'utilisation sans y revenir ; une appli posée sur l'écran d'accueil y échappe ([WebKit](https://webkit.org/tracking-prevention/), lu par extraits). L'appli demande donc au navigateur de garder les données, prévient sur Safari et propose une copie le 14e jour, puis tous les 30 jours.
+- *La même liste qu'un ami* : « Envoyer aussi mes règles » dans l'invitation, éteint au départ ; l'ami choisit règle par règle.
+
+**Écrire sa propre règle** (`regles.js`) : trois questions, une par écran. Que veux-tu changer (ajouter, réduire, arrêter) ? Les mots, écrits directement sur la ligne du cahier. Combien de fois ? Le dessin, la couleur et la fréquence se choisissent d'après les mots ; une règle trop vague (« faire du sport ») reçoit trois façons plus précises de la dire. Toucher une règle ouvre tout sur une page, avec « Retirer » et « Annuler ». Repères lus : [Atoms](https://apps.apple.com/us/app/id6474421906) et [Streaks](https://apps.apple.com/us/app/streaks/id963034692) sur l'App Store ; un bouton gris sans explication est à éviter ([NN/g](https://www.nngroup.com/videos/why-disabled-buttons-hurt-ux-and-how-to-fix-them/)).
+
+**Les conseils des douze défis** viennent de pages lues le 27/12/2026 : gainage ([Tennessee](https://www.tn.gov/wfhtn/resources/physical-activity/how-to-do-a-plank-and-a-modified-plank.html)), chaise ([Cleveland Clinic](https://health.clevelandclinic.org/wall-sits), [NASM](https://blog.nasm.org/wall-sits)), dips ([NASM](https://www.nasm.org/resource-center/exercise-library/bench-dips)), pompes à genoux ([CSP](https://www.csp.org.uk/campaigns-influencing/campaigns/stronger-my-way/i-want-feel-stronger/strengthening-exercises/whole)), squats ([NHS](https://www.nhs.uk/live-well/exercise/strength-exercises)), burpees sans saut ([Newham](https://www.newham.gov.uk/downloads/file/975/activenewhamhomeworkoutsbynhs)), douche froide ([Cleveland Clinic](https://health.clevelandclinic.org/are-cold-showers-good-for-you/amp), [Harvard](https://www.health.harvard.edu/blog/cold-plunges-healthy-or-harmful-for-your-heart)). Les silhouettes sont dans `outils/tiens-bon/moteur/gestes-plus.js`.
+
+**À décider avec monsieur** (demandé dans des avis, pas fait) : plusieurs rappels par jour, choisir l'heure de fin de journée, un code pour ouvrir les photos.
 
 ## Le ton (revu le 25/12/2026 : « le ton est à revoir »)
 Avant, monsieur avait dit : « elles sonnent IA », « fais gaffe avec les mots », « drôlement familier ». Repère lu en entier : les [règles d'écriture d'Apple](https://developer.apple.com/design/human-interface-guidelines/writing).
@@ -59,13 +102,13 @@ Mots arrêtés : « règle validée » et « journée réussie » (jamais « ten
 ## Fichiers
 - `contenu.js` : tous les textes longs (règles, rythmes, défis, phrases du jour, rappels, conseils selon la date, voix des personnages, enjeux).
 - `donnees.js` : tous les calculs, sans écran (`D.*`). `outils.js` : mémoire, sons, feuilles, geste d'appui.
-- `questions.js` (arrivée, questions, signature, rappel), `app.js` (Aujourd'hui, règles, pompes, défis, photo), `pages.js` (Parcours, Réglages, partage, démarrage), `cartes.js`, `relief.js`, `graphes.js`, `rappel.js`, `sante.js`, `amis.js` (invitation, liaison entre téléphones), `partage.js` (images), `cour.js` (le bocal et les amis autour), `compagnon.js` (le personnage qui se promène et parle), `ciel.js` (jour ou nuit).
+- `questions.js` (arrivée, questions, signature, rappel), `regles.js` (écrire, modifier et retirer une règle), `app.js` (Aujourd'hui, pompes, défis, photo), `pages.js` (Parcours, Réglages, partage, démarrage), `cartes.js`, `relief.js`, `graphes.js`, `rappel.js`, `sante.js`, `amis.js` (invitation, liaison entre téléphones), `partage.js` (images), `cour.js` (le bocal et les amis autour), `compagnon.js` (le personnage dans son coin, qui regarde et réagit au toucher), `ciel.js` (jour ou nuit).
 - **Fabriqués, ne pas modifier à la main** (voir `outils/tiens-bon/LISEZ-MOI.md`) : `style.css`, `monde.js`, `pictos.js`, `cartes-liste.js`, `cartes/`, `paquets/`, les icônes.
 - `sw.js` : hors connexion. Augmenter `V` à chaque mise en ligne ; la liste des fichiers est vérifiée par les essais.
 - `mentions.html` : mentions légales, données, santé, crédits des tableaux.
 
 ## Données
-- `localStorage` `tiens-bon.v1`, photos dans la base `tiens-bon`. **Ne jamais renommer.** Rien ne sort du téléphone tant qu'on n'a invité personne ; ensuite, PeerJS met les deux téléphones en relation. Ni les règles ni les photos ne partent, jamais. Le serveur du rappel ne garde que l'adresse de notification et l'heure.
+- `localStorage` `tiens-bon.v1`, photos dans la base `tiens-bon`. **Ne jamais renommer.** Rien ne sort du téléphone tant qu'on n'a invité personne ; ensuite, PeerJS met les deux téléphones en relation. Les photos ne partent jamais. La liste des règles part seulement dans le lien d'invitation, et seulement si la personne allume « Envoyer aussi mes règles » (éteint au départ). Le serveur du rappel ne garde que l'adresse de notification et l'heure.
 - La journée finit à 3 h du matin. Une journée s'écrit `jours['2026-12-25'] = { regle: 1 }`.
 
 ## Décisions

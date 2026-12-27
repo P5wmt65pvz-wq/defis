@@ -83,6 +83,7 @@ Les deux se mènent en même temps.
 - Double des clés : un site professionnel, pas un jeu, mais pas terne non plus ; s'inspirer du design et des couleurs de Youngs Job. **Fait** (sans rien copier).
 - Double des clés : comprendre pourquoi Flashring plaît et en tirer des améliorations (monsieur, 24/12/2026). **Fait** : première étape déjà terminée après les questions, « Vos dates » calculées et envoyées dans l'agenda, l'erreur à éviter dans chaque étape à risque, un repère au bon moment, la relance déjà écrite. **Écarté** pour un site professionnel : pièces, boutique, publicités, séries.
 - Double des clés : « le ton est à revoir » (monsieur, 25/12/2026). **Fait** : tous les textes réécrits, plus humains et toujours formels ; la charte est dans `cles/LISEZ-MOI.md`.
+- Double des clés : « très compliqué de savoir quoi faire après le quiz » (monsieur, 27/12/2026). **Fait** (version 12) : le parcours est dessiné sur un seul trait, l'étape du moment avec son bouton, la suite en dessous ; recherches et avis dans `cles/LISEZ-MOI.md`.
 - Double des clés, suite (24/12/2026) :
   - **le cœur : les démarches administratives**, avec l'accompagnement autour. **Fait** (version 7).
   - un vocabulaire normal, pas familier, inspiré des autres applis pour parler aux gens. **Fait** : « vous » partout.
@@ -131,6 +132,12 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
   - le personnage reste dans un coin, regarde, réagit au toucher, se déplace et revient (fait) ;
   - toutes les fonctionnalités de Winterarc, mais gratuitement (fait, sauf les widgets et ce qui demande un serveur : voir le tableau de `tiens-bon/LISEZ-MOI.md`) ;
   - Santé : un questionnaire sur ce que la personne autorise (fait).
+
+- **Demandes du 27/12/2026** :
+  - revoir la vidéo dans les moindres détails et tout reprendre, dans notre style (fait : tableau écran par écran dans `tiens-bon/LISEZ-MOI.md`) ;
+  - regarder les avis, ce qui plaît et ce qui déplaît ; tout doit être gratuit (fait : 1 495 avis triés, trois corrections, « Gratuit, sans compte, sans publicité » dès le premier écran) ;
+  - personnaliser une règle, « nul » chez Winterarc, doit être bien plus compréhensible (fait : trois questions, une par écran) ;
+  - demandé dans les avis, à décider : plusieurs rappels par jour, choisir l'heure de fin de journée, un code pour ouvrir les photos.
 
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**
