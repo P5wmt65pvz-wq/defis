@@ -68,6 +68,8 @@ function feuille(titre, corps, pied = '', apres) {
   const f = $('#feuille'), mot = f.contains(TOAST); finFeuille = null; f.innerHTML = `<div class="f-tete"><h2 tabindex="-1">${uni(titre)}</h2><button class="rond" data-a="ferme" aria-label="Fermer">${P('x')}</button></div><div class="f-corps">${corps}</div><div class="f-pied">${pied}</div>`; if (mot) f.append(TOAST); f.style.transform = '';
   if (!f.open) { f.showModal(); document.body.classList.add('bloque'); empile(fermeFeuille) } finFeuille = apres || null; f.setAttribute('aria-label', f.querySelector('h2').textContent); $('.f-tete h2', f).focus({ preventScroll: true }); return f;
 }
+/* une flèche en haut à gauche, quand la feuille vient d’une autre feuille */
+const retourF = (f, quoi) => { const t = $('.f-tete', f); t.classList.add('avec-r'); t.insertAdjacentHTML('afterbegin', `<button type="button" class="rond" id="av" aria-label="Revenir en arrière">${P('caret-left')}</button>`); $('#av', f).onclick = quoi; return f };
 function fermeFeuille(parRetour) { const f = $('#feuille'); if (!f.open) return; document.body.append(TOAST); f.close(); if ($('#plein').hidden) document.body.classList.remove('bloque'); if (parRetour !== true) depile(fermeFeuille); const g = finFeuille; finFeuille = null; if (g) g() }
 $('#feuille').addEventListener('cancel', e => { e.preventDefault(); fermeFeuille() });
 $('#feuille').addEventListener('click', e => { if (e.target === e.currentTarget) fermeFeuille() });

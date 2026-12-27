@@ -8,8 +8,11 @@ const M = path.join(__dirname, 'moteur'), lit = f => fs.readFileSync(fs.existsSy
 const UN_PANDA = "PEINTS['panda-1'] = PEINTS['panda-1d']; delete PEINTS['panda-1d'];\n";
 const FICHIERS = ['persos.js', 'billes.js', 'pantin.js', 'peints.js', 'betes.js', 'eclats.js', 'peint.js', 'mascotte.js', 'gestes.js'];
 const SORT = ['PERSOS', 'persoSur', 'persoImg', 'persoHumeur', 'persoSVG', 'tenue', 'teintDe', 'BILLES', 'billeDe', 'motif', 'lumiere', 'tampon', 'peintBille', 'creeBocal', 'rayonBille', 'billeHTML', 'peintBilles', 'GESTE'];
+/* nos gestes en plus (moteur/gestes-plus.js) entrent dans la boîte des gestes ; un décor peut avoir ses couleurs, et un geste peut dessiner par-dessus la personne (l'eau, la couette) */
+const pose = (t, de, vers) => { if (t.split(de).length !== 2) throw new Error('gestes.js a changé : ' + de.slice(0, 60)); return t.replace(de, () => vers) };
+const avecPlus = t => [["  /* ---- d'une pose à l'autre ---- */", lit('gestes-plus.js') + "  /* ---- d'une pose à l'autre ---- */"], ["e * .8, b[3] > 1 ?", "e * .8, b[6] || (b[3] > 1 ?"], ["['#FFD98A', '#F0B95A', '#D99A3E']);", "['#FFD98A', '#F0B95A', '#D99A3E']));"], ["forEach(l => l[1]()); return S }", "forEach(l => l[1]()); if (ge.fin) ge.fin(g, V, T, e); return S }"]].reduce((s, [a, b]) => pose(s, a, b), t);
 const code = '/* Fabriqué par outils/tiens-bon/monde.cjs à partir de pompes/ : ne pas modifier ici. */\nconst MONDE = (() => {\n'
-  + FICHIERS.map(f => '/* ===== ' + f + ' ===== */\n' + lit(f).trim() + '\n' + (f === 'peints.js' ? UN_PANDA : '')).join('\n')
+  + FICHIERS.map(f => '/* ===== ' + f + ' ===== */\n' + (f === 'gestes.js' ? avecPlus(lit(f)) : lit(f)).trim() + '\n' + (f === 'peints.js' ? UN_PANDA : '')).join('\n')
   + '\nreturn { ' + SORT.join(', ') + ', COULEURS_PERSO: COULEURS, mascotte: (...a) => window.vieMascotte(...a) };\n})();\n';
 new Function(code); if (process.env.MONDE) { fs.writeFileSync(process.env.MONDE, code); process.exit() } /* pour le banc d'essai : seulement le moteur, ailleurs */
 fs.writeFileSync(path.join(T, 'monde.js'), code);
