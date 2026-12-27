@@ -16,6 +16,9 @@ const VIDE = () => ({ v: 1, prenom: '', perso: 'panda', ton: 'doux', heure: '21:
 const complete = x => { const b = VIDE(); if (!x || typeof x !== 'object' || x.v !== 1) return b; const o = Object.assign(b, x); o.cartes = Object.assign(VIDE().cartes, x.cartes); o.amis = Object.assign(VIDE().amis, x.amis); return o };
 let E = VIDE(), MUETTE = false; try { E = complete(JSON.parse(localStorage.getItem(CLE))) } catch { MUETTE = true }
 const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); MUETTE = false } catch { if (!MUETTE) dis('Ton navigateur ne peut pas garder tes données. Quitte la navigation privée pour continuer.'); MUETTE = true } if (typeof RAPPEL !== 'undefined') RAPPEL.suit(); pastille() };
+/* Safari efface les données d’un site resté sept jours sans visite, sauf s’il est sur l’écran d’accueil (webkit.org/blog/10218). Ailleurs, le navigateur les garde si on le lui demande. */
+const fragile = () => !window.ESSAI && !installee() && (IOS || /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent));
+const protege = () => { try { if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => 0) } catch { } }; /* Firefox poserait une question : on ne la déclenche pas sans prévenir */
 /* le nombre de règles qui restent, sur l’icône de l’appli installée (sur iPhone : si les notifications sont acceptées) */
 const pastille = () => { if (!navigator.setAppBadge || window.ESSAI) return; try { const c = D.auj(), x = enCours(c) ? D.jour(E, c) : null, n = x && !x.pause && !x.libre ? Math.max(0, x.seuil - x.n) : 0; (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => { }) } catch { } };
 /* à quelle heure chaque règle est validée : sert aux graphiques du parcours */

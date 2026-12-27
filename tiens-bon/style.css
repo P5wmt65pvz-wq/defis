@@ -397,13 +397,13 @@ input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:10
 
 /* ---------- l’arrivée : la cour en haut, les mots sur le sol ---------- */
 /* tout tient dans l’écran, sans défiler : les mots prennent leur place, le dessin prend ce qui reste */
-#plein.arrivee{--t1:clamp(28px,min(10vw,5.6svh),46px);--mots:50px;--rond:104px;--reste:calc(100svh - 205px - var(--haut) - var(--bas) - var(--t1)*2.1 - var(--mots) - var(--rond));--reste2:calc(100svh - 272px - var(--haut) - var(--bas) - var(--t1)*3.15);overflow-x:clip;--dessus:#2B1660;color:#2B1660}
+#plein.arrivee{--t1:clamp(28px,min(10vw,5.6svh),46px);--mots:50px;--rond:104px;--reste:calc(100svh - 230px - var(--haut) - var(--bas) - var(--t1)*2.1 - var(--mots) - var(--rond));--reste2:calc(100svh - 272px - var(--haut) - var(--bas) - var(--t1)*3.15);overflow-x:clip;--dessus:#2B1660;color:#2B1660}
 @media (min-width:440px){#plein.arrivee{--mots:26px;--reste2:calc(100svh - 268px - var(--haut) - var(--bas) - var(--t1)*2.1)}}@media (max-height:619px){#plein.arrivee{--rond:86px}}@media (max-width:359px){#plein.arrivee{--reste2:calc(100svh - 292px - var(--haut) - var(--bas) - var(--t1)*3.15)}}
 html[data-ciel=nuit] #plein.arrivee{--dessus:#FFF9EA;color:#FFF9EA}#plein.arrivee h1{text-shadow:none}
 .a-bocal,.arrivee .foule,.arrivee .eventail{--sol-y:34px;position:relative;isolation:isolate;flex:none}
 /* le sol déborde sur les côtés et vers le bas par sa bordure d’image : elle se voit, mais ne fait pas défiler la page */
 .a-bocal::after,.arrivee .foule::after,.arrivee .eventail::after{content:"";position:absolute;z-index:-1;inset:calc(100% - var(--sol-y)) 0 0;border-image:linear-gradient(var(--trait) 3px,var(--sol) 0) fill 0//0 100vw 200vh}
-.a-bocal{--bh:max(90px,min(33svh,290px,calc((var(--reste) - 10px)/1.36)));--pw:min(26vw,112px,calc(var(--bh)*.5));display:flex;align-items:flex-end;justify-content:center;gap:4px;height:calc(var(--bh)*1.36 + 10px)}.a-bocal>.perso{width:var(--pw);margin:0 calc(var(--pw)*-.2) 2px;position:relative;z-index:4}.a-bocal>.droite,.gauche{transform:scaleX(-1)}.a-bocal>.gauche{transform:none}
+.a-bocal{--bh:max(81px,min(33svh,290px,calc((var(--reste) - 10px)/1.36)));--pw:min(26vw,112px,calc(var(--bh)*.5));display:flex;align-items:flex-end;justify-content:center;gap:4px;height:calc(var(--bh)*1.36 + 10px)}.a-bocal>.perso{width:var(--pw);margin:0 calc(var(--pw)*-.2) 2px;position:relative;z-index:4}.a-bocal>.droite,.gauche{transform:scaleX(-1)}.a-bocal>.gauche{transform:none}
 .bocal.seul{position:relative;left:auto;bottom:auto;margin:0;flex:none;cursor:default}.a-bocal .content{animation:content .5s var(--doux) 3}@keyframes content{40%{translate:0 -26px;scale:.95 1.07}75%{scale:1.1 .86}}
 .arrivee :is(.mot,.scene>h1,.scene>p){position:relative;z-index:1}.arrivee .mot{padding:20px 0 0}.arrivee .mot h1,.arrivee .scene h1{font-size:var(--t1)}.arrivee .mot p,.arrivee .scene>p{font-size:18px;line-height:1.4;margin-top:9px;max-width:34ch}
 .empreinte{--p:0;position:relative;display:grid;place-items:center;flex:none;width:var(--rond);height:var(--rond);margin:20px auto 6px;border:4px dashed currentColor;border-radius:50%;touch-action:none;transition:border-color .2s}.empreinte .bj{--t:calc(var(--rond) - 16px);transform:scale(var(--z,.34))}.empreinte.tient{border-style:solid}.empreinte.parti{visibility:hidden}
@@ -678,3 +678,7 @@ svg.pt{overflow:visible}svg.pt path{fill:none;stroke:#2B1660;stroke-width:3.5;st
 #feuille .tel+.puces{display:flex;justify-content:center;margin:0 0 12px}.tel+.puces .puce{padding-inline:14px}.dit-i{text-align:center;line-height:1.36}.dit-i b{display:block;font:700 20px/1.15 Bagel,sans-serif}.dit-i span{display:block;margin-top:5px;font-size:16.5px;min-height:2.7em}
 /* petits écrans : sept jours, chacun assez large pour un doigt */
 @media (max-width:359px){.cahier>.sem{padding-left:0;padding-right:0}.f-corps>.sem{margin-left:-14px;margin-right:-14px;padding-left:0;padding-right:0}}
+
+/* ---------- ce que les avis demandent : la gratuité dite dès le premier écran ---------- */
+.promis{margin:0;font-size:clamp(14px,4.3vw,15.5px);line-height:1.4;font-weight:500;text-align:center;opacity:.92}
+@media (orientation:landscape) and (max-height:500px){.arrivee .p-bas:has(.promis){display:flex;align-items:center;justify-content:center;gap:14px}.arrivee .p-bas:has(.promis) .lien{margin:0}.arrivee .promis{font-size:14px;line-height:1.25;text-align:left}}
