@@ -34,6 +34,7 @@ Dans tous les cas, une référence réelle, regardée en entier, mesurée, puis 
 Ce qui a aussi payé, à chaque fois :
 - **mesurer au lieu de juger à l'œil** : couleurs, tailles, durées, images par seconde ;
 - **écrire l'essai du parcours complet dès le début** : il a trouvé des dizaines de défauts avant la personne ;
+- **lâcher le robot pressé sur un site qu'on croit fini** : quatre vrais défauts trouvés en une minute dans un site déjà contrôlé douze fois ;
 - **séparer les textes du code** : réécrire 335 phrases sans toucher à l'appli ;
 - **regarder des planches** à plusieurs tailles, de jour et de nuit ;
 - **mettre le modèle et notre écran côte à côte** avant de montrer ;

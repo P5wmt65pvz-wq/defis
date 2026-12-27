@@ -12,7 +12,7 @@ Deux règles, apprises à force de les oublier :
 ## 1. Le banc
 ```bash
 B=.claude/skills/verifier-et-livrer/scripts
-node $B/banc.cjs <site> --sortie=<dossier>                    # trois tailles, jour et nuit
+node $B/banc.cjs <site> --sortie=<dossier>                    # quatre tailles, jour et nuit
 node $B/banc.cjs <site> --tailles=safari --lumiere=jour        # pendant qu'on travaille : quelques secondes
 node $B/banc.cjs <site> --seul=accueil                         # un seul écran
 node $B/banc.cjs <site> --sortie=apres --avant=avant           # ce qui a changé, et rien d'autre
@@ -20,7 +20,7 @@ node $B/banc.cjs <site> --fluide                               # vitesse, proces
 ```
 Il se règle dans `<site>/tests/banc.json` (format complet en tête de `banc.cjs`). Un site monté sur le socle l'a déjà.
 
-- **Le site a un chemin à suivre** : `"robot": { "fin": … }`. Le robot pressé ne lit rien ; il touche ce qui est évident, photographie tout, et doit arriver au bout.
+- **Le site a un chemin à suivre** : `"robot": { "fin": … }`. Le robot pressé ne lit rien ; il touche ce qui est évident, photographie tout, et doit arriver au bout. Le lâcher aussi sur un site déjà contrôlé : il y a trouvé un gros bouton caché dans les longues feuilles et une démarche qui ne menait nulle part.
 - **Sinon** : une liste d'étapes, `{ "clic": "…", "ecran": "nom" }`. Dans une étape, le clic passe avant les champs à remplir.
 - `"date"` arrête l'horloge et `"donnees"` remplit la mémoire : c'est ainsi qu'on voit le site au troisième mois, ou un jour d'échéance, sans attendre.
 

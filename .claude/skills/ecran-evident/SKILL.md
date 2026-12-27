@@ -8,7 +8,7 @@ description: Rendre un écran évident, pour que la personne sache quoi faire sa
 « Ça doit me tomber tout cuit dans le bec. » C'est la demande la plus constante, et la plus juste : quelqu'un qui ouvre l'appli dans le bus, fatigué, sans envie de lire, doit savoir où appuyer. Si une explication est nécessaire, c'est l'écran qu'il faut changer.
 
 ## Un écran, une action
-- **Un seul gros bouton plein**, visible sans défiler, sur tous les téléphones. Le reste est en petit, dessous, ou ailleurs.
+- **Un seul gros bouton plein**, visible sans défiler, sur tous les téléphones. Le reste est en petit, dessous, ou ailleurs. Dans une feuille plus haute que l'écran, il reste collé en bas.
 - **Le bouton dit ce qui va se passer** : « Copier le message », « Choisir le lieu ». Jamais « Valider », « OK », ni « Continuer » quand autre chose se produit.
 - **Avant le bouton, deux phrases au plus** : quoi faire, et ce qu'on y gagne. Une règle, une exception, un détail juridique viennent après, dans un repli, ou au moment précis où ils servent.
 - **On ne montre que ce qui sert maintenant.** Le reste apparaît quand la personne en a besoin. Tout montrer d'un coup est la première cause de « je ne comprends pas ».

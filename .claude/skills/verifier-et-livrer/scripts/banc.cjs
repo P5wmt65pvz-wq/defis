@@ -129,7 +129,7 @@ function DANS_LA_PAGE(R) {
       const petits = new Set, muets = new Set;
       for (const e of tous('button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=switch],[role=tab]', r0)) {
         if (hors(e)) continue; const z = e.matches('input') && (e.closest('label') || e.labels?.[0]) || e; if (!visible(z) || e.disabled) continue;
-        if (!nomme(e)) muets.add(classe(e));
+        if (!nomme(e) && !e.closest('[aria-hidden=true]')) muets.add(classe(e));
         if (e.tabIndex < 0 && !e.matches('input')) continue; const [r1, r2] = [z, e].map(x => x.getBoundingClientRect()), r = { width: Math.max(r1.width, r2.width), height: Math.max(r1.height, r2.height), right: r1.right }; if (r.width < 2 || r.height < 2 || r.right <= 0) continue;
         if (e.tagName === 'A' && css(e).display === 'inline' && e.parentElement.textContent.trim().length > e.textContent.trim().length + 3) continue; /* un lien dans une phrase */
         const plus = c => Math.max(0, ...['::before', '::after'].map(q => { const a = css(e, q); return a.content !== 'none' && a.position === 'absolute' ? -parseFloat(a[c]) || 0 : 0 }));
@@ -149,10 +149,12 @@ function DANS_LA_PAGE(R) {
       const s = defileur(); if (s.scrollHeight > s.clientHeight + 4) { const y0 = s.scrollTop; s.scrollTop = 1e6; const bas = Math.max(0, ...tous('*', r0).filter(e => !hors(e) && css(e).position !== 'fixed' && visible(e) && (e.matches('img,svg,canvas,button,input') || e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && /\S/.test(n.data)))).map(e => e.getBoundingClientRect().bottom)), v = Math.round(s.scrollHeight - s.scrollTop + (s === document.scrollingElement ? 0 : s.getBoundingClientRect().top) - bas); s.scrollTop = y0; if (v > 170) voir.push(v + ' px de vide en bas de page') }
       return { rate: [...new Set(rate)], voir: [...new Set(voir)] };
     },
+    /* ce qui apparaît en défilant est posé tout de suite, comme sur la capture : sinon on mesure un texte déjà recouvert */
+    pose: () => new Promise(fini => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) { const f = a.effect?.getComputedTiming().endTime; if (typeof f === 'number' && isFinite(f)) try { a.finish() } catch { } } requestAnimationFrame(fini) }))),
     /* les textes à l'écran et que rien ne cache, avec leur couleur : de quoi mesurer le contraste réel */
     ici: () => {
       /* un petit mot qui passe devant, sans arrêter le doigt : ce qu'il cache un instant n'est pas un défaut */
-      const T = [], voiles = tous('*').filter(e => { const s = css(e); return s.pointerEvents === 'none' && s.position === 'fixed' && visible(e) }).map(e => [e, e.getBoundingClientRect()]);
+      const T = [], voiles = [...tous('*').filter(e => { const s = css(e); return s.pointerEvents === 'none' && s.position === 'fixed' && visible(e) }), ...(R.sauf || []).flatMap(s => tous(s).flatMap(e => [e, ...tous('*', e)])).filter(visible)].map(e => [e, e.getBoundingClientRect()]);
       /* une ligne qui a défilé hors de sa feuille ou de sa bande n'est pas à l'écran */
       const dedans = (e, r) => { for (let z = e; z && z !== document.body && z !== document.documentElement; z = z.parentElement) if (css(z).overflowY !== 'visible' && css(z).display !== 'inline') { const q = z.getBoundingClientRect(); if (r.top < q.top - 1 || r.bottom > q.bottom + 1 || r.left < q.left - 1 || r.right > q.right + 1) return false } return true };
       for (const [e, L] of textes()) for (const r of L.slice(0, 3)) {
@@ -219,7 +221,7 @@ async function* suis(p, P, base, etat) {
 async function contraste(p, lecteur) {
   const { haut, fenetre, y } = await p.evaluate(() => BANC.defilement()), fin = Math.max(0, haut - fenetre), pas = Math.max(180, fenetre * .7), T = [];
   for (let k = 0, z = 0; k < 9; k++, z = Math.min(fin, z + pas)) {
-    await p.evaluate(z => BANC.defileA(z), z); const l = await p.evaluate(() => BANC.ici());
+    await p.evaluate(z => BANC.defileA(z), z); await p.evaluate(() => BANC.pose()); const l = await p.evaluate(() => BANC.ici());
     if (l.length) { const s = await p.addStyleTag({ content: SANS_TEXTE }), png = await p.screenshot({ animations: 'disabled' }); await s.evaluate(e => e.remove()); T.push(...await lecteur.evaluate(CONTRASTE, [png.toString('base64'), l])) }
     if (z >= fin) break;
   }

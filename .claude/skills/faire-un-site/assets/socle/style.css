@@ -217,6 +217,9 @@ dialog[open] { animation: monte .32s var(--sortie); }
 .action { font: 700 25px/1.22 var(--titre); }
 .message { display: grid; gap: 10px; justify-items: start; padding: 15px 17px; border-radius: var(--r); background: var(--bloc); }
 .message p { font-size: 17px; line-height: 1.55; white-space: pre-line; }
+/* une feuille plus haute que l'écran garde son gros bouton sous les yeux */
+dialog .boutons:has(> .fort) { position: sticky; bottom: 0; z-index: 2; margin: -12px -20px calc(-12px - var(--bas)); padding: 12px 20px calc(12px + var(--bas)); background: var(--carte); }
+dialog .boutons:has(> .fort)::before { content: ""; position: absolute; inset: -6px 0 100%; background: linear-gradient(#0000, var(--carte)); pointer-events: none; }
 @media (max-width: 600px) { dialog { margin: auto 0 0; border-radius: calc(var(--r-grand) + 2px) calc(var(--r-grand) + 2px) 0 0; width: 100%; } }
 
 /* ---- le petit mot qui passe en haut, avec de quoi annuler ---- */
