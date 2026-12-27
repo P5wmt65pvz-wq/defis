@@ -1,0 +1,72 @@
+---
+name: verifier-et-livrer
+description: Contrôler un site avant de dire qu'il est prêt, puis le montrer. À utiliser avant tout « c'est fini », avant d'envoyer un lien ou une image à la personne, avant et après chaque modification d'un site existant (pour voir ce qui a bougé), pour photographier un site à plusieurs tailles, de jour et de nuit, chercher les textes coupés, les contrastes trop faibles, les boutons cachés, mesurer la vitesse, préparer une page privée claude.ai ou rendre compte. Un seul outil, réglé par un petit fichier, remplace tous les programmes de capture écrits à la main.
+---
+
+# Vérifier et livrer
+
+Deux règles, apprises à force de les oublier :
+- **« C'est prêt » se dit après avoir regardé**, jamais après avoir écrit. Un contrôle qui dit « bon » ne remplace pas les yeux : il dit que rien ne dépasse, pas que c'est beau.
+- **Ne pas écrire de nouveau programme pour ouvrir une page.** Tout passe par le banc. S'il lui manque un contrôle, l'ajouter dedans, puis relancer `essai-du-banc.cjs`.
+
+## 1. Le banc
+```bash
+B=.claude/skills/verifier-et-livrer/scripts
+node $B/banc.cjs <site> --sortie=<dossier>                    # trois tailles, jour et nuit
+node $B/banc.cjs <site> --tailles=safari --lumiere=jour        # pendant qu'on travaille : quelques secondes
+node $B/banc.cjs <site> --seul=accueil                         # un seul écran
+node $B/banc.cjs <site> --sortie=apres --avant=avant           # ce qui a changé, et rien d'autre
+node $B/banc.cjs <site> --fluide                               # vitesse, processeur ralenti quatre fois
+```
+Il se règle dans `<site>/tests/banc.json` (format complet en tête de `banc.cjs`). Un site monté sur le socle l'a déjà.
+
+- **Le site a un chemin à suivre** : `"robot": { "fin": … }`. Le robot pressé ne lit rien ; il touche ce qui est évident, photographie tout, et doit arriver au bout.
+- **Sinon** : une liste d'étapes, `{ "clic": "…", "ecran": "nom" }`. Dans une étape, le clic passe avant les champs à remplir.
+- `"date"` arrête l'horloge et `"donnees"` remplit la mémoire : c'est ainsi qu'on voit le site au troisième mois, ou un jour d'échéance, sans attendre.
+
+Ce qu'il signale : débordement, texte coupé ou trop petit, contraste trop faible, gros bouton invisible sans défiler, zone trop petite pour un doigt, bouton sans nom, image absente, apostrophe droite, émoji, `undefined` ou `{trou}` affiché, erreur du navigateur, appel vers un autre site.
+
+La taille `safari` compte le plus : c'est la hauteur que Safari laisse vraiment sur un iPhone courant (390 × 664), bien moins que la hauteur de l'écran. Un bouton « visible » sur une maquette est souvent caché en vrai.
+
+## 2. Regarder les planches
+Les lire toutes, de jour et de nuit, puis `textes.txt` d'une traite. Répondre pour chaque écran :
+1. Où appuie-t-on ? La réponse vient-elle en moins de cinq secondes ?
+2. Quelque chose est-il mal aligné, trop serré, répété ?
+3. À côté du modèle, lequel a l'air fini ?
+
+Ouvrir une capture seule quand la planche laisse un doute. Corriger, puis `--avant` pour ne revoir que ce qui a bougé.
+
+## 3. Les essais
+```bash
+node <site>/tests/parcours.cjs                # le chemin complet, la mémoire, l'annulation, hors connexion
+node $B/essais.mjs <site>/tests               # tous les essais du dossier, quatre à la fois ; n'affiche que ce qui rate
+```
+Écrire un essai de plus pour ce qui est propre au site : un calcul, une date, un message. Trois habitudes évitent les essais qui mentent :
+- attendre un texte précis (`p.voit`), jamais une durée ;
+- fixer la date quand le résultat en dépend ;
+- faire rater l'essai exprès une fois, pour être sûr qu'il sait rater.
+
+Essayer aussi ce qu'une vraie personne fera : fermer au milieu et revenir, recharger, revenir en arrière, mettre un texte très long, ne rien remplir, couper le réseau.
+
+## 4. Montrer
+Tant que la personne n'a pas donné son accord, **rien ne part en ligne**. On montre une page privée claude.ai, visible d'elle seule : lire `references/page-privee.md`.
+```bash
+node $B/page-privee.mjs <site> <dossier neuf> --titre="…" [--zero] [--avant=<dernier envoi>]
+```
+Il prépare le dossier, signale ce que la page privée bloquera, et donne la liste des fichiers changés. Après l'envoi, comparer les empreintes, puis dire « mise à jour », pas « publiée ».
+
+Fusionner vers la branche en ligne, publier chez un hébergeur, dépenser des crédits : à chaque fois, demander avant, en nommant l'action.
+
+## 5. Rendre compte
+Très court. Dans l'ordre :
+1. ce qui a changé, du point de vue de la personne qui utilise le site ;
+2. le lien ;
+3. ce qui n'a pas été fait ou pas pu être essayé, en une ligne (« pas essayé sur un vrai téléphone ») ;
+4. une seule question, si une décision lui revient.
+
+Pas de liste de fichiers, pas de jargon, pas de « parfait ». Un défaut connu se dit : il sera découvert de toute façon.
+
+## 6. Ranger
+- Notes du site : l'idée, les décisions et leur raison, la charte des mots, comment essayer, ce qui reste. Une décision sans sa raison sera défaite plus tard.
+- Enregistrer et envoyer dans le dépôt.
+- Une ligne dans `faire-un-site/references/bilan.md` : temps réel, ce qui a plu, ce qui a été refusé, ce qui manquait au socle. Corriger le skill tout de suite si une règle a manqué.

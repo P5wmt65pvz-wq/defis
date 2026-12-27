@@ -1,10 +1,12 @@
 /* app.js : le moteur. Il lit contenu.js et accompagne la personne : l'arrivée, une question par écran, puis le parcours, une seule étape à la fois.
    On n'y touche pas pour faire un nouveau site : le contenu va dans contenu.js, le dessin dans dessin.js, l'allure dans theme.css.
-   Une page ou un geste de plus : SITE.pages = { id: ['Titre', () => html] } et SITE.gestes = { nom: (valeur, bouton) => … }, dans contenu.js ou dans un fichier à part. */
+   Une page ou un geste de plus : SITE.pages = { id: ['Titre', () => html] }, SITE.gestes = { nom: (valeur, bouton) => … }, SITE.formulaires = { nom: (données, valeur) => … },
+   dans contenu.js ou dans un fichier à part. Ce que ces pages doivent retenir : SITE.memoire = () => ({ plantes: [] }), lu ensuite dans E.plantes.
+   Un site sans parcours (une liste, un suivi, un catalogue) : pas d'etapes, et sa page principale dans SITE.pages, en premier onglet. C'est là qu'on arrive. */
 'use strict';
 
 /* ==================== la mémoire ==================== */
-const VIDE = () => ({ v: 1, pret: false, r: {}, champs: {}, faits: {}, ou: {}, agi: {}, coches: {}, ajouts: [], retires: {}, theme: '' });
+const VIDE = () => ({ v: 1, pret: false, r: {}, champs: {}, faits: {}, ou: {}, agi: {}, coches: {}, ajouts: [], retires: {}, theme: '', ...SITE.memoire?.() });
 /* une ancienne sauvegarde reste lisible : on complète ce qui manque, on ne jette rien */
 const complete = o => { const v = VIDE(); if (!o || typeof o !== 'object') return v; for (const k in v) if (o[k] === undefined || typeof o[k] !== typeof v[k] || Array.isArray(o[k]) !== Array.isArray(v[k])) o[k] = v[k]; return o };
 let E = complete(MEMOIRE.lis(SITE.cle));
@@ -12,15 +14,15 @@ const garde = () => MEMOIRE.garde(SITE.cle, E);
 
 /* ==================== lire le contenu selon les réponses ==================== */
 const val = x => typeof x === 'function' ? x(E.r) : x;
-const questions = () => SITE.questions.filter(q => !q.si || q.si(E.r));
+const questions = () => (SITE.questions || []).filter(q => !q.si || q.si(E.r));
 const manque = () => questions().find(q => E.r[q.id] === undefined);
 const choix = q => val(q.choix).filter(Boolean);
-const etapes = () => SITE.etapes.filter(e => !e.si || e.si(E.r));
+const etapes = () => (SITE.etapes || []).filter(e => !e.si || e.si(E.r));
 const etape = id => SITE.etapes.find(e => e.id === id);
 const actions = e => e.actions.map((a, i) => ({ ...a, i })).filter(a => !a.si || a.si(E.r));
 const maintenant = () => etapes().find(e => !E.faits[e.id]);
 /* la réponse écrite en mots, pour les réglages et pour les messages */
-const enMots = (id, v) => { const q = SITE.questions.find(q => q.id === id); if (v === undefined || v === '' || v === null) return ''; if (SITE.dit?.[id]) return SITE.dit[id](v); if (!q?.choix) return String(v); return [v].flat().map(x => (choix(q).find(c => c[0] === x) || [0, x])[1]).join(', ') };
+const enMots = (id, v) => { const q = SITE.questions?.find(q => q.id === id); if (v === undefined || v === '' || v === null) return ''; if (SITE.dit?.[id]) return SITE.dit[id](v); if (!q?.choix) return String(v); return [v].flat().map(x => (choix(q).find(c => c[0] === x) || [0, x])[1]).join(', ') };
 const champ = k => E.champs[k] || enMots(k, E.r[k]);
 const trous = m => [...new Set([...m.matchAll(/\{(\w+)\}/g)].map(x => x[1]))];
 const message = (m, gras) => m.replace(/\{(\w+)\}/g, (_, k) => { const v = champ(k) || '…'; return gras ? '<b>' + esc(v) + '</b>' : v });
@@ -120,8 +122,9 @@ function maListe() {
 
 /* ---------- les réglages ---------- */
 const mesReponses = () => questions().map(q => ligne('corrige', q.id, val(q.titre), esc(enMots(q.id, E.r[q.id])) || 'À compléter')).join('');
+const mesChamps = () => Object.keys(SITE.champs || {}).filter(k => !SITE.questions?.some(q => q.id === k)).map(k => ligne('champ', k, SITE.champs[k][0], esc(champ(k)) || 'À compléter')).join('');
 const reglages = () => `<div class="page"><div class="tete"><h1 tabindex="-1">Réglages</h1></div>
-    ${E.pret ? `<section><h2>Vos réponses</h2><ul class="liste">${mesReponses()}${Object.keys(SITE.champs || {}).filter(k => !SITE.questions.some(q => q.id === k)).map(k => ligne('champ', k, SITE.champs[k][0], esc(champ(k)) || 'À compléter')).join('')}</ul></section>` : ''}
+    ${E.pret && mesReponses() + mesChamps() ? `<section><h2>Vos réponses</h2><ul class="liste">${mesReponses()}${mesChamps()}</ul></section>` : ''}${SITE.reglages?.() || ''}
     <section><h2>Apparence</h2><div class="segments" role="group" aria-label="Apparence">${[['', 'Automatique'], ['light', 'Claire'], ['dark', 'Sombre']].map(([k, t]) => `<button type="button" data-a="theme" data-v="${k}" aria-pressed="${E.theme === k}">${t}</button>`).join('')}</div></section>
     <section><h2>Vos données</h2><p>Elles restent dans ce navigateur. Pour les retrouver sur un autre appareil, gardez une copie, puis reprenez-la là-bas.</p>
       <div class="boutons">${E.pret ? bouton('second', 'copie', 'Garder une copie') : ''}${bouton('second', 'reprend', 'Reprendre une copie')}</div>${petits(bouton('lien sobre', 'efface', 'Tout effacer'))}</section>
@@ -131,11 +134,12 @@ function reprendre() {
 }
 
 /* ==================== quelle page montrer ==================== */
-const PAGES = { parcours: ['Mon parcours', parcours], ...(SITE.liste ? { liste: [SITE.liste.titre, maListe] } : {}), reglages: ['Réglages', reglages], ...SITE.pages };
+const DEPART = SITE.onglets?.[0]?.[0] || 'parcours', onglet = p => SITE.onglets?.some(o => o[0] === p); /* on arrive sur le premier onglet */
+const PAGES = { ...(SITE.etapes ? { parcours: ['Mon parcours', parcours] } : {}), ...(SITE.liste ? { liste: [SITE.liste.titre, maListe] } : {}), reglages: ['Réglages', reglages], ...SITE.pages };
 let ici;
 function rend(bouge) {
   const p = decodeURIComponent(location.hash.slice(1)), q = !E.pret && questions().find(q => 'q-' + q.id === p), avant = manque(), saute = q && avant && questions().indexOf(q) > questions().indexOf(avant); /* on ne saute pas une question en tapant son adresse */
-  const page = E.pret ? PAGES[p] ? p : 'parcours' : q ? 'question' : PAGES[p] && p !== 'parcours' && p !== 'liste' ? p : 'accueil', nom = page + (q ? q.id : ''), meme = nom === ici; ici = nom;
+  const page = E.pret ? PAGES[p] ? p : DEPART : q ? 'question' : PAGES[p] && !onglet(p) ? p : 'accueil', nom = page + (q ? q.id : ''), meme = nom === ici; ici = nom;
   const replis = meme ? $$('#vue details').map(d => d.open) : [];
   $('#vue').innerHTML = typo(page === 'question' ? ecranQuestion(saute ? avant : q) : page === 'accueil' ? accueil() : PAGES[page][1]());
   if (meme) $$('#vue details').forEach((d, i) => { if (replis[i]) d.open = true });
@@ -148,13 +152,14 @@ const aller = p => { if (decodeURIComponent(location.hash.slice(1)) === p) rend(
 function apres(id) {
   garde(); if (E.pret) { ferme(); return rend() }
   const l = questions(), n = l[l.findIndex(q => q.id === id) + 1] || manque(); if (n) return aller('q-' + n.id);
-  E.pret = true; garde(); aller('parcours');
+  demarre();
 }
+const demarre = () => { E.pret = true; garde(); aller(DEPART) };
 const theme = () => { if (E.theme) document.documentElement.dataset.theme = E.theme; else delete document.documentElement.dataset.theme };
 
 /* ==================== les gestes ==================== */
 const GESTES = {
-  ferme, commence: () => aller('q-' + (manque() || questions()[0]).id),
+  ferme, commence: () => { const q = manque() || questions()[0]; q ? aller('q-' + q.id) : demarre() },
   repond: v => { const i = v.indexOf(' '), id = v.slice(0, i); E.r[id] = v.slice(i + 1); apres(id) },
   coche: (v, b) => { const i = v.indexOf(' '), id = v.slice(0, i), x = v.slice(i + 1), l = new Set(E.r[id] || []); l.has(x) ? l.delete(x) : l.add(x); E.r[id] = [...l]; garde(); b.setAttribute('aria-pressed', l.has(x)) },
   suite: id => { if (!E.r[id]?.length) return mot('Choisissez au moins une réponse.'); apres(id) },
@@ -175,9 +180,9 @@ const GESTES = {
 const FORMS = {
   question: (d, id) => { E.r[id] = d.v; apres(id) },
   champ: (d, k) => { E.champs[k] = d.v.trim(); garde(); ferme(); rend(); mot('C’est enregistré.') },
-  champs: d => { for (const k in d) SITE.questions.some(q => q.id === k) ? E.r[k] = d[k] : E.champs[k] = d[k].trim(); G.change = false; garde(); const a = G.l[G.i]; if (a.m) return pas(); G.i === G.l.length - 1 ? termine(G.e.id) : GESTES.pas(1) },
+  champs: d => { for (const k in d) SITE.questions?.some(q => q.id === k) ? E.r[k] = d[k] : E.champs[k] = d[k].trim(); G.change = false; garde(); const a = G.l[G.i]; if (a.m) return pas(); G.i === G.l.length - 1 ? termine(G.e.id) : GESTES.pas(1) },
   ajout: d => { const t = d.v.trim(); if (!t) return; if (!E.ajouts.includes(t)) E.ajouts.push(t); delete E.retires[t]; garde(); rend(); $('.ajout input').focus() },
-  reprend: async d => { try { const o = JSON.parse(d.f?.size ? await d.f.text() : d.t); if (o.quoi !== SITE.cle || !o.E) throw 0; E = complete(o.E); garde(); theme(); ferme(); aller(E.pret ? 'parcours' : ''); rend(true); mot('Votre copie est reprise.') } catch { mot('Ce n’est pas une copie de ce site. Vérifiez le fichier ou le texte collé.') } },
+  reprend: async d => { try { const o = JSON.parse(d.f?.size ? await d.f.text() : d.t); if (o.quoi !== SITE.cle || !o.E) throw 0; E = complete(o.E); garde(); theme(); ferme(); aller(E.pret ? DEPART : ''); rend(true); mot('Votre copie est reprise.') } catch { mot('Ce n’est pas une copie de ce site. Vérifiez le fichier ou le texte collé.') } },
   ...SITE.formulaires
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) GESTES[b.dataset.a]?.(b.dataset.v, b) });
@@ -189,7 +194,8 @@ addEventListener('storage', e => { if (e.key === SITE.cle) { E = complete(MEMOIR
 
 /* ==================== le départ ==================== */
 $('.marque').innerHTML = P(SITE.picto) + '<span>' + esc(SITE.nom) + '</span>';
-$('nav').innerHTML = SITE.onglets.map(([id, t, p]) => `<a href="#${id}">${P(p)}${t}</a>`).join(''); if (SITE.onglets.length < 2) $('nav').hidden = true;
+$('nav').innerHTML = (SITE.onglets || []).map(([id, t, p]) => `<a href="#${id}">${P(p)}${t}</a>`).join(''); if (!(SITE.onglets?.length > 1)) $('nav').hidden = true;
 $('#b-reglages').innerHTML = P('gear-six');
+if (!SITE.accueil && !questions().length) E.pret = true; /* rien à présenter ni à demander : on entre directement */
 theme(); rend();
 if ('serviceWorker' in navigator && !PRIVEE && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

@@ -63,6 +63,11 @@
   --serre: -.012em;                /* espace entre les lettres des grands titres */
   /* allure:fin */
 
+  --taille-hero: 40px;             /* la promesse de l'arrivée ; se réduit d'elle-même sur un petit écran */
+  --taille-titre: 34px;            /* titre d'une page */
+  --taille-texte: 16px;
+  --taille-petit: 14.5px;          /* précisions ; jamais sous 13 */
+  --h-bouton: 56px;                /* hauteur du gros bouton */
   --marge: 16px;                   /* bord de l'écran */
   --air: 18px;                     /* entre deux blocs */
   --sortie: cubic-bezier(.22, .9, .3, 1);

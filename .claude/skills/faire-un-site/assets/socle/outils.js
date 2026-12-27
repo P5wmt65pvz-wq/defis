@@ -6,7 +6,7 @@ const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* la page privée claude.ai refuse les téléchargements, le partage et le mode hors connexion : on y copie le texte à la place */
 const PRIVEE = !!window.claude || document.documentElement.hasAttribute('data-essai');
 
-/* ---------- un vieil iPhone (iOS 16 et avant) ne connaît pas light-dark() : on lui donne les couleurs de jour, sinon il n'en aurait aucune ---------- */
+/* ---------- un iPhone pas à jour (Safari d'avant 17.5, mai 2024) ne connaît pas light-dark() : on lui donne les couleurs de jour, sinon il n'en aurait aucune ---------- */
 function deJour(css) {
   for (let i; (i = css.indexOf('light-dark(')) >= 0;) {
     let n = 0, fin = i + 11, virgule = 0;

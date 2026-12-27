@@ -36,7 +36,7 @@
      va, donnees, fait (du code), clic, tient, remplis {champ: valeur}, choisis {liste: valeur}, touche, attends (sélecteur ou millisecondes), bas
    et peut porter "bouton": false, "plein": true, "passe": ["début du message"] pour cet écran seulement.
    Pour écrire les étapes sans tâtonner : textes.txt donne, écran par écran, ce qui se lit et ce qui se touche (avec son sélecteur). */
-const fs = require('fs'), path = require('path'), os = require('os');
+const fs = require('fs'), path = require('path'), os = require('os'), { createHash } = require('crypto');
 const { sert, lance, telephone } = require('./telephone.cjs');
 
 const TAILLES = { petit: [320, 568], se: [375, 553], safari: [390, 664], telephone: [390, 844], tablette: [820, 1180], ordinateur: [1280, 800] };
@@ -221,11 +221,12 @@ async function contraste(p, lecteur) {
 
 (async () => {
   const t0 = Date.now(), s = enLigne ? { url: cible, ferme() { } } : await sert(cible), b = await lance(), lecteur = await (await b.newContext()).newPage(); await lecteur.goto('about:blank');
-  const ECRANS = [], PB = new Map, TEXTES = new Map, VUS = {}; let casse = 0;
+  const ECRANS = [], PB = new Map, TEXTES = new Map, VUS = {}, RANGS = {}; let casse = 0;
   const note = (genre, quoi, ou) => { const k = genre + '|' + quoi; PB.has(k) || PB.set(k, []); PB.get(k).push(ou) };
 
   /* ---------- la vitesse ---------- */
   if (opt.fluide) {
+    const mesures = new Set; let fluides = 0;
     for (const t of LES_TAILLES) for (const P of PARCOURS) {
       const [l, h] = taille(t), p = await telephone(b, { l, h, calme: false, date: P.date || R.date, donnees: P.donnees || R.donnees }), c = await p.context().newCDPSession(p), F = []; p.on('response', async r => { try { F.push([(await r.body()).length, new URL(r.url()).pathname.slice(1) || 'index.html']) } catch { } });
       await p.addInitScript(() => { window.SAUTS = 0; window.LCP = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) SAUTS += e.value }).observe({ type: 'layout-shift', buffered: true }); new PerformanceObserver(l => { LCP = l.getEntries().pop().startTime }).observe({ type: 'largest-contentful-paint', buffered: true }) });
@@ -233,13 +234,14 @@ async function contraste(p, lecteur) {
       const o = await p.evaluate(() => ({ lcp: Math.round(LCP), sauts: +SAUTS.toFixed(3) })), poids = F.reduce((a, x) => a + x[0], 0);
       console.log(`\n${P.nom} : première image utile à ${o.lcp} ms, sauts de mise en page ${o.sauts}${o.sauts > .1 ? ' (trop, viser 0,1)' : ''}, ${F.length} fichiers, ${Math.round(poids / 1024)} Ko ; les plus lourds : ${F.sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1] + ' ' + Math.round(x[0] / 1024) + ' Ko').join(', ')}`);
       const etat = {}; try { for await (const e of suis(p, P, s.url, etat)) {
-        if (opt.seul && !e.ecran.includes(opt.seul)) continue;
-        const r = await p.evaluate(() => new Promise(f => { const T = []; let a = performance.now(), d = a, sens = 1; const pas = t => { T.push(t - a); a = t; const m = BANC.defilement(); if (m.y + m.fenetre >= m.haut - 2) sens = -1; if (m.y <= 0) sens = 1; BANC.defileA(m.y + 14 * sens); t - d < 1800 ? requestAnimationFrame(pas) : f(T.slice(2)) }; requestAnimationFrame(pas) }));
-        const lentes = r.filter(x => x > 50).length; if (lentes > r.length * .1) process.exitCode = 1; console.log(`${lentes ? lentes > r.length * .1 ? 'LENT ' : 'moyen' : 'bon  '} ${e.ecran} : ${lentes} images sur ${r.length} au-delà de 50 ms, la plus longue ${Math.round(Math.max(0, ...r))} ms`);
+        if (opt.seul && !e.ecran.includes(opt.seul) || mesures.has(t + e.ecran)) continue; mesures.add(t + e.ecran);
+        const r = await p.evaluate(() => new Promise(f => { const T = []; let a = performance.now(), d = a, sens = 1; const pas = t => { T.push(t - a); a = t; const m = BANC.defilement(); if (m.y + m.fenetre >= m.haut - 2) sens = -1; if (m.y <= 0) sens = 1; BANC.defileA(m.y + 14 * sens); t - d < 1200 ? requestAnimationFrame(pas) : f(T.slice(2)) }; requestAnimationFrame(pas) }));
+        const lentes = r.filter(x => x > 50).length; if (lentes > r.length * .1) process.exitCode = 1; if (!lentes) { fluides++; continue } console.log(`${lentes > r.length * .1 ? 'LENT ' : 'moyen'} ${e.ecran} : ${lentes} images sur ${r.length} au-delà de 50 ms, la plus longue ${Math.round(Math.max(0, ...r))} ms`);
       } } catch (x) { console.log('ARRÊT ' + x.message.split('\n')[0] + ' — ' + etat.ici); process.exitCode = 1 }
       await p.context().close();
     }
-    console.log('\nProcesseur ralenti quatre fois, sans carte graphique : un vrai téléphone fait mieux. C’est la comparaison avant / après qui compte.'); await b.close(); return s.ferme();
+    console.log(`\n${fluides} écrans sur ${mesures.size} défilent sans accroc (aucune image au-delà de 50 ms).`);
+    console.log('Processeur ralenti quatre fois, sans carte graphique : un vrai téléphone fait mieux. C’est la comparaison avant / après qui compte.'); await b.close(); return s.ferme();
   }
 
   /* ---------- les captures et les contrôles, quatre parcours à la fois ---------- */
@@ -247,38 +249,48 @@ async function contraste(p, lecteur) {
   await Promise.all(Array.from({ length: Math.min(4, os.cpus().length || 2) }, async () => {
     for (let w; w = suite.shift();) {
       const { t, lum, P, n } = w, [l, h] = taille(t), dos = path.join(sortie, t + '-' + lum); fs.mkdirSync(dos, { recursive: true });
-      const p = await telephone(b, { l, h, lumiere: lum, date: P.date || R.date, donnees: P.donnees || R.donnees }); let k = 0; const etat = { ici: '' }, vus = VUS[t + lum] ||= new Set;
+      const p = await telephone(b, { l, h, lumiere: lum, date: P.date || R.date, donnees: P.donnees || R.donnees }); let k = 0, pos = 0; const etat = { ici: '' }, vus = VUS[t + lum] ||= new Set, rangs = RANGS[t + lum] ||= new Map;
       const photo = async (nom, plein) => { const f = path.join(dos, `${n}-${String(++k).padStart(2, '0')}-${fichier(nom)}${plein ? '-plein' : ''}.png`); await p.screenshot({ path: f, fullPage: !!plein, animations: 'disabled' }); return f };
       try {
         await p.goto(new URL(P.va || R.va || '', s.url).href);
         for await (const e of suis(p, P, s.url, etat)) {
-          if (opt.seul && !e.ecran.includes(opt.seul)) { k++; continue } if (e.signe) { if (vus.has(e.signe)) continue; vus.add(e.signe) } /* un écran déjà photographié par un autre robot */
-          const E = { t, lum, n, nom: e.ecran, f: await photo(e.ecran), mal: 0 }; ECRANS.push(E); if (opt.plein || e.plein) E.plein = (k--, await photo(e.ecran, true));
+          /* chaque écran a une clé (son contenu) et un rang (la première visite qui y passe) : deux passages donnent les mêmes noms, donc une comparaison juste */
+          const cle = createHash('sha1').update(e.signe || P.nom + ' / ' + e.ecran + ' / ' + pos).digest('hex').slice(0, 10); rangs.set(cle, Math.min(rangs.get(cle) ?? 1e9, n * 1000 + pos++));
+          if (opt.seul && !e.ecran.includes(opt.seul)) continue; if (e.signe) { if (vus.has(e.signe)) continue; vus.add(e.signe) } /* un écran déjà photographié par un autre robot */
+          const E = { t, lum, cle, nom: e.ecran, f: await photo(e.ecran), mal: 0 }; ECRANS.push(E); if (opt.plein || e.plein) E.plein = (k--, await photo(e.ecran, true));
           if (!TEXTES.has(P.nom + ' / ' + e.ecran)) TEXTES.set(P.nom + ' / ' + e.ecran, await p.evaluate(() => [...BANC.lignes(), '— à toucher —', ...BANC.touches()]));
           if (opt.images) continue; const m = await p.evaluate(b => BANC.mesure(b), e.bouton ?? R.bouton), sauf = [].concat(e.passe || [], R.passe || []), garde = x => !sauf.some(y => x.includes(y)); if (!sauf.includes('contraste')) m.rate.push(...await contraste(p, lecteur));
           m.rate.push(...p.erreurs.splice(0).map(x => 'erreur : ' + x), ...p.dehors.splice(0).map(x => 'parti vers un autre site : ' + x)); for (const g of ['rate', 'voir']) for (const x of m[g].filter(garde)) { note(g, x, `${t} ${lum}, ${e.ecran}`); if (g === 'rate') E.mal++ }
         }
-      } catch (x) { casse++; note('arret', x.message.split('\n')[0].replace(/\x1b\[\d+m/g, '').slice(0, 200) + ' — ' + etat.ici + '\n        À l’écran à ce moment : ' + (await p.evaluate(() => BANC.touches().slice(0, 8).join(' | ')).catch(() => 'rien')), `${t} ${lum}, parcours « ${P.nom} »`); try { ECRANS.push({ t, lum, n, nom: 'ARRÊT', f: await photo('arret'), mal: 1 }) } catch { } }
+      } catch (x) { casse++; note('arret', x.message.split('\n')[0].replace(/\x1b\[\d+m/g, '').slice(0, 200) + ' — ' + etat.ici + '\n        À l’écran à ce moment : ' + (await p.evaluate(() => BANC.touches().slice(0, 8).join(' | ')).catch(() => 'rien')), `${t} ${lum}, parcours « ${P.nom} »`); try { rangs.set('arret' + n, n * 1000 + 999); ECRANS.push({ t, lum, cle: 'arret' + n, nom: 'ARRÊT', f: await photo('arret'), mal: 1 }) } catch { } }
       await p.context().close();
     }
   }));
 
-  /* ---------- avant / après ---------- */
-  const change = []; if (opt.avant) for (const E of ECRANS) { const a = path.join(path.resolve(opt.avant), path.relative(sortie, E.f)); if (!fs.existsSync(a)) { change.push([null, E, 1]); continue } const d = await lecteur.evaluate(DIFFERENCE, [a, E.f].map(f => fs.readFileSync(f).toString('base64'))); if (d > .0008) change.push([a, E, d]) }
+  /* ---------- ranger : 01, 02… dans l'ordre où une personne les voit ---------- */
+  for (const g in RANGS) { const L = ECRANS.filter(E => E.t + E.lum === g).sort((a, b) => RANGS[g].get(a.cle) - RANGS[g].get(b.cle)); L.forEach((E, i) => { for (const c of ['f', 'plein']) if (E[c]) { const f = path.join(path.dirname(E[c]), String(i + 1).padStart(2, '0') + '-' + fichier(E.nom) + (c === 'plein' ? '-plein' : '') + '.png'); fs.renameSync(E[c], f); E[c] = f } }) }
+  fs.writeFileSync(path.join(sortie, 'ecrans.json'), JSON.stringify(ECRANS.map(({ t, lum, cle, nom, f }) => ({ t, lum, cle, nom, f: path.relative(sortie, f) }))));
+
+  /* ---------- avant / après : le même écran, sinon celui qui portait le même titre ---------- */
+  const change = [], partis = []; if (opt.avant) {
+    const A = JSON.parse(fs.readFileSync(path.join(opt.avant, 'ecrans.json'), 'utf8')), ici = (x, E) => x.t === E.t && x.lum === E.lum;
+    for (const E of ECRANS) E.a = A.find(x => ici(x, E) && x.cle === E.cle); const libre = x => !ECRANS.some(E => E.a === x); for (const E of ECRANS) E.a ||= A.find(x => ici(x, E) && x.nom === E.nom && libre(x));
+    for (const E of ECRANS) { if (!E.a) { change.push([null, E, 1]); continue } const a = path.join(path.resolve(opt.avant), E.a.f), d = await lecteur.evaluate(DIFFERENCE, [a, E.f].map(f => fs.readFileSync(f).toString('base64'))); if (d > .0008) change.push([a, E, d]) }
+    partis.push(...A.filter(x => libre(x) && ECRANS.some(E => ici(x, E))));
+  }
 
   /* ---------- les planches : assez grandes pour être lues, jamais plus d'une douzaine d'écrans par image ---------- */
   const vis = await sert('/'), pl = await (await b.newContext()).newPage(), P = [], esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const planche = async (nom, cases, l) => { const cols = l >= 900 ? 3 : l >= 700 ? 4 : 6, w = l >= 900 ? 520 : l >= 700 ? 380 : 256, par = cols * (l >= 900 ? 3 : l >= 700 ? 2 : 2); for (let i = 0, k = 1; i < cases.length; i += par, k++) { const f = path.join(sortie, 'planche-' + nom + (cases.length > par ? '-' + k : '') + '.png'); await pl.setViewportSize({ width: cols * (w + 10) + 10, height: 400 }); await pl.goto(vis.url + 'dev/null').catch(() => { }); await pl.setContent(`<style>body{margin:0;padding:10px;background:#777;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:10px;align-items:start;font:600 13px system-ui;color:#fff}figure{margin:0}figcaption{padding:3px 6px;background:#222;overflow:hidden;white-space:nowrap}img{display:block;width:100%}.mal{outline:4px solid #f33}.mal figcaption{background:#b00}</style>` + cases.slice(i, i + par).map(([f, t, mal]) => `<figure class="${mal ? 'mal' : ''}"><figcaption>${esc(t)}</figcaption>${f ? `<img src="${vis.url}${encodeURI(f.slice(1))}">` : ''}</figure>`).join('')); await pl.waitForFunction(() => [...document.images].every(i => i.complete)); /* une longue page se lit en colonnes, pas en ruban */ await pl.evaluate(() => { for (const i of [...document.images]) { const w = i.clientWidth, h = i.clientHeight, H = 900; if (h <= H * 1.25) continue; const f = i.closest('figure'), n = Math.ceil(h / H), t = f.textContent, L = Array.from({ length: n }, (_, k) => { const g = document.createElement('figure'), c = document.createElement('figcaption'), d = document.createElement('div'); c.textContent = t + ' ' + (k + 1) + '/' + n; d.style.cssText = `width:${w}px;height:${Math.min(H, h - k * H)}px;background:url(${i.src}) 0 ${-k * H}px/${w}px auto no-repeat`; g.append(c, d); return g }); f.replaceWith(...L) } }); await pl.screenshot({ path: f, fullPage: true }); P.push(f) } };
-  const tri = L => L.sort((a, b) => a.f < b.f ? -1 : 1);
-  if (opt.avant) { for (const t of LES_TAILLES) { const L = change.filter(([, E]) => E.t === t); if (L.length) await planche('change-' + t, L.flatMap(([a, E, d]) => [[a, 'AVANT ' + E.nom + ' ' + E.lum, 0], [E.f, 'APRÈS, ' + (d * 100).toFixed(1) + ' % changé', E.mal]]), taille(t)[0]) } }
-  else for (const t of LES_TAILLES) for (const lum of LUM) { const L = tri(ECRANS.filter(E => E.t === t && E.lum === lum)); if (L.length) await planche(t + '-' + lum, L.map((E, i) => [E.f, (i + 1) + '. ' + E.nom, E.mal]), taille(t)[0]); const G = L.filter(E => E.plein); if (G.length) await planche(t + '-' + lum + '-plein', G.map(E => [E.plein, E.nom, 0]), taille(t)[0]) }
+  if (opt.avant) { for (const t of LES_TAILLES) { const L = change.filter(([, E]) => E.t === t); if (L.length) await planche('change-' + t, L.flatMap(([a, E, d]) => [...(a ? [[a, 'AVANT ' + E.nom + ' ' + E.lum, 0]] : []), [E.f, a ? 'APRÈS, ' + (d * 100).toFixed(1) + ' % changé' : 'NOUVEAU ' + E.nom, E.mal]]), taille(t)[0]) } }
+  else for (const t of LES_TAILLES) for (const lum of LUM) { const L = ECRANS.filter(E => E.t === t && E.lum === lum).sort((a, b) => a.f < b.f ? -1 : 1); if (L.length) await planche(t + '-' + lum, L.map((E, i) => [E.f, (i + 1) + '. ' + E.nom, E.mal]), taille(t)[0]); const G = L.filter(E => E.plein); if (G.length) await planche(t + '-' + lum + '-plein', G.map(E => [E.plein, E.nom, 0]), taille(t)[0]) }
   fs.writeFileSync(path.join(sortie, 'textes.txt'), [...TEXTES].map(([k, l]) => '## ' + k + '\n' + l.join('\n')).join('\n\n') + '\n');
   await b.close(); s.ferme(); vis.ferme();
 
   /* ---------- le compte rendu : un problème par ligne, avec les écrans où il se voit ---------- */
   const dit = L => { const u = [...new Set(L)]; return u.slice(0, 5).join(' ; ') + (u.length > 5 ? ' ; et ' + (u.length - 5) + ' autres' : '') };
   for (const [g, T] of [['arret', 'ARRÊT'], ['rate', 'RATÉ '], ['voir', 'à voir']]) for (const [k, L] of PB) if (k.startsWith(g + '|')) console.log(T + ' ' + k.slice(g.length + 1) + '\n        ' + dit(L));
-  const mal = [...PB.keys()].filter(k => !k.startsWith('voir|')).length; if (opt.avant) console.log(change.length ? 'A changé : ' + dit(change.map(([, E, d]) => `${E.t} ${E.lum}, ${E.nom} (${(d * 100).toFixed(1)} %)`)) : 'Aucun écran n’a changé.');
+  const mal = [...PB.keys()].filter(k => !k.startsWith('voir|')).length; if (opt.avant) console.log((change.length ? 'A changé : ' + dit(change.map(([a, E, d]) => `${E.t} ${E.lum}, ${E.nom} (${a ? (d * 100).toFixed(1) + ' %' : 'nouveau'})`)) : 'Aucun écran n’a changé.') + (partis.length ? '\nN’existe plus : ' + dit(partis.map(x => `${x.t} ${x.lum}, ${x.nom}`)) : ''));
   console.log(`${mal ? 'RATÉ' : 'BON'} : ${ECRANS.length} écrans, ${mal} problème${mal > 1 ? 's' : ''}, ${[...PB.keys()].length - mal} à voir, ${Math.round((Date.now() - t0) / 1000)} s`);
-  console.log('Planches :\n' + P.map(f => '  ' + f).join('\n') + '\nTextes à relire : ' + path.join(sortie, 'textes.txt')); process.exitCode = mal || casse ? 1 : 0;
+  console.log((P.length ? 'Planches :\n' + P.map(f => '  ' + f).join('\n') + '\n' : '') + 'Textes à relire : ' + path.join(sortie, 'textes.txt')); process.exitCode = mal || casse ? 1 : 0;
 })().catch(e => { console.error('ARRÊT ' + e.stack.split('\n').slice(0, 4).join('\n')); process.exit(2) });
