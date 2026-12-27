@@ -1,0 +1,15 @@
+{ "bouton": ".fort",
+  "robot": {"fin": ".carte.atteint", "choix": ".option, dialog .reponse", "rangs": [0, 1, -1], "max": 160, "pages": []},
+  "parcours": {
+    "première visite": [
+      {"ecran": "arrivée"},
+      {"clic": "[data-a=commence]", "ecran": "question 1"},
+      {"clic": "[data-v='ou cherche']", "ecran": "question 2"},
+      {"clic": "[data-v='fais etudes']", "ecran": "question 3"},
+      {"clic": "[data-v='age 18']", "ecran": "question 4"},
+      {"clic": "[data-v='logement vide']", "ecran": "question 5"},
+      {"clic": "[data-v='garant non']", "ecran": "question 6"},
+      {"clic": "[data-v='prio ordre']", "ecran": "parcours", "plein": true},
+      {"clic": ".voie .fort", "ecran": "première étape"},
+      {"touche": "Escape", "va": "#aides", "ecran": "mes aides"},
+      {"va": "#carnet", "ecran": "questions"} ] } }

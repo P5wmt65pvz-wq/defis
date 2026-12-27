@@ -161,5 +161,13 @@ Retour de monsieur : « c'était très compliqué de savoir quoi faire après le
 - 2 334 avis de l'App Store sur des applis qui guident un grand projet (mariage, déménagement, démarches administratives), triés par mots-clés : 60 avis contents disent savoir par où commencer, et 33 d'entre eux citent une liste, un calendrier ou des étapes. Les mécontents parlent de listes trop longues, d'étapes faites qui réapparaissent, de dates qui ne suivent pas. Plusieurs avis d'un assistant administratif français décrivent exactement notre défaut : après le questionnaire, le bouton est trop bas sur l'écran de l'iPhone.
 - Contre-exemple : la page « Je déménage en France » de Service Public (F14128) pose des questions puis range les réponses par thème, sans dire par quoi commencer.
 
+## Version 13 : le bouton toujours là, jusqu'au bout (27/12/2026)
+Trouvé en lâchant un « robot pressé » sur le site (skill `verifier-et-livrer` : il ne lit rien et n'appuie que sur ce qui est évident), pour trois personnes différentes.
+- **Dans les feuilles aussi, le gros bouton se voit sans défiler** : il reste en bas quand la feuille est plus haute que l'écran. La version 12 ne l'assurait que sur la page du parcours.
+- **L'attestation d'hébergement** : une fois téléchargée ou copiée, le gros bouton devient « C'est signé, revenir à mon dossier ». Avant, il restait sur « Télécharger ».
+- **Le champ de question** : une loupe à la place du mot « Rechercher », l'exemple était coupé.
+- **Un iPhone pas à jour** (avant iOS 17.5) n'aurait eu aucune couleur, `light-dark()` lui étant inconnu : il reçoit maintenant les couleurs de jour (`deJour()` dans `app.js`, essai `tests/vieux.cjs`).
+- **Essais** : `node .claude/skills/verifier-et-livrer/scripts/essais.mjs cles/tests` lance tout (moins d'une minute, sans serveur à démarrer) ; `banc.cjs cles` photographie et contrôle chaque écran.
+
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.

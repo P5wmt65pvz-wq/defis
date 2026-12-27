@@ -130,12 +130,13 @@ function DANS_LA_PAGE(R) {
       for (const e of tous('button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=switch],[role=tab]', r0)) {
         if (hors(e)) continue; const z = e.matches('input') && (e.closest('label') || e.labels?.[0]) || e; if (!visible(z) || e.disabled) continue;
         if (!nomme(e)) muets.add(classe(e));
-        if (e.tabIndex < 0 && !e.matches('input')) continue; const r = z.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right <= 0) continue;
+        if (e.tabIndex < 0 && !e.matches('input')) continue; const [r1, r2] = [z, e].map(x => x.getBoundingClientRect()), r = { width: Math.max(r1.width, r2.width), height: Math.max(r1.height, r2.height), right: r1.right }; if (r.width < 2 || r.height < 2 || r.right <= 0) continue;
         if (e.tagName === 'A' && css(e).display === 'inline' && e.parentElement.textContent.trim().length > e.textContent.trim().length + 3) continue; /* un lien dans une phrase */
         const plus = c => Math.max(0, ...['::before', '::after'].map(q => { const a = css(e, q); return a.content !== 'none' && a.position === 'absolute' ? -parseFloat(a[c]) || 0 : 0 }));
         const w = r.width + plus('left') + plus('right'), h = r.height + plus('top') + plus('bottom'); if (w < 40 || h < 40) petits.add(nom(e) + ' ' + Math.round(w) + '×' + Math.round(h));
       }
-      for (const e of tous('input[placeholder]', r0)) if (visible(e) && !hors(e) && !e.value) { const s = css(e), g = (window.__g ||= document.createElement('canvas').getContext('2d')); g.font = s.font; const w = g.measureText(e.placeholder).width, l = e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); if (w > l + 1) rate.push('exemple coupé dans le champ (' + Math.round(w) + ' px pour ' + Math.round(l) + ') : « ' + e.placeholder + ' »') }
+      /* l'exemple d'un champ : on l'y met un instant, pour voir s'il dépasse */
+      for (const e of tous('input[placeholder]', r0)) if (visible(e) && !hors(e) && !e.value && !/^(number|date|time|month|week|color|range|file)$/.test(e.type)) { e.value = e.placeholder; const trop = e.scrollWidth - e.clientWidth; e.value = ''; if (trop > 1) rate.push('exemple coupé dans le champ (il manque ' + trop + ' px) : « ' + e.placeholder + ' »') }
       if (petits.size && W < 900) voir.push('petit pour un doigt (viser 44) : ' + [...petits].slice(0, 5).join(', ')); if (muets.size) rate.push('sans nom pour un lecteur d’écran : ' + [...muets].slice(0, 5).join(', '));
       for (const i of tous('img', r0)) if (visible(i) && i.complete && !i.naturalWidth) rate.push('image absente : ' + i.getAttribute('src'));
       if (!dans && !tous('h1').some(visible)) voir.push('pas de titre h1'); if (dans && r0.tagName === 'DIALOG' && !r0.getAttribute('aria-label') && !r0.getAttribute('aria-labelledby')) voir.push('feuille sans nom (aria-labelledby)');
@@ -145,13 +146,18 @@ function DANS_LA_PAGE(R) {
         if (L.length) { const b = L[0], r = b.getBoundingClientRect(), x = r.left + r.width / 2, vu = y => { const q = y >= 0 && y < innerHeight && document.elementFromPoint(x, y); return q && (q === b || b.contains(q)) }; if (![r.top + 3, r.top + r.height / 2, r.bottom - 3].every(vu)) rate.push('le bouton ' + nom(b) + ' ne se voit pas sans défiler (il finit à ' + Math.round(r.bottom) + ' px, l’écran en montre ' + innerHeight + ')') }
       }
       /* la page défile dans le vide */
-      const s = defileur(); if (s.scrollHeight > s.clientHeight + 4) { const bas = Math.max(0, ...tous('*', r0).filter(e => !hors(e) && css(e).position !== 'fixed' && visible(e) && (e.matches('img,svg,canvas,button,input') || e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && /\S/.test(n.data)))).map(e => e.getBoundingClientRect().bottom)), v = Math.round(s.scrollHeight - s.scrollTop + (s === document.scrollingElement ? 0 : s.getBoundingClientRect().top) - bas); if (v > 170) voir.push(v + ' px de vide en bas de page') }
+      const s = defileur(); if (s.scrollHeight > s.clientHeight + 4) { const y0 = s.scrollTop; s.scrollTop = 1e6; const bas = Math.max(0, ...tous('*', r0).filter(e => !hors(e) && css(e).position !== 'fixed' && visible(e) && (e.matches('img,svg,canvas,button,input') || e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && /\S/.test(n.data)))).map(e => e.getBoundingClientRect().bottom)), v = Math.round(s.scrollHeight - s.scrollTop + (s === document.scrollingElement ? 0 : s.getBoundingClientRect().top) - bas); s.scrollTop = y0; if (v > 170) voir.push(v + ' px de vide en bas de page') }
       return { rate: [...new Set(rate)], voir: [...new Set(voir)] };
     },
     /* les textes à l'écran et que rien ne cache, avec leur couleur : de quoi mesurer le contraste réel */
     ici: () => {
-      const T = [];
+      /* un petit mot qui passe devant, sans arrêter le doigt : ce qu'il cache un instant n'est pas un défaut */
+      const T = [], voiles = tous('*').filter(e => { const s = css(e); return s.pointerEvents === 'none' && s.position === 'fixed' && visible(e) }).map(e => [e, e.getBoundingClientRect()]);
+      /* une ligne qui a défilé hors de sa feuille ou de sa bande n'est pas à l'écran */
+      const dedans = (e, r) => { for (let z = e; z && z !== document.body && z !== document.documentElement; z = z.parentElement) if (css(z).overflowY !== 'visible' && css(z).display !== 'inline') { const q = z.getBoundingClientRect(); if (r.top < q.top - 1 || r.bottom > q.bottom + 1 || r.left < q.left - 1 || r.right > q.right + 1) return false } return true };
       for (const [e, L] of textes()) for (const r of L.slice(0, 3)) {
+        if (!dedans(e, r)) continue;
+        if (voiles.some(([v, q]) => !v.contains(e) && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top)) continue;
         const x = r.left + r.width / 2, y = r.top + r.height / 2; if (r.top < 0 || r.bottom > innerHeight || e.closest(':disabled,[aria-disabled=true]')) continue;
         if (![[x, y], [r.left + 1, y], [r.right - 1, y]].every(([x, y]) => { const q = document.elementFromPoint(x, y); return q && (q === e || q.contains(e) || e.contains(q)) })) continue;
         const s = css(e); let o = 1; for (let z = e; z; z = z.parentElement) o *= +css(z).opacity;
@@ -197,10 +203,11 @@ async function fais(p, e, base) {
   await p.evaluate(DANS_LA_PAGE, { ...R, largeur: p.viewportSize().width }); if (e.bas) await p.evaluate(() => BANC.defileA(1e6));
   await p.evaluate(() => BANC.calme()); await p.evaluate(() => BANC.pose());
 }
+const PHOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 /* rend la main à chaque écran à photographier : les étapes écrites, ou le robot */
 async function* suis(p, P, base, etat) {
   if (!P.robot) { for (const e of P.etapes) { etat.ici = 'étape ' + JSON.stringify(e).slice(0, 200); await fais(p, e, base); if (e.ecran) yield e } return }
-  const vus = new Map, regle = { bouton: R.bouton, choix: ROBOT.choix, fin: ROBOT.fin, remplis: ROBOT.remplis, rang: P.rang }; p.context().on('page', x => x !== p && x.close().catch(() => { }));
+  const vus = new Map, regle = { bouton: R.bouton, choix: ROBOT.choix, fin: ROBOT.fin, remplis: ROBOT.remplis, rang: P.rang }; p.context().on('page', x => x !== p && x.close().catch(() => { })); /* un lien vers un autre site n'est pas suivi, sa page se referme ; une photo demandée est donnée */ await p.context().route(u => /^https?:$/.test(u.protocol) && u.origin !== new URL(base).origin, r => r.abort()); p.on('filechooser', c => c.setFiles({ name: 'photo.png', mimeType: 'image/png', buffer: PHOTO }).catch(() => { }));
   for (let i = 0, avant = ''; ; i++) {
     await fais(p, {}, base); const x = await p.evaluate(r => BANC.evident(r), regle), n = (vus.get(x.signe) || 0) + 1; vus.set(x.signe, n); etat.ici = 'le robot s’arrête sur « ' + x.titre + ' »';
     if (n === 1) yield { ecran: x.titre, signe: x.signe }; if (x.fini || !x.fait && !ROBOT.fin) break;

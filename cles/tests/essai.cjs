@@ -1,7 +1,10 @@
 /* node cles/tests/essai.cjs : parcourt l'appli comme quelqu'un le ferait. Sans argument : tout. Avec 360, 700, 1280, parcours, dates, bouton, light ou dark : une partie (à lancer en parallèle).
-   Demande un serveur local sur 8131 à la racine du dépôt. CAPTURES=dossier : garde quelques images. */
+   Tout d'un coup, quatre parties à la fois : node .claude/skills/verifier-et-livrer/scripts/essais.mjs cles/tests
+   essais : 360 | 700 | 1280 | parcours | dates | bouton | light | dark
+   CAPTURES=dossier : garde quelques images. */
 const { chromium } = require('/opt/node-tools/node_modules/playwright-core'), fs = require('fs');
-const U = 'http://localhost:8131/cles/', CAP = process.env.CAPTURES, CLE = 'double-des-cles.v1'; let rates = 0, n = 0;
+const { sert } = require('../../.claude/skills/verifier-et-livrer/scripts/telephone.cjs');
+let U = ''; /* l'adresse du site, servi le temps de l'essai */ const CAP = process.env.CAPTURES, CLE = 'double-des-cles.v1'; let rates = 0, n = 0;
 const ok = (c, t) => { n++; if (!c) { rates++; console.log('RATÉ  ' + t) } return c };
 const jour = k => { const x = new Date(); x.setDate(x.getDate() + k); return x.toLocaleDateString('en-CA') };
 const net = t => (t || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\u2060/g, '');
@@ -13,7 +16,7 @@ const ANCIEN = /se calculeront|s’adapte|Il reste à |est à (préparer|surveil
 async function ouvre(b, w, h, plus = {}) {
   const c = await b.newContext({ viewport: { width: w, height: h }, locale: 'fr-FR', reducedMotion: 'reduce', acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...plus }); c.setDefaultTimeout(6000);
   const p = await c.newPage(), err = [], dehors = [];
-  p.on('pageerror', e => err.push(e.message)); p.on('console', m => m.type() === 'error' && err.push(m.text())); p.on('request', r => { if (!/^(http:\/\/localhost:8131|data:|blob:)/.test(r.url())) dehors.push(r.url()) });
+  p.on('pageerror', e => err.push(e.message)); p.on('console', m => m.type() === 'error' && err.push(m.text())); p.on('request', r => { if (!r.url().startsWith(U) && !/^(data:|blob:)/.test(r.url())) dehors.push(r.url()) });
   const o = {
     c, p, err, dehors, w,
     cap: t => CAP && p.screenshot({ path: CAP + '/t-' + w + '-' + t + '.png' }),
@@ -69,7 +72,7 @@ async function visite(b, w, h) {
   const doc = (await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 2400; c.height = 1600; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 2400, 1600); return c.toDataURL('image/jpeg').split(',')[1] })), image = { name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(doc, 'base64') }, photo = async () => { const n = await p.locator('.papier1 .photos button').count(); await p.setInputFiles('[data-papier]', image); await p.waitForFunction(n => document.querySelectorAll('.papier1 .photos button').length > n, n) };
   await photo(); await photo(); await un('papier ajouté'); await a(':papier-ote'); await p.waitForFunction(() => document.querySelectorAll('.papier1 .photos button').length === 1); await bleu(); await p.waitForFunction(() => /attestation/.test(document.querySelector('.papier1 .grand')?.textContent)); await un('attestation');
   await a(':lettre-de', 'hebergement'); await p.fill('dialog [data-t=hote]', 'Anne <b>Martin'); await p.fill('dialog [data-t=nom]', 'Lou Petit'); await p.fill('dialog [data-t=ville]', 'Lyon'); await large('attestation'); ok(/Je soussigné\(e\) Anne <b>Martin, demeurant au ….*atteste sur l’honneur que Lou Petit réside/.test(await lit('#lettre-vue')), 'attestation remplie, sans code exécuté');
-  { const t = (await fichier(() => a(':lettre-fichier'))).toString(); ok(/Lou Petit/.test(t) && /Anne &lt;b&gt;Martin/.test(t) && /Fait à Lyon/.test(t), 'attestation à imprimer') }
+  { const t = (await fichier(() => a(':lettre-fichier'))).toString(); ok(/Lou Petit/.test(t) && /Anne &lt;b&gt;Martin/.test(t) && /Fait à Lyon/.test(t), 'attestation à imprimer'); ok(/revenir à mon dossier/.test(await lit('dialog .fort')), 'l’attestation prise, le gros bouton mène à la suite') }
   await a(':papier-lettre'); await papier(); await photo(); const vus = []; await bleu(); for (let k = 0; k < 9; k++) { await p.waitForTimeout(120); if (!await p.locator('[data-a=papier-sans]').count()) break; vus.push(await lit('.papier1 .grand')); await a(':papier-sans') }
   ok(/certificat de scolarité/.test(vus) && /bourse/.test(vus) && !/quittances|fiches de paie|garant/.test(vus), 'les papiers d’un étudiant logé chez ses parents : ' + vus); ok(/contient 2 documents sur 6/.test(await lit('dialog .grand')), 'on dit ce qui manque : ' + await lit('dialog .grand')); await un('dossier prêt'); await large('dossier prêt'); await cap('dossier');
   { const t = (await fichier(() => a(':dossier-pdf'))).toString('latin1'); ok(/^%PDF-1\.4/.test(t) && /\/Count 2/.test(t) && /MediaBox\[0 0 842 595\]/.test(t) && /%%EOF$/.test(t), 'un seul PDF, deux pages'); const x = +t.match(/startxref\n(\d+)/)[1]; ok(t.slice(x, x + 4) === 'xref' && [...t.slice(x).matchAll(/(\d{10}) 00000 n/g)].every((m, k) => t.slice(+m[1]).startsWith(k + 1 + ' 0 obj')), 'PDF bien construit') }
@@ -273,8 +276,8 @@ async function bouton(b) {
 }
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), quoi = process.argv[2], T = { 360: 740, 700: 900, 1280: 800 }, veut = x => !quoi || quoi === x, essaie = async (nom, f) => { try { await f() } catch (e) { rates++; console.log('ARRÊT ' + nom + ' : ' + e.message.slice(0, 700) + '\n' + (e.stack || '').split('\n').filter(x => /essai\.cjs/.test(x)).slice(0, 3).join('\n')) } };
+  const s = await sert(__dirname + '/..'); U = s.url; const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), quoi = process.argv[2], T = { 360: 740, 700: 900, 1280: 800 }, veut = x => !quoi || quoi === x, essaie = async (nom, f) => { try { await f() } catch (e) { rates++; console.log('ARRÊT ' + nom + ' : ' + e.message.slice(0, 700) + '\n' + (e.stack || '').split('\n').filter(x => /essai\.cjs/.test(x)).slice(0, 3).join('\n')) } };
   for (const w of Object.keys(T)) if (veut(w)) await essaie(w, async () => { await visite(b, +w, T[w]); await guides(b, +w, T[w]) });
   if (veut('parcours')) await essaie('parcours', () => parcours(b)); if (veut('dates')) await essaie('dates', () => calendrier(b)); if (veut('bouton')) await essaie('bouton', () => bouton(b)); for (const t of ['light', 'dark']) if (veut(t)) await essaie(t, () => contraste(b, t));
-  await b.close(); console.log(rates ? rates + ' ratés sur ' + n : n + ' vérifications, tout est bon'); process.exit(rates ? 1 : 0);
+  await b.close(); s.ferme(); console.log((quoi || 'tout') + ' : ' + (rates ? rates + ' ratés sur ' + n : n + ' vérifications, tout est bon')); process.exit(rates ? 1 : 0);
 })();

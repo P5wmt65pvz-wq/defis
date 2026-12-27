@@ -2,6 +2,18 @@
 (() => {
   'use strict';
   const CLE = 'double-des-cles.v1', $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
+
+  /* un iPhone pas à jour (Safari d'avant 17.5, mai 2024) ne connaît pas light-dark() : on lui donne les couleurs de jour, sinon il n'en aurait aucune */
+  function deJour(css) {
+    for (let i; (i = css.indexOf('light-dark(')) >= 0;) {
+      let n = 0, fin = i + 11, virgule = 0;
+      for (; n >= 0; fin++) { if (css[fin] === '(') n++; else if (css[fin] === ')') n--; else if (css[fin] === ',' && !n && !virgule) virgule = fin }
+      css = css.slice(0, i) + css.slice(i + 11, virgule) + css.slice(fin);
+    }
+    return css.replace('color-scheme: light dark', 'color-scheme: light');
+  }
+  if (!CSS.supports('color', 'light-dark(#000, #fff)')) { document.documentElement.dataset.theme = 'light'; for (const l of $$('link[rel=stylesheet]')) fetch(l.href).then(r => r.text()).then(t => { const s = document.createElement('style'); s.textContent = deJour(t); l.replaceWith(s) }) }
+
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const vide = () => ({ v: 1, pret: false, ou: '', sais: null, arrive: '', arriveLe: '', entre: false, sansDate: false, prio: '', demande: [], visite: '', reperes: {}, repereA: -1, gamme: -1, attente: {}, atteint: null, date: '', type: 'loc', meuble: false, coloc: 'panda', essais: {}, vus: {}, faits: {}, etape: {}, agi: {}, tard: {}, moi: {}, infos: {}, prets: {}, perso: [], routines: {}, debut: '', argent: {}, fiche: {}, edl: { mode: 'entree', piece: 'Entrée', entree: {}, sortie: {}, pieces: [...EDL_PIECES], infos: {}, oubli: '' } });
   const complete = o => { const b = vide(), r = { ...b, ...(o && typeof o === 'object' ? o : {}) }; r.edl = { ...b.edl, ...(r.edl || {}) }; for (const k of ['essais', 'vus', 'faits', 'etape', 'agi', 'tard', 'attente', 'moi', 'infos', 'prets', 'routines', 'argent', 'fiche', 'reperes']) if (!r[k] || typeof r[k] !== 'object') r[k] = {}; for (const k of ['perso', 'demande']) if (!Array.isArray(r[k])) r[k] = [];
@@ -372,7 +384,8 @@
   }
   /* un document rédigé par l'appli : on remplit, on relit, on imprime */
   const lettreTexte = k => LETTRES[k].c.replace(/\{(\w+)\}/g, (_, x) => x === 'jour' ? beau(auj(), true).replace(/^\S+ /, '') : (st.infos[x] || '').trim() || '………………');
-  function ouvreLettre(k) { const L = LETTRES[k]; PAS = null; feuille(L.t, L.champs.map(x => '<label class="champ">' + (x === 'nom' ? 'Votre prénom et nom' : CHAMPS[x]) + '<input data-t="' + x + '" maxlength="140" autocomplete="off" value="' + esc(st.infos[x] || '') + '"></label>').join('') + '<div class="papier lettre" id="lettre-vue" data-l="' + k + '">' + esc(lettreTexte(k)) + '</div><p class="doux petit">Imprimez-la, faites-la signer par la personne qui vous loge, puis prenez-la en photo.</p><div class="boutons">' + bouton('fort', 'lettre-fichier', k, 'Télécharger') + bouton('doux2', 'lettre-texte', k, 'Copier le texte') + '</div>' + bouton('lien', 'papier-lettre', k, 'C’est signé, revenir à mon dossier')) }
+  /* une fois la lettre prise, le gros bouton mène à la suite */
+  function ouvreLettre(k, prise) { const L = LETTRES[k], retour = cl => bouton(cl, 'papier-lettre', k, 'C’est signé, revenir à mon dossier'); PAS = null; feuille(L.t, L.champs.map(x => '<label class="champ">' + (x === 'nom' ? 'Votre prénom et nom' : CHAMPS[x]) + '<input data-t="' + x + '" maxlength="140" autocomplete="off" value="' + esc(st.infos[x] || '') + '"></label>').join('') + '<div class="papier lettre" id="lettre-vue" data-l="' + k + '">' + esc(lettreTexte(k)) + '</div><p class="doux petit">Imprimez-la, faites-la signer par la personne qui vous loge, puis prenez-la en photo.</p><div class="boutons">' + (prise === 1 ? retour('fort') + bouton('doux2', 'lettre-fichier', k, 'Télécharger de nouveau') : bouton('fort', 'lettre-fichier', k, 'Télécharger') + bouton('doux2', 'lettre-texte', k, 'Copier le texte')) + '</div>' + (prise === 1 ? '' : retour('lien'))) }
   /* la démarche elle-même : une étape à l'écran à la fois, avec les messages prêts et les liens officiels */
   /* certaines étapes se terminent dans la vraie vie : « j'ai trouvé », « le bail est signé ». Le dernier écran le demande clairement */
   function ouvreGuide(id, direct) {
@@ -429,7 +442,7 @@
   }
 
   /* ---- la question : un programme à nous, gratuit, choisit la réponse vérifiée la plus proche (questions.js). Il n'écrit rien lui-même ---- */
-  const demande = (t, v = '') => '<form class="demande" data-q><label class="champ">' + t + '<input name="q" type="search" enterkeyhint="send" autocomplete="off" maxlength="300" required placeholder="Je n’ai pas de garant" value="' + esc(v) + '"></label><button class="doux2">Rechercher</button></form>';
+  const demande = (t, v = '') => '<form class="demande" data-q><label class="champ">' + t + '<input name="q" type="search" enterkeyhint="send" autocomplete="off" maxlength="300" required placeholder="Je n’ai pas de garant" value="' + esc(v) + '"></label><button class="doux2" aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 20.500 20.500"/></svg></button></form>';
   let avant = '';
   const boutonsQ = f => { const g = f.carton || f.g; return '<div class="boutons">' + (f.sos ? bouton('fort', 'sos', f.sos, 'Voir les gestes à faire') : g && (chose(g) || GUIDES[g]) ? bouton('fort', 'vrai', g, 'Voir comment faire') : f.va && st.pret ? '<a class="fort" href="#' + f.va[1] + '" data-a="ferme">' + f.va[0] + '</a>' : '') + (f.l ? '<a class="doux2 vers" href="' + f.l[1] + '" target="_blank" rel="noopener">' + f.l[0] + '</a>' : '') + '</div>' };
   const lignesQ = (t, l) => l.length ? '<div><h3>' + t + '</h3><ul class="liste">' + l.map(f => ligne('question', f.id, f.q)).join('') + '</ul></div>' : '';
@@ -562,7 +575,7 @@
   /* sur téléphone, le bouton bleu se voit toujours sans défiler : quand la carte est longue ou l'écran court, c'est la maison qui rapetisse, juste ce qu'il faut */
   let large = innerWidth; function ajuste() {
     const v = $('.vitrine'), b = $('.voie .fort'); if (!v || !b) return; v.style.maxWidth = ''; if (innerWidth > 899) return;
-    const trop = b.getBoundingClientRect().bottom + scrollY + 12 - (innerHeight - $('nav').offsetHeight); if (trop > 0) v.style.maxWidth = Math.max(130, v.offsetWidth - trop * (v.offsetWidth + 28) / v.offsetHeight) + 'px';
+    const trop = b.getBoundingClientRect().bottom + scrollY + 12 - (innerHeight - $('nav').offsetHeight); if (trop > 0) v.style.maxWidth = Math.max(84, v.offsetWidth - trop * (v.offsetWidth + 28) / v.offsetHeight) + 'px';
   }
   addEventListener('resize', () => { if (innerWidth !== large) { large = innerWidth; ajuste() } });
   function rend(force) {
@@ -610,7 +623,7 @@
 
     carton: ouvreCarton, joue, lecon: () => lecon('Tout est trouvé'), page(id) { J = { c: chose(id) }; lecon() }, vrai: id => ouvreGuide(id), guide: id => ouvreGuide(id, true), assiste, coloc: touche, tard(id) { st.tard[id] = Date.now(); choisi = appris = ''; garde(); rend(); scrollTo({ top: 0, behavior: 'instant' }) },
     moi(v) { const [id, k, r] = v.split(' '); st.moi[k] = r; if (revu) revu.l = revu.l.filter(x => x !== k); aRendre = 1; garde(); assiste(id) }, remoi(id) { revu = { id, l: ASSISTANT[id].q(soi()).filter(Boolean) }; assiste(id) },
-    'lettre-de': ouvreLettre, 'lettre-texte': k => copie(lettreTexte(k)), 'lettre-fichier'(k) { const L = LETTRES[k]; enregistre('attestation-hebergement.html', '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>' + L.t + '</title><style>body{font:18px/1.7 Georgia,serif;max-width:680px;margin:auto;padding:48px 28px;color:#111}h1{font-size:26px;text-align:center;margin-bottom:48px}p{white-space:pre-line}</style><h1>' + L.t + '</h1><p>' + esc(lettreTexte(k)) + '</p></html>', 'text/html') },
+    'lettre-de': ouvreLettre, 'lettre-texte': k => { copie(lettreTexte(k)); ouvreLettre(k, 1) }, 'lettre-fichier'(k) { const L = LETTRES[k]; enregistre('attestation-hebergement.html', '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>' + L.t + '</title><style>body{font:18px/1.7 Georgia,serif;max-width:680px;margin:auto;padding:48px 28px;color:#111}h1{font-size:26px;text-align:center;margin-bottom:48px}p{white-space:pre-line}</style><h1>' + L.t + '</h1><p>' + esc(lettreTexte(k)) + '</p></html>', 'text/html'); ouvreLettre(k, 1) },
     donne() { const { c, vu } = J; if (c.trouve) c.trouve.forEach((x, i) => x[1] && vu.add(i)); else Object.keys(c.defauts).forEach(k => vu.add(k)); rejoue() },
     revise(v) { const l = v ? melange(ouverts(mienne())).slice(0, 3) : revision.slice(1), c = l[0]; if (!c) return ferme(); revision = l; ouvreCarton(c.id); if (l.length === 1) revision = [] },
     fait(id) {
