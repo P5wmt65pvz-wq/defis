@@ -1,0 +1,72 @@
+/* theme.css : tout ce qui donne son allure au site, et rien d'autre. C'est ici qu'on reporte les mesures de la référence
+   (couleurs, arrondis, ombres, polices, marges). style.css ne contient aucune valeur en dur : il lit ce fichier. */
+
+/* polices:début */
+@font-face { font-family: "Gabarito"; src: url(polices/gabarito.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url(polices/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+:root { --titre: "Gabarito", "Trebuchet MS", sans-serif; --texte: "Figtree", system-ui, sans-serif; }
+/* polices:fin */
+
+:root {
+  color-scheme: light dark;
+  /* couleurs:début */
+  /* couleurs.mjs --action="#2350E0" --haut="#C6E2FF" --encre="#10264A" */
+  --fond: light-dark(#FFFFFF, #0D1424);
+  --carte: light-dark(#FFFFFF, #18233C);
+  --bloc: light-dark(#F0F4FD, #212E4C);
+  --haut: light-dark(#C6E2FF, #152C42);
+  --haut2: light-dark(#ECF5FE, #0E1F30);
+  --encre: light-dark(#10264A, #F2F4F9);
+  --doux: light-dark(#515F7C, #ADB8CF);
+  --trait: light-dark(#D8DEEA, #344364);
+  --contour: light-dark(#828C9E, #697896);
+  --action-fond: light-dark(#2350E0, #2857E7);
+  --sur-action: #FFFFFF;
+  --action-bord: light-dark(#0D2CBD, #0B28BA);
+  --action-pale: light-dark(#E5EDFE, #23396D);
+  --action: light-dark(#2350E0, #9AB9FE);
+  --ok-pale: light-dark(#DBF4E3, #1C3E29);
+  --ok: light-dark(#09703F, #83DBA3);
+  --ok-fond: #1B7A48;
+  --alerte-pale: light-dark(#FFE6E6, #4E292A);
+  --alerte: light-dark(#BA1F38, #FEAAAA);
+  --alerte-fond: #C22A3F;
+  --inverse: light-dark(#151B2A, #F1F3F8);
+  --sur-inverse: light-dark(#FFFFFF, #151B2A);
+  --t-bleu-fond: light-dark(#E4EDFE, #253B63);
+  --t-bleu: light-dark(#3664BE, #AFCBFF);
+  --t-mauve-fond: light-dark(#EFE9FE, #413160);
+  --t-mauve: light-dark(#764EB7, #D1BEFF);
+  --t-vert-fond: light-dark(#DDF4E4, #1F452E);
+  --t-vert: light-dark(#147A47, #A4D9B6);
+  --t-corail-fond: light-dark(#FEE6E6, #61262B);
+  --t-corail: light-dark(#B63042, #FFB4B5);
+  --t-jaune-fond: light-dark(#FFEED4, #4C3815);
+  --t-jaune: light-dark(#8A6004, #E4C596);
+  --t-gris-fond: light-dark(#E9EDF5, #363C48);
+  --t-gris: light-dark(#5C6983, #C2CBDD);
+  /* couleurs:fin */
+
+  /* allure:début */
+  --r-grand: 26px;                 /* cartes, feuilles */
+  --r: 20px;                       /* réponses, champs larges */
+  --r-bouton: 17px;
+  --r-tuile: 14px;                 /* tuiles des pictogrammes */
+  --bord: 0px solid transparent;   /* le contour des cartes */
+  --bord-option: 1px solid var(--trait);
+  --ombre: 0 1px 2px light-dark(#10264a14, #0000), 0 14px 34px light-dark(#10264a1f, #00000040);
+  --ombre-petite: 0 1px 2px light-dark(#10264a12, #0000), 0 5px 16px light-dark(#10264a12, #0000);
+  --relief: 0px;                   /* épaisseur sous le gros bouton : 0 = plat, 4px = bouton de jeu */
+  --fond-page: linear-gradient(var(--haut), var(--haut2) 230px, var(--fond) 470px) no-repeat var(--fond);
+  --graisse-titre: 700;
+  --graisse-hero: 800;
+  --serre: -.012em;                /* espace entre les lettres des grands titres */
+  /* allure:fin */
+
+  --marge: 16px;                   /* bord de l'écran */
+  --air: 18px;                     /* entre deux blocs */
+  --sortie: cubic-bezier(.22, .9, .3, 1);
+  --bas: env(safe-area-inset-bottom, 0px);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

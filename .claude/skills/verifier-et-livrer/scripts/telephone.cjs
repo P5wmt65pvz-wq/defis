@@ -38,6 +38,7 @@ function sert(dossier) {
 }
 
 async function lance(options = {}) {
+  options = { env: { ...process.env, LANGUAGE: 'fr' }, ...options }; /* les champs de date se montrent dans l'ordre français, comme chez les gens */
   try { return await pw.chromium.launch(options) }
   catch { return pw.chromium.launch({ ...options, executablePath: '/opt/pw-browsers/chromium' }) }
 }

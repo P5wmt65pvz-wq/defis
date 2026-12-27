@@ -1,0 +1,8 @@
+{
+  "bouton": ".fort",
+  "sauf": [".sr", ".saut"],
+  "robot": { "fin": ".carte.ok", "rangs": [0, 1, -1], "remplis": { "[name=heure]": "12 h 30" } },
+  "parcours": {
+    "réglages": [{ "va": "#reglages", "ecran": "réglages avant de commencer" }, { "clic": "[data-a=reprend]", "ecran": "reprendre une copie" }]
+  }
+}

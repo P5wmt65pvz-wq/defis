@@ -22,8 +22,16 @@
      "date": "2026-12-27T10:00:00",     arrête l'horloge du site
      "donnees": { "cle.v1": {} },       la mémoire du site au départ
      "tailles": [...], "lumieres": [...],
+     "parcours": [ étapes… ]  ou, s'il y en a plusieurs :
      "parcours": { "première visite": [ { "ecran": "arrivée" }, { "clic": "[data-a=commence]", "ecran": "question 1" } ],
                    "au milieu": { "donnees": {...}, "etapes": [ ... ] } } }
+   Le robot pressé, quand le site a un chemin à suivre : il ne touche que ce qui est évident (il remplit les champs obligatoires, choisit une réponse, appuie sur le gros bouton),
+   photographie chaque écran, et doit arriver au bout. S'il s'arrête en route, une vraie personne s'arrêterait aussi. Aucune étape à écrire :
+     "robot": { "fin": ".carte.ok",       ce qui se voit quand le chemin est terminé
+                "choix": ".option",        les réponses qu'on peut toucher
+                "rangs": [0, 1, -1],       trois visites : la première réponse à chaque question, la deuxième, la dernière
+                "remplis": { "[name=heure]": "12 h 30" },  sinon il met l'exemple du champ
+                "pages": ["#liste"] }      les pages à ouvrir ensuite ; par défaut, tous les liens du menu
    Une étape fait une ou plusieurs de ces choses, dans cet ordre, puis photographie si elle a un "ecran" :
      va, donnees, fait (du code), clic, tient, remplis {champ: valeur}, choisis {liste: valeur}, touche, attends (sélecteur ou millisecondes), bas
    et peut porter "bouton": false, "plein": true, "passe": ["début du message"] pour cet écran seulement.
@@ -35,13 +43,15 @@ const TAILLES = { petit: [320, 568], se: [375, 553], safari: [390, 664], telepho
 const arg = process.argv.slice(2), cible = arg.find(a => !a.startsWith('--'));
 const opt = Object.fromEntries(arg.filter(a => a.startsWith('--')).map(a => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), true] : [a.slice(2, i), a.slice(i + 1)] }));
 if (!cible || opt.aide) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0].replace(/^.*\n\/\* ?/, '')); process.exit(cible ? 0 : 2) }
+if (!/^https?:/.test(cible) && !fs.existsSync(path.join(cible, 'index.html'))) { console.error('Pas de index.html dans ' + path.resolve(cible)); process.exit(2) }
 const enLigne = /^https?:/.test(cible), liste = v => String(v).split(',').map(x => x.trim()).filter(Boolean);
 const R = (() => {
   const essais = opt.reglages ? [opt.reglages] : enLigne ? [] : [path.join(cible, 'tests/banc.json'), path.join(cible, 'banc.json')], f = essais.find(x => fs.existsSync(x));
   if (opt.reglages && !f) { console.error('Réglages introuvables : ' + opt.reglages); process.exit(2) }
   return f ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
 })();
-const PARCOURS = Object.entries(R.parcours || { page: [{ ecran: 'accueil' }] }).map(([nom, x]) => ({ nom, ...(Array.isArray(x) ? { etapes: x } : x) }));
+const ROBOT = R.robot && { fin: '', choix: '.option', rangs: [0], max: 80, ...(R.robot === true ? {} : R.robot) };
+const PARCOURS = [...(ROBOT ? ROBOT.rangs.map((rang, i) => ({ nom: i ? 'robot ' + (i + 1) : 'robot', rang, robot: true, etapes: [] })) : []), ...Object.entries(Array.isArray(R.parcours) ? { visite: R.parcours } : R.parcours || (ROBOT ? {} : { page: [{ ecran: 'accueil' }] })).map(([nom, x]) => ({ nom, ...(Array.isArray(x) ? { etapes: x } : x) }))];
 const taille = t => TAILLES[t] || (/^\d+x\d+$/.test(t) ? t.split('x').map(Number) : (console.error('Taille inconnue : ' + t), process.exit(2)));
 const LES_TAILLES = opt.tailles ? liste(opt.tailles) : opt.fluide ? ['safari'] : R.tailles || ['petit', 'safari', 'tablette', 'ordinateur'], LUM = opt.lumiere ? liste(opt.lumiere) : opt.fluide ? ['jour'] : R.lumieres || ['jour', 'nuit'];
 const sortie = path.resolve(opt.sortie || fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'banc-'))); fs.mkdirSync(sortie, { recursive: true });
@@ -54,13 +64,15 @@ function DANS_LA_PAGE(R) {
   const visible = e => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const s = css(x); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .05) return false } return e.getClientRects().length > 0 };
   const court = t => (t || '').trim().replace(/\s+/g, ' ').slice(0, 34), classe = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
   const nom = e => { const t = court(e.getAttribute('aria-label') || e.textContent); return t ? '« ' + t + ' »' : classe(e) };
+  /* un texte réduit à un point : il est là pour les lecteurs d'écran, on ne le juge pas à l'œil */
+  const pourLecteur = e => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) if (x.offsetWidth <= 2 && x.offsetHeight <= 2 && css(x).position === 'absolute') return true; return false };
   /* l'écran du dessus : une feuille ouverte, une couche, sinon la page */
   const racine = () => tous('dialog[open]').pop() || (R.couches || []).flatMap(s => tous(s)).filter(visible).pop() || document.body;
   const defileur = () => { const r = racine(); if (r === document.body) return document.scrollingElement; return [r, ...tous('*', r)].find(e => /auto|scroll/.test(css(e).overflowY) && e.scrollHeight > e.clientHeight + 4) || r };
   const bande = (e, r) => { for (let x = e.parentElement; x && x !== r; x = x.parentElement) if (/auto|scroll/.test(css(x).overflowX) && x.scrollWidth > x.clientWidth + 1) return x };
   function* textes() {
     const w = document.createTreeWalker(racine(), NodeFilter.SHOW_TEXT); let n;
-    while (n = w.nextNode()) { if (!/\S/.test(n.data)) continue; const e = n.parentElement; if (hors(e) || !visible(e)) continue; const g = document.createRange(); g.selectNodeContents(n); const L = [...g.getClientRects()].filter(r => r.width > 1 && r.height > 1); if (L.length && L.some(r => r.right > 0)) yield [e, L, n] } /* rangé à gauche hors de l'écran : c'est voulu, pour les lecteurs d'écran */
+    while (n = w.nextNode()) { if (!/\S/.test(n.data)) continue; const e = n.parentElement; if (hors(e) || !visible(e) || pourLecteur(e)) continue; const g = document.createRange(); g.selectNodeContents(n); const L = [...g.getClientRects()].filter(r => r.width > 1 && r.height > 1); if (L.length && L.some(r => r.right > 0)) yield [e, L, n] } /* rangé à gauche hors de l'écran : c'est voulu, pour les lecteurs d'écran */
   }
   const nomme = e => {
     const id = e.getAttribute('aria-labelledby'); if (id && id.split(/\s+/).some(i => document.getElementById(i)?.textContent.trim())) return true;
@@ -77,6 +89,18 @@ function DANS_LA_PAGE(R) {
     pose: () => Promise.race([new Promise(f => setTimeout(f, 2500)), Promise.all([document.fonts.ready, ...tous('img').filter(i => !i.complete && i.loading !== 'lazy').map(i => new Promise(f => { i.onload = i.onerror = f })), ...document.getAnimations().filter(a => { const t = a.effect?.getComputedTiming(); return t && isFinite(t.endTime) && t.endTime < 2500 }).map(a => a.finished.catch(() => { }))])]).then(() => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)))),
     /* ce qui se touche sur cet écran, avec un sélecteur à recopier dans les réglages */
     touches: () => tous('button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=switch]', racine()).filter(e => !hors(e) && visible(e) && !e.disabled).map(e => { const d = Object.entries(e.dataset).slice(0, 3).map(([k, v]) => '[data-' + k.replace(/[A-Z]/g, m => '-' + m.toLowerCase()) + '="' + v + '"]').join(''); return (e.id ? '#' + e.id : d || (e.name ? '[name="' + e.name + '"]' : e.getAttribute('href') ? 'a[href="' + e.getAttribute('href') + '"]' : 'text="' + court(e.textContent) + '"')) + '  ' + nom(e) }),
+    /* ce qu'une personne pressée ferait ici, et rien d'autre */
+    evident: ({ bouton, choix, fin, rang, remplis = {} }) => {
+      const r = racine(), T = (s, d = r) => s ? tous(s, d).filter(e => visible(e) && !hors(e)) : [], pris = e => e.matches('[aria-pressed=true],[aria-checked=true],[aria-selected=true],:checked') || !!e.querySelector(':checked');
+      const lu = document.activeElement, titre = (r.contains(lu) && lu.tabIndex < 0 && lu !== document.body && lu.textContent.length < 160 ? lu : T('h1,h2,h3')[0])?.textContent || document.title, champs = T('input,select,textarea'), cases = T(choix), gros = T(bouton).filter(e => !e.disabled)[0];
+      const X = { titre: titre.trim().replace(/\s+/g, ' ').slice(0, 60), signe: [...textes()].map(([e, , n]) => n.data.trim()).join('|') + champs.map(e => e.value).join() + cases.map(pris).join(), fini: T(fin, document).length > 0, fait: '' };
+      tous('[data-banc]').forEach(e => e.removeAttribute('data-banc')); const vise = (e, fait) => { e.setAttribute('data-banc', ''); X.fait = fait; return X };
+      if (X.fini) return X; const vide = champs.find(e => e.required && !e.value);
+      if (vide) { const voulu = Object.entries(remplis).find(([s]) => vide.matches(s)), j = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10); X.valeur = vide.tagName === 'SELECT' ? vide.options[Math.min(1, vide.options.length - 1)].value : voulu ? voulu[1] : { date: j, time: '12:30', number: vide.min > 3 ? vide.min : '3', email: 'nom@exemple.fr', tel: '0600000000' }[vide.type] || vide.placeholder || 'Exemple'; return vise(vide, vide.tagName === 'SELECT' ? 'choisit' : 'remplit') }
+      if (cases.length && !cases.some(pris)) return vise(cases.at(rang < 0 ? rang : Math.min(rang, cases.length - 1)), 'touche'); return gros ? vise(gros, 'touche') : X;
+    },
+    signe: () => [...textes()].map(([e, , n]) => n.data.trim()).join('|') + tous('input,select,textarea', racine()).map(e => e.value).join(),
+    pages: () => tous('nav a[href^="#"],header a[href^="#"]').filter(e => visible(e) && !hors(e) && e.hash.length > 1 && !e.hasAttribute('aria-current')).map(e => e.hash),
     lignes: () => [...new Set([...textes()].map(([e]) => e))].map(e => court(e.textContent) === e.textContent.trim().replace(/\s+/g, ' ') ? court(e.textContent) : e.textContent.trim().replace(/\s+/g, ' ')),
     mesure: bouton => {
       const r0 = racine(), rate = [], voir = [], W = R.largeur || innerWidth, /* sur un téléphone, une page trop large agrandit innerWidth : on compare à la vraie largeur */ fr = /^fr/.test(document.documentElement.lang || 'fr'), dans = r0 !== document.body;
@@ -111,6 +135,7 @@ function DANS_LA_PAGE(R) {
         const plus = c => Math.max(0, ...['::before', '::after'].map(q => { const a = css(e, q); return a.content !== 'none' && a.position === 'absolute' ? -parseFloat(a[c]) || 0 : 0 }));
         const w = r.width + plus('left') + plus('right'), h = r.height + plus('top') + plus('bottom'); if (w < 40 || h < 40) petits.add(nom(e) + ' ' + Math.round(w) + '×' + Math.round(h));
       }
+      for (const e of tous('input[placeholder]', r0)) if (visible(e) && !hors(e) && !e.value) { const s = css(e), g = (window.__g ||= document.createElement('canvas').getContext('2d')); g.font = s.font; const w = g.measureText(e.placeholder).width, l = e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); if (w > l + 1) rate.push('exemple coupé dans le champ (' + Math.round(w) + ' px pour ' + Math.round(l) + ') : « ' + e.placeholder + ' »') }
       if (petits.size && W < 900) voir.push('petit pour un doigt (viser 44) : ' + [...petits].slice(0, 5).join(', ')); if (muets.size) rate.push('sans nom pour un lecteur d’écran : ' + [...muets].slice(0, 5).join(', '));
       for (const i of tous('img', r0)) if (visible(i) && i.complete && !i.naturalWidth) rate.push('image absente : ' + i.getAttribute('src'));
       if (!dans && !tous('h1').some(visible)) voir.push('pas de titre h1'); if (dans && r0.tagName === 'DIALOG' && !r0.getAttribute('aria-label') && !r0.getAttribute('aria-labelledby')) voir.push('feuille sans nom (aria-labelledby)');
@@ -172,6 +197,18 @@ async function fais(p, e, base) {
   await p.evaluate(DANS_LA_PAGE, { ...R, largeur: p.viewportSize().width }); if (e.bas) await p.evaluate(() => BANC.defileA(1e6));
   await p.evaluate(() => BANC.calme()); await p.evaluate(() => BANC.pose());
 }
+/* rend la main à chaque écran à photographier : les étapes écrites, ou le robot */
+async function* suis(p, P, base, etat) {
+  if (!P.robot) { for (const e of P.etapes) { etat.ici = 'étape ' + JSON.stringify(e).slice(0, 200); await fais(p, e, base); if (e.ecran) yield e } return }
+  const vus = new Map, regle = { bouton: R.bouton, choix: ROBOT.choix, fin: ROBOT.fin, remplis: ROBOT.remplis, rang: P.rang }; p.context().on('page', x => x !== p && x.close().catch(() => { }));
+  for (let i = 0, avant = ''; ; i++) {
+    await fais(p, {}, base); const x = await p.evaluate(r => BANC.evident(r), regle), n = (vus.get(x.signe) || 0) + 1; vus.set(x.signe, n); etat.ici = 'le robot s’arrête sur « ' + x.titre + ' »';
+    if (n === 1) yield { ecran: x.titre, signe: x.signe }; if (x.fini || !x.fait && !ROBOT.fin) break;
+    if (!x.fait) throw Error('rien n’indique quoi faire sur cet écran (ni gros bouton, ni réponse à toucher)'); if (n > 2 || i > ROBOT.max) throw Error('le robot tourne en rond : appuyer ne fait pas avancer');
+    const b = p.locator('[data-banc]').first(); if (x.fait === 'remplit') await b.fill(x.valeur); else if (x.fait === 'choisit') await b.selectOption(x.valeur); else { avant = await p.evaluate(() => BANC.signe()); await b.click(); await p.waitForFunction(s => !window.BANC || BANC.signe() !== s, avant, { timeout: 1500 }).catch(() => { }) }
+  }
+  for (const h of ROBOT.pages || await p.evaluate(() => BANC.pages())) { etat.ici = 'page ' + h; await fais(p, { va: h }, p.url()); yield { ecran: 'page ' + h, signe: await p.evaluate(() => BANC.signe()) } }
+}
 async function contraste(p, lecteur) {
   const { haut, fenetre, y } = await p.evaluate(() => BANC.defilement()), fin = Math.max(0, haut - fenetre), pas = Math.max(180, fenetre * .7), T = [];
   for (let k = 0, z = 0; k < 9; k++, z = Math.min(fin, z + pas)) {
@@ -184,7 +221,7 @@ async function contraste(p, lecteur) {
 
 (async () => {
   const t0 = Date.now(), s = enLigne ? { url: cible, ferme() { } } : await sert(cible), b = await lance(), lecteur = await (await b.newContext()).newPage(); await lecteur.goto('about:blank');
-  const ECRANS = [], PB = new Map, TEXTES = new Map; let casse = 0;
+  const ECRANS = [], PB = new Map, TEXTES = new Map, VUS = {}; let casse = 0;
   const note = (genre, quoi, ou) => { const k = genre + '|' + quoi; PB.has(k) || PB.set(k, []); PB.get(k).push(ou) };
 
   /* ---------- la vitesse ---------- */
@@ -195,11 +232,11 @@ async function contraste(p, lecteur) {
       await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await p.goto(s.url); await p.waitForTimeout(1500);
       const o = await p.evaluate(() => ({ lcp: Math.round(LCP), sauts: +SAUTS.toFixed(3) })), poids = F.reduce((a, x) => a + x[0], 0);
       console.log(`\n${P.nom} : première image utile à ${o.lcp} ms, sauts de mise en page ${o.sauts}${o.sauts > .1 ? ' (trop, viser 0,1)' : ''}, ${F.length} fichiers, ${Math.round(poids / 1024)} Ko ; les plus lourds : ${F.sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1] + ' ' + Math.round(x[0] / 1024) + ' Ko').join(', ')}`);
-      for (const e of P.etapes) {
-        try { await fais(p, e, s.url) } catch (x) { console.log('ARRÊT ' + x.message.split('\n')[0]); process.exitCode = 1; break } if (!e.ecran || opt.seul && !e.ecran.includes(opt.seul)) continue;
+      const etat = {}; try { for await (const e of suis(p, P, s.url, etat)) {
+        if (opt.seul && !e.ecran.includes(opt.seul)) continue;
         const r = await p.evaluate(() => new Promise(f => { const T = []; let a = performance.now(), d = a, sens = 1; const pas = t => { T.push(t - a); a = t; const m = BANC.defilement(); if (m.y + m.fenetre >= m.haut - 2) sens = -1; if (m.y <= 0) sens = 1; BANC.defileA(m.y + 14 * sens); t - d < 1800 ? requestAnimationFrame(pas) : f(T.slice(2)) }; requestAnimationFrame(pas) }));
         const lentes = r.filter(x => x > 50).length; if (lentes > r.length * .1) process.exitCode = 1; console.log(`${lentes ? lentes > r.length * .1 ? 'LENT ' : 'moyen' : 'bon  '} ${e.ecran} : ${lentes} images sur ${r.length} au-delà de 50 ms, la plus longue ${Math.round(Math.max(0, ...r))} ms`);
-      }
+      } } catch (x) { console.log('ARRÊT ' + x.message.split('\n')[0] + ' — ' + etat.ici); process.exitCode = 1 }
       await p.context().close();
     }
     console.log('\nProcesseur ralenti quatre fois, sans carte graphique : un vrai téléphone fait mieux. C’est la comparaison avant / après qui compte.'); await b.close(); return s.ferme();
@@ -210,18 +247,18 @@ async function contraste(p, lecteur) {
   await Promise.all(Array.from({ length: Math.min(4, os.cpus().length || 2) }, async () => {
     for (let w; w = suite.shift();) {
       const { t, lum, P, n } = w, [l, h] = taille(t), dos = path.join(sortie, t + '-' + lum); fs.mkdirSync(dos, { recursive: true });
-      const p = await telephone(b, { l, h, lumiere: lum, date: P.date || R.date, donnees: P.donnees || R.donnees }); let k = 0, ici = '';
+      const p = await telephone(b, { l, h, lumiere: lum, date: P.date || R.date, donnees: P.donnees || R.donnees }); let k = 0; const etat = { ici: '' }, vus = VUS[t + lum] ||= new Set;
       const photo = async (nom, plein) => { const f = path.join(dos, `${n}-${String(++k).padStart(2, '0')}-${fichier(nom)}${plein ? '-plein' : ''}.png`); await p.screenshot({ path: f, fullPage: !!plein, animations: 'disabled' }); return f };
       try {
         await p.goto(new URL(P.va || R.va || '', s.url).href);
-        for (const e of P.etapes) {
-          ici = JSON.stringify(e); await fais(p, e, s.url); if (!e.ecran || opt.seul && !e.ecran.includes(opt.seul)) { if (e.ecran) k++; continue }
+        for await (const e of suis(p, P, s.url, etat)) {
+          if (opt.seul && !e.ecran.includes(opt.seul)) { k++; continue } if (e.signe) { if (vus.has(e.signe)) continue; vus.add(e.signe) } /* un écran déjà photographié par un autre robot */
           const E = { t, lum, n, nom: e.ecran, f: await photo(e.ecran), mal: 0 }; ECRANS.push(E); if (opt.plein || e.plein) E.plein = (k--, await photo(e.ecran, true));
           if (!TEXTES.has(P.nom + ' / ' + e.ecran)) TEXTES.set(P.nom + ' / ' + e.ecran, await p.evaluate(() => [...BANC.lignes(), '— à toucher —', ...BANC.touches()]));
           if (opt.images) continue; const m = await p.evaluate(b => BANC.mesure(b), e.bouton ?? R.bouton), sauf = [].concat(e.passe || [], R.passe || []), garde = x => !sauf.some(y => x.includes(y)); if (!sauf.includes('contraste')) m.rate.push(...await contraste(p, lecteur));
           m.rate.push(...p.erreurs.splice(0).map(x => 'erreur : ' + x), ...p.dehors.splice(0).map(x => 'parti vers un autre site : ' + x)); for (const g of ['rate', 'voir']) for (const x of m[g].filter(garde)) { note(g, x, `${t} ${lum}, ${e.ecran}`); if (g === 'rate') E.mal++ }
         }
-      } catch (x) { casse++; note('arret', x.message.split('\n')[0].replace(/\x1b\[\d+m/g, '').slice(0, 200) + ' — étape ' + ici.slice(0, 200) + '\n        À l’écran à ce moment : ' + (await p.evaluate(() => BANC.touches().slice(0, 8).join(' | ')).catch(() => 'rien')), `${t} ${lum}, parcours « ${P.nom} »`); try { ECRANS.push({ t, lum, n, nom: 'ARRÊT', f: await photo('arret'), mal: 1 }) } catch { } }
+      } catch (x) { casse++; note('arret', x.message.split('\n')[0].replace(/\x1b\[\d+m/g, '').slice(0, 200) + ' — ' + etat.ici + '\n        À l’écran à ce moment : ' + (await p.evaluate(() => BANC.touches().slice(0, 8).join(' | ')).catch(() => 'rien')), `${t} ${lum}, parcours « ${P.nom} »`); try { ECRANS.push({ t, lum, n, nom: 'ARRÊT', f: await photo('arret'), mal: 1 }) } catch { } }
       await p.context().close();
     }
   }));
@@ -231,7 +268,7 @@ async function contraste(p, lecteur) {
 
   /* ---------- les planches : assez grandes pour être lues, jamais plus d'une douzaine d'écrans par image ---------- */
   const vis = await sert('/'), pl = await (await b.newContext()).newPage(), P = [], esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const planche = async (nom, cases, l) => { const cols = l >= 900 ? 3 : l >= 700 ? 4 : 6, w = l >= 900 ? 520 : l >= 700 ? 380 : 256, par = cols * (l >= 900 ? 3 : l >= 700 ? 2 : 2); for (let i = 0, k = 1; i < cases.length; i += par, k++) { const f = path.join(sortie, 'planche-' + nom + (cases.length > par ? '-' + k : '') + '.png'); await pl.setViewportSize({ width: cols * (w + 10) + 10, height: 400 }); await pl.goto(vis.url + 'dev/null').catch(() => { }); await pl.setContent(`<style>body{margin:0;padding:10px;background:#777;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:10px;align-items:start;font:600 13px system-ui;color:#fff}figure{margin:0}figcaption{padding:3px 6px;background:#222;overflow:hidden;white-space:nowrap}img{display:block;width:100%}.mal{outline:4px solid #f33}.mal figcaption{background:#b00}</style>` + cases.slice(i, i + par).map(([f, t, mal]) => `<figure class="${mal ? 'mal' : ''}"><figcaption>${esc(t)}</figcaption>${f ? `<img src="${vis.url}${encodeURI(f.slice(1))}">` : ''}</figure>`).join('')); await pl.waitForFunction(() => [...document.images].every(i => i.complete)); await pl.screenshot({ path: f, fullPage: true }); P.push(f) } };
+  const planche = async (nom, cases, l) => { const cols = l >= 900 ? 3 : l >= 700 ? 4 : 6, w = l >= 900 ? 520 : l >= 700 ? 380 : 256, par = cols * (l >= 900 ? 3 : l >= 700 ? 2 : 2); for (let i = 0, k = 1; i < cases.length; i += par, k++) { const f = path.join(sortie, 'planche-' + nom + (cases.length > par ? '-' + k : '') + '.png'); await pl.setViewportSize({ width: cols * (w + 10) + 10, height: 400 }); await pl.goto(vis.url + 'dev/null').catch(() => { }); await pl.setContent(`<style>body{margin:0;padding:10px;background:#777;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:10px;align-items:start;font:600 13px system-ui;color:#fff}figure{margin:0}figcaption{padding:3px 6px;background:#222;overflow:hidden;white-space:nowrap}img{display:block;width:100%}.mal{outline:4px solid #f33}.mal figcaption{background:#b00}</style>` + cases.slice(i, i + par).map(([f, t, mal]) => `<figure class="${mal ? 'mal' : ''}"><figcaption>${esc(t)}</figcaption>${f ? `<img src="${vis.url}${encodeURI(f.slice(1))}">` : ''}</figure>`).join('')); await pl.waitForFunction(() => [...document.images].every(i => i.complete)); /* une longue page se lit en colonnes, pas en ruban */ await pl.evaluate(() => { for (const i of [...document.images]) { const w = i.clientWidth, h = i.clientHeight, H = 900; if (h <= H * 1.25) continue; const f = i.closest('figure'), n = Math.ceil(h / H), t = f.textContent, L = Array.from({ length: n }, (_, k) => { const g = document.createElement('figure'), c = document.createElement('figcaption'), d = document.createElement('div'); c.textContent = t + ' ' + (k + 1) + '/' + n; d.style.cssText = `width:${w}px;height:${Math.min(H, h - k * H)}px;background:url(${i.src}) 0 ${-k * H}px/${w}px auto no-repeat`; g.append(c, d); return g }); f.replaceWith(...L) } }); await pl.screenshot({ path: f, fullPage: true }); P.push(f) } };
   const tri = L => L.sort((a, b) => a.f < b.f ? -1 : 1);
   if (opt.avant) { for (const t of LES_TAILLES) { const L = change.filter(([, E]) => E.t === t); if (L.length) await planche('change-' + t, L.flatMap(([a, E, d]) => [[a, 'AVANT ' + E.nom + ' ' + E.lum, 0], [E.f, 'APRÈS, ' + (d * 100).toFixed(1) + ' % changé', E.mal]]), taille(t)[0]) } }
   else for (const t of LES_TAILLES) for (const lum of LUM) { const L = tri(ECRANS.filter(E => E.t === t && E.lum === lum)); if (L.length) await planche(t + '-' + lum, L.map((E, i) => [E.f, (i + 1) + '. ' + E.nom, E.mal]), taille(t)[0]); const G = L.filter(E => E.plein); if (G.length) await planche(t + '-' + lum + '-plein', G.map(E => [E.plein, E.nom, 0]), taille(t)[0]) }

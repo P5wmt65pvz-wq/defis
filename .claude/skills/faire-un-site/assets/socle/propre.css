@@ -1,0 +1,8 @@
+/* propre.css : ce qui n'appartient qu'à ce site (son dessin, sa mise en scène). Les composants communs restent dans style.css. */
+.dessin { max-width: 400px;
+  --astre: light-dark(#FFCE3A, #E9EEFB); --nuage: light-dark(#FFFFFF, #2B4A68); --herbe: light-dark(#A6DD8C, #2F6B4C); --herbe2: light-dark(#BBE8A2, #3A7A58); --herbe3: light-dark(#74B85C, #1F4F38); --terre: light-dark(#8A6A4A, #2A2F33);
+  --tronc: light-dark(#8B5E3C, #5C4433); --feuille: light-dark(#5DB075, #2F7F60); --feuille2: light-dark(#479762, #256B50); --fil: light-dark(#6B7A93, #8FA3BF);
+  --c1: #6B8CF5; --c2: #4A67CC; --d1: #B48CF2; --d2: #8E66CE; --e1: #FFC04D; --e2: #D99A25; --f0: #E4475B; --f1: #FFC04D; --f2: #6B8CF5; --f3: #5DB075; }
+.dessin .neuf { animation: tombe .8s var(--sortie) both; }
+@keyframes tombe { 0% { transform: translateY(-120px); opacity: 0; } 35% { opacity: 1; } 65% { transform: none; } 80% { transform: translateY(-7px); } 100% { transform: none; } }
+@media (min-width: 900px) { .dessin { max-width: 560px; } }
