@@ -527,7 +527,7 @@ const RELANCES = {
    Flashring présente son écran en sept arrêts à la suite. Une étude de NN/g (70 personnes, 2020, lue en résumé seulement) trouve que les tutoriels lus d'avance n'aident pas et font paraître l'appli plus compliquée : d'où ce choix.
    si = quand la montrer ; x = { n: étapes terminées, dates: échéances à venir, stade: le moment } ---- */
 const REPERES = [
-  { id: 'etape', si: x => !x.n, t: 'Vous trouverez toujours dans ce cadre la prochaine chose à faire. Quand elle est terminée, nous passons à la suivante.' },
+  { id: 'aides', si: x => x.aides > 1, t: 'Vous avez peut-être droit à {aides} aides. Vous les trouverez dans « Mes aides », avec le bon moment pour les demander.' },
   { id: 'dates', si: x => x.dates > 1, t: 'Nous avons calculé les dates importantes pour vous. Elles sont dans « Vos dates » : ajoutez-les à votre agenda, et vous n’aurez plus à y penser.' },
   { id: 'maison', si: x => x.n > 0, t: 'À chaque objectif atteint, une pièce de votre maison est aménagée. Quand elle est complète, votre installation est terminée.' },
   { id: 'change', si: x => x.n > 2 && x.stade < 3, t: 'Vous avez trouvé un logement, signé le bail ou reçu les clés ? Touchez « Ma situation a changé » pour passer à la suite.' }

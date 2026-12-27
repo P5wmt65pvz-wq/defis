@@ -130,7 +130,7 @@
   const nuit = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches };
 
   /* ---- 1. mon parcours : une étape à la fois, celle du moment. La maison avance avec la personne ---- */
-  let neuf = new Set(), choisi = '', appris = '', depuis = '', aRendre = 0, liste = 0, cleQ = '';
+  let neuf = new Set(), choisi = '', appris = '', depuis = '', aRendre = 0, liste = 0, cleQ = '', vientDe = '';
   /* la prochaine étape : celle qu'on vient d'ouvrir, celle dont on attendait la réponse, l'état des lieux (le jour des clés, ou dans les dix jours quand la date n'est pas connue), celle choisie en priorité, celle dont la date limite tombe dans les dix jours, puis l'ordre du parcours. Rien ne s'affiche avant son moment */
   const venu = c => (c.des ?? 3) <= stade() || st.prio === c.id || !!st.attente[c.id] || !!st.etape[c.id];
   function prochain(sauf) {
@@ -154,9 +154,9 @@
   const brut = () => new Set(habitee() ? [] : BUTS.filter((b, i) => b.piece && !fini(i) && !etapes(i).some(c => st.faits[c.id])).map(b => b.piece));
   const OU = { chambre: [[1.5, 1.4], [3.2, 1], [1, 2.8], [3.4, 2.8]], cuisine: [[8.8, 2.4], [9.4, 3], [8, 3], [8.6, 1.4]], eau: [[5.4, 2.4], [5, 3.1], [6.4, 3.2], [5.8, 1.6]], entree: [[8.8, 6], [9.6, 7], [8.2, 7], [9.8, 4.6]], sejour: [[2.6, 5.7], [4.6, 6.6], [1.2, 6.8], [5.4, 5]], '': [[5.4, 5.6], [4.9, 6.6], [6.2, 5.4], [5.6, 7]] };
   const poses = n => { const i = n ? butDe(n.id) : -1, l = n ? [n, ...etapes(i).filter(c => c.id !== n.id && !st.faits[c.id])] : []; return [...l.map((c, k) => { const b = BUTS[i].piece, [x, y] = OU[b][k % 4]; return { ...c, p: b || 'sejour', x, y } }), ...BUTS.flatMap((b, j) => b.piece && j !== i && !fini(j) ? [{ id: 'but-' + j, p: b.piece, x: OU[b.piece][0][0], y: OU[b.piece][0][1] }] : [])] };
-  function scene(legende) {
+  function scene() {
     const svg = APPART.dessine({ objets: objets(), cartons: habitee() ? [] : poses(st.atteint === null ? prochain() : null), brut: brut(), nuit: nuit(), neuf }), pos = APPART.point(5.35, 7.45, 0); neuf = new Set();
-    return '<section class="scene"><div class="vitrine">' + svg + (st.coloc ? '<button type="button" class="coloc" data-a="coloc" style="left:' + pos[0].toFixed(1) + '%;top:' + pos[1].toFixed(1) + '%" aria-label="' + colocNom() + ', le personnage de la maison"><img src="colocs/' + st.coloc + '.webp" alt="" width="320" height="320"></button>' : '') + '</div>' + (legende ? '<p class="legende">' + legende + '</p>' : '') + '</section>';
+    return '<section class="scene"><div class="vitrine">' + svg + (st.coloc ? '<button type="button" class="coloc" data-a="coloc" style="left:' + pos[0].toFixed(1) + '%;top:' + pos[1].toFixed(1) + '%" aria-label="' + colocNom() + ', le personnage de la maison"><img src="colocs/' + st.coloc + '.webp" alt="" width="320" height="320"></button>' : '') + '</div></section>';
   }
 
   /* ---- le bilan : une question par écran ; les mêmes questions servent ensuite à changer une réponse ---- */
@@ -181,48 +181,57 @@
   }
   function bilan() {
     const l = questionsB(), trou = l.findIndex(q => !valeurDe(q.k)), voulu = cleQ === 'fin' ? l.length : l.findIndex(q => q.k === cleQ), i = trou >= 0 && (voulu < 0 || voulu > trou) ? trou : Math.max(0, voulu);
-    if (i === l.length) return '<div class="appart fin"><div class="colonne">' + resultat() + '</div>' + scene('À chaque objectif atteint, une pièce de votre maison est aménagée.') + '</div>';
+    if (i === l.length) return '<div class="appart fin">' + scene() + '<div class="colonne">' + voie() + '</div></div>';
     return '<div class="appart"><div class="colonne bilan"><div class="avancement"><a class="revenir" href="#' + (i ? 'q-' + l[i - 1].k : 'appart') + '">Revenir</a><span>Question ' + (i + 1) + ' sur ' + l.length + '</span><div class="jauge"><i style="width:' + (i + 1) / l.length * 100 + '%"></i></div></div>' + question(l[i]) + '</div>' + scene() + '</div>';
   }
-  /* la fin du bilan : ce que les réponses changent, en trois lignes au plus, puis une seule action */
   const aidesA = () => { const s = soi(); return AIDES.map(a => ({ ...a, e: a.etat(s), fait: !!a.g && !!st.faits[a.g], attend: !!a.g && !!st.attente[a.g] && !st.faits[a.g] })) };
-  const tetiere = (c, h = 'h1', badge = '') => '<div class="tetiere">' + pic(...c.pic) + '<div>' + (badge ? '<p class="badge">' + badge + '</p>' : '') + '<' + h + '>' + c.t + '</' + h + '></div></div>';
-  function resultat() {
-    const s = soi(), l = CHANGE.filter(x => x.si(s)).slice(0, 3), n = aidesA().filter(a => a.e[0] !== 'non').length, c = prochain();
-    return '<section class="resultat1"><p class="badge ok">Première étape terminée</p><h1 class="q-titre" tabindex="-1">Votre parcours est prêt</h1><p>Voici l’essentiel pour votre situation.</p><ul class="constats">' + l.map(x => '<li>' + pic(...x.pic) + '<div><b>' + dit(x.t) + '</b><p>' + dit(x.d) + '</p></div></li>').join('') + '</ul></section>' +
-      '<section class="carte etape"><p class="rang"><span>Pour commencer</span></p>' + tetiere(c, 'h2', st.prio === c.id ? 'Votre priorité' : '') + '<p>' + c.d + '</p><div class="boutons">' + b2('fort', 'part', c.id, c.go) + '</div><p class="doux petit">Nous vous proposerons la suite une étape après l’autre.' + (n > 1 ? ' Vous avez peut-être droit à ' + n + ' aides : vous les trouverez dans « Mes aides ».' : '') + '</p></section><div class="petits">' + b2('tard', 'reponses', '', 'Modifier mes réponses') + '</div>';
-  }
+  const tetiere = (c, h = 'h1', badge = '') => '<div class="tetiere">' + pic(...c.pic) + '<div>' + (badge ? '<p class="badge">' + badge + '</p>' : '') + '<' + h + ' tabindex="-1">' + c.t + '</' + h + '></div></div>';
+  /* ce que les réponses changent : trois lignes au plus, rangées sous « Vos réponses » */
+  const constats = () => { const s = soi(); return '<ul class="constats">' + CHANGE.filter(x => x.si(s)).slice(0, 3).map(x => '<li>' + pic(...x.pic) + '<div><b>' + dit(x.t) + '</b><p>' + dit(x.d) + '</p></div></li>').join('') + '</ul>' };
   const accueil = () => '<div class="appart accueil"><div class="colonne"><section class="hero"><h1>Les démarches de votre <span class="mot-bleu">premier logement</span>, étape par étape.</h1><p>Dites-nous où vous en êtes. Nous vous accompagnons ensuite, une démarche à la fois, jusqu’à votre installation.</p><button class="fort vers1" type="button" data-a="commence">' + (st.ou ? 'Reprendre mes réponses' : 'Commencer') + '</button><p class="confiance"><span>Gratuit</span><span>Sans inscription</span><span>Vos réponses restent sur cet appareil</span></p></section></div>' + scene() + '</div>' +
     '<div class="page large"><section><h2>Comment ça se passe</h2><ol class="trois">' + [['bulle', 'bleu', 'Vous répondez à six questions', 'Vos réponses nous permettent de vous montrer seulement ce qui vous concerne.'], ['boussole', 'mauve', 'Nous vous disons par où commencer', 'Vous avancez à votre rythme, une seule étape à la fois.'], ['coche', 'vert', 'Nous préparons chaque démarche', 'Les messages sont déjà écrits, les listes sont prêtes. Vous n’avez plus qu’à relire et à envoyer.']].map(([p, c, t, d]) => '<li>' + pic(p, c) + '<b>' + t + '</b><p>' + d + '</p></li>').join('') + '</ol></section><p class="doux petit">Nos informations viennent de sites officiels. Nous les avons vérifiées le ' + VERIFIE + '. Ce service est indépendant de l’administration. <a href="#mentions">Mentions et sources</a></p></div>';
 
-  /* ---- la carte du moment : une seule chose à faire ---- */
+  /* ---- la carte du moment : une seule chose à faire. Rend la carte, et l'étape qu'elle montre ---- */
+  const commencee = c => !!st.etape[c.id] || c.id === 'dossier' && Object.keys(st.prets.dossier || {}).length > 0;
   function haut() {
     const B = (cl, x, v, t) => b2(cl, x, v, t), c = prochain(), p = pauses();
-    if (st.atteint !== null) { const b = but(st.atteint), [un, ...reste] = b.fini.split(/(?<=\.) /); return '<section class="carte atteint"><p class="badge">Objectif atteint</p><h1>' + un.replace(/\.$/, '') + '</h1>' + (reste.length ? '<p>' + reste.join(' ') + '</p>' : '') + '<p class="gain">' + b.gain + '</p><div class="boutons">' + B('fort', 'suivant', '', 'Continuer mon parcours') + '</div></section>' }
+    if (st.atteint !== null) { const b = but(st.atteint), [un, ...reste] = b.fini.split(/(?<=\.) /); return ['<section class="carte atteint"><p class="badge">Objectif atteint</p><h1>' + un.replace(/\.$/, '') + '</h1>' + (reste.length ? '<p>' + reste.join(' ') + '</p>' : '') + '<p class="gain">' + b.gain + '</p><div class="boutons">' + B('fort', 'suivant', '', 'Continuer mon parcours') + '</div></section>'] }
     const q = BILAN.find(q => q.k === st.demande[0] && (!q.si || q.si(soi())));
-    if (q) return '<section class="carte demande1">' + (q.k === 'ou' ? '<p class="badge">Faisons le point</p>' : '') + question(q, 'h1', q.k === 'ou' ? 'Votre situation a peut-être changé depuis votre dernière visite.' : undefined) + (q.date ? '' : '<div class="petits">' + B('tard', 'passer-q', q.k, 'Répondre plus tard') + '</div>') + '</section>';
-    if (st.ou === 'signe' && st.date && joursAvant() <= 0) return '<section class="carte"><h1>Avez-vous reçu les clés ?</h1><p>La remise des clés ' + (joursAvant() ? 'était prévue le ' + jourDit(st.date) : 'est prévue aujourd’hui') + '.</p><div class="boutons">' + B('fort', 'passe', 'habite', 'Oui, j’ai les clés') + B('doux2', 'autre-date', '', 'Pas encore') + '</div></section>';
+    if (q) return ['<section class="carte demande1">' + (q.k === 'ou' ? '<p class="badge">Faisons le point</p>' : '') + question(q, 'h1', q.k === 'ou' ? 'Votre situation a peut-être changé depuis votre dernière visite.' : undefined) + (q.date ? '' : '<div class="petits">' + B('tard', 'passer-q', q.k, 'Répondre plus tard') + '</div>') + '</section>'];
+    if (st.ou === 'signe' && st.date && joursAvant() <= 0) return ['<section class="carte"><h1>Avez-vous reçu les clés ?</h1><p>La remise des clés ' + (joursAvant() ? 'était prévue le ' + jourDit(st.date) : 'est prévue aujourd’hui') + '.</p><div class="boutons">' + B('fort', 'passe', 'habite', 'Oui, j’ai les clés') + B('doux2', 'autre-date', '', 'Pas encore') + '</div></section>'];
     if (c) {
-      const i = butDe(c.id), l = etapes(i), n = prochain(c.id), barre = '<span class="points" role="img" aria-label="Étape ' + (l.findIndex(x => x.id === c.id) + 1) + ' sur ' + l.length + '">' + l.map(x => '<i class="' + (st.faits[x.id] ? 'on' : x.id === c.id ? 'la' : enPause(x) ? 'pause' : '') + '"></i>').join('') + '</span>';
-      return '<section class="carte etape"><p class="rang"><span>' + but(i).t + '</span>' + barre + '</p>' + (aRevoir(c) ? point(c, 'h1') : tetiere(c, 'h1', st.prio === c.id ? 'Votre priorité' : '') + '<p>' + c.d + '</p>' + echeance(c) + '<div class="boutons">' + B('fort', 'vrai', c.id, st.vus[c.id] ? 'Continuer' : c.go) + '</div><div class="petits">' + B('tard', 'fait', c.id, c.ok || 'C’est déjà fait') + (n ? B('tard', 'tard', c.id, 'Plus tard') : '') + '</div>') + '</section>' + (n ? '<p class="ensuite"><span>Ensuite</span>' + n.t + '</p>' : '');
+      const i = butDe(c.id), n = prochain(c.id), rien = !acquis().length, prio = st.prio === c.id;
+      /* le mot du dessus dit ce que montre la carte ; le bouton dit ce qui va se passer, jamais « Continuer » tout court */
+      const mot1 = commencee(c) ? 'Étape en cours' : rien ? prio ? 'Commencez par votre priorité :' : 'Commencez par :' : prio ? 'Votre priorité' : 'Étape suivante';
+      return ['<section class="carte etape"><p class="rang">' + noeud('num la', dejaFinis() + 1) + '<span>' + but(i).t + '</span></p>' + (aRevoir(c) ? point(c, 'h1') : tetiere(c, 'h1', mot1) + '<p>' + c.d + '</p><div class="boutons">' + B('fort', st.pret ? 'vrai' : 'part', c.id, commencee(c) ? 'Reprendre où j’en étais' : c.go) + '</div>' + echeance(c) + (st.pret ? '<div class="petits">' + B('tard', 'fait', c.id, c.ok || 'C’est déjà fait') + (n ? B('tard', 'tard', c.id, 'Plus tard') : '') + '</div>' : '')) + '</section>', c];
     }
-    if (st.ou !== 'habite') { const [t, d, g, v] = PASSAGES[st.ou], place = st.ou === 'cherche' && st.type === 'res'; return '<section class="carte"><h1>' + (place ? 'Avez-vous trouvé une place ?' : t) + '</h1><p>' + (st.ou === 'signe' && st.date ? 'Vous recevez les clés le ' + jourDit(st.date) + '. ' : '') + d + '</p><div class="boutons">' + B('fort', 'passe', v, place ? 'J’ai trouvé une place' : g) + '</div></section>' }
-    if (p.length) return '<section class="carte"><p class="badge">Rien à faire aujourd’hui</p><h1>Vos demandes sont en cours</h1><p>Vous avez terminé toutes les autres étapes. Nous ferons le point le ' + jourDit(st.attente[p[0].id].r) + '.</p></section>';
-    return '<section class="carte atteint"><p class="badge">Parcours terminé</p><h1>Votre installation est terminée</h1><p class="gain">Votre maison est complète. Vous êtes chez vous.</p><p>Vous retrouverez vos fiches et vos documents dans « Questions » quand vous en aurez besoin.</p></section>';
+    if (st.ou !== 'habite') { const [t, d, g, v] = PASSAGES[st.ou], place = st.ou === 'cherche' && st.type === 'res'; return ['<section class="carte"><h1>' + (place ? 'Avez-vous trouvé une place ?' : t) + '</h1><p>' + (st.ou === 'signe' && st.date ? 'Vous recevez les clés le ' + jourDit(st.date) + '. ' : '') + d + '</p><div class="boutons">' + B('fort', 'passe', v, place ? 'J’ai trouvé une place' : g) + '</div></section>'] }
+    if (p.length) return ['<section class="carte"><p class="badge">Rien à faire aujourd’hui</p><h1>Vos demandes sont en cours</h1><p>Vous avez terminé toutes les autres étapes. Nous ferons le point le ' + jourDit(st.attente[p[0].id].r) + '.</p></section>'];
+    return ['<section class="carte atteint"><p class="badge">Parcours terminé</p><h1>Votre installation est terminée</h1><p class="gain">Votre maison est complète. Vous êtes chez vous.</p><p>Vous retrouverez vos fiches et vos documents dans « Questions » quand vous en aurez besoin.</p></section>'];
+  }
+  /* ---- le parcours dessiné : ce qui est fait, la chose à faire, puis la suite, sur un seul trait. C'est la même image à la fin des questions et à chaque visite ---- */
+  const mesButs = () => BUTS.map((_, i) => i).filter(i => etapes(i).length), dejaFinis = () => mesButs().filter(fini).length, acquis = () => Object.keys(st.faits).map(chose).filter(x => x && butDe(x.id) >= 0);
+  const noeud = (cl, x = '') => '<i class="noeud ' + cl + '" aria-hidden="true">' + x + '</i>';
+  function voie() {
+    const [carte, c] = haut(), la = c ? butDe(c.id) : -1, f = acquis(), z = f.at(-1), neuve = z && vientDe === z.id; vientDe = '';
+    const reste = i => etapes(i).filter(x => !st.faits[x.id] && x.id !== c?.id && !(enPause(x) && !aRevoir(x)));
+    const arret = (a, x, cl, dessin, d) => '<li><button type="button" class="arret" data-a="' + a + '" data-v="' + x.id + '">' + noeud(cl, dessin) + '<span>' + x.t + (d ? '<small>' + d + '</small>' : '') + '</span></button></li>', A1 = x => arret('vrai', x, '', '');
+    const cl = 'acquis' + (neuve ? ' neuve' : ''), haut1 = f.length === 1 ? '<div class="' + cl + '"><button type="button" class="arret" data-a="page" data-v="' + z.id + '">' + noeud('ok') + '<span>' + z.t + '<small>Étape terminée</small></span><i class="fleche"></i></button></div>' : z ? '<details class="' + cl + '"><summary>' + noeud('ok') + '<span>' + z.t + '<small>' + f.length + ' étapes terminées</small></span></summary><ul class="liste">' + CHOSES.filter(x => f.some(y => y.id === x.id)).map(x => ligne('page', x.id, chose(x.id).t, 'Revoir l’essentiel', undefined, 'ok')).join('') + '</ul></details>'
+      : '<details class="acquis"><summary>' + noeud('ok') + '<span>Vos réponses<small>Votre parcours est prêt</small></span></summary>' + constats() + '<div class="petits">' + b2('tard', 'reponses', '', 'Modifier mes réponses') + '</div></details>';
+    const suite = [...pauses().map(x => arret('point', x, 'pause', pic('sablier', 'jaune'), 'En attente, prochain point le ' + jourDit(st.attente[x.id].r))), ...(la < 0 ? [] : reste(la).map(A1)),
+      ...mesButs().filter(i => i !== la && reste(i).length).map((i, k) => '<li><details class="but1"><summary>' + noeud('num', dejaFinis() + k + (la < 0 ? 1 : 2)) + '<span>' + but(i).t + '</span></summary><p class="doux petit">' + but(i).p + '</p><ul>' + reste(i).map(A1).join('') + '</ul></details></li>')];
+    return '<section class="voie" aria-label="Votre parcours">' + haut1 + carte + (suite.length ? '<ol class="suite" aria-label="La suite">' + suite.join('') + '</ol>' : '') + '</section>';
   }
   function maison() {
     if (!st.pret) return accueil();
-    const r = appris && chose(appris), p = pauses(), v = dates().filter(x => !x.suivi), sansCles = stade() > 1 && !st.date && arrivee() !== 'plus', c = prochain(), f = CHOSES.filter(x => st.faits[x.id] && butDe(x.id) >= 0), suite = BUTS.map((_, i) => [i, etapes(i).filter(x => !st.faits[x.id] && !(enPause(x) && !aRevoir(x)))]).filter(x => x[1].length);
-    return '<div class="appart">' + scene() + '<div class="colonne">' + haut() + (r ? '<div class="retenir"><h3>À retenir</h3><p>' + r.r + '</p></div>' : repere()) +
-      (p.length ? '<section class="pauses"><h2>En attente d’une réponse</h2><ul class="liste">' + p.map(x => ligne('point', x.id, x.t, 'Prochain point le ' + jourDit(st.attente[x.id].r), undefined, '', x.pic)).join('') + '</ul></section>' : '') +
-      '<section class="autour">' + (v.length || sansCles ? '<a class="ligne" href="#dates">' + pic('calendrier', 'bleu') + '<span><b>Vos dates</b><small>' + (v.length ? v[0].t + ' : ' + minuscule(dateDite(v[0])) : 'Indiquez la date de remise des clés') + '</small></span><i class="fleche"></i></a>' : '') + '<button type="button" class="ligne" data-a="change">' + pic('personne', 'gris') + '<span><b>Ma situation a changé</b><small>Dites-nous où vous en êtes aujourd’hui</small></span><i class="fleche"></i></button>' +
-      (suite.length ? '<details class="plus"><summary>Voir les étapes suivantes</summary><ol class="chemin">' + suite.map(([i, l]) => '<li><h3>' + but(i).t + '</h3><p class="doux petit">' + but(i).p + '</p><ul class="liste">' + l.map(x => ligne('vrai', x.id, x.t, c?.id === x.id ? 'Étape en cours' : '', undefined, '', x.pic)).join('') + '</ul></li>').join('') + '</ol></details>' : '') +
-      (f.length ? '<details class="plus"><summary>Déjà fait</summary><ul class="liste">' + f.map(x => ligne('page', x.id, x.t, 'Revoir l’essentiel', undefined, 'ok')).join('') + '</ul></details>' : '') + '</section></div></div>';
+    const r = appris && chose(appris), v = dates().filter(x => !x.suivi), sansCles = stade() > 1 && !st.date && arrivee() !== 'plus';
+    return '<div class="appart">' + scene() + '<div class="colonne">' + voie() + (r ? '<div class="retenir"><h3>À retenir</h3><p>' + r.r + '</p></div>' : repere()) +
+      '<section class="autour">' + (v.length || sansCles ? '<a class="ligne" href="#dates">' + pic('calendrier', 'bleu') + '<span><b>Vos dates</b><small>' + (v.length ? v[0].t + ' : ' + minuscule(dateDite(v[0])) : 'Indiquez la date de remise des clés') + '</small></span><i class="fleche"></i></a>' : '') + '<button type="button" class="ligne" data-a="change">' + pic('personne', 'gris') + '<span><b>Ma situation a changé</b><small>Dites-nous où vous en êtes aujourd’hui</small></span><i class="fleche"></i></button></section></div></div>';
   }
   /* un repère : une phrase sur l'appli, au moment où elle sert. Un seul à la fois, et pas de nouveau avant d'avoir terminé une étape de plus */
   function repere() {
-    const n = Object.keys(st.faits).length, x = { n, dates: dates().length, stade: stade() }, r = n > st.repereA && st.atteint === null && !st.demande.length && prochain() && REPERES.find(r => !st.reperes[r.id] && (!r.si || r.si(x)));
-    return r ? '<section class="repere">' + (st.coloc ? '<img src="colocs/' + st.coloc + '.webp" alt="" width="320" height="320">' : pic('bulle', 'bleu')) + '<div><p>' + r.t + '</p>' + b2('lien', 'repere', r.id, 'J’ai compris') + '</div></section>' : '';
+    const n = Object.keys(st.faits).length, x = { n, dates: dates().length, stade: stade(), aides: aidesA().filter(a => a.e[0] !== 'non').length }, r = n > st.repereA && st.atteint === null && !st.demande.length && prochain() && REPERES.find(r => !st.reperes[r.id] && (!r.si || r.si(x)));
+    return r ? '<section class="repere">' + (st.coloc ? '<img src="colocs/' + st.coloc + '.webp" alt="" width="320" height="320">' : pic('bulle', 'bleu')) + '<div><p>' + r.t.replace('{aides}', x.aides) + '</p>' + b2('lien', 'repere', r.id, 'J’ai compris') + '</div></section>' : '';
   }
   /* la page « Vos dates » : la liste, puis un seul bouton */
   const feuillet = d => '<time class="feuillet" datetime="' + enTexte(d) + '"><b>' + d.getDate() + '</b><i>' + d.toLocaleDateString('fr-FR', { month: 'short' }) + '</i></time>';
@@ -539,7 +548,7 @@
   }
 
   /* ---- réglages et mentions ---- */
-  const NOTICE = '<p>Nous vous montrons une seule étape à la fois. Le bouton bleu indique toujours la prochaine chose à faire.</p><p>Vous avez trouvé un logement, signé le bail ou reçu les clés ? Dites-le-nous avec « Ma situation a changé », et nous passons à la suite.</p><p>Vous attendez une réponse ? Mettez l’étape en attente et continuez. Nous ferons le point avec vous à la date choisie.</p><p>« Vos dates » réunit les dates importantes, calculées à partir de la remise des clés. Vous pouvez les ajouter à votre agenda.</p><p>À chaque objectif atteint, une pièce de votre maison est aménagée.</p>';
+  const NOTICE = '<p>Le bouton bleu indique toujours la prochaine chose à faire. La suite de votre parcours est affichée juste en dessous.</p><p>Vous avez trouvé un logement, signé le bail ou reçu les clés ? Dites-le-nous avec « Ma situation a changé », et nous passons à la suite.</p><p>Vous attendez une réponse ? Mettez l’étape en attente et continuez. Nous ferons le point avec vous à la date choisie.</p><p>« Vos dates » réunit les dates importantes, calculées à partir de la remise des clés. Vous pouvez les ajouter à votre agenda.</p><p>À chaque objectif atteint, une pièce de votre maison est aménagée.</p>';
   function reglages() {
     feuille('Réglages', '<ul class="liste">' + ligne('reponses', '', 'Mes réponses', 'Votre situation, votre logement, votre priorité') + '</ul><form id="f-reglages" style="display:grid;gap:22px"><label class="champ">La date de remise des clés<small>Facultatif. Nous calculons vos autres dates à partir de celle-ci.</small><input type="date" name="date" value="' + esc(st.date || '') + '"></label><fieldset class="persos"><legend>Le personnage de la maison</legend>' + COLOCS.map(([k, n]) => '<label><input type="radio" name="coloc" value="' + k + '"' + (st.coloc === k ? ' checked' : '') + ' aria-label="' + n + '"><img src="colocs/' + k + '.webp" alt="" width="320" height="320" loading="lazy"></label>').join('') + '<label><input type="radio" name="coloc" value=""' + (st.coloc ? '' : ' checked') + '>Personne</label></fieldset><button class="fort">Enregistrer</button></form>' +
       '<details class="plus"><summary>Comment ça marche</summary><div class="bloc2">' + NOTICE + '</div></details><div style="display:grid;gap:8px"><h3>Vos données</h3><p class="doux petit">Elles restent sur cet appareil. Pour les retrouver sur un autre, faites une sauvegarde ici, puis ouvrez-la sur l’autre appareil.</p><div class="boutons"><button class="doux2" type="button" data-a="sauvegarde">Faire une sauvegarde</button><label class="doux2 prendre">Ouvrir une sauvegarde<input type="file" accept=".json,application/json" data-restaure></label></div><button class="lien" type="button" data-a="efface">Tout effacer</button><a href="#mentions" data-a="ferme">Mentions et sources</a></div>');
@@ -550,12 +559,18 @@
   /* ---- quelle page ---- */
   const PAGES = { appart: ['Mon parcours', maison, 'appart'], bilan: ['Vos réponses', bilan, ''], aides: ['Mes aides', aides, 'aides'], carnet: ['Questions', carnet, 'carnet'], 'a-faire': ['Questions', carnet, 'carnet'], argent: ['Budget', argent, 'carnet'], dates: ['Vos dates', pageDates, 'appart'], 'ou-acheter': ['Où acheter', magasins, 'carnet'], 'au-secours': ['Urgences', secours, 'carnet'], etiquettes: ['Mes étiquettes', etiquettes, 'carnet'], fiche: ['Mes informations', fiche, 'carnet'], 'etat-des-lieux': ['État des lieux', edl, 'carnet'], questions: ['Questions', questionsPage, 'carnet'], mentions: ['Mentions', mentions, ''] };
   let ici = ''; const aller = h => decodeURIComponent(location.hash.slice(1)) === h ? rend(true) : location.hash = h;
+  /* sur téléphone, le bouton bleu se voit toujours sans défiler : quand la carte est longue ou l'écran court, c'est la maison qui rapetisse, juste ce qu'il faut */
+  let large = innerWidth; function ajuste() {
+    const v = $('.vitrine'), b = $('.voie .fort'); if (!v || !b) return; v.style.maxWidth = ''; if (innerWidth > 899) return;
+    const trop = b.getBoundingClientRect().bottom + scrollY + 12 - (innerHeight - $('nav').offsetHeight); if (trop > 0) v.style.maxWidth = Math.max(130, v.offsetWidth - trop * (v.offsetWidth + 28) / v.offsetHeight) + 'px';
+  }
+  addEventListener('resize', () => { if (innerWidth !== large) { large = innerWidth; ajuste() } });
   function rend(force) {
     let p = decodeURIComponent(location.hash.slice(1)), k = ''; if (!st.pret && p.startsWith('q-')) { k = p.slice(2); p = 'bilan' } if (!PAGES[p]) p = 'appart'; const [, f, nav] = PAGES[p], autre = p !== ici || k !== cleQ; ici = p; cleQ = k; aRendre = 0;
     document.body.className = st.pret || p !== 'appart' && p !== 'bilan' ? '' : 'arrivee'; document.documentElement.classList.toggle('nuit', nuit());
     const titre = d => $('summary', d).textContent.replace(/\d+/g, ''), avant = autre ? null : new Map($$('#vue details').map(d => [titre(d), d.open])); $('#vue').innerHTML = typo(f() + (depuis && p !== 'appart' ? '<div class="retour"><button class="fort" type="button" data-a="reprend">Revenir à mon étape</button></div>' : '')); if (avant) $$('#vue details').forEach(d => { const o = avant.get(titre(d)); if (o !== undefined) d.open = o });
-    $$('nav a').forEach(a => a.hash === '#' + nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    if (p === 'etat-des-lieux') { photos(); $$('.onglets [aria-selected=true]').forEach(b => b.parentElement.scrollLeft = b.offsetLeft - 40) } if (autre && force) { scrollTo(0, 0); (p === 'bilan' && $('.q-titre') || $('#vue')).focus({ preventScroll: true }) }
+    $$('nav a').forEach(a => a.hash === '#' + nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); ajuste();
+    if (p === 'etat-des-lieux') { photos(); $$('.onglets [aria-selected=true]').forEach(b => b.parentElement.scrollLeft = b.offsetLeft - 40) } if (autre && force) { scrollTo(0, 0); (p === 'bilan' && ($('.q-titre') || $('.carte h1')) || $('#vue')).focus({ preventScroll: true }) }
   }
   addEventListener('hashchange', () => { ferme(); rend(true) });
 
@@ -603,8 +618,8 @@
       st.faits[id] = enTexte(auj()); st.vus[id] ||= st.faits[id]; for (const k of ['etape', 'tard', 'attente']) delete st[k][id]; for (const k of Object.keys(st.agi)) if (k.replace(/^relance-/, '').replace(/\d+$/, '') === id && /\d$/.test(k)) delete st.agi[k]; depuis = choisi = ''; PAS = null;
       if (i < 0) { appris = ''; garde(); ferme(); rend(); return mot('Conseil terminé.') }
       if (TROUVE.includes(id) && stade() < 1) avance('trouve', id !== 'visite'); if (id === 'bail' && stade() < 2) avance('signe');
-      const gagne = !avant && fini(i), bout = BUTS.every((_, k) => fini(k)); neuf = new Set(gagne ? BUTS[i].lot : BUTS[i].pose?.[id] || []); appris = c.r && !gagne ? id : ''; if (gagne && !bout) st.atteint = i;
-      garde(); ferme(); ici !== 'appart' ? aller('appart') : rend(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); gagne || mot('Étape terminée.');
+      const gagne = !avant && fini(i), bout = BUTS.every((_, k) => fini(k)); neuf = new Set(gagne ? BUTS[i].lot : BUTS[i].pose?.[id] || []); appris = c.r && !gagne ? id : ''; vientDe = id; if (gagne && !bout) st.atteint = i;
+      garde(); ferme(); ici !== 'appart' ? aller('appart') : rend(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); $('#mot').textContent = gagne ? '' : 'Étape terminée.';
     },
     defait(id) { delete st.faits[id]; st.atteint = null; if (TROUVE.includes(id) && stade() === 1 || id === 'bail' && stade() === 2) { st.ou = id === 'bail' ? 'trouve' : 'cherche'; st.demande = [] } choisi = id; appris = ''; garde(); ferme(); rend() },
     compte(id) { A.fait(id) },

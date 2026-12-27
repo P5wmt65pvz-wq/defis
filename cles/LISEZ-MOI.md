@@ -9,7 +9,7 @@ Site statique, sans serveur, pour quitter le domicile de ses parents (public : 1
 - `colocs/` : copies des images de `pompes/persos/`. Un petit plus, qu'on peut retirer dans les réglages.
 - `sw.js` : hors connexion. **Changer `V` à chaque mise en ligne** et tenir la liste des fichiers.
 - `questions.js` : les réponses vérifiées et le programme gratuit qui choisit la bonne. `tests/questions.cjs` le mesure.
-- `pictos.js` : les pictogrammes. `tests/essai.cjs` : tout le parcours. `node cles/tests/essai.cjs [360|700|1280|parcours|dates|light|dark]`, serveur sur 8131 à la racine.
+- `pictos.js` : les pictogrammes. `tests/essai.cjs` : tout le parcours. `node cles/tests/essai.cjs [360|700|1280|parcours|dates|bouton|light|dark]`, serveur sur 8131 à la racine.
 
 ## Règles
 - Ne jamais renommer la clé `double-des-cles.v1` ni la base `double-des-cles`.
@@ -102,8 +102,8 @@ Retour de monsieur : « un vrai accompagnement, un truc à suivre, pas des trucs
 
 ## Version 10 : l'accompagnement avance avec la personne (25/12/2026)
 Demande de monsieur : « que le site avance en même temps que toi tu avances, au lieu de tout balancer d'un coup », « un accompagnement personnalisé en posant des questions » ; « un site professionnel, pas un site pour s'amuser », mais ni terne ni sans saveur ; s'inspirer (sans copier) du design et des couleurs de Youngs Job ; s'informer d'abord. Puis : regarder Flashring, comprendre pourquoi elle plaît, et en tirer ce qui améliore le nôtre.
-- **Les questions du départ** (`BILAN`) : une par écran, cinq ou six selon les réponses, avec la raison pour laquelle on la pose. Ensuite `resultat()` : ce que les réponses changent (`CHANGE`, trois au plus), puis une seule étape. Les réponses se relisent et se changent dans « Vos réponses ».
-- **Le parcours s'ouvre au fur et à mesure** : on ne voit que l'étape du jour et la suivante. Les étapes d'après s'ouvrent quand la vie avance (`st.ou` : cherche, trouve, signe, habite). « Ma situation a changé » fait avancer ou revenir en arrière ; après une semaine sans nouvelle, l'appli demande où on en est (`st.visite`).
+- **Les questions du départ** (`BILAN`) : une par écran, cinq ou six selon les réponses, avec la raison pour laquelle on la pose. Ensuite ce que les réponses changent (`CHANGE`, trois au plus), puis une seule étape (écran remplacé en version 12). Les réponses se relisent et se changent dans « Vos réponses ».
+- **Le parcours s'ouvre au fur et à mesure** : on ne voit que l'étape du jour et la suivante (changé en version 12 : la suite se voit, repliée). Les étapes d'après s'ouvrent quand la vie avance (`st.ou` : cherche, trouve, signe, habite). « Ma situation a changé » fait avancer ou revenir en arrière ; après une semaine sans nouvelle, l'appli demande où on en est (`st.visite`).
 - **L'ordre** (`prochain()`) : l'étape déjà choisie, l'état des lieux le jour des clés, une réponse à relancer, la priorité donnée au départ, une date limite dans les dix jours, puis l'ordre normal.
 - **Mes aides** (`AIDES`) : celles qui peuvent concerner la personne, celles qui viendront plus tard, et pourquoi les autres ne la concernent pas.
 - **Vos dates** (`DATES`, `dates()`) : tout est calculé depuis la remise des clés ; un bouton crée un fichier d'agenda avec les rappels. Seulement des délais écrits sur une page officielle ; date inconnue = aucune date affichée.
@@ -136,6 +136,30 @@ L'essai (`ANCIEN` dans `tests/essai.cjs`) refuse ces tournures dans les 2 700 si
 Repères lus : les règles d'écriture d'Apple (developer.apple.com/design/human-interface-guidelines/writing) et, sur l'App Store français le 25/12/2026, les textes de Doctolib, Jinka, Alan, Luko, Mon espace santé, Geev et SeLoger : « vous », un verbe, le bénéfice tout de suite.
 
 Au passage : DossierFacile et Visale revérifiés le 25/12/2026 (l'un annonce sa réouverture pour le 7 janvier 2027, l'autre était en travaux) ; sur un écran d'ordinateur bas (600 px), le bouton de « Votre parcours est prêt » se voit maintenant sans défiler ; l'écran du dernier objectif et celui de la fin ne disent plus la même phrase.
+
+## Version 12 : savoir quoi faire après les questions (27/12/2026)
+Retour de monsieur : « c'était très compliqué de savoir quoi faire après le quiz », « fais des recherches approfondies ».
+
+**Ce qui n'allait pas**, vu en refaisant le chemin de trois personnes à la hauteur que Safari laisse vraiment sur un iPhone (390 × 664, pas 844) :
+- l'écran annonçait « Votre parcours est prêt » sans montrer aucun parcours ;
+- il fallait lire trois règles de droit avant d'arriver au bouton, qui était hors de l'écran pour deux personnes sur trois ;
+- le bouton disait « Continuer », sans dire vers quoi ;
+- la suite était repliée tout en bas, et l'écran changeait en entier après chaque étape, sans lien visible avec le précédent.
+
+**Ce qui a changé**
+- **Un parcours dessiné** (`voie()`), sur un seul trait : ce qui est fait (coche verte), la chose à faire maintenant (la seule carte, cerclée de bleu), puis la suite en gris, numérotée dans l'ordre où on la fera. Chaque objectif s'ouvre pour voir ses étapes, et chaque étape peut être commencée plus tôt.
+- **La fin des questions est cette même page** : plus d'écran à part. « Vos réponses » est la première ligne cochée ; elle s'ouvre sur les règles qui concernent la personne et sur « Modifier mes réponses ».
+- **Un mot au-dessus du titre** dit pourquoi cette carte est là : « Commencez par », « Commencez par votre priorité », « Étape suivante », « Étape en cours ». **Le bouton dit ce qui va se passer** : « Calculer mon loyer », « Préparer mon dossier », « Reprendre où j'en étais ».
+- **Le bouton bleu se voit toujours sans défiler** : quand la carte est longue ou l'écran court, c'est la maison qui rapetisse, juste ce qu'il faut (`ajuste()`). La partie `bouton` de l'essai le vérifie pour trois personnes, à cinq tailles d'écran, après chacune des premières étapes.
+- **Retiré, parce que le dessin le dit déjà** : l'écran de résultat, la ligne « Ensuite », les sections « En attente d'une réponse », « Voir les étapes suivantes » et « Déjà fait », la légende sous la maison, les petits tirets de la carte, le message « Étape terminée » qui cachait le titre.
+
+**Ce qui a guidé ces choix** (lu le 27/12/2026)
+- NN/g, « Wizards » (nngroup.com/articles/wizards, lu en entier) : montrer la liste des étapes et celle où l'on est ; quand une seule étape s'affiche, les gens perdent le fil et ne savent pas combien de temps il reste ; un bouton qui dit ce qu'il fait.
+- NN/g, « Status tracker » (nngroup.com/articles/status-tracker-progress-update, lu en entier) : l'information du moment d'abord ; sur téléphone, une ligne verticale.
+- GOV.UK, « Task list » et « Step by step navigation » (lus par extraits : le site n'est pas accessible d'ici) : étapes numérotées reliées par un trait, celle du moment ouverte.
+- Duolingo (par extraits) : l'arbre remplacé par un chemin unique parce que les gens ne savaient pas s'ils s'y prenaient bien ; critiqué pour la liberté perdue. D'où notre choix : un chemin, mais on peut dire « Plus tard » ou ouvrir une autre étape.
+- 2 334 avis de l'App Store sur des applis qui guident un grand projet (mariage, déménagement, démarches administratives), triés par mots-clés : 60 avis contents disent savoir par où commencer, et 33 d'entre eux citent une liste, un calendrier ou des étapes. Les mécontents parlent de listes trop longues, d'étapes faites qui réapparaissent, de dates qui ne suivent pas. Plusieurs avis d'un assistant administratif français décrivent exactement notre défaut : après le questionnaire, le bouton est trop bas sur l'écran de l'iPhone.
+- Contre-exemple : la page « Je déménage en France » de Service Public (F14128) pose des questions puis range les réponses par thème, sans dire par quoi commencer.
 
 ## État
 Pas en ligne : le dossier n'est pas copié par `.github/workflows/pages.yml`. L'y ajouter le jour où la mise en ligne est décidée. Jamais essayé sur un vrai téléphone.
