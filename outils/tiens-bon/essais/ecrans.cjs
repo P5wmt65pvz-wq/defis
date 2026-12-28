@@ -1,5 +1,6 @@
 /* PARTIE=1..3 node ecrans.cjs [largeur] : ce que la vidéo « Win » a fait ajouter (27/12/2026). Environ 40 s chacune, à lancer en même temps. LUM=nuit, VUES=dossier pour garder les captures.
-   1 : les défis de 30 jours (deux versions, demain, revenir) et la semaine en haut du cahier. 2 : les cartes à faire glisser, l’invitation à coller, les places d’un groupe, le podium. 3 : les éclats, l’aide, la carte vedette, les tuiles du parcours, l’image dans un téléphone. */
+   1 : les défis de 30 jours (deux versions, demain, revenir) et la semaine en haut du cahier. 2 : les cartes à faire glisser, l’invitation à coller, les places d’un groupe, le podium. 3 : les éclats, l’aide, la carte vedette, les tuiles du parcours, l’image dans un téléphone.
+   essais: PARTIE=1 | PARTIE=2 | PARTIE=3 */
 const { U, att, ok, fini, lance, telephone, etat, tient, pose } = require('./pose.cjs');
 const L = +(process.argv[2] || 390), P = +(process.env.PARTIE || 1), LUM = process.env.LUM || 'jour', VUES = process.env.VUES;
 (async () => {

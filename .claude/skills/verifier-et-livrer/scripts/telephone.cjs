@@ -22,9 +22,9 @@ const TYPES = {
 };
 
 /* sert un dossier sur un port libre : aucun autre serveur à lancer, aucun conflit entre deux essais */
-function sert(dossier) {
+function serveur(dossier) {
   const racine = path.resolve(dossier);
-  const s = http.createServer((q, r) => {
+  return http.createServer((q, r) => {
     let f = path.join(racine, decodeURIComponent(new URL(q.url, 'http://x').pathname));
     if (!f.startsWith(racine)) { r.writeHead(403); return r.end() }
     try { if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html') } catch { }
@@ -34,8 +34,10 @@ function sert(dossier) {
       r.end(d);
     });
   });
-  return new Promise(ok => s.listen(0, '127.0.0.1', () => ok({ url: 'http://127.0.0.1:' + s.address().port + '/', ferme: () => { s.closeAllConnections?.(); s.close() } })));
 }
+const sert = dossier => { const s = serveur(dossier); return new Promise(ok => s.listen(0, '127.0.0.1', () => ok({ url: 'http://127.0.0.1:' + s.address().port + '/', ferme: () => { s.closeAllConnections?.(); s.close() } }))) };
+/* la même chose sans attendre, pour un essai qui a besoin de l'adresse dès sa première ligne. S'arrête tout seul avec le programme */
+const sertVite = dossier => { const s = serveur(dossier); s.listen(0); s.unref(); return { url: 'http://localhost:' + s.address().port + '/', ferme: () => { s.closeAllConnections?.(); s.close() } } };
 
 async function lance(options = {}) {
   options = { env: { ...process.env, LANGUAGE: 'fr' }, ...options }; /* les champs de date se montrent dans l'ordre français, comme chez les gens */
@@ -78,4 +80,4 @@ const fini = nom => { console.log((bilan.rates ? 'RATÉ' : 'BON ') + '  ' + nom 
 /* un essai qui casse doit se voir : à mettre autour du programme */
 const essai = (nom, f) => f().then(() => fini(nom)).catch(e => { console.log('ARRÊT ' + nom + ' : ' + e.message.split('\n').slice(0, 5).join(' ')); process.exit(2) });
 
-module.exports = { pw, sert, lance, telephone, ok, propre, fini, essai, bilan };
+module.exports = { pw, sert, sertVite, lance, telephone, ok, propre, fini, essai, bilan };

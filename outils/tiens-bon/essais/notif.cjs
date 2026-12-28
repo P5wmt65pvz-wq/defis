@@ -1,5 +1,5 @@
 /* Le rappel de bout en bout, dans Chromium : le site, son petit serveur (boîte en mémoire), un faux service d’envoi. On active dans les réglages, puis on livre le signal au téléphone et on lit la notification. */
-const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('/opt/node-tools/node_modules/playwright-core');
+const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('../../../.claude/skills/verifier-et-livrer/scripts/telephone.cjs').pw;
 (async () => {
   let ok = 0, ko = 0; const dit = (c, t) => { c ? ok++ : ko++; if (!c) console.log('✗ ' + t) }, att = ms => new Promise(r => setTimeout(r, ms));
   const M = new Map(); globalThis.BOITE_ESSAI = { get: async (k, o) => M.has(k) ? (o && o.type === 'json' ? JSON.parse(M.get(k)) : M.get(k)) : null, set: async (k, v) => { M.set(k, v) }, setJSON: async (k, v, o) => { if (o && o.onlyIfNew && M.has(k)) return; M.set(k, JSON.stringify(v)) }, delete: async k => { M.delete(k) }, list: async ({ prefix }) => ({ blobs: [...M.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key })) }) };

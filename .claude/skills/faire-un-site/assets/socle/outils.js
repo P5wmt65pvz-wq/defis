@@ -38,13 +38,19 @@ const DATE = {
   ecris: d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'),
   plus: (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n),
   ecart: (a, b) => Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5),
-  belle: d => d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }),
+  /* « vendredi 1er janvier » ; l'année ne se dit que si l'on peut se tromper */
+  belle: d => d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', ...(Math.abs(DATE.ecart(d, new Date())) > 300 ? { year: 'numeric' } : {}) }).replace(/ 1 /, ' 1er '),
   dit: d => { const n = DATE.ecart(d, DATE.auj()); return n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n === -1 ? 'hier' : n < 0 ? 'il y a ' + -n + ' jours' : n < 8 ? 'dans ' + n + ' jours' : DATE.belle(d) }
 };
 
 /* ---------- la typographie française : rien ne se coupe avant ? ! : ; » €, ni après «, ni dans « 12 h 30 », ni au trait d'union (on ne touche qu'au texte, jamais aux balises) ---------- */
-const typo = h => h.replace(/>[^<]+/g, s => s.replace(/ (?=[?!:;»€%])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3}\b|h\b|min\b|km\b|kg\b|cm\b)/g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d)/g, '$1\u00a0').replace(/(\p{L})-(?=\p{L})/gu, '$1-\u2060').replace(/(\p{L})'(?=\p{L})/gu, '$1’'));
+/* un message à modifier garde ses vrais caractères */
+const typo = h => h.replace(/<textarea[^]*?<\/textarea>|>[^<]+/g, s => s[0] === '<' ? s : s.replace(/ (?=[?!:;»€%])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3}\b|h\b|min\b|km\b|kg\b|cm\b)/g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d)/g, '$1\u00a0').replace(/(\p{L})-(?=\p{L})/gu, '$1-\u2060').replace(/(\p{L})'(?=\p{L})/gu, '$1’'));
 const s_ = (n, un, plusieurs = un + 's') => n + ' ' + (n > 1 ? plusieurs : un);
+/* un nombre qu'on règle au doigt, sans clavier, dans un formulaire : compteur('tous', 7, { titre: 'Je l’arrose', min: 1, max: 60, dit: n => 'tous les ' + n + ' jours' }) */
+const COMPTES = {}, compteur = (nom, n, { titre = '', min = 0, max = 99, pas = 1, dit = String } = {}) => { COMPTES[nom] = { min, max, pas, dit }; return `<div class="champ" role="group" aria-label="${esc(titre)}">${titre}<div class="compteur"><button type="button" data-a="compte" data-v="${nom} -1" aria-label="Moins">${P('minus')}</button><output>${esc(dit(n))}</output><button type="button" data-a="compte" data-v="${nom} 1" aria-label="Plus">${P('plus')}</button></div><input type="hidden" name="${nom}" value="${n}"></div>` };
+/* une réponse parmi deux ou trois, dans un formulaire : segments('dernier', [['0', 'Aujourd’hui'], ['', 'Je ne sais plus']], '') */
+const segments = (nom, choix, pris, titre = '') => `<div class="champ" role="group" aria-label="${esc(titre)}">${titre}<div class="segments">${choix.map(([k, t]) => `<label><input type="radio" name="${nom}" value="${esc(k)}"${String(k) === String(pris) ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></div>`;
 const pic = (nom, teinte = 'gris', plus = '') => '<i class="pic ' + teinte + ' ' + plus + '">' + (typeof PICTOS === 'object' && PICTOS[nom] ? P(nom) : '<b>' + esc(nom) + '</b>') + '</i>';
 
 /* ---------- la feuille : elle porte chaque action, et les confirmations ---------- */

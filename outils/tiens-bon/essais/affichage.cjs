@@ -1,5 +1,6 @@
 /* node affichage.cjs <largeur> [lumiere] [hauteur] : ouvre tous les écrans et cherche ce qui déborde, ce qui se coupe, ce qui est trop petit pour un doigt, ce qui se lit mal.
-   À lancer pour 360, 390, 768 et 1280, et de nuit. CAPTURES=dossier garde une image de chaque écran. */
+   À lancer pour 360, 390, 768 et 1280, et de nuit. CAPTURES=dossier garde une image de chaque écran.
+   essais: MOITIE=1 360 jour | MOITIE=2 360 jour | MOITIE=1 375 jour | MOITIE=2 375 jour | MOITIE=1 390 nuit | MOITIE=2 390 nuit | MOITIE=1 768 jour | MOITIE=2 768 jour | MOITIE=1 1280 jour | MOITIE=2 1280 jour */
 const { U, att, ok, fini, lance, telephone, pose, fs } = require('./pose.cjs'), L = +process.argv[2] || 390, LUM = process.argv[3] || 'jour', H = +process.argv[4] || (L >= 900 ? 800 : L >= 700 ? 1024 : L < 380 ? 640 : 844), CAP = process.env.CAPTURES, SEUL = process.env.SEUL;
 /* dans la page : débordements, textes coupés, cibles trop petites, et la liste des textes visibles avec leur couleur */
 const OUTILS = () => { window.VU = {

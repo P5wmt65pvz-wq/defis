@@ -13,6 +13,7 @@
      --plein                   ajoute les pages entières
      --fluide                  mesure la vitesse (processeur ralenti quatre fois) au lieu de photographier
      --images                  captures sans contrôles
+     --film=mot                l'animation qui mène à cet écran, image par image, sur une planche (--duree=2000, en millisecondes)
 
    Le fichier de réglages (tout est facultatif) :
    { "bouton": ".fort",                 le gros bouton de l'écran : il doit se voir sans défiler
@@ -61,7 +62,7 @@ const fichier = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g
 function DANS_LA_PAGE(R) {
   const tous = (s, d = document) => [...d.querySelectorAll(s)], css = (e, q) => getComputedStyle(e, q);
   const SAUF = ['script', 'style', 'noscript', 'template', '[hidden]', ...(R.sauf || [])].join(','), hors = e => !!e.closest(SAUF);
-  const visible = e => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const s = css(x); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .05) return false } return e.getClientRects().length > 0 };
+  const visible = e => { if (e.checkVisibility && !e.checkVisibility()) return false; /* dans un repli fermé, un texte a une place mais ne se voit pas */ for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const s = css(x); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .05) return false } return e.getClientRects().length > 0 };
   const court = t => (t || '').trim().replace(/\s+/g, ' ').slice(0, 34), classe = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
   const nom = e => { const t = court(e.getAttribute('aria-label') || e.textContent); return t ? '« ' + t + ' »' : classe(e) };
   /* un texte réduit à un point : il est là pour les lecteurs d'écran, on ne le juge pas à l'œil */
@@ -69,10 +70,13 @@ function DANS_LA_PAGE(R) {
   /* l'écran du dessus : une feuille ouverte, une couche, sinon la page */
   const racine = () => tous('dialog[open]').pop() || (R.couches || []).flatMap(s => tous(s)).filter(visible).pop() || document.body;
   const defileur = () => { const r = racine(); if (r === document.body) return document.scrollingElement; return [r, ...tous('*', r)].find(e => /auto|scroll/.test(css(e).overflowY) && e.scrollHeight > e.clientHeight + 4) || r };
+  /* la boîte dessinée (fond ou contour) qui porte ce texte. Ce qui est posé exprès par-dessus, ce qui défile et ce qui est déjà coupé n'en a pas */
+  const boite = (e, r) => { for (let x = e; x && x !== r && x !== document.body; x = x.parentElement) { const s = css(x), a = (s.backgroundColor.match(/[\d.]+/g) || []).map(Number); if (x.ownerSVGElement || x.tagName === 'svg' || s.overflowX !== 'visible') return; if (a.length && (a.length < 4 || a[3] > .1) || s.backgroundImage !== 'none' || parseFloat(s.borderLeftWidth) && parseFloat(s.borderRightWidth)) return x; if (/absolute|fixed/.test(s.position)) return } };
   const bande = (e, r) => { for (let x = e.parentElement; x && x !== r; x = x.parentElement) if (/auto|scroll/.test(css(x).overflowX) && x.scrollWidth > x.clientWidth + 1) return x };
-  function* textes() {
+  const replie = e => { const d = e.closest('details:not([open])'); return !!d && !e.closest('summary') && visible(d) };
+  function* textes(replis) {
     const w = document.createTreeWalker(racine(), NodeFilter.SHOW_TEXT); let n;
-    while (n = w.nextNode()) { if (!/\S/.test(n.data)) continue; const e = n.parentElement; if (hors(e) || !visible(e) || pourLecteur(e)) continue; const g = document.createRange(); g.selectNodeContents(n); const L = [...g.getClientRects()].filter(r => r.width > 1 && r.height > 1); if (L.length && L.some(r => r.right > 0)) yield [e, L, n] } /* rangé à gauche hors de l'écran : c'est voulu, pour les lecteurs d'écran */
+    while (n = w.nextNode()) { if (!/\S/.test(n.data)) continue; const e = n.parentElement; if (hors(e) || !visible(e) && !(replis && replie(e)) || pourLecteur(e)) continue; const g = document.createRange(); g.selectNodeContents(n); const L = [...g.getClientRects()].filter(r => r.width > 1 && r.height > 1); if (L.length && L.some(r => r.right > 0)) yield [e, L, n] } /* rangé à gauche hors de l'écran : c'est voulu, pour les lecteurs d'écran */
   }
   const nomme = e => {
     const id = e.getAttribute('aria-labelledby'); if (id && id.split(/\s+/).some(i => document.getElementById(i)?.textContent.trim())) return true;
@@ -101,7 +105,7 @@ function DANS_LA_PAGE(R) {
     },
     signe: () => [...textes()].map(([e, , n]) => n.data.trim()).join('|') + tous('input,select,textarea', racine()).map(e => e.value).join(),
     pages: () => tous('nav a[href^="#"],header a[href^="#"]').filter(e => visible(e) && !hors(e) && e.hash.length > 1 && !e.hasAttribute('aria-current')).map(e => e.hash),
-    lignes: () => [...new Set([...textes()].map(([e]) => e))].map(e => court(e.textContent) === e.textContent.trim().replace(/\s+/g, ' ') ? court(e.textContent) : e.textContent.trim().replace(/\s+/g, ' ')),
+    lignes: () => [...new Set([...textes(true)].map(([e]) => e))].map(e => (visible(e) ? '' : '(replié) ') + e.textContent.trim().replace(/\s+/g, ' ')),
     mesure: bouton => {
       const r0 = racine(), rate = [], voir = [], W = R.largeur || innerWidth, /* sur un téléphone, une page trop large agrandit innerWidth : on compare à la vraie largeur */ fr = /^fr/.test(document.documentElement.lang || 'fr'), dans = r0 !== document.body;
       /* la largeur : qui dépasse ? */
@@ -116,7 +120,9 @@ function DANS_LA_PAGE(R) {
           if (L.some(r => r.left < -1 || r.right > W + 1)) C.add('hors de l’écran : ' + nom(e));
           else for (let x = e; x && x !== r0; x = x.parentElement) { const s = css(x); if (/hidden|clip/.test(s.overflowX + s.overflowY)) { const q = x.getBoundingClientRect(); if (L.some(r => r.right > q.right + 2 || r.left < q.left - 2 || (/hidden|clip/.test(s.overflowY) && r.top + r.height * .5 > q.bottom && q.height > 0))) C.add('texte coupé : ' + nom(e)); break } }
         }
-        const t = parseFloat(css(e).fontSize); if (t < 12) P.add(nom(e) + ' ' + Math.round(t * 10) / 10 + ' px');
+        const t = parseFloat(css(e).fontSize), z = !b && boite(e, r0); if (z) { const q = z.getBoundingClientRect(); if (L.some(r => r.right > q.right + 2 || r.left < q.left - 2 || r.top < q.top - t * .4 || r.bottom > q.bottom + t * .4)) C.add('texte qui sort de sa boîte : ' + nom(e) + ' hors de ' + classe(z)) }
+        if (t < 12) P.add(nom(e) + ' ' + Math.round(t * 10) / 10 + ' px');
+        if (L.length > 1) for (const w of n.data.matchAll(/[\p{L}\d]{4,}/gu)) { const g = document.createRange(); g.setStart(n, w.index); g.setEnd(n, w.index + w[0].length); const h = [...g.getClientRects()].filter(r => r.width > 1).map(r => r.top); if (h.length > 1 && Math.max(...h) - Math.min(...h) > t * .6) rate.push('mot coupé au milieu : « ' + w[0] + ' » dans ' + nom(e)) }
         const m = n.data.match(/undefined|\[object|\bNaN\b|\{\w+\}|\$\{/); if (m) rate.push('texte cassé (' + m[0] + ') : ' + nom(e));
         if (/\p{Emoji_Presentation}/u.test(n.data)) A.add('emoji : ' + nom(e));
         if (fr) {
@@ -137,13 +143,16 @@ function DANS_LA_PAGE(R) {
       }
       /* l'exemple d'un champ : on l'y met un instant, pour voir s'il dépasse */
       for (const e of tous('input[placeholder]', r0)) if (visible(e) && !hors(e) && !e.value && !/^(number|date|time|month|week|color|range|file)$/.test(e.type)) { e.value = e.placeholder; const trop = e.scrollWidth - e.clientWidth; e.value = ''; if (trop > 1) rate.push('exemple coupé dans le champ (il manque ' + trop + ' px) : « ' + e.placeholder + ' »') }
+      /* une date coupée ne se lit nulle part dans la page : on compare le champ à sa largeur naturelle, moins le vide que Chrome laisse avant le petit calendrier */
+      for (const e of tous(['date', 'time', 'month', 'week', 'datetime-local'].map(t => 'input[type=' + t + ']').join(), r0)) if (visible(e) && !hors(e)) { const c = e.cloneNode(); c.removeAttribute('id'); c.style.cssText = 'position:absolute;visibility:hidden;width:max-content;min-width:0;max-width:none'; e.after(c); const trop = Math.round(c.offsetWidth - (e.type === 'time' ? 5 : 30) - e.offsetWidth); c.remove(); if (trop > 0) rate.push((e.type === 'time' ? 'heure' : 'date') + ' coupée dans son champ (il manque ' + trop + ' px) : ' + classe(e) + (e.labels?.[0] ? ' ' + nom(e.labels[0]) : '')) }
       if (petits.size && W < 900) voir.push('petit pour un doigt (viser 44) : ' + [...petits].slice(0, 5).join(', ')); if (muets.size) rate.push('sans nom pour un lecteur d’écran : ' + [...muets].slice(0, 5).join(', '));
       for (const i of tous('img', r0)) if (visible(i) && i.complete && !i.naturalWidth) rate.push('image absente : ' + i.getAttribute('src'));
       if (!dans && !tous('h1').some(visible)) voir.push('pas de titre h1'); if (dans && r0.tagName === 'DIALOG' && !r0.getAttribute('aria-label') && !r0.getAttribute('aria-labelledby')) voir.push('feuille sans nom (aria-labelledby)');
       /* le gros bouton : un seul, et visible sans défiler */
       if (bouton) {
         const L = tous(bouton, r0).filter(e => visible(e) && !hors(e)); if (L.length > 1) voir.push(L.length + ' gros boutons sur un écran : ' + L.slice(0, 3).map(nom).join(', '));
-        if (L.length) { const b = L[0], r = b.getBoundingClientRect(), x = r.left + r.width / 2, vu = y => { const q = y >= 0 && y < innerHeight && document.elementFromPoint(x, y); return q && (q === b || b.contains(q)) }; if (![r.top + 3, r.top + r.height / 2, r.bottom - 3].every(vu)) rate.push('le bouton ' + nom(b) + ' ne se voit pas sans défiler (il finit à ' + Math.round(r.bottom) + ' px, l’écran en montre ' + innerHeight + ')') }
+        if (L.length) { const b = L[0], r = b.getBoundingClientRect(), x = r.left + r.width / 2, vu = y => { const q = y >= 0 && y < innerHeight && document.elementFromPoint(x, y); return q && (q === b || b.contains(q)) }; for (const n of b.childNodes) if (W >= 375 && n.nodeType === 3 && /\S/.test(n.data)) { const g = document.createRange(); g.selectNodeContents(n); const h = [...g.getClientRects()].map(x => x.top); if (h.length && Math.max(...h) - Math.min(...h) > 10) voir.push('le bouton ' + nom(b) + ' tient sur deux lignes : trouver plus court') }
+          if (![r.top + 3, r.top + r.height / 2, r.bottom - 3].every(vu)) rate.push('le bouton ' + nom(b) + ' ne se voit pas sans défiler (il finit à ' + Math.round(r.bottom) + ' px, l’écran en montre ' + innerHeight + ')') }
       }
       /* la page défile dans le vide */
       const s = defileur(); if (s.scrollHeight > s.clientHeight + 4) { const y0 = s.scrollTop; s.scrollTop = 1e6; const bas = Math.max(0, ...tous('*', r0).filter(e => !hors(e) && css(e).position !== 'fixed' && visible(e) && (e.matches('img,svg,canvas,button,input') || e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && /\S/.test(n.data)))).map(e => e.getBoundingClientRect().bottom)), v = Math.round(s.scrollHeight - s.scrollTop + (s === document.scrollingElement ? 0 : s.getBoundingClientRect().top) - bas); s.scrollTop = y0; if (v > 170) voir.push(v + ' px de vide en bas de page') }
@@ -151,8 +160,14 @@ function DANS_LA_PAGE(R) {
     },
     /* ce qui apparaît en défilant est posé tout de suite, comme sur la capture : sinon on mesure un texte déjà recouvert */
     pose: () => new Promise(fini => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) { const f = a.effect?.getComputedTiming().endTime; if (typeof f === 'number' && isFinite(f)) try { a.finish() } catch { } } requestAnimationFrame(fini) }))),
-    /* les textes à l'écran et que rien ne cache, avec leur couleur : de quoi mesurer le contraste réel */
+    /* les textes à l'écran et que rien ne cache, avec leur couleur : de quoi mesurer le contraste réel. Et ceux que quelque chose recouvre */
     ici: () => {
+      const X = new Set, U = [], couche = e => { for (let z = e; z && z.nodeType === 1; z = z.parentElement) if (/fixed|sticky/.test(css(z).position)) return z }, lies = (a, b) => a === b || a.contains(b) || b.contains(a);
+      /* y a-t-il vraiment de l'encre à cet endroit ? Le vide d'un dessin ou d'une image détourée ne cache rien */
+      const un = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+      const peint = (q, x, y) => { let o = 1; for (let z = q; z && z.nodeType === 1; z = z.parentElement) o *= +css(z).opacity; if (o < .5) return false; if (q.ownerSVGElement || /^(CANVAS|VIDEO|INPUT|SELECT|TEXTAREA)$/.test(q.tagName)) return true;
+        if (q.tagName === 'IMG') { const r = q.getBoundingClientRect(); try { un.clearRect(0, 0, 1, 1); un.drawImage(q, (x - r.left) / r.width * q.naturalWidth, (y - r.top) / r.height * q.naturalHeight, 1, 1, 0, 0, 1, 1); return un.getImageData(0, 0, 1, 1).data[3] > 100 } catch { return true } }
+        const s = css(q), a = (s.backgroundColor.match(/[\d.]+/g) || []).map(Number); if (a.length && (a.length < 4 || a[3] > .3) || s.backgroundImage !== 'none') return true; return [...q.childNodes].some(n => { if (n.nodeType !== 3 || !/\S/.test(n.data)) return; const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()].some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) }) };
       /* un petit mot qui passe devant, sans arrêter le doigt : ce qu'il cache un instant n'est pas un défaut */
       const T = [], voiles = [...tous('*').filter(e => { const s = css(e); return s.pointerEvents === 'none' && s.position === 'fixed' && visible(e) }), ...(R.sauf || []).flatMap(s => tous(s).flatMap(e => [e, ...tous('*', e)])).filter(visible)].map(e => [e, e.getBoundingClientRect()]);
       /* une ligne qui a défilé hors de sa feuille ou de sa bande n'est pas à l'écran */
@@ -160,12 +175,16 @@ function DANS_LA_PAGE(R) {
       for (const [e, L] of textes()) for (const r of L.slice(0, 3)) {
         if (!dedans(e, r)) continue;
         if (voiles.some(([v, q]) => !v.contains(e) && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top)) continue;
-        const x = r.left + r.width / 2, y = r.top + r.height / 2; if (r.top < 0 || r.bottom > innerHeight || e.closest(':disabled,[aria-disabled=true]')) continue;
+        const x = r.left + r.width / 2, y = r.top + r.height / 2; if (r.top < 0 || r.bottom > innerHeight) continue;
+        /* recouvert : un cinquième du texte ou plus, par une chose de la même couche (une barre fixe, elle, passe normalement par-dessus la page) */
+        const sur = []; for (const i of [.04, .27, .5, .73, .96]) for (const j of [.3, .5, .7]) { const a = r.left + r.width * i, b = r.top + r.height * j, q = document.elementFromPoint(a, b); if (q && !lies(q, e) && !hors(q) && couche(q) === couche(e) && visible(q) && peint(q, a, b)) sur.push(q) } if (sur.length > 2) X.add('texte recouvert : ' + nom(e) + ' sous ' + nom(sur[0]));
+        for (const [f, q] of U) if (!lies(f, e) && couche(f) === couche(e)) { const m = .22 /* le vide au-dessus et au-dessous des lettres */, l = Math.min(q.right, r.right) - Math.max(q.left, r.left), h = Math.min(q.bottom - q.height * m, r.bottom - r.height * m) - Math.max(q.top + q.height * m, r.top + r.height * m); if (l > 4 && h > Math.min(q.height, r.height) * .25) X.add('deux textes l’un sur l’autre : ' + nom(f) + ' et ' + nom(e)) } U.push([e, r]);
+        if (e.closest(':disabled,[aria-disabled=true]')) continue;
         if (![[x, y], [r.left + 1, y], [r.right - 1, y]].every(([x, y]) => { const q = document.elementFromPoint(x, y); return q && (q === e || q.contains(e) || e.contains(q)) })) continue;
         const s = css(e); let o = 1; for (let z = e; z; z = z.parentElement) o *= +css(z).opacity;
         T.push({ x: r.left, y: r.top, w: r.width, h: r.height, c: e.ownerSVGElement ? s.fill : s.webkitTextFillColor || s.color, t: parseFloat(s.fontSize), g: +s.fontWeight >= 700, o, n: nom(e) });
       }
-      return T;
+      return [T, [...X]];
     }
   };
 }
@@ -190,10 +209,13 @@ const DIFFERENCE = async ([a, b]) => {
   for (let i = 0; i < d[0].length; i += 4) if (Math.abs(d[0][i] - d[1][i]) + Math.abs(d[0][i + 1] - d[1][i + 1]) + Math.abs(d[0][i + 2] - d[1][i + 2]) > 36) n++; return n / (d[0].length / 4);
 };
 
+/* une planche : des images rangées, chacune avec son titre */
+const CASES = (cols, w, cases, racine) => `<style>body{margin:0;padding:10px;background:#777;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:10px;align-items:start;font:600 13px system-ui;color:#fff}figure{margin:0}figcaption{padding:3px 6px;background:#222;overflow:hidden;white-space:nowrap}img{display:block;width:100%}.mal{outline:4px solid #f33}.mal figcaption{background:#b00}</style>` + cases.map(([f, t, mal]) => `<figure class="${mal ? 'mal' : ''}"><figcaption>${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</figcaption>${f ? `<img src="${racine}${encodeURI(f.slice(1))}">` : ''}</figure>`).join('');
+
 /* ---------- suivre un parcours ---------- */
-async function fais(p, e, base) {
+async function agis(p, e, base) {
   const la = s => p.locator(s).locator('visible=true').first();
-  if (e.va !== undefined) await p.goto(new URL(e.va, base).href);
+  if (e.va !== undefined) { const u = new URL(e.va, base).href; if (u === p.url()) await p.reload(); else await p.goto(u) } /* déjà sur cette page : on la rouvre, sinon une feuille resterait ouverte */
   if (e.donnees) { await p.evaluate(d => { for (const k in d) d[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k])) }, e.donnees); await p.reload() }
   if (e.fait) await p.evaluate(e.fait);
   if (e.clic) for (const s of [].concat(e.clic)) await la(s).click();
@@ -202,6 +224,9 @@ async function fais(p, e, base) {
   if (e.choisis) for (const [s, v] of Object.entries(e.choisis)) await p.locator(s).first().selectOption(v);
   if (e.touche) for (const t of [].concat(e.touche)) await p.keyboard.press(t);
   if (typeof e.attends === 'number') await p.waitForTimeout(e.attends); else if (e.attends) await la(e.attends).waitFor();
+}
+async function fais(p, e, base) {
+  await agis(p, e, base);
   await p.evaluate(DANS_LA_PAGE, { ...R, largeur: p.viewportSize().width }); if (e.bas) await p.evaluate(() => BANC.defileA(1e6));
   await p.evaluate(() => BANC.calme()); await p.evaluate(() => BANC.pose());
 }
@@ -221,7 +246,7 @@ async function* suis(p, P, base, etat) {
 async function contraste(p, lecteur) {
   const { haut, fenetre, y } = await p.evaluate(() => BANC.defilement()), fin = Math.max(0, haut - fenetre), pas = Math.max(180, fenetre * .7), T = [];
   for (let k = 0, z = 0; k < 9; k++, z = Math.min(fin, z + pas)) {
-    await p.evaluate(z => BANC.defileA(z), z); await p.evaluate(() => BANC.pose()); const l = await p.evaluate(() => BANC.ici());
+    await p.evaluate(z => BANC.defileA(z), z); await p.evaluate(() => BANC.pose()); const [l, X] = await p.evaluate(() => BANC.ici()); T.push(...X);
     if (l.length) { const s = await p.addStyleTag({ content: SANS_TEXTE }), png = await p.screenshot({ animations: 'disabled' }); await s.evaluate(e => e.remove()); T.push(...await lecteur.evaluate(CONTRASTE, [png.toString('base64'), l])) }
     if (z >= fin) break;
   }
@@ -251,6 +276,18 @@ async function contraste(p, lecteur) {
     }
     console.log(`\n${fluides} écrans sur ${mesures.size} défilent sans accroc (aucune image au-delà de 50 ms).`);
     console.log('Processeur ralenti quatre fois, sans carte graphique : un vrai téléphone fait mieux. C’est la comparaison avant / après qui compte.'); await b.close(); return s.ferme();
+  }
+
+  /* ---------- une animation, image par image ---------- */
+  if (opt.film) {
+    const P = PARCOURS.find(P => P.etapes.some(e => e.ecran?.includes(opt.film))), n = P?.etapes.findIndex(e => e.ecran?.includes(opt.film)); if (!P) { console.error('Aucun écran des réglages ne porte ce nom : ' + opt.film); process.exit(2) }
+    const [l, h] = taille(opt.tailles ? LES_TAILLES[0] : 'safari'), duree = +(opt.duree || 2000), p = await telephone(b, { l, h, lumiere: opt.lumiere ? LUM[0] : 'jour', calme: false, date: P.date || R.date, donnees: P.donnees || R.donnees }), depart = new URL(P.va || R.va || '', s.url).href;
+    if (n) { await p.goto(depart); for (const e of P.etapes.slice(0, n)) await fais(p, e, s.url) }
+    const c = await p.context().newCDPSession(p), V = []; c.on('Page.screencastFrame', f => { V.push([Date.now(), f.data]); c.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => { }) }); await c.send('Page.startScreencast', { format: 'jpeg', quality: 85, everyNthFrame: 1 });
+    const debut = Date.now(); if (!n) await p.goto(depart); await agis(p, { ...P.etapes[n], attends: undefined }, s.url); await p.waitForTimeout(duree); await c.send('Page.stopScreencast');
+    const N = 18, I = Array.from({ length: N }, (_, i) => V.findLast(([x]) => x - debut <= duree * (i + 1) / N) || V[0]).filter((v, i, L) => v && v !== L[i - 1]).map(([x, d], i) => { const f = path.join(sortie, 'film-' + String(i + 1).padStart(2, '0') + '.jpg'); fs.writeFileSync(f, Buffer.from(d, 'base64')); return [f, Math.max(0, x - debut) + ' ms', 0] });
+    const vis = await sert('/'), pl = await (await b.newContext()).newPage(); await pl.setViewportSize({ width: 6 * 266 + 10, height: 400 }); await pl.goto(vis.url + 'dev/null').catch(() => { }); await pl.setContent(CASES(6, 256, I, vis.url), { waitUntil: 'load' }); const f = path.join(sortie, 'planche-film.png'); await pl.screenshot({ path: f, fullPage: true });
+    console.log(`${V.length} images en ${duree} ms, ${I.length} sur la planche :\n  ${f}`); if (p.erreurs.length) console.log('Erreurs : ' + p.erreurs.join(' | ')); await b.close(); s.ferme(); return vis.ferme();
   }
 
   /* ---------- les captures et les contrôles, quatre parcours à la fois ---------- */
@@ -289,8 +326,8 @@ async function contraste(p, lecteur) {
   }
 
   /* ---------- les planches : assez grandes pour être lues, jamais plus d'une douzaine d'écrans par image ---------- */
-  const vis = await sert('/'), pl = await (await b.newContext()).newPage(), P = [], esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const planche = async (nom, cases, l) => { const cols = l >= 900 ? 3 : l >= 700 ? 4 : 6, w = l >= 900 ? 520 : l >= 700 ? 380 : 256, par = cols * (l >= 900 ? 3 : l >= 700 ? 2 : 2); for (let i = 0, k = 1; i < cases.length; i += par, k++) { const f = path.join(sortie, 'planche-' + nom + (cases.length > par ? '-' + k : '') + '.png'); await pl.setViewportSize({ width: cols * (w + 10) + 10, height: 400 }); await pl.goto(vis.url + 'dev/null').catch(() => { }); await pl.setContent(`<style>body{margin:0;padding:10px;background:#777;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:10px;align-items:start;font:600 13px system-ui;color:#fff}figure{margin:0}figcaption{padding:3px 6px;background:#222;overflow:hidden;white-space:nowrap}img{display:block;width:100%}.mal{outline:4px solid #f33}.mal figcaption{background:#b00}</style>` + cases.slice(i, i + par).map(([f, t, mal]) => `<figure class="${mal ? 'mal' : ''}"><figcaption>${esc(t)}</figcaption>${f ? `<img src="${vis.url}${encodeURI(f.slice(1))}">` : ''}</figure>`).join('')); await pl.waitForFunction(() => [...document.images].every(i => i.complete)); /* une longue page se lit en colonnes, pas en ruban */ await pl.evaluate(() => { for (const i of [...document.images]) { const w = i.clientWidth, h = i.clientHeight, H = 900; if (h <= H * 1.25) continue; const f = i.closest('figure'), n = Math.ceil(h / H), t = f.textContent, L = Array.from({ length: n }, (_, k) => { const g = document.createElement('figure'), c = document.createElement('figcaption'), d = document.createElement('div'); c.textContent = t + ' ' + (k + 1) + '/' + n; d.style.cssText = `width:${w}px;height:${Math.min(H, h - k * H)}px;background:url(${i.src}) 0 ${-k * H}px/${w}px auto no-repeat`; g.append(c, d); return g }); f.replaceWith(...L) } }); await pl.screenshot({ path: f, fullPage: true }); P.push(f) } };
+  const vis = await sert('/'), pl = await (await b.newContext()).newPage(), P = [];
+  const planche = async (nom, cases, l) => { const cols = l >= 900 ? 3 : l >= 700 ? 4 : 6, w = l >= 900 ? 520 : l >= 700 ? 380 : 256, par = cols * (l >= 900 ? 3 : l >= 700 ? 2 : 2); for (let i = 0, k = 1; i < cases.length; i += par, k++) { const f = path.join(sortie, 'planche-' + nom + (cases.length > par ? '-' + k : '') + '.png'); await pl.setViewportSize({ width: cols * (w + 10) + 10, height: 400 }); await pl.goto(vis.url + 'dev/null').catch(() => { }); await pl.setContent(CASES(cols, w, cases.slice(i, i + par), vis.url)); await pl.waitForFunction(() => [...document.images].every(i => i.complete)); /* une longue page se lit en colonnes, pas en ruban */ await pl.evaluate(() => { for (const i of [...document.images]) { const w = i.clientWidth, h = i.clientHeight, H = 900; if (h <= H * 1.25) continue; const f = i.closest('figure'), n = Math.ceil(h / H), t = f.textContent, L = Array.from({ length: n }, (_, k) => { const g = document.createElement('figure'), c = document.createElement('figcaption'), d = document.createElement('div'); c.textContent = t + ' ' + (k + 1) + '/' + n; d.style.cssText = `width:${w}px;height:${Math.min(H, h - k * H)}px;background:url(${i.src}) 0 ${-k * H}px/${w}px auto no-repeat`; g.append(c, d); return g }); f.replaceWith(...L) } }); await pl.screenshot({ path: f, fullPage: true }); P.push(f) } };
   if (opt.avant) { for (const t of LES_TAILLES) { const L = change.filter(([, E]) => E.t === t); if (L.length) await planche('change-' + t, L.flatMap(([a, E, d]) => [...(a ? [[a, 'AVANT ' + E.nom + ' ' + E.lum, 0]] : []), [E.f, a ? 'APRÈS, ' + (d * 100).toFixed(1) + ' % changé' : 'NOUVEAU ' + E.nom, E.mal]]), taille(t)[0]) } }
   else for (const t of LES_TAILLES) for (const lum of LUM) { const L = ECRANS.filter(E => E.t === t && E.lum === lum).sort((a, b) => a.f < b.f ? -1 : 1); if (L.length) await planche(t + '-' + lum, L.map((E, i) => [E.f, (i + 1) + '. ' + E.nom, E.mal]), taille(t)[0]); const G = L.filter(E => E.plein); if (G.length) await planche(t + '-' + lum + '-plein', G.map(E => [E.plein, E.nom, 0]), taille(t)[0]) }
   fs.writeFileSync(path.join(sortie, 'textes.txt'), [...TEXTES].map(([k, l]) => '## ' + k + '\n' + l.join('\n')).join('\n\n') + '\n');

@@ -478,3 +478,14 @@ svg.pt{overflow:visible}svg.pt path{fill:none;stroke:#2B1660;stroke-width:3.5;st
 /* ---------- ce que les avis demandent : la gratuité dite dès le premier écran ---------- */
 .promis{margin:0;font-size:clamp(14px,4.3vw,15.5px);line-height:1.4;font-weight:500;text-align:center;opacity:.92}
 @media (orientation:landscape) and (max-height:500px){.arrivee .p-bas:has(.promis){display:flex;align-items:center;justify-content:center;gap:14px}.arrivee .p-bas:has(.promis) .lien{margin:0}.arrivee .promis{font-size:14px;line-height:1.25;text-align:left}}
+
+/* ---------- la photo du jour : « Jour 90 » tient dans son cadre ---------- */
+.pola{width:84px;grid-template-columns:minmax(0,1fr)}.pola em{font-size:12.5px}.rail{left:100px;right:100px}
+@media (max-width:359px){.pola{width:80px}.pola em{font-size:12px}.rail{left:90px;right:90px}}
+@media (min-width:900px){.pola{width:84px}.rail{left:92px;right:92px}}
+
+/* ---------- les amis sur un petit téléphone : les prénoms entiers, les billes à côté du score ---------- */
+.score b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.score.long{grid-template-columns:auto minmax(0,1fr);gap:2px 12px}.score.long strong{grid-column:1/-1;grid-row:2;justify-self:center}
+@media (max-width:389px){.fl-sem{column-gap:4px}.score,.duel .score{grid-template-columns:auto minmax(0,1fr);gap:2px 12px}.score strong{grid-column:1/-1;grid-row:2;justify-self:center}}
+@media (max-width:359px){.paire{gap:9px 8px}.paire:not(.seul)>span:nth-child(odd){max-width:62px}.paire .semr .bj{--t:20px}.rang{grid-template-columns:16px 40px minmax(0,1fr) auto;gap:8px}.rang .av{width:40px;height:40px}.rang .semr .bj{--t:15px}.rang>b{font-size:20px}.rang>b small{font-size:13px}}

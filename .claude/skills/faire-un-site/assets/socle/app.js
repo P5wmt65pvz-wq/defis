@@ -159,7 +159,11 @@ const theme = () => { if (E.theme) document.documentElement.dataset.theme = E.th
 
 /* ==================== les gestes ==================== */
 const GESTES = {
-  ferme, commence: () => { const q = manque() || questions()[0]; q ? aller('q-' + q.id) : demarre() },
+  ferme, commence: () => {
+    const q = manque() || questions()[0]; if (q) return aller('q-' + q.id); const g = SITE.accueil?.geste, ici = location.hash; demarre();
+    if (g) location.hash === ici ? GESTES[g]() : addEventListener('hashchange', () => setTimeout(() => GESTES[g]()), { once: true }); /* la page s'affiche d'abord, la feuille s'ouvre dessus */
+  },
+  compte: (v, b) => { const [nom, s] = v.split(' '), c = COMPTES[nom], z = b.closest('.champ'), i = $('input', z), n = Math.max(c.min, Math.min(c.max, +i.value + s * c.pas)); i.value = n; $('output', z).textContent = c.dit(n) },
   repond: v => { const i = v.indexOf(' '), id = v.slice(0, i); E.r[id] = v.slice(i + 1); apres(id) },
   coche: (v, b) => { const i = v.indexOf(' '), id = v.slice(0, i), x = v.slice(i + 1), l = new Set(E.r[id] || []); l.has(x) ? l.delete(x) : l.add(x); E.r[id] = [...l]; garde(); b.setAttribute('aria-pressed', l.has(x)) },
   suite: id => { if (!E.r[id]?.length) return mot('Choisissez au moins une réponse.'); apres(id) },

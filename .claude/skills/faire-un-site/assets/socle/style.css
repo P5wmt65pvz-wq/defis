@@ -92,6 +92,10 @@ main { display: block; min-height: calc(100dvh - 60px); padding-bottom: calc(80p
 
 /* ---- choisir : une réponse par ligne, ou deux par deux ---- */
 .options { display: grid; gap: 10px; }
+/* une longue page garde son gros bouton sous les yeux, au-dessus des onglets : <div class="boutons colle"> */
+.boutons.colle { position: sticky; bottom: calc(76px + var(--bas)); z-index: 5; }
+.boutons.colle > .fort { box-shadow: 0 var(--relief) 0 var(--action-bord), 0 0 0 5px var(--fond), 0 12px 22px light-dark(#0003, #000a); }
+body:has(nav[hidden]) .boutons.colle { bottom: calc(14px + var(--bas)); }
 .option { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 16px 12px 13px; border: var(--bord-option); border-radius: var(--r); background: var(--carte); box-shadow: var(--ombre-petite); color: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: transform .12s, border-color .15s; }
 .option > span { flex: 1; display: grid; gap: 2px; }
 .option b { font: 700 18px/1.2 var(--titre); }
@@ -104,9 +108,13 @@ main { display: block; min-height: calc(100dvh - 60px); padding-bottom: calc(80p
 .grille .fleche { display: none; }
 .grille .pic { width: 42px; height: 42px; }
 .fleche { flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid var(--doux); border-width: 2.2px 2.2px 0 0; transform: rotate(45deg); }
-.segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: calc(var(--r-bouton) * .95); background: var(--bloc); }
-.segments button { min-height: 46px; padding: 4px 8px; border: 0; border-radius: calc(var(--r-bouton) * .76); background: none; color: var(--doux); font-weight: 600; font-size: 15px; }
-.segments [aria-pressed="true"] { background: var(--carte); color: var(--encre); box-shadow: 0 1px 4px light-dark(#0003, #0006); }
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 4px; padding: 4px; border-radius: calc(var(--r-bouton) * .95); background: var(--bloc); }
+.segments button, .segments span { display: grid; place-items: center; min-height: 46px; padding: 4px 8px; border: 0; border-radius: calc(var(--r-bouton) * .76); background: none; color: var(--doux); font-weight: 600; font-size: 15px; text-align: center; cursor: pointer; }
+.segments label { position: relative; }
+.segments input { position: absolute; inset: 0; margin: auto; opacity: 0; }
+.segments :focus-visible + span { outline: 3px solid var(--action); outline-offset: 1px; }
+@media (max-width: 359px) { .segments button, .segments span { padding: 4px 5px; font-size: 14px; } }
+.segments [aria-pressed="true"], .segments :checked + span { background: var(--carte); color: var(--encre); box-shadow: 0 1px 4px light-dark(#0003, #0006); }
 .puces { display: flex; flex-wrap: wrap; gap: 8px; }
 .puces button { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--trait); border-radius: 22px; background: var(--carte); font-weight: 600; }
 .puces [aria-pressed="true"] { border-color: var(--action); background: var(--action-pale); color: var(--action); }
@@ -134,6 +142,22 @@ main { display: block; min-height: calc(100dvh - 60px); padding-bottom: calc(80p
 .repli[open] summary::after { transform: rotate(225deg); margin-bottom: -4px; }
 .repli[open] { padding-bottom: 16px; }
 
+/* ---- des tuiles : une image, un nom, un état. Au moins deux par rang, même sur un petit téléphone ---- */
+.tuiles { --haut-image: 118px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr)); gap: 12px; }
+.tuile { display: grid; justify-items: center; align-content: end; gap: 2px; width: 100%; height: 100%; padding: 12px 10px 14px; border: var(--bord-option); border-radius: var(--r); background: var(--carte); box-shadow: var(--ombre-petite); color: inherit; text-align: center; text-decoration: none; transition: transform .12s; }
+.tuile:active { transform: scale(.982); }
+.tuile > :is(img, svg, i) { height: var(--haut-image); margin-bottom: 8px; }
+.tuile > i { display: grid; place-items: end center; }
+.tuile :is(img, svg) { width: auto; height: var(--haut-image); }
+.tuile b { font: 700 17px/1.25 var(--titre); overflow-wrap: anywhere; }
+.tuile small { font-size: var(--taille-petit); color: var(--doux); }
+.tuiles.petites { --haut-image: 82px; grid-template-columns: repeat(auto-fill, minmax(min(104px, 30%), 1fr)); gap: 9px; }
+.petites .tuile { padding: 10px 4px 11px; }
+.petites b { font-size: 15px; }
+@media (max-width: 359px) { .tuiles { --haut-image: 96px; } .tuiles.petites { --haut-image: 74px; } .petites .tuile { padding-inline: 2px; } .petites b { font-size: 14px; } }
+.pastille { padding: 1px 10px; border-radius: 12px; font-weight: 700; }
+.tuile .pastille, .pastille { background: var(--t-bleu-fond); color: var(--t-bleu); }
+
 /* ---- les champs ---- */
 .champ { display: grid; gap: 6px; font-weight: 600; }
 .champ small { font-weight: 400; font-size: var(--taille-petit); color: var(--doux); }
@@ -143,6 +167,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--action); outline
 ::placeholder { color: var(--doux); opacity: 1; }
 .champ [aria-invalid="true"] { border-color: var(--alerte); }
 .champ .faute { color: var(--alerte); font-weight: 600; font-size: var(--taille-petit); }
+.deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: 10px; }
+.compteur { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; padding: 4px; border-radius: calc(var(--r-bouton) * .95); background: var(--bloc); text-align: center; }
+.compteur button { width: 52px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: calc(var(--r-bouton) * .76); background: var(--carte); color: var(--encre); box-shadow: 0 1px 4px light-dark(#0002, #0006); }
+.compteur svg { width: 20px; height: 20px; }
+.compteur output { font: 700 18px/1.2 var(--titre); }
 .bascule { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; font-weight: 600; cursor: pointer; }
 .bascule small { display: block; font-weight: 400; font-size: var(--taille-petit); color: var(--doux); }
 .bascule input { flex: none; appearance: none; width: 54px; height: 32px; margin: 0; padding: 3px; border-radius: 16px; background: var(--contour); cursor: pointer; transition: background .2s; }
@@ -218,14 +247,14 @@ dialog[open] { animation: monte .32s var(--sortie); }
 .message { display: grid; gap: 10px; justify-items: start; padding: 15px 17px; border-radius: var(--r); background: var(--bloc); }
 .message p { font-size: 17px; line-height: 1.55; white-space: pre-line; }
 /* une feuille plus haute que l'écran garde son gros bouton sous les yeux */
-dialog .boutons:has(> .fort) { position: sticky; bottom: 0; z-index: 2; margin: -12px -20px calc(-12px - var(--bas)); padding: 12px 20px calc(12px + var(--bas)); background: var(--carte); }
+dialog .boutons:has(> .fort) { position: sticky; bottom: 0; z-index: 2; margin: -4px -20px calc(-12px - var(--bas)); padding: 4px 20px calc(12px + var(--bas)); background: var(--carte); }
 dialog .boutons:has(> .fort)::before { content: ""; position: absolute; inset: -6px 0 100%; background: linear-gradient(#0000, var(--carte)); pointer-events: none; }
 @media (max-width: 600px) { dialog { margin: auto 0 0; border-radius: calc(var(--r-grand) + 2px) calc(var(--r-grand) + 2px) 0 0; width: 100%; } }
 
 /* ---- le petit mot qui passe en haut, avec de quoi annuler ---- */
 #mot { position: fixed; z-index: 50; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 15px; background: var(--inverse); color: var(--sur-inverse); font-weight: 600; line-height: 1.35; opacity: 0; pointer-events: none; transform: translate(-50%, -20px); transition: transform .25s var(--sortie), opacity .25s; }
 #mot.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-#mot button { min-height: 44px; margin: -10px -10px -10px 4px; padding: 0 10px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+#mot button { flex: none; min-height: 44px; margin: -10px -10px -10px 4px; padding: 0 10px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- des chiffres et des petits graphiques (graphes.js) ---- */
 .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
@@ -281,5 +310,6 @@ dialog .boutons:has(> .fort)::before { content: ""; position: absolute; inset: -
   .hero > p { font-size: 19px; }
   .hero .fort { justify-self: start; padding-inline: 38px; }
   .carte { padding: 26px; }
+  .boutons.colle { bottom: 20px; }
   .question { padding-top: 22px; }
 }

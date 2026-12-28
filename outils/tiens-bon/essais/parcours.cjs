@@ -1,6 +1,7 @@
 /* PARTIE=1..4 node parcours.cjs : l’appli vécue comme une vraie personne, au doigt. Quatre parties à lancer en même temps (environ 50 s chacune).
    1 : l’arrivée, les questions, le premier paquet, la première journée. 2 : les jours qui passent, hier à corriger, la pause, le jour 90 et après.
-   3 : pompes, défi, photos, mes règles. 4 : réglages, cartes, copie des données, les autres départs. */
+   3 : pompes, défi, photos, mes règles. 4 : réglages, cartes, copie des données, les autres départs.
+   essais: PARTIE=1 | PARTIE=2 | PARTIE=3 | PARTIE=4 */
 const { U, att, ok, fini, lance, telephone, etat, tient, signe, pose, fs } = require('./pose.cjs');
 const P = +(process.env.PARTIE || 1), JOURS = 864e5, VUES = process.env.CAPTURES;
 (async () => {

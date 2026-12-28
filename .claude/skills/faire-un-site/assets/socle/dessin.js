@@ -20,3 +20,5 @@ SITE.dessin = (E, tout, neuf) => {
     ${g('veille', `<g transform="translate(246 176)"><ellipse cy="19" rx="34" ry="9" fill="#0000001f"/><path d="M-26-8C-26-40 26-40 26-8" fill="none" stroke="#9A6231" stroke-width="5"/><path d="M-32-8h64l-6 24c-1 5-51 5-52 0z" fill="#C98B4B"/><path d="M-30 0h60M-28 8h56" stroke="#9A6231" stroke-width="2.500"/><path d="M-20-8l3 26M-7-8l1 28M7-8l-1 28M20-8l-3 26" stroke="#AE7439" stroke-width="2.500"/><path d="M-32-12h64v6h-64z" fill="#B47838"/><path d="M-22-12c4-10 14-10 18 0zM0-12c3-8 14-8 18 0z" fill="#fff"/><path d="M-22-12c4-10 14-10 18 0z" fill="#E4475B" opacity=".8"/></g>`)}
   </svg>`;
 };
+/* pour composants.html : chaque dessin, seul. Ici, le même décor, étape après étape */
+const GALERIE = () => [['au départ', SITE.dessin({ faits: {} })], ...SITE.etapes.map((e, i) => ['après l’étape ' + (i + 1), SITE.dessin({ faits: Object.fromEntries(SITE.etapes.slice(0, i + 1).map(x => [x.id, 1])) })])];

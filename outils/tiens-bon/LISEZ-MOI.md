@@ -41,7 +41,7 @@ Deux fabrications de suite donnent les mêmes images, au pixel près.
 `node outils/tiens-bon/essai/construire.cjs <dossier vide>` : l'appli avec des amis joués par l'ordinateur, une mémoire à part et un bouton « Essai » pour avancer dans le temps. Sert à montrer l'appli en page privée. Jamais chargée par la vraie appli.
 
 ## Les essais (`essais/`)
-Site servi sur 8131 depuis la racine (`python3 -m http.server 8131`). Quatre en même temps au plus.
+Tout relancer, en une commande, sans serveur à ouvrir (quatre à la fois, n'affiche que ce qui rate) : `node .claude/skills/verifier-et-livrer/scripts/essais.mjs outils/tiens-bon/essais`. Les captures et les contrôles d'affichage aux quatre tailles, jour et nuit : `node .claude/skills/verifier-et-livrer/scripts/banc.cjs tiens-bon --reglages=outils/tiens-bon/essais/banc.json`.
 - `donnees.cjs` : calculs, contenus, ton des textes, liste hors connexion (sans navigateur).
 - `parcours.cjs` (`PARTIE=1..4`) : l'appli vécue au doigt, du premier jour au jour 90.
 - `accueil.cjs [390x664,1366x600…]` : les pages d'accueil tiennent dans l'écran sans défiler, et rien ne recouvre la bille à garder appuyée. À relancer dès qu'un mot de l'accueil change.

@@ -1,6 +1,6 @@
 /* Hors connexion : l’appli, les polices, les persos et la cour sont gardés dès la première visite ; les cartes et les paquets, au fur et à mesure qu’on les voit.
    Changer un fichier ? Augmenter V. La liste est vérifiée par outils/tiens-bon/essais/donnees.cjs. */
-const V = 'tiens-bon-7', P = ['panda', 'tortue', 'fennec', 'mouton', 'chat', 'cerbere'];
+const V = 'tiens-bon-8', P = ['panda', 'tortue', 'fennec', 'mouton', 'chat', 'cerbere'];
 const BASE = ['./', 'index.html', 'style.css', 'ciel.js', 'contenu.js', 'pictos.js', 'cartes-liste.js', 'donnees.js', 'monde.js', 'outils.js', 'cour.js', 'compagnon.js', 'partage.js', 'rappel.js', 'sante.js', 'questions.js', 'regles.js', 'relief.js', 'cartes.js', 'amis.js', 'graphes.js', 'app.js', 'pages.js', 'mentions.html', 'manifest.webmanifest', 'lib/lean-qr-nano.mjs',
   'polices/bagel.woff2', 'polices/rubik.woff2', 'polices/ecole.woff2', 'images/icone-192.png', 'images/dos.webp', 'persos/vif/eclats.webp',
   ...['rond', 'soleil', 'lune', 'morpion', 'coeur', 'batons', 'chat', 'fusee', 'etoile', 't-plein'].map(n => 'decor/' + n + '.webp'), ...P.flatMap(p => ['', '-joie', '-effort', '-compte'].map(h => 'persos/' + p + h + '.webp')), ...P.map(p => 'persos/vif/' + p + '-1.webp')];

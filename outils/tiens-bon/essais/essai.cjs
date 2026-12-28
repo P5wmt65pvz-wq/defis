@@ -1,5 +1,9 @@
 /* La page d’essai (outils/tiens-bon/essai/) : chaque bouton de la feuille « Essai » fait ce qu’il dit, et les amis joués par l’ordinateur vivent.
-   Construire la page, la servir, puis :  SITE=http://localhost:8132/ PARTIE=1..3 CAPTURES=dossier node essai.cjs */
+   PARTIE=1..3 CAPTURES=dossier node essai.cjs : elle est construite et servie toute seule ; SITE=adresse pour en viser une autre.  essais: PARTIE=1 | PARTIE=2 | PARTIE=3 */
+if (!process.env.SITE) {
+  const d = require('path').join(require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'page-essai-')), 'page');
+  require('child_process').execFileSync(process.execPath, [__dirname + '/../essai/construire.cjs', d]); process.env.SITE = require('../../../.claude/skills/verifier-et-livrer/scripts/telephone.cjs').sertVite(d).url;
+}
 const { U, att, ok, fini, lance, telephone, tient, signe } = require('./pose.cjs');
 const P = +(process.env.PARTIE || 1), VUES = process.env.CAPTURES, L = +(process.env.L || 390), H = +(process.env.H || 844);
 (async () => {

@@ -1,7 +1,6 @@
 /* L’accueil doit tenir entièrement dans l’écran, sans défiler, sur téléphone (debout et couché), Chromebook et ordinateur :
-   trois pages, plus le moment où la bille est lâchée. node accueil.cjs [390x664,1366x600…]   (serveur sur 8131 ; CAPTURES=dossier) */
-const { chromium } = require('playwright-core');
-const SITE = process.env.SITE || 'http://localhost:8131/tiens-bon/?lumiere=nuit';
+   trois pages, plus le moment où la bille est lâchée. node accueil.cjs [390x664,1366x600…]   (CAPTURES=dossier) */
+const { pw: { chromium }, U } = require('./pose.cjs'), SITE = process.env.SITE || U + '?lumiere=nuit';
 const T = (process.argv[2] || '1366x600,1280x720,390x844,390x664,375x553,360x640,320x568,844x390,667x331,932x430,768x1024,600x640').split(',').map(t => t.split('x').map(Number));
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); let bon = 0, mal = 0; const note = (ok, t) => { ok ? bon++ : (mal++, console.log('RATÉ  ' + t)) };
