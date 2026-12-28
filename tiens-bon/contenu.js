@@ -292,6 +292,13 @@ Encore trois jours après celui-ci.
 Encore deux jours. Fais-les comme les autres.
 Demain, c’est le dernier jour. Tu y es presque.
 C’est le dernier jour du parcours. Bravo à toi.`.split('\n'), PHRASES = PHRASES_JOUR.map(l => l.replace(/^~/, '')), PHRASES_LIBRES = PHRASES_JOUR.filter(l => l[0] === '~').map(l => l.slice(1));
+/* la phrase du jour n d’un parcours de d jours (0 : sans fin). Ce qui se compte depuis la fin suit la vraie fin ; une phrase qui ne serait plus vraie est remplacée par une phrase sans date, prise au moins quinze jours plus loin. */
+const DE_LA_FIN = /tiers|moitié|^Il te reste (?:trente|dix) jours|^Encore |jusqu’au bout|dizaine commence|fin du parcours|penser à la suite|garder ensuite|dernier jour/;
+function phraseDuJour(n, d = 90) {
+  if (d === 90) return PHRASES[n - 1]; const r = d - n, m = n - d / 2;
+  if (d) { if (r < 10 && r !== 6) return PHRASES[89 - r]; if (!m) return 'Tu es à la moitié du parcours.'; if (m === -1 || m === 1) return PHRASES[44 + m] }
+  const p = PHRASES[n - 1]; if (!DE_LA_FIN.test(p)) return p; const L = PHRASES_JOUR.filter((l, i) => l[0] === '~' && Math.abs(i + 1 - n) > 14); return L[n * 7 % L.length].slice(1);
+}
 
 /* les messages du rappel du soir, écrits par le téléphone : directs ou doux, toujours respectueux */
 const RAPPELS = {
@@ -310,7 +317,7 @@ Où en est ta liste ?
 Vérifie ta liste avant d’aller au lit.
 Encore un effort pour ce soir.
 Fais d’abord la règle la plus difficile.
-Tu as signé pour 90 jours. Continue ce soir.
+Tu as signé ton engagement. Continue ce soir.
 As-tu validé ta journée ?
 Prépare aussi la journée de demain.
 Prends dix minutes pour finir ta liste.
@@ -427,4 +434,4 @@ const TECHNIQUES = [
   { id: 'toile', n: 'Tableaux', un: 'Tableau', r: 'Chef-d’œuvre', c: '#FFB86B', forge: 560, fonte: 120 },
   { id: 'or', n: 'Médailles', un: 'Médaille', r: 'Secrète', c: '#FFD84D', forge: 1000, fonte: 300 }
 ];
-if (typeof module !== 'undefined') module.exports = { GROUPES, REGLES, COULEURS, EXEMPLES, DESSINS, MOTS, DEPART, PROGRAMMES, MODES, DEFIS, PHRASES, PHRASES_LIBRES, RAPPELS, CONSEILS, ASTUCES, VOIX, ENJEUX, PERSOS, TECHNIQUES };
+if (typeof module !== 'undefined') module.exports = { GROUPES, REGLES, COULEURS, EXEMPLES, DESSINS, MOTS, DEPART, PROGRAMMES, MODES, DEFIS, PHRASES, PHRASES_LIBRES, phraseDuJour, RAPPELS, CONSEILS, ASTUCES, VOIX, ENJEUX, PERSOS, TECHNIQUES };

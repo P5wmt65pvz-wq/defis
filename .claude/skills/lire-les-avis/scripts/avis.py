@@ -3,6 +3,7 @@
 
   python3 avis.py cherche "arroser plantes" "plant watering" [--pays=fr,us]            applis trouvées, de la plus notée à la moins notée
   python3 avis.py fiche 123456 [--pays=fr] [--captures=<dossier neuf>]                  prix, version, texte de la fiche, captures officielles en grand et leur planche
+  python3 avis.py versions 123456 [--pays=fr]                                           ce que chaque mise à jour a ajouté, depuis la première : la vraie liste des fonctions
   python3 avis.py lit <dossier> 123456 789012 [--pays=fr,us,gb] [--pages=10]            avis écrits, un fichier par appli
   python3 avis.py themes <dossier> [--themes=mes-themes.json]                           sujets : combien s'en plaignent, combien l'aiment
   python3 avis.py mots <dossier>                                                        mots propres aux mécontents et aux contents (pour trouver un sujet oublié)
@@ -10,7 +11,7 @@
 
 Ni pseudo ni lien d'auteur n'est gardé. Apple ne donne que les 500 avis les plus récents et les 500 les plus utiles par pays : c'est un
 échantillon d'avis écrits, pas toutes les notes. Le dire quand on cite un chiffre, avec la date de lecture."""
-import concurrent.futures as cf, datetime, glob, json, math, os, re, subprocess, sys, textwrap, time, urllib.parse
+import concurrent.futures as cf, datetime, glob, html, json, math, os, re, signal, subprocess, sys, textwrap, time, urllib.parse
 from collections import Counter
 
 A = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -57,6 +58,28 @@ def fiche(i):
                 if b: open(f, 'wb').write(b)
         try: planche(D)
         except ImportError: print('(Pillow absent : pas de planche)')
+
+
+def versions(i):
+    """L'historique complet est dans la page publique de l'App Store, en données lisibles ; la fiche (« lookup ») ne donne que la dernière version."""
+    u = f'https://apps.apple.com/{PAYS[0]}/app/id{i}'; b = prend(u, 4, True)
+    if not b: sys.exit('Page non reçue : ' + u)
+    t = b.decode('utf8', 'replace'); m = re.search(r'<script[^>]*id="serialized-server-data"[^>]*>(.*?)</script>', t, re.S); vus = {}
+
+    def suit(x):
+        if isinstance(x, dict):
+            v = re.sub(r'^\D+', '', str(x.get('primarySubtitle') or ''))
+            if v and 'secondarySubtitle' in x: vus.setdefault((v, str(x['secondarySubtitle'])[4:15]), (x.get('text') or '').strip())
+            for y in x.values(): suit(y)
+        elif isinstance(x, list):
+            for y in x: suit(y)
+    if m: suit(json.loads(m.group(1)))
+    if not vus: sys.exit("Pas d'historique dans la page : Apple a pu en changer la forme. La lire à la main : " + u)
+    n = html.unescape((re.search(r'<title>(.*?)</title>', t, re.S) or [0, i])[1]).strip('\u200e \n').split(' - App')[0]
+    print(f'{n} : {len(vus)} versions, lues le {datetime.date.today():%d/%m/%Y} ({u}). Chaque nouveauté est une fonction à chercher chez nous, une par une.\n')
+    dit = {}  # un même texte sert souvent à dix mises à jour (« quelques corrections ») : ne l'écrire qu'une fois
+    for (v, d), x in vus.items(): dit.setdefault(x, []).append(f'{v} ({d})')
+    for x, V in dit.items(): print((', '.join(V) if len(V) < 4 else f'{V[0]} et {len(V) - 1} autres') + '\n' + textwrap.indent(textwrap.fill(x or '(rien de dit : souvent la première version)', 160), '    '))
 
 
 def planche(D):
@@ -152,6 +175,7 @@ def extraits(dossier, mot):
 
 
 if __name__ == '__main__':
-    F = {'cherche': (lambda: cherche(A[1:]), 2), 'fiche': (lambda: fiche(A[1]), 2), 'lit': (lambda: lit(A[1], A[2:]), 3), 'themes': (lambda: themes(A[1]), 2), 'mots': (lambda: mots(A[1]), 2), 'extraits': (lambda: extraits(A[1], A[2]), 3)}
+    if hasattr(signal, 'SIGPIPE'): signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # « | head » coupe la sortie sans message d'erreur
+    F = {'cherche': (lambda: cherche(A[1:]), 2), 'fiche': (lambda: fiche(A[1]), 2), 'versions': (lambda: versions(A[1]), 2), 'lit': (lambda: lit(A[1], A[2:]), 3), 'themes': (lambda: themes(A[1]), 2), 'mots': (lambda: mots(A[1]), 2), 'extraits': (lambda: extraits(A[1], A[2]), 3)}
     if not A or A[0] not in F or len(A) < F[A[0]][1]: print(__doc__); sys.exit(2)
     F[A[0]][0]()

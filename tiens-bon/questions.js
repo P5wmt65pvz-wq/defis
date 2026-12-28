@@ -97,23 +97,25 @@ const trace = (T, W, H) => { const P = T.flat(), x0 = Math.min(...P.map(p => p[0
 const signature = (d, h = 70) => d ? `<svg class="sg" viewBox="0 0 300 160" style="height:${h}px" aria-label="Ta signature" role="img"><path d="${esc(d)}" fill="none" stroke="${ENCRE_B}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '';
 
 /* ---------- la conversation ---------- */
-const plage = d => 'Je m’engage à respecter mes règles pendant 90 jours, du ' + D.dit(d) + ' au ' + D.dit(D.plus(d, 89)) + '.';
+const plage = (d, n = 90) => 'Je m’engage à respecter mes règles pendant ' + n + ' jours, du ' + D.dit(d) + ' au ' + D.dit(D.plus(d, n - 1)) + '.';
+/* le premier parcours dure 90 jours ; ensuite, on choisit */
+const etapeDuree = { q: 'Combien de temps doit durer ton nouveau parcours ?', choix: [{ v: 30, t: '30 jours', d: 'Un mois, pour reprendre facilement.', p: 'leaf', c: '#9BE3A8' }, { v: 60, t: '60 jours', d: 'Deux mois, pour bien installer tes habitudes.', p: 'plant', c: '#7CC7F2' }, { v: 90, t: '90 jours', d: 'Trois mois, comme un premier parcours.', p: 'potted-plant', c: '#FF8F6E' }] };
 async function questions(but) { if (!window.ESSAI) RAPPEL.serveur(); const la = AMIS.recue();
-  const neuf = !E.vu.bienvenue || !E.prenom, base = { regles: 6, resolution: 4, pompes: 4, defi: 2 }[but] || 6, r = await fil(async dem => {
+  const neuf = !E.vu.bienvenue || !E.prenom, suite = E.archives.length > 0 && ['regles', 'resolution'].includes(but), base = { regles: 6, resolution: 4, pompes: 4, defi: 2 }[but] || 6, r = await fil(async dem => {
     if (neuf) { E.prenom = await dem('prenom', etapePrenom); E.perso = await dem('perso', etapePerso); E.vu.persoPris = 1; E.bille = await dem('bille', etapeBille); garde() }
     const b = but || await dem('but', { q: 'Par quoi veux-tu commencer ?', choix: [{ v: 'regles', t: 'Un parcours de 90 jours', d: 'Quelques règles à respecter chaque jour.', p: 'jar', c: '#FF8F6E' }, { v: 'resolution', t: 'Mes résolutions', d: 'Une ou plusieurs, à tenir pendant 90 jours.', p: 'flag-checkered', c: '#9BE3A8' }, { v: 'pompes', t: '365 pompes', d: 'Une pompe le premier jour, 365 le dernier.', p: 'hand-fist', c: '#7CC7F2' }, { v: 'defi', t: 'Un défi de 30 jours', d: 'Un exercice par jour, pendant 30 jours.', p: 'trophy', c: '#FFC928' }] });
     if (b === 'pompes') return { b, ...await scriptPompes(dem) };
     if (b === 'defi') return { b, id: await dem('lequel', { q: 'Quel défi veux-tu faire ?', sous: 'Une case par jour. Si tu manques un jour, tu gardes tes cases.', choix: DEFIS.map(d => ({ v: d.id, t: d.n, d: d.d, p: pictoDefi(d.id), c: d.c })) }) };
-    let mode = 'fond', regles;
+    let mode = 'fond', regles; const duree = suite ? await dem('duree', etapeDuree) : 90;
     if (b === 'resolution') regles = await dem('quoi', etapeRegles('fond', 'resolution'));
     else { const prog = await dem('prog', { q: 'Qu’est-ce que tu veux améliorer ?', sous: 'On te prépare une liste de règles. Tu pourras la modifier.', choix: (la ? [{ v: 'ami', t: 'Les mêmes règles que ' + la.p, d: s_(la.L.length, 'règle') + ', à garder ou à retirer.', p: 'users', c: '#FFC928' }] : []).concat(PROGRAMMES.map(x => ({ v: x.id, t: x.n, d: x.d, p: x.p, c: x.c }))) }); mode = await dem('mode', { q: 'À quel rythme veux-tu commencer ?', choix: Object.entries(MODES).map(([v, m], i) => ({ v, t: m.n, d: m.d, p: m.p, c: ['#FF8F6E', '#9BE3A8', '#7CC7F2'][i] })) }); regles = await dem('regles', etapeRegles(mode, prog, la)); if (prog === 'ami') AMIS.prise() }
-    const sg = await dem('signe', etapeSignature(b === 'resolution' && regles.length === 1 ? d => '« ' + regles[0].n + ' », ' + frequence(regles[0].f).toLowerCase() + ' pendant 90 jours, du ' + D.dit(d) + ' au ' + D.dit(D.plus(d, 89)) + '.' : plage)), rappel = await dem('rappel', etapeRappel); return { b, mode, regles, debut: sg.deb, signe: sg.signe, rappel };
-  }, base + (neuf ? 3 : 0));
+    const sg = await dem('signe', etapeSignature(b === 'resolution' && regles.length === 1 ? d => '« ' + regles[0].n + ' », ' + frequence(regles[0].f).toLowerCase() + ' pendant ' + duree + ' jours, du ' + D.dit(d) + ' au ' + D.dit(D.plus(d, duree - 1)) + '.' : d => plage(d, duree))), rappel = await dem('rappel', etapeRappel); return { b, mode, regles, duree, debut: sg.deb, signe: sg.signe, rappel };
+  }, base + (neuf ? 3 : 0) + (suite ? 1 : 0));
   if (!r) return false; const premier = !E.vu.bienvenue;
   if (r.b === 'pompes') E.pompes = { debut: r.debut, faits: {}, enjeu: r.enjeu || '', avec: r.avec || '', signe: r.signe }; else if (r.b === 'defi') E.defis[r.id] = { debut: D.auj(), faits: {} }; else { creeSaison(r); RAPPEL.suit(); protege() }
   if (premier) { E.vu.bienvenue = 1; E.cartes.paquets += 5; E.cartes.gagnes.bienvenue = 5 } garde(); return { ...r, premier };
 }
-function creeSaison({ mode, regles, debut, signe }) { E.saison = { debut, mode, modes: [[debut, mode]], duree: 90, sansfin: 0, signe, regles: regles.map((r, i) => ({ ...r, d: mode === 'pas' && i > 2 ? D.plus(debut, 2 * (i - 2)) : debut })) } }
+function creeSaison({ mode, regles, debut, signe, duree = 90 }) { E.saison = { debut, mode, modes: [[debut, mode]], duree, sansfin: 0, signe, regles: regles.map((r, i) => ({ ...r, d: mode === 'pas' && i > 2 ? D.plus(debut, 2 * (i - 2)) : debut })) } }
 
 async function scriptPompes(dem) {
   await dem('quoi', { q: 'Une pompe le premier jour, 365 le dernier.', sous: 'Tu ajoutes une pompe chaque jour, en autant de fois que tu veux. Le début est facile, pour prendre l’habitude.', html: `<div class="bloc"><div class="marches" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="height:${6 + 94 * (i + 1) / 12}%;animation-delay:${.3 + i * .05}s"></i>`).join('')}</div><div class="bouts"><span>1 pompe</span><span>365 pompes</span></div><div class="trois"><div><b>365</b><span>jours</span></div><div><b class="long">66 795</b><span>pompes en tout</span></div><div><b>1</b><span>de plus par jour</span></div></div></div><p class="mieux">Les pompes sur les genoux ou contre un mur comptent aussi. En cas de douleur à l’épaule ou au poignet, arrête-toi et repose-toi.</p>`, pied: '<button type="button" class="gros" id="ok">Continuer</button>', fait: (c, rep) => $('#ok', c).onclick = () => rep(1) });
@@ -131,7 +133,7 @@ function ouverture() {
     const J = COUR.pose($('#ab', c), []), b = $('#bo', c); let n = 0; $('#saute', c).onclick = $('#ok', c).onclick = clos;
     b.onclick = () => {
       if (n > 2) return; n++; b.dataset.n = n; b.classList.remove('secoue'); void b.offsetWidth; b.classList.add('secoue'); vibre(12 * n); if (n < 3) { SON.pose(); $('#ot', c).textContent = n === 1 ? 'Encore deux fois.' : 'Encore une fois.'; return }
-      SON.fete(); vibre([20, 50, 40]); const r = b.getBoundingClientRect(), i = $('.ouvre .perso', c); pouf(r.x + r.width / 2, r.y + r.height * .12, '#FFC928', 22); $('h1', c).textContent = S.sansfin ? 'Ton parcours commence.' : 'Tes 90 jours commencent.'; $('#ot', c).textContent = 'Chaque règle validée ajoute une bille dans ce bocal.'; i.src = persoImg(E.perso, 'joie'); i.classList.add('content');
+      SON.fete(); vibre([20, 50, 40]); const r = b.getBoundingClientRect(), i = $('.ouvre .perso', c); pouf(r.x + r.width / 2, r.y + r.height * .12, '#FFC928', 22); $('h1', c).textContent = S.sansfin ? 'Ton parcours commence.' : 'Tes ' + S.duree + ' jours commencent.'; $('#ot', c).textContent = 'Chaque règle validée ajoute une bille dans ce bocal.'; i.src = persoImg(E.perso, 'joie'); i.classList.add('content');
       setTimeout(() => { if (b.isConnected) J.b.verse(Array.from({ length: 3 }, () => ({ id: E.bille, o: 'moi', v: 1, r: 19 })), 130) }, 260); $('#saute', c).hidden = true; $('#ok', c).hidden = false; $('#ok', c).focus({ preventScroll: true });
     };
   });

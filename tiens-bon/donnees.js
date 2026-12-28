@@ -138,7 +138,7 @@ const D = (() => {
   function prochains(E, c) {
     const S = E.saison, o = []; if (!S || c < S.debut) return o; const f = fin(S), x = jour(E, c), b = bilan(E, c); if (f && c > f) return o;
     if (!x.pause && !x.libre && !x.tenu) o.push({ id: 'jour', n: x.n, sur: x.seuil, p: 1 }); const w = bocal(E, lundi(c)); if (!w.pause && !w.plein && w.jours >= 4) o.push({ id: 'bocal', n: Math.max(0, w.but - w.manque), sur: w.but, p: 1 });
-    const s = Object.keys(SERIES).map(Number).find(k => k > b.serie && !E.cartes.gagnes['r' + S.debut + ':' + k]); if (s) o.push({ id: 'serie', n: b.serie, sur: s, p: SERIES[s] }); return o;
+    const s = Object.keys(SERIES).map(Number).find(k => k > b.serie && (S.sansfin || k <= S.duree) && !E.cartes.gagnes['r' + S.debut + ':' + k]); if (s) o.push({ id: 'serie', n: b.serie, sur: s, p: SERIES[s] }); return o;
   }
 
   /* ---------- l’évolution : tout ce que montrent les graphiques ----------
@@ -169,7 +169,9 @@ const D = (() => {
   }
 
   /* ---------- ce qu’on dit de soi à un ami : une lettre par jour depuis le début (0 à 8 = part faite, 9 = tenu, p = pause, l = libre) ---------- */
-  const trace = (E, c) => { const S = E.saison; if (!S) return null; const b = bilan(E, c); return { d: S.debut, s: b.L.map(x => x.pause ? 'p' : x.libre ? 'l' : x.tenu ? '9' : String(Math.min(8, Math.floor(x.part * 9)))).join('').slice(-400), n: numero(S, c), m: S.mode } };
+  const trace = (E, c) => { const S = E.saison; if (!S) return null; const b = bilan(E, c); return { d: S.debut, s: b.L.map(x => x.pause ? 'p' : x.libre ? 'l' : x.tenu ? '9' : String(Math.min(8, Math.floor(x.part * 9)))).join('').slice(-400), n: S.sansfin ? numero(S, c) : Math.min(S.duree, numero(S, c)), m: S.mode, f: S.sansfin ? 0 : S.duree } };
+  /* le dernier jour du parcours de quelqu’un, s’il en a un */
+  const finDe = t => t && t.f ? plus(t.d, t.f - 1) : '';
   const lit = (t, c) => { if (!t || !t.s) return ''; const fin = plus(t.d, t.n - 1), i = t.s.length - 1 - ecart(c, fin); return t.s[i] || '' };
   /* la flamme d’un duo : jours de suite où les deux ont tenu (pause et jour libre n’éteignent rien) */
   function flamme(a, b, c) { const etat = k => { const x = lit(a, k), y = lit(b, k); if (!x || !y) return 'x'; if ('pl'.includes(x) || 'pl'.includes(y)) return x === '9' || y === '9' ? 'n' : 'n'; return x === '9' && y === '9' ? 'o' : 'x' }; let n = 0, k = etat(c) === 'o' ? c : plus(c, -1); for (let i = 0; i < 400; i++, k = plus(k, -1)) { const e = etat(k); if (e === 'n') continue; if (e === 'x') break; n++ } return { n, auj: etat(c) === 'o' } }
@@ -183,11 +185,12 @@ const D = (() => {
   /* les paliers d’une série : chacun a sa bille */
   const RANGS = [[3, 'Argile'], [7, 'Cuivre'], [14, 'Argent'], [30, 'Or'], [45, 'Nacre'], [60, 'Diamant'], [90, 'Arc-en-ciel']];
   const rang = n => { let i = -1; while (i + 1 < RANGS.length && n >= RANGS[i + 1][0]) i++; const s = RANGS[i + 1]; return { i, nom: i < 0 ? '' : RANGS[i][1], suivant: s ? { n: s[0], nom: s[1] } : null } };
-  /* la série de quelqu’un, lue dans ce qu’il partage : pause et jour libre ne comptent pas, aujourd’hui n’est pas encore perdu */
-  function serieDe(t, c) { let n = 0; for (let i = 0, k = c; i < 400; i++, k = plus(k, -1)) { const x = lit(t, k); if (x === '9') n++; else if (x === 'p' || x === 'l' || (!i && x !== '')) continue; else if (!i) continue; else break } return n }
-  /* le duel : 100 points chacun au départ, un de moins par journée manquée, le meilleur score au jour 90 l’emporte. Il part du jour où les deux ont commencé : les deux téléphones trouvent donc le même score sans rien s’envoyer de plus */
+  /* la série de quelqu’un, lue dans ce qu’il partage : pause et jour libre ne comptent pas, aujourd’hui n’est pas encore perdu. Un parcours terminé garde la sienne sept jours, le temps d’en commencer un autre. */
+  function serieDe(t, c) { const z = finDe(t), clos = !!z && c > z; if (clos) { if (ecart(z, c) > 7) return 0; c = z } let n = 0; for (let i = 0, k = c; i < 400; i++, k = plus(k, -1)) { const x = lit(t, k); if (x === '9') n++; else if (x === 'p' || x === 'l' || (!i && !clos)) continue; else break } return n }
+  /* le duel : 100 points chacun au départ, un de moins par journée manquée, le meilleur score au dernier jour l’emporte. Il part du jour où les deux ont commencé et dure jusqu’à la fin du parcours qui se termine en premier (90 jours si aucun n’a de fin) : les deux téléphones trouvent donc le même score sans rien s’envoyer de plus */
   function duel(a, b, c) {
-    if (!a || !b) return null; let d = a.d > b.d ? a.d : b.d; if (c < d) return null; while (ecart(d, c) >= 90) d = plus(d, 90); const pts = t => { let p = 100, vus = 0; for (let k = d; k <= c; k = plus(k, 1)) { const x = lit(t, k); if (!x) continue; vus++; if (k !== c && /\d/.test(x) && x !== '9') p-- } return { p, vus } }, x = pts(a), y = pts(b), jour = ecart(d, c) + 1; return { d, x: x.p, y: y.p, jour, reste: 90 - jour, vu: x.vus && y.vus };
+    if (!a || !b) return null; let d = a.d > b.d ? a.d : b.d; const e = [finDe(a), finDe(b)].filter(Boolean).sort()[0] || ''; if (c < d || (e && e < d)) return null; if (!e) while (ecart(d, c) >= 90) d = plus(d, 90);
+    const z = e || plus(d, 89), sur = ecart(d, z) + 1, jour = Math.min(sur, ecart(d, c) + 1), pts = t => { let p = 100, vus = 0; for (let k = d; k <= c && k <= z; k = plus(k, 1)) { const x = lit(t, k); if (!x) continue; vus++; if (k !== c && /\d/.test(x) && x !== '9') p-- } return { p, vus } }, x = pts(a), y = pts(b); return { d, x: x.p, y: y.p, jour, sur, reste: sur - jour, fini: c > z, vu: x.vus && y.vus };
   }
   /* la flamme d’un groupe : jours de suite où au moins la moitié des membres ont réussi. On ne compte que ceux dont on a des nouvelles ce jour-là, deux au moins */
   function flammeGroupe(T, c) { const etat = k => { const L = T.map(t => lit(t, k)).filter(x => x && !'pl'.includes(x)); return L.length < 2 ? 'n' : L.filter(x => x === '9').length * 2 >= L.length ? 'o' : 'x' }; let n = 0, vide = 0; for (let i = 0, k = c; i < 400 && vide < 8; i++, k = plus(k, -1)) { const e = etat(k); if (e === 'o') { n++; vide = 0 } else if (e === 'x' && i) break; else vide++ } return { n, auj: etat(c) === 'o' } }
@@ -196,6 +199,6 @@ const D = (() => {
   /* les dates de départ communes : 1er janvier, 1er mars, 1er juin, 1er octobre */
   const DEPARTS = ['01-01', '03-01', '06-01', '10-01'], prochainDepart = c => { const a = +c.slice(0, 4), L = [a, a + 1].flatMap(y => DEPARTS.map(d => y + '-' + d)); return L.find(d => d > c) };
 
-  return { flammeSem, RANGS, rang, serieDe, duel, flammeGroupe, manquesSem, prochainDepart, cle, date, plus, ecart, jds, lundi, auj, maintenant, dit, actives, but, faitSem, due, seuil, jour, fin, numero, semaines, semaine, bocal, bocaux, bilan, stats, semainePleine, pompes, coupe, defi, CHANCES, tirage, ouvre, SERIES, gains, PALIERS, primes, prochains, trace, lit, flamme, FIN, devine, propre, flou, pistes, origine, versions, couleurDe };
+  return { flammeSem, RANGS, rang, serieDe, finDe, duel, flammeGroupe, manquesSem, prochainDepart, cle, date, plus, ecart, jds, lundi, auj, maintenant, dit, actives, but, faitSem, due, seuil, jour, fin, numero, semaines, semaine, bocal, bocaux, bilan, stats, semainePleine, pompes, coupe, defi, CHANCES, tirage, ouvre, SERIES, gains, PALIERS, primes, prochains, trace, lit, flamme, FIN, devine, propre, flou, pistes, origine, versions, couleurDe };
 })();
 if (typeof module !== 'undefined') module.exports = D;
