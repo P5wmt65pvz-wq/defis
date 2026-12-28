@@ -144,7 +144,7 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
 
 **Le retour haptique** (« Ajoute un retour haptique pour toute l'app », 28/12/2026 ; fait, version 14) : tout ce qui se touche vibre, avec un rythme propre aux grands moments sur Android et un petit coup par toucher sur iPhone.
 
-**L'animation du personnage** (« Revois l'animation du personnage », 28/12/2026 ; fait, version 15) : plus net et plus fluide au repos, cinq réactions au toucher refaites, plus d'assise ni de corps mou.
+**L'animation du personnage** (« Revois l'animation du personnage », 28/12/2026 ; fait, version 15) : plus net et plus fluide au repos, cinq réactions au toucher refaites, plus d'assise ni de corps mou. **Refusée le jour même** (« les animations sont abominables, revois tout depuis le début ») : c'est encore un seul dessin qu'on déforme, déjà refusé le 23/12. À refaire avec de vrais dessins, une pose par image. Demandé aussi : une gravité « un tout petit peu moins forte » (fait).
 
 ### Aller plus vite, avec la meilleure qualité à chaque fois (monsieur, 27/12/2026)
 - Son idée : « crée des skills, ou peu importe, pour aller plus vite et avoir le meilleur rendu possible à chaque fois », à partir de tout ce qui a été fait depuis le début : ce qui a marché, et pourquoi. **Fait** : cinq skills dans `.claude/skills/`.

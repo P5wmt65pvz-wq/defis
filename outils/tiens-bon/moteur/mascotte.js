@@ -4,7 +4,7 @@
 window.vieMascotte = function (boite, bouton, dessin, opt) {
   const K = .84, COTE = 248, MARGE = 74, DESSUS = 92 /* de la place au-dessus : accrochée, sa tête dépasse du bord */, L = 84, G = 1900, R0 = PANTIN.REPOS; let HAUT = 100 * K;
   /* à son poste, c'est un animal lourd : il tombe vite, ne rebondit pas, et ses quatre pattes quittent à peine le sol (monsieur, 28/12/2026 : « il vole trop ») */
-  const LOURD = !!opt.poste, GL = LOURD ? 4600 : G;
+  const LOURD = !!opt.poste, GL = LOURD ? 3400 : G; /* 1900 : il volait ; 4600 : trop fort, « un tout petit peu moins » (monsieur, 28/12/2026) */
   const alea = (a, b) => a + Math.random() * (b - a), borne = (v, a, b) => Math.max(a, Math.min(b, v)), tire = l => l[Math.floor(Math.random() * l.length)];
   const e = { x: 60, y: 0, vx: 0, vy: 0, sens: 1, etat: 'chute', t: 0, fin: 0, ap: null, ang: 0, vang: 0, but: 0, suite: null, h: 0, vh: 0 };
   let prets = [], id = '', nom = '', teinte = 0, forme = 1, P = Object.assign({}, R0), rafle = 0, avant = 0, cligne = 2, traine = 0, tz = 0, tenu = null, aGlisse = false, pas = 0, oy = 0, vu = 0;
@@ -139,7 +139,7 @@ window.vieMascotte = function (boite, bouton, dessin, opt) {
     let ya = null; if (!['chute', 'saut', 'tenu'].includes(e.etat)) { ya = hauteurAppui(); if (ya === null) { if (perche && e.ap) { perche = 0; guide = null; opt.lache && opt.lache() } const c = guide && guide.getBoundingClientRect(); if (c && c.width && c.top < sol() - 20) { e.ap = null; e.y = borne(e.y, HAUT, sol()); e.h = 0; vise({ el: guide, g: c.left + 18, d: c.right - 18, y: c.top }, true); const f = e.suite; e.suite = null; f() } else { tombe(); if (opt.genes && t - defile < 900) { e.file = 1; e.vy = Math.max(e.vy, 480) } } } }
     const pend = e.etat === 'pend' || e.etat === 'grimpe';
     if (ya !== null && !pend) { e.y = ya; if (e.ap && (e.x < e.g - 14 || e.x > e.d + 14)) e.x = borne(e.x, e.g, e.d); else if (!e.ap) e.x = X(e.x) }
-    const saute2 = v => { e.vh = v }, vol = () => { e.vh -= (e.etat === 'numero' ? G : e.etat === 'joie' ? Math.min(GL, 2600) : GL) * dt; e.h = Math.max(0, e.h + e.vh * dt); if (e.h <= 0 && e.vh < 0) { const f = e.vh; e.vh = 0; if (f < -120) { if (!LOURD) choc(.82, 1.14); if (f < -330) poudre(2, .5) } return true } return false };
+    const saute2 = v => { e.vh = v }, vol = () => { e.vh -= (e.etat === 'numero' ? G : e.etat === 'joie' ? Math.min(GL, 2100) : GL) * dt; e.h = Math.max(0, e.h + e.vh * dt); if (e.h <= 0 && e.vh < 0) { const f = e.vh; e.vh = 0; if (f < -120) { if (!LOURD) choc(.82, 1.14); if (f < -330) poudre(2, .5) } return true } return false };
     c.yaw = s * 24; mains(1.22, .52, .2); pieds(.4, .24, .1);
     if (e.h > 0 && !['sautille', 'pirouette', 'joie', 'flotte'].includes(e.etat)) vol(); /* interrompue en l'air : elle retombe */
     switch (e.etat) {
