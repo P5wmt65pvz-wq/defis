@@ -1,3 +1,8 @@
-/* Copie tiens-bon/ dans site/ : c’est ce dossier qui est mis en ligne. */
-import { cpSync, rmSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
-const ici = fileURLToPath(new URL('.', import.meta.url)); rmSync(ici + 'site', { recursive: true, force: true }); cpSync(ici + '../../../tiens-bon', ici + 'site', { recursive: true, filter: f => !/LISEZ-MOI\.md$/.test(f) }); console.log('site/ prêt');
+/* Prépare le dossier à envoyer chez Netlify : le site (tiens-bon/), les fonctions du serveur et leurs réglages, tout au même endroit.
+   node construire.mjs <dossier neuf>   puis, dans ce dossier, la commande donnée par Netlify */
+import { cpSync, existsSync, mkdirSync, readdirSync } from 'node:fs'; import { fileURLToPath } from 'node:url'; import path from 'node:path';
+const ici = fileURLToPath(new URL('.', import.meta.url)), la = process.argv[2] && path.resolve(process.argv[2]);
+if (!la || (existsSync(la) && readdirSync(la).length)) { console.log('Donner un dossier neuf ou vide.'); process.exit(2) }
+mkdirSync(la, { recursive: true }); cpSync(ici + '../../../tiens-bon', la + '/site', { recursive: true, filter: f => !/LISEZ-MOI\.md$/.test(f) });
+for (const f of ['netlify', 'netlify.toml', 'package.json', 'package-lock.json']) cpSync(ici + f, la + '/' + f, { recursive: true });
+console.log('prêt : ' + la);

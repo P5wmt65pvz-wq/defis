@@ -12,6 +12,7 @@
      --avant=dossier           compare avec un passage précédent et ne montre que les écrans qui ont changé
      --plein                   ajoute les pages entières
      --fluide                  mesure la vitesse (processeur ralenti quatre fois) au lieu de photographier
+     --anime                   laisse les animations se jouer et cherche, pendant qu'elles jouent, les textes qui passent l'un sur l'autre
      --images                  captures sans contrôles
      --net                     captures deux fois plus fines, sans contrôles : une planche à montrer à quelqu'un
      --film=mot                l'animation qui mène à cet écran, image par image, sur une planche (--duree=2000, en millisecondes)
@@ -184,6 +185,22 @@ function DANS_LA_PAGE(R) {
       }
       return G;
     },
+    /* deux textes peints l'un sur l'autre, quelle que soit leur couche : un message sur un titre, une bulle transparente sur un bouton, une barre sans fond. Rien n'est mis de côté, pas même « sauf ».
+       Deux lignes se croisent, on regarde ce qu'il y a entre elles sous six points : si rien n'est plein, on lit les deux à la fois. */
+    superpose: () => {
+      const T = [], W = innerWidth, H = innerHeight, opa = e => { let o = 1; for (let z = e; z && z.nodeType === 1; z = z.parentElement) o *= +css(z).opacity; return o };
+      const coupe = (e, r) => { let a = { l: r.left, t: r.top, r: r.right, b: r.bottom }; for (let z = e; z && z !== document.documentElement; z = z.parentElement) { const s = css(z); if (/hidden|auto|scroll|clip/.test(s.overflowX + s.overflowY) && s.display !== 'inline' && z !== document.body) { const q = z.getBoundingClientRect(); a = { l: Math.max(a.l, q.left), t: Math.max(a.t, q.top), r: Math.min(a.r, q.right), b: Math.min(a.b, q.bottom) } } if (s.position === 'fixed') break } a = { l: Math.max(a.l, 0), t: Math.max(a.t, 0), r: Math.min(a.r, W), b: Math.min(a.b, H) }; return a.r - a.l > 2 && a.b - a.t > 3 ? a : null };
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), modale = [...document.querySelectorAll('dialog[open]')].pop();
+      for (let n; n = w.nextNode();) { if (!/\S/.test(n.data)) continue; const e = n.parentElement; if (e.closest('script,style,noscript,template') || modale && !modale.contains(e)) continue; const s = css(e); if (s.visibility !== 'visible' || parseFloat(s.fontSize) < 5) continue; const g = document.createRange(); g.selectNodeContents(n); let o = -1; for (const r of g.getClientRects()) { if (r.width < 3 || r.height < 5 || r.bottom < 0 || r.top > H) continue; if (o < 0) o = opa(e); if (o < .2) break; const h = r.height * .2, a = coupe(e, { left: r.left, right: r.right, top: r.top + h, bottom: r.bottom - h }); if (a) T.push({ e, n, a }) } }
+      const X = []; for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const p = T[i], q = T[j]; if (p.n === q.n) continue; const l = Math.max(p.a.l, q.a.l), r = Math.min(p.a.r, q.a.r), t = Math.max(p.a.t, q.a.t), b = Math.min(p.a.b, q.a.b); if (r - l >= 4 && b - t >= Math.min(p.a.b - p.a.t, q.a.b - q.a.t) * .22) X.push([p, q, l, t, r, b]) }
+      if (!X.length) return [];
+      const st = document.createElement('style'); st.textContent = '*{pointer-events:auto!important}'; document.head.append(st); const inertes = [...document.querySelectorAll('[inert]')]; for (const e of inertes) e.inert = false;
+      const fond = s => { const a = (s.backgroundColor.match(/[\d.]+/g) || []).map(Number); return (a.length === 3 ? 1 : a.length > 3 ? a[3] : 0) > .82 || /url\(/.test(s.backgroundImage) || /gradient/.test(s.backgroundImage) && !/transparent|, 0\)/.test(s.backgroundImage) };
+      const plein = z => opa(z) > .82 && (fond(css(z)) || /^(IMG|CANVAS|VIDEO)$/.test(z.tagName) || ['::before', '::after'].some(q => { const s = css(z, q); return s.content !== 'none' && s.position === 'absolute' && +s.opacity > .82 && fond(s) && parseFloat(s.width) >= z.clientWidth * .9 && parseFloat(s.height) >= z.clientHeight * .8 }));
+      const dit = z => '« ' + z.n.data.trim().slice(0, 40) + ' »', R = [];
+      for (const [p, q, l, t, r, b] of X) { let vus = 0, tot = 0; for (const i of [.15, .5, .85]) for (const j of [.3, .7]) { const E = document.elementsFromPoint(l + (r - l) * i, t + (b - t) * j), a = E.indexOf(p.e), c = E.indexOf(q.e); if (a < 0 || c < 0) continue; tot++; const [h, k] = a < c ? [a, c] : [c, a]; if (!E.slice(h, k).some(m => !m.contains(E[k]) && plein(m))) vus++ } if (vus && vus >= tot / 2) R.push('textes superposés : ' + dit(p) + ' et ' + dit(q)) }
+      st.remove(); for (const e of inertes) e.inert = true; return [...new Set(R)];
+    },
     /* les textes à l'écran et que rien ne cache, avec leur couleur : de quoi mesurer le contraste réel. Et ceux que quelque chose recouvre */
     ici: () => {
       const X = new Set, U = [], lies = (a, b) => a === b || a.contains(b) || b.contains(a);
@@ -197,7 +214,9 @@ function DANS_LA_PAGE(R) {
       /* un titre qui laisse passer le doigt ne répond pas à elementFromPoint : on le rend touchable le temps de la mesure, sinon le décor d'en dessous a l'air de le recouvrir */
       const muets = [...textes()].filter(([e]) => css(e).pointerEvents === 'none' && !voiles.some(([v]) => v.contains(e)) /* sauf un petit mot en train de s'effacer */).map(([e]) => [e.style, e.style.getPropertyValue('pointer-events'), e.style.getPropertyPriority('pointer-events')]); for (const [s] of muets) s.setProperty('pointer-events', 'auto', 'important');
       /* une ligne qui a défilé hors de sa feuille ou de sa bande n'est pas à l'écran */
-      const dedans = (e, r) => { for (let z = e; z && z !== document.body && z !== document.documentElement; z = z.parentElement) if (css(z).overflowY !== 'visible' && css(z).display !== 'inline') { const q = z.getBoundingClientRect(); if (r.top < q.top - 1 || r.bottom > q.bottom + 1 || r.left < q.left - 1 || r.right > q.right + 1) return false } return true };
+      /* une bande pleine posée sur la page par body::before ou ::after : elle ne répond pas à elementFromPoint, ce qu'elle cache n'est pas à l'écran */
+      const bandes = ['::before', '::after'].map(q => css(document.body, q)).filter(s => s.content !== 'none' && s.position === 'fixed' && +s.opacity > .9 && (s.backgroundColor.match(/[\d.]+/g) || [])[3] !== '0').map(s => [parseFloat(s.top), innerHeight - parseFloat(s.bottom), +s.zIndex || 0]);
+      const dedans = (e, r) => { if (bandes.some(([h, b]) => r.bottom > h - 1 && r.top < b + 1) && !lies(e, document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('nav,dialog,[role=dialog]') || document.createElement('i')) && !e.closest('nav,dialog,[role=dialog]')) return false; for (let z = e; z && z !== document.body && z !== document.documentElement; z = z.parentElement) if (css(z).overflowY !== 'visible' && css(z).display !== 'inline') { const q = z.getBoundingClientRect(); if (r.top < q.top - 1 || r.bottom > q.bottom + 1 || r.left < q.left - 1 || r.right > q.right + 1) return false } return true };
       for (const [e, L] of textes()) for (const r of L.slice(0, 3)) {
         if (!dedans(e, r)) continue;
         if (voiles.some(([v, q]) => !v.contains(e) && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top)) continue;
@@ -272,6 +291,7 @@ async function agis(p, e, base) {
 async function fais(p, e, base) {
   await agis(p, e, base);
   await p.evaluate(DANS_LA_PAGE, { ...R, largeur: p.viewportSize().width }); if (e.bas) await p.evaluate(() => BANC.defileA(1e6));
+  if (opt.anime) for (let i = 0; i < 9; i++) { p.croises ||= new Set; for (const x of await p.evaluate(() => BANC.superpose()).catch(() => [])) p.croises.add(x); await p.waitForTimeout(70) }
   await p.evaluate(() => BANC.calme()); await p.evaluate(() => BANC.pose());
 }
 const PHOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -290,7 +310,7 @@ async function* suis(p, P, base, etat) {
 async function contraste(p, lecteur) {
   const { haut, fenetre, y } = await p.evaluate(() => BANC.defilement()), fin = Math.max(0, haut - fenetre), pas = Math.max(180, fenetre * .7), T = [];
   for (let k = 0, z = 0; k < 9; k++, z = Math.min(fin, z + pas)) {
-    await p.evaluate(z => BANC.defileA(z), z); await p.evaluate(() => BANC.pose()); const [l, X] = await p.evaluate(() => BANC.ici()); T.push(...X);
+    await p.evaluate(z => BANC.defileA(z), z); await p.evaluate(() => BANC.pose()); const [l, X] = await p.evaluate(() => BANC.ici()); T.push(...X, ...(X.length ? [] : await p.evaluate(() => BANC.superpose())));
     if (l.length) { const s = await p.addStyleTag({ content: SANS_TEXTE }), png = await p.screenshot({ animations: 'disabled' }); await s.evaluate(e => e.remove()); T.push(...await lecteur.evaluate(CONTRASTE, [png.toString('base64'), l])) }
     if (z >= fin) break;
   }
@@ -339,7 +359,7 @@ async function contraste(p, lecteur) {
   await Promise.all(Array.from({ length: Math.min(4, os.cpus().length || 2) }, async () => {
     for (let w; w = suite.shift();) {
       const { t, lum, P, n } = w, [l, h] = taille(t), dos = path.join(sortie, t + '-' + lum); fs.mkdirSync(dos, { recursive: true });
-      const p = await telephone(b, { l, h, net, lumiere: lum, date: P.date || R.date, donnees: P.donnees || R.donnees }); let k = 0, pos = 0; const etat = { ici: '' }, vus = VUS[t + lum] ||= new Set, rangs = RANGS[t + lum] ||= new Map;
+      const p = await telephone(b, { l, h, net, lumiere: lum, calme: !opt.anime, date: P.date || R.date, donnees: P.donnees || R.donnees }); let k = 0, pos = 0; const etat = { ici: '' }, vus = VUS[t + lum] ||= new Set, rangs = RANGS[t + lum] ||= new Map;
       const photo = async (nom, plein) => { if (plein) await p.evaluate(() => Promise.race([new Promise(r => setTimeout(r, 2500)), Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => 0) }))])); const f = path.join(dos, `${n}-${String(++k).padStart(2, '0')}-${fichier(nom)}${plein ? '-plein' : ''}.png`); await p.screenshot({ path: f, fullPage: !!plein, animations: 'disabled', timeout: 40000 }); return f };
       try {
         await p.goto(new URL(P.va || R.va || '', s.url).href);
@@ -350,6 +370,7 @@ async function contraste(p, lecteur) {
           const E = { t, lum, cle, nom: e.ecran, f: await photo(e.ecran), mal: 0 }; ECRANS.push(E); if (opt.plein || e.plein) E.plein = (k--, await photo(e.ecran, true));
           if (!TEXTES.has(P.nom + ' / ' + e.ecran)) TEXTES.set(P.nom + ' / ' + e.ecran, await p.evaluate(() => [...BANC.lignes(), '— à toucher —', ...BANC.touches()]));
           if (opt.images) continue; const m = await p.evaluate(b => BANC.mesure(b), e.bouton ?? R.bouton), sauf = [].concat(e.passe || [], R.passe || []), garde = x => !sauf.some(y => x.includes(y)); if (!sauf.includes('contraste')) m.rate.push(...await contraste(p, lecteur)); m.rate.push(...await rognes(p, lecteur));
+          if (p.croises) { m.rate.push(...[...p.croises].map(x => x + ', pendant un mouvement')); p.croises.clear() }
           m.rate.push(...p.erreurs.splice(0).map(x => 'erreur : ' + x), ...p.dehors.splice(0).map(x => 'parti vers un autre site : ' + x)); for (const g of ['rate', 'voir']) for (const x of m[g].filter(garde)) { note(g, x, `${t} ${lum}, ${e.ecran}`); if (g === 'rate') E.mal++ }
         }
       } catch (x) { casse++; note('arret', x.message.split('\n')[0].replace(/\x1b\[\d+m/g, '').slice(0, 200) + ' — ' + etat.ici + '\n        À l’écran à ce moment : ' + (await p.evaluate(() => BANC.touches().slice(0, 8).join(' | ')).catch(() => 'rien')), `${t} ${lum}, parcours « ${P.nom} »`); try { rangs.set('arret' + n, n * 1000 + 999); ECRANS.push({ t, lum, cle: 'arret' + n, nom: 'ARRÊT', f: await photo('arret'), mal: 1 }) } catch { } }

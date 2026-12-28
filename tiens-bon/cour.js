@@ -31,8 +31,8 @@ const COUR = (() => {
     $('#bocal').setAttribute('aria-label', 'Le bocal de la semaine : ' + s_(W.n, 'bille') + (W.o ? ' sur ' + W.o : '') + '. ' + (W.gens.length > 1 ? W.gens.map(g => (g.id === 'moi' ? 'Toi' : g.nom) + ' ' + g.n).join(', ') + '.' : '')); mini(W); return W;
   }
   /* le petit bocal collé en haut quand le grand est sorti de l’écran */
-  function mini(W) { const m = $('#mini'); m.style.setProperty('--m', teinte(E.bille)); m.style.setProperty('--n', Math.min(1, W.o ? (W.n - en) / W.o : 0)); $('b', m).innerHTML = `${W.n - en}<small> sur ${W.o}</small>` }
-  const suitMini = () => $('#mini').classList.toggle('la', VUE === 'jour' && !$('#cour').hidden && !!E.saison && enCours() && !(E.pauses || {})[D.lundi(D.auj())] && $('#cour').getBoundingClientRect().bottom < 120);
+  function mini(W) { const m = $('#mini'); $('span', m).textContent = typeof enBref === 'function' ? enBref() : ''; m.style.setProperty('--m', teinte(E.bille)); m.style.setProperty('--n', Math.min(1, W.o ? (W.n - en) / W.o : 0)); $('b', m).innerHTML = `${W.n - en}<small> sur ${W.o}</small>` }
+  const suitMini = () => { const s = $('#mini span'), t = typeof enBref === 'function' ? enBref() : ''; if (s.textContent !== t) s.textContent = t; $('#mini').classList.toggle('la', VUE === 'jour' && !$('#cour').hidden && !!E.saison && enCours() && !(E.pauses || {})[D.lundi(D.auj())] && $('#cour').getBoundingClientRect().bottom < 120) };
   addEventListener('scroll', () => { suitMini(); if (visible() && B && sig) { clearTimeout(suitMini.t); suitMini.t = setTimeout(() => bocal(), 140) } }, { passive: true }); let tR; addEventListener('resize', () => { clearTimeout(tR); tR = setTimeout(() => { if (VUE === 'jour') { sig = ''; decor(); titre(); bocal() } }, 200) });
   /* une bille lancée d’un point à un autre, en cloche */
   function lance(x0, y0, x1, y1, o = {}) {

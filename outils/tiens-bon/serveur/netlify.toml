@@ -1,6 +1,5 @@
-# Stay Cold : le site (dossier tiens-bon/) et son petit serveur de rappel. À déployer depuis ce dossier.
+# Stay Cold : le site (dossier tiens-bon/) et son petit serveur de rappel. Le dossier envoyé est fabriqué par construire.mjs, il n’y a rien à construire chez Netlify.
 [build]
-  command = "node construire.mjs"
   publish = "site"
 [functions]
   directory = "netlify/functions"

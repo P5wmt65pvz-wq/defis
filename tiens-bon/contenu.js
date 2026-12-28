@@ -371,6 +371,8 @@ const CONSEILS = [
   ['12-01', '12-19', 'moon', 'Il fait nuit tôt', 'Fais ton sport juste après les cours ou le travail, avant de rentrer.']
 ];
 /* deux conseils par règle : on montre d’abord ceux des règles choisies (le second un jour sur deux) */
+/* quand on s’occupe d’une règle : ce qu’on évite se valide le soir, la nuit se valide le matin. Le reste se fait dans la journée. */
+const QUAND = { dodo: 'matin', couche: 'matin', matin: 'matin', froid: 'matin', etirer: 'matin', lire: 'soir', merci: 'soir', pas: 'soir', eau: 'soir', fruits: 'soir', dents: 'soir' };
 const ASTUCES = {
   soda: ['Garde une bouteille d’eau fraîche au frigo, bien visible.', 'De l’eau pétillante avec une rondelle de citron peut remplacer un soda.'],
   table: ['Laisse ton téléphone dans une autre pièce pendant le repas.', 'Propose aux autres de ranger leur téléphone aussi.'],
@@ -434,4 +436,4 @@ const TECHNIQUES = [
   { id: 'toile', n: 'Tableaux', un: 'Tableau', r: 'Chef-d’œuvre', c: '#FFB86B', forge: 560, fonte: 120 },
   { id: 'or', n: 'Médailles', un: 'Médaille', r: 'Secrète', c: '#FFD84D', forge: 1000, fonte: 300 }
 ];
-if (typeof module !== 'undefined') module.exports = { GROUPES, REGLES, COULEURS, EXEMPLES, DESSINS, MOTS, DEPART, PROGRAMMES, MODES, DEFIS, PHRASES, PHRASES_LIBRES, phraseDuJour, RAPPELS, CONSEILS, ASTUCES, VOIX, ENJEUX, PERSOS, TECHNIQUES };
+if (typeof module !== 'undefined') module.exports = { GROUPES, REGLES, COULEURS, EXEMPLES, DESSINS, MOTS, DEPART, PROGRAMMES, MODES, DEFIS, PHRASES, PHRASES_LIBRES, phraseDuJour, RAPPELS, CONSEILS, ASTUCES, QUAND, VOIX, ENJEUX, PERSOS, TECHNIQUES };

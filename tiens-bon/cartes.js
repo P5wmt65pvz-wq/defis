@@ -76,7 +76,7 @@ A.ouvrir = () => ouvrir();
 function ouvrir() {
   if (!E.cartes.paquets) { dis('Tu n’as pas de paquet à ouvrir.'); return Promise.resolve() } if ($('#feuille').open) fermeFeuille(); const premier = !E.cartes.ouverts;
   return new Promise(fini => {
-    const especes = Object.keys(PERSOS), quitte = () => { fermePlein(); nav(); rend(); fini(); if (VUE === 'jour') guide() }; rayon();
+    const especes = Object.keys(PERSOS), quitte = () => { fermePlein(); nav(); rend(); fini() }; rayon();
     function rayon() {
       const reste = 10 - (E.cartes.garantie || 0), der = especes.includes(E.vu.paquet) ? E.vu.paquet : especes.includes(E.perso) ? E.perso : 'panda'; let esp = der;
       const c = plein(`<div class="halo"></div><div class="p-haut"><button type="button" class="rond" id="q" aria-label="Fermer">${P('x')}</button><span class="p-mil">${E.cartes.paquets > 1 ? E.cartes.paquets + ' paquets' : ''}</span><i class="rond vide-r"></i></div><h1 class="centre">${premier ? 'Ton premier paquet' : 'Choisis ton paquet'}</h1><div class="rayon" role="listbox" aria-label="Les paquets">${especes.map(e => `<button type="button" role="option" data-e="${e}" aria-label="${PERSOS[e]}"><img src="paquets/${e}.webp" alt=""></button>`).join('')}</div><p class="choisi"><b id="nom"></b><br>Au moins deux cartes de ce personnage</p><div class="p-bas"><button type="button" class="gros" id="pr">Choisir ce paquet</button>${premier ? '' : `<p class="petite">${reste === 1 ? 'Ce paquet contient une carte très rare ou mieux.' : 'Une carte très rare ou mieux d’ici ' + reste + ' paquets.'}</p>`}</div>`, 'nuitee', { nom: 'Ouvrir un paquet', retour: quitte });

@@ -711,3 +711,60 @@ svg.pt{overflow:visible}svg.pt path{fill:none;stroke:#2B1660;stroke-width:3.5;st
 .choix b,.b-jour .sous{text-wrap:balance}
 /* petit téléphone : le personnage prend moins de place, il ne cache pas le gros bouton */
 @media (max-width:359px),(max-height:619px){#coBtn{scale:.8;transform-origin:50% 96%}#coBulle{bottom:calc(100% - 9px)}}
+
+/* ==================== version 11 : savoir quoi faire, et jamais deux textes l’un sur l’autre ==================== */
+/* la carte qui guide : une règle, comment s’y prendre, un bouton */
+.b-jour{margin-top:8px}.b-jour .billesN{font-size:21px}
+.etape{--marge:0;position:relative;margin-top:9px;padding:13px 15px 15px;color:#2B1660;background:#FFF9EA;border:3px solid var(--trait);border-radius:5px 20px 6px 22px;box-shadow:var(--ox) 6px 0 var(--trait)}
+.etape.neuf .quoi,.etape.neuf>p{animation:suivante .34s var(--doux) backwards}@keyframes suivante{from{transform:translateX(26px)}}
+.fil-j{display:flex;align-items:center;gap:12px;margin:0 0 12px}.fil-j>b{flex:none;font-size:14.5px;font-weight:700;color:#5D4B9A}
+.fil-j ol{flex:1;display:flex;gap:4px;margin:0;padding:0;list-style:none}.fil-j li{position:relative;flex:0 1 20px;min-width:0;aspect-ratio:1;border:2.5px solid #A79BD0;border-radius:50%;background:#fff}
+.fil-j li .bj{position:absolute;inset:-2.5px;width:auto;height:auto}.fil-j li.ok{border-color:transparent}.fil-j li.ici{border-color:#2B1660;background:#FFC928;box-shadow:0 0 0 3px #FFE9A6}
+.quoi{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}.quoi .sceau{width:52px;height:52px;margin:0}.quoi small{display:block;font-size:14.5px;font-weight:700;color:#5D4B9A}.quoi h2{margin:0;font-size:23px;line-height:1.12;overflow-wrap:anywhere}
+.etape>p{margin:9px 0 0;font-size:16.5px;line-height:1.35;text-wrap:pretty}
+.agir{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:13px}.agir .gros{flex:1 1 170px;width:auto;margin:0;min-height:56px}.agir .lien{flex:none;margin:0;min-height:44px}
+/* tes premiers pas */
+.pas-1 h2 small{font:700 16px/1 Rubik,sans-serif;opacity:.85;margin-left:6px}.pas-1 ol{margin:0;padding:6px 15px;list-style:none}.pas-1 li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0}.pas-1 li+li{border-top:2px solid #E4DCF3}
+.pas-1 .sceau{width:42px;height:42px;margin:0;--c:#EDE7FB}.pas-1 li b{font-weight:700;font-size:17px;line-height:1.25}.pas-1 li:not(.ici):not(.ok) b{color:#5D4B9A;font-weight:600}.pas-1 li.ok .sceau{--c:#7FE0B0}.pas-1 li.ici{align-items:start;padding:13px 0 11px}.pas-1 li.ici .sceau{--c:#FFC928}
+.pas-1 li.ici p{margin:3px 0 0;font-size:16px;line-height:1.35}.pas-1 li.ici .gros{margin:11px 0 0;min-height:54px}.pas-1 li.ici .lien{margin-top:4px;min-height:44px}
+/* la bande du haut : ce qu’il reste à faire et le bocal, sur toute la largeur, pour qu’aucun mot ne dépasse */
+.mini{left:0;right:0;top:0;height:calc(52px + var(--haut));padding:var(--haut) max(16px,calc(50% - 300px)) 0;border:0;border-bottom:3px solid var(--trait);border-radius:0;box-shadow:none;opacity:1;transform:translateY(-110%);visibility:hidden;transition:transform .28s var(--doux),visibility 0s .28s}.mini.la{visibility:visible;transition-delay:0s}
+.mini span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16.5px}
+/* sous la barre du bas, plus rien ne dépasse */
+body:not(.bloque)::after{content:"";position:fixed;z-index:4;left:0;right:0;bottom:0;height:calc(46px + var(--bas));background:var(--fond);pointer-events:none}
+/* un seul message à la fois, à côté du personnage, plein et opaque : il monte de derrière la barre, il ne passe jamais en transparence sur la page */
+.toast{transition:transform .3s var(--doux),visibility 0s .3s;opacity:1}.toast.la{transition-delay:0s}
+#coBulle{transition:transform .3s var(--bond)}
+@media (max-width:959px){body.avec-perso>.toast{z-index:5;left:10px;right:102px;bottom:calc(96px + var(--bas));width:auto;max-width:none;transform:translateY(170px)}body.avec-perso>.toast.la{transform:none}}
+/* le bouton du bas d’une question : ce qui passe dessous disparaît net */
+.p-bas,.arrivee .p-bas{background:none}.p-bas{isolation:isolate}.p-bas::before{content:"";position:absolute;z-index:-1;inset:4px 0 0;background:var(--mur)}.arrivee .p-bas::before{background:var(--sol)}
+/* la place du personnage, au bout des lignes */
+@media (max-width:959px){body.avec-perso .cahier .regle>span,body.avec-perso .cahier .pied{padding-right:58px}}
+@media (max-height:699px){.etape{padding:10px 14px 13px}.fil-j{margin-bottom:9px}.etape>p{margin-top:7px;font-size:16px}.agir{margin-top:10px}.agir .gros{min-height:52px}}
+/* la carte se lit de gauche à droite, le personnage se tient à côté de ses boutons sans rien couvrir */
+.etape{text-align:left}.etape .quoi small,.etape h2,.etape>p{text-align:left;margin-inline:0;max-width:none;width:auto}.agir .gros{font-size:20px;justify-content:center}
+@media (max-width:959px){.b-jour{margin-top:-20px}body.avec-perso .agir{padding-right:64px}body.avec-perso .cahier .regle>span,body.avec-perso .cahier .pied{padding-right:72px}body.avec-perso .pas-1 li{padding-right:50px}}
+.b-jour .billesN{font-size:17.5px;line-height:1.2}.agir .gros{flex-basis:128px}
+@media (max-width:959px){.b-jour{margin-top:-6px}body.avec-perso .agir{padding-right:70px}}
+@media (max-height:699px) and (max-width:899px){.cour{--h:clamp(296px,calc(100svh - 372px),326px)}}
+@media (min-width:600px) and (min-height:501px){body:not(.bloque)::after{height:calc(88px + var(--bas))}}
+/* ordinateur : le titre sur une ligne, la carte dessous, le compte des billes sous la carte */
+@media (min-width:960px){.mini{right:0;padding-inline:max(24px,calc(50% - 540px))}.b-jour{display:flex;flex-direction:column}.b-jour .billesN{order:2;margin:14px 0 0;font-size:19px}.etape{margin-top:0}#gain{white-space:nowrap}}
+/* téléphone couché : le bocal montre déjà le compte */
+@media (orientation:landscape) and (max-height:500px){.b-jour .billesN{display:none}.b-jour{margin-bottom:88px}.etape{padding:8px 13px 11px}.fil-j{margin-bottom:5px}.quoi{grid-template-columns:42px minmax(0,1fr)}.quoi .sceau{width:42px;height:42px}.quoi h2{font-size:20px}.agir .lien{display:inline-flex!important;color:#2B1660}}
+/* le titre tient dans la place laissée au-dessus de la carte */
+@media (min-width:960px){html .cour .bande,html[data-fete="1"] .cour .bande{top:78px;height:auto;bottom:292px}#titre{white-space:nowrap}#titre small{display:inline-block;margin:0 0 0 .42em}}
+@media (min-width:960px) and (max-height:719px){.b-jour .billesN{display:none}html .cour .bande,html[data-fete="1"] .cour .bande{bottom:248px}}
+@media (orientation:landscape) and (max-height:500px){html .cour .bande,html[data-fete="1"] .cour .bande{top:50px;bottom:auto;height:58px}#titre{white-space:nowrap}#titre small{display:inline-block;margin:0 0 0 .42em}.b-jour{margin-bottom:76px}.etape>p{margin-top:3px}.agir{margin-top:7px}.agir .gros{min-height:44px;font-size:18px}.agir .lien{min-height:36px}}
+@media (max-height:659px) and (max-width:899px) and (orientation:portrait){html .cour,html[data-fete="1"] .cour{--h:clamp(236px,calc(100svh - 372px),300px)}}
+@media (max-width:359px){.quoi{grid-template-columns:44px minmax(0,1fr);gap:9px}.quoi .sceau{width:44px;height:44px}.quoi h2{font-size:20px}body.avec-perso .etape>p{padding-right:26px}}
+@media (orientation:landscape) and (max-height:500px){html .cour .bande,html[data-fete="1"] .cour .bande{top:45px;height:46px}.b-jour{margin-bottom:100px}}
+@media (max-width:389px){body.avec-perso .agir .gros{font-size:18px;padding-inline:8px}}
+/* le conseil laisse sa place au personnage */
+@media (min-width:960px) and (max-width:1319px){body.avec-perso[data-vue=jour] #vue>.note{margin-right:92px}}
+/* l’aperçu du rappel a sa place en haut : la question descend au lieu de passer dessous */
+#plein .demande{transition:margin .3s var(--doux)}body.sous-bandeau #plein .demande{margin-top:52px}
+
+/* ---------- le badge de l’hébergeur (offre gratuite) : tant qu’il est là, tout ce qui touche le bas remonte ; rien à faire quand on l’éteint ---------- */
+body.badge{--bas:calc(env(safe-area-inset-bottom,0px) + 54px)}
+body.badge #feuille{--bas:env(safe-area-inset-bottom,0px)}
