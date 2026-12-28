@@ -105,6 +105,9 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 28/12/2026 : gravité un peu moins forte (version 16)
+Monsieur : « un tout petit peu moins forte ». `GL` passe de 4600 à 3400 ; ses deux petits bonds montent à 15 et 8 px. L'animation de la version 15 est refusée (« abominable, revois tout depuis le début ») : ne plus régler la déformation d'un seul dessin, passer à de vrais dessins, une pose par image (planche demandée à monsieur).
+
 ## Ajouté le 28/12/2026 : l'animation du personnage revue (version 15)
 Monsieur : « Revois l'animation du personnage ». Filmée image par image, puis mesurée :
 - **Flou et saccadé** : au repos, les images sont espacées exprès pour économiser la batterie, et le garde-fou de vitesse prenait ça pour un téléphone lent. En 8 secondes, la toile passait de 208 à 117 px de large et de 52 à 15 images par seconde, pour de bon. Les images espacées ne comptent plus (`pause` dans `mascotte.js`). `coin.cjs` contrôle la netteté après vingt-cinq secondes. Le même garde-fou est dans `pompes/mascotte.js`, où il peut jouer quand la créature dort ou se cache : pas touché, à corriger si monsieur y revient.
