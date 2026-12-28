@@ -39,6 +39,7 @@ La clé `cle` nomme la mémoire du navigateur : ne plus jamais la changer une fo
 ## 3. Le dessin qui avance
 `SITE.dessin(E, tout, neuf)` rend un SVG. `E.faits[id]` dit si une étape est terminée ; `tout` demande le dessin fini (à l'arrivée) ; `neuf` est l'étape qui vient de l'être (classe `neuf` : elle apparaît en douceur). Partir d'une scène simple, vue de trois quarts, avec peu de formes et des aplats, une lumière du même côté partout. Ses couleurs se déclarent dans `propre.css`, avec `light-dark()`, pour que la nuit change aussi.
 Des images fournies par la personne marchent aussi : une image par étape, posées l'une sur l'autre.
+Plusieurs petits dessins (plantes, objets, badges) se déclarent aussi dans `GALERIE`, à la fin de `dessin.js` : `composants.html` les montre côte à côte, en grand et en petit, de jour et de nuit. On les règle là, tous ensemble, avant de les poser dans les pages.
 
 ## 4. Une page à soi, un site sans parcours
 ```js
@@ -48,12 +49,12 @@ SITE.gestes = { arrose: id => { …; garde(); rend(); mot('C’est noté.', () =
 SITE.formulaires = { plante: (donnees, valeur) => { …; garde(); ferme(); rend() } };                        // <form data-f="plante">
 SITE.reglages = () => `<section>…</section>`;                    // une partie de plus dans les réglages
 ```
-Le premier onglet est la page où l'on arrive. Sans `etapes`, il n'y a pas de parcours ; sans `questions`, le bouton de l'arrivée ouvre directement cette page ; sans `accueil` ni questions, on y entre tout de suite. Ce qui est propre au site se vérifie dans `tests/propre.cjs`, écrit sur le modèle de `tests/parcours.cjs`.
+Le premier onglet est la page où l'on arrive. Sans `etapes`, il n'y a pas de parcours ; sans `questions`, le bouton de l'arrivée ouvre directement cette page ; sans `accueil` ni questions, on y entre tout de suite. Quand la première chose à faire est d'ajouter quelque chose, `accueil.geste: 'ajoute'` ouvre directement cette feuille depuis le bouton de l'arrivée : pas de page vide au premier contact. Ce qui est propre au site se vérifie dans `tests/propre.cjs`, écrit sur le modèle de `tests/parcours.cjs`.
 
 Toujours : `esc()` autour de ce que la personne a écrit, `garde()` après chaque changement, puis `rend()`. Un geste se fait tout de suite et propose « Annuler » (`mot`) ; on ne demande confirmation (`demande`) que pour ce qui ne se rattrape pas.
 
 ## 5. Les composants prêts
-Ouvrir `composants.html` : chacun y est, avec son HTML à copier. Boutons (`.fort`, `.second`, `.lien`), pictogrammes (`pic(nom, teinte)`, `P(nom)`), `.carte`, `.note`, réponses (`.option`, `.grille`, `.segments`, `.puces`), listes (`.liste`, `.ligne`, `.coche`, `.range`, `.repli`), formulaires (`.champ`, `.bascule`, `.ajout`), avancée (`.jauge`, `.points`, `.voie`), feuille (`feuille(titre, corps)`), message prêt (`.message`), chiffres (`.chiffres`), graphiques (`GRAPHE.barres`, `courbe`, `anneau`, `mois`), écran vide (`.vide`), bande à faire glisser (`.bande`).
+Ouvrir `composants.html` : chacun y est, avec son HTML à copier. Boutons (`.fort`, `.second`, `.lien`), pictogrammes (`pic(nom, teinte)`, `P(nom)`), `.carte`, `.note`, réponses (`.option`, `.grille`, `.puces`), listes (`.liste`, `.ligne`, `.coche`, `.range`, `.repli`), images (`.tuiles`, deux par rang ; `.tuiles.petites`, trois ; `.pastille` posée dessus), formulaires (`.champ`, `.deux` pour deux champs côte à côte, `.bascule`, `.ajout`, `segments(nom, choix, pris)` pour deux à quatre réponses courtes, `compteur(nom, n, { min, max, pas })` pour − et +), avancée (`.jauge`, `.points`, `.voie`), feuille (`feuille(titre, corps)` ; `.boutons.colle` garde le gros bouton visible quand elle est longue), message prêt (`.message`), chiffres (`.chiffres`), graphiques (`GRAPHE.barres`, `courbe`, `anneau`, `mois`), écran vide (`.vide`), bande à faire glisser (`.bande`).
 
 `graphes.js` est facultatif : l'ajouter à `index.html` après `outils.js`, et à `sw.js`.
 

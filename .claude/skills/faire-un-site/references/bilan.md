@@ -54,6 +54,9 @@ Ce qui a aussi payé, à chaque fois :
 | Un rappel sous forme de fichier à enregistrer | si la solution est bizarre à expliquer, elle est mauvaise |
 | Un personnage qui bouge sans arrêt | l'animation répond à un geste, elle n'occupe pas l'écran |
 | Un site lourd sur un ordinateur modeste | essayer processeur ralenti ; aucune image au-delà de 50 ms |
+| « 0 problème » annoncé, trois défauts visibles sur la planche à 320 px | regarder les planches, puis apprendre au banc chaque défaut vu |
+| Des prénoms coupés, un score écrit dessus, seulement avec un prénom long | un prénom de douze lettres dans les données d'essai |
+| Des essais à lancer chacun à sa façon, donc plus relancés | une seule commande pour tous, sans serveur à ouvrir |
 | Des outils rangés sur une branche jamais fusionnée | un outil qu'on ne trouve pas n'existe pas : sur la branche principale, avec un nom clair |
 
 ## À compléter à chaque projet
@@ -61,3 +64,6 @@ Une ligne dans chaque tableau suffit : ce qui a plu, ce qui a été refusé (ave
 
 | Projet | Du départ au premier écran montré | Jusqu'à la version complète | Refusé ou refait |
 |---|---|---|---|
+| Un petit site d'arrosage de plantes, pour essayer ces skills | 5 min 44 s | 12 min 6 s, essais compris | trois défauts à 320 px, corrigés ensuite |
+
+Comment lire cette ligne : deux pages et quatre feuilles, huit plantes dessinées, un modèle choisi parmi les applis les mieux notées, 4 335 avis lus. Le modèle et les avis venaient d'être téléchargés, et la session qui l'a monté est celle qui a écrit ces skills. C'est la preuve que le départ ne prend plus des jours, pas la promesse d'une grande appli en douze minutes : le dessin, les textes justes et les vraies informations à vérifier gardent leur durée.

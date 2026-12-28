@@ -33,9 +33,9 @@ Trois à cinq écrans types : couleurs, tailles, marges, arrondis, nombre de lig
 ```bash
 node .claude/skills/faire-un-site/scripts/nouveau.mjs <dossier> --nom="…" --action="#…" --haut="#…" --encre="#…" --titre="…" --texte="…" --allure=doux --picto=…
 ```
-En quelques secondes, une appli complète marche déjà : arrivée, questions, parcours, étape guidée, liste, réglages, mode sombre, hors connexion, sauvegarde. Il reste son contenu, son dessin et ses mesures.
+En quelques secondes, une appli complète marche déjà : arrivée, questions, parcours, étape guidée, liste, réglages, mode sombre, hors connexion, sauvegarde. Il reste son contenu, son dessin et ses mesures. Créée, essayée et contrôlée à quatre tailles : une minute, mesurée. Le dossier peut être n'importe où.
 
-- Couleurs et polices : celles de la référence, ou leurs plus proches voisines libres. `couleurs.mjs` calcule toutes les autres et vérifie qu'elles se lisent.
+- Couleurs et polices : celles de la référence, ou leurs plus proches voisines libres. `couleurs.mjs` calcule toutes les autres et vérifie qu'elles se lisent. Pour la police, ne pas choisir de mémoire : `polices.mjs --compare="Figtree,Albert Sans,Nunito" --modele=<capture> --zone=x,y,l,h --phrase="les mots de la zone"` les écrit toutes sous le morceau du modèle.
 - Régler ensuite les arrondis, tailles, ombres et marges dans `theme.css`, en regardant la galerie `composants.html` **à côté** de la référence. Lire `references/allure.md` avant de toucher à l'allure.
 
 ### 5. Un seul écran, fini, puis le montrer

@@ -17,30 +17,36 @@ node $B/banc.cjs <site> --tailles=safari --lumiere=jour        # pendant qu'on t
 node $B/banc.cjs <site> --seul=accueil                         # un seul écran
 node $B/banc.cjs <site> --sortie=apres --avant=avant           # ce qui a changé, et rien d'autre
 node $B/banc.cjs <site> --fluide                               # vitesse, processeur ralenti quatre fois
+node $B/banc.cjs <site> --film="nom d'un écran"                # l'animation qui y mène, image par image, sur une planche
 ```
 Il se règle dans `<site>/tests/banc.json` (format complet en tête de `banc.cjs`). Un site monté sur le socle l'a déjà.
 
 - **Le site a un chemin à suivre** : `"robot": { "fin": … }`. Le robot pressé ne lit rien ; il touche ce qui est évident, photographie tout, et doit arriver au bout. Le lâcher aussi sur un site déjà contrôlé : il y a trouvé un gros bouton caché dans les longues feuilles et une démarche qui ne menait nulle part.
 - **Sinon** : une liste d'étapes, `{ "clic": "…", "ecran": "nom" }`. Dans une étape, le clic passe avant les champs à remplir.
-- `"date"` arrête l'horloge et `"donnees"` remplit la mémoire : c'est ainsi qu'on voit le site au troisième mois, ou un jour d'échéance, sans attendre.
+- `"date"` arrête l'horloge et `"donnees"` remplit la mémoire : c'est ainsi qu'on voit le site au troisième mois, ou un jour d'échéance, sans attendre. Y mettre un prénom de douze lettres et un titre très long : c'est là que ça casse.
+- `"plein": true` sur les pages qu'on fait défiler : sans lui, on ne photographie que le haut, et un défaut au milieu passe inaperçu.
 
-Ce qu'il signale : débordement, texte coupé ou trop petit, contraste trop faible, gros bouton invisible sans défiler, zone trop petite pour un doigt, bouton sans nom, image absente, apostrophe droite, émoji, `undefined` ou `{trou}` affiché, erreur du navigateur, appel vers un autre site.
+Ce qu'il signale : débordement ; texte coupé, trop petit, qui sort de sa boîte, caché sous autre chose, écrit sur un autre texte ; mot cassé au milieu ; date coupée dans son champ ; contraste trop faible ; gros bouton invisible sans défiler ou sur deux lignes ; zone trop petite pour un doigt ; bouton sans nom ; image absente ; apostrophe droite, émoji, `undefined` ou `{trou}` affiché ; erreur du navigateur, appel vers un autre site.
 
 La taille `safari` compte le plus : c'est la hauteur que Safari laisse vraiment sur un iPhone courant (390 × 664), bien moins que la hauteur de l'écran. Un bouton « visible » sur une maquette est souvent caché en vrai.
 
 ## 2. Regarder les planches
-Les lire toutes, de jour et de nuit, puis `textes.txt` d'une traite. Répondre pour chaque écran :
+Les lire toutes, de jour et de nuit, **la plus petite taille d'abord** (320 px : tout ce qui est trop juste s'y voit), puis `textes.txt` d'une traite. Le banc a déjà dit « 0 problème » sur un site où trois défauts sautaient aux yeux. Répondre pour chaque écran :
 1. Où appuie-t-on ? La réponse vient-elle en moins de cinq secondes ?
 2. Quelque chose est-il mal aligné, trop serré, répété ?
 3. À côté du modèle, lequel a l'air fini ?
 
 Ouvrir une capture seule quand la planche laisse un doute. Corriger, puis `--avant` pour ne revoir que ce qui a bougé.
 
+**Un défaut vu à l'œil devient un contrôle du banc**, le jour même, avec son cas dans `essai-du-banc.cjs`. Trois contrôles ajoutés ainsi ont trouvé dans la minute quatre vrais défauts sur un autre site, déjà contrôlé des dizaines de fois.
+
 ## 3. Les essais
 ```bash
 node <site>/tests/parcours.cjs                # le chemin complet, la mémoire, l'annulation, hors connexion
 node $B/essais.mjs <site>/tests               # tous les essais du dossier, quatre à la fois ; n'affiche que ce qui rate
 ```
+Un essai long se découpe avec une ligne en tête du fichier, `essais: PARTIE=1 | PARTIE=2` : les morceaux tournent en même temps. Tout doit partir de cette seule commande, sans serveur à ouvrir ni réglage à retenir (`sert` et `sertVite` dans `telephone.cjs`) : un essai compliqué à lancer n'est plus jamais lancé.
+
 Écrire un essai de plus pour ce qui est propre au site : un calcul, une date, un message. Trois habitudes évitent les essais qui mentent :
 - attendre un texte précis (`p.voit`), jamais une durée ;
 - fixer la date quand le résultat en dépend ;

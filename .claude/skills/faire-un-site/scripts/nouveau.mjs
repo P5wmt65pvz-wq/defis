@@ -41,11 +41,12 @@ const m = JSON.parse(readFileSync(f('manifest.webmanifest'), 'utf8')); Object.as
 change('sw.js', [["'pique-nique'", `'${slug}'`], [/'polices\/gabarito\.woff2', 'polices\/figtree\.woff2'/, [...new Set(polices)].map(p => `'${p}'`).join(', ')]]);
 change('contenu.js', [["nom: 'Pique-nique'", `nom: '${o.nom.replace(/'/g, '’')}'`], ["cle: 'pique-nique.v1'", `cle: '${slug}.v1'`], ["picto: 'basket'", `picto: '${picto}'`]]);
 change('LISEZ-MOI.md', [[/NOM/g, o.nom], [/CLE/g, slug + '.v1']]);
-/* les essais savent où est le banc */
-const banc = path.relative(path.resolve(f('tests')), path.join(ICI, '../../verifier-et-livrer/scripts')); change('tests/parcours.cjs', [['BANC_ICI', banc.split(path.sep).join('/')]]);
+/* les essais savent où est le banc : par un chemin relatif dans ce dépôt, par un chemin complet ailleurs */
+const banque = path.join(ICI, '../../verifier-et-livrer/scripts'), dehors = path.relative(path.join(ICI, '../../../..'), path.resolve(dossier)).startsWith('..');
+change('tests/parcours.cjs', [['BANC_ICI', (dehors ? banque : path.relative(path.resolve(f('tests')), banque)).split(path.sep).join('/')]]);
 await icones(dossier, { picto });
 
-const d = path.relative(process.cwd(), path.resolve(dossier)) || '.', S = path.relative(process.cwd(), ICI), V = path.relative(process.cwd(), path.join(ICI, '../../verifier-et-livrer/scripts'));
+const ici = c => { const r = path.relative(process.cwd(), path.resolve(c)) || '.'; return r.startsWith('../..') ? path.resolve(c) : r }, d = ici(dossier), S = ici(ICI), V = ici(banque);
 console.log(`${rates.length ? 'ATTENTION, se lit mal : ' + rates.map(r => r[0]).join(', ') : 'Couleurs lisibles de jour et de nuit (' + C.length + ' couples vérifiés).'}
 Le site « ${o.nom} » est prêt dans ${d}. Dans l'ordre :
   1. régler l'allure sur la galerie, à côté de la référence :  node ${V}/banc.cjs ${d} --reglages=${d}/tests/composants.json

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """mesure.py : relever les mesures d'une capture d'écran au lieu de les deviner à l'œil. Tout est donné en pixels de page (ceux du CSS).
 
-  python3 mesure.py <capture> [--largeur=390] [--zone=x,y,l,h] [--grille=image.png]
+  python3 mesure.py <capture> [--largeur=390] [--zone=x,y,l,h | --ecran] [--grille=image.png]
       couleurs avec leur part, blocs (place, taille, arrondi), lignes d'écriture (hauteur, couleur), et une image quadrillée à lire
-  python3 mesure.py <modèle> <la nôtre> [--sortie=cote-a-cote.png]
+  python3 mesure.py <modèle> <la nôtre> [--ecran] [--sortie=cote-a-cote.png]
       les deux côte à côte, à la même échelle, avec leurs couleurs, et un tableau des écarts : c'est là qu'on voit ce qui manque
 
---largeur : la largeur de l'écran d'origine en pixels de page. Devinée pour les téléphones courants. --zone : ne garder qu'un morceau (l'écran dans une affiche).
+--largeur : la largeur de l'écran d'origine en pixels de page. Devinée pour les téléphones courants. --zone : ne garder qu'un morceau. --ecran : l'image est une affiche de boutique
+ou une photo de présentation ; l'écran du téléphone dessiné dedans est trouvé et découpé tout seul (--ecran=sortie.png pour garder la découpe).
 Les hauteurs de texte sont celles de l'encre : une ligne de capitales de 14 px d'encre, c'est une police d'environ 20 px. Demande Pillow et numpy."""
 import glob, os, sys
 from collections import Counter
@@ -22,8 +23,34 @@ vive = lambda c: max(c) - min(c) > 70 and max(c) > 70
 police = lambda t: ImageFont.truetype(P[0], t) if (P := glob.glob('/usr/share/fonts/**/DejaVuSans.ttf', recursive=True)) else ImageFont.load_default(t)
 
 
-def ouvre(f, zone=None, largeur=None):
+def ecran(i):
+    """l'écran dans le cadre sombre d'un téléphone dessiné : du milieu vers les bords, les bandes sombres de chaque côté ; on garde la forme la plus proche d'un téléphone"""
+    T = np.asarray(i).astype(np.int16); H, L = T.shape[:2]; noir = (T @ np.array([.2126, .7152, .0722])) < 48; m = L // 2; essais = []
+    for a, b in ((.45, .85), (.35, .7), (.55, .95), (.25, .6)):
+        plein = np.convolve(noir[int(a * H):int(b * H)].mean(0) >= .7, np.ones(3), 'valid') == 3; c = int((a + b) / 2 * H)   # trois colonnes sombres de suite
+        fins = [k + 3 for k in np.flatnonzero(plein) if k < m - .15 * L and not plein[k + 1]][::-1][:3]; debuts = [k for k in np.flatnonzero(plein) if k > m + .15 * L and not plein[k - 1]][:3]
+        for n, (x, x2) in enumerate((g, d) for g in fins for d in debuts):
+            l = x2 - x; r = noir[:, x + int(.12 * l):x2 - int(.12 * l)].mean(1) >= .93
+            k = max(4, int(.04 * l)); bord = (~noir[:, x:x + k].all(1) & ~noir[:, x2 - k:x2].all(1)).astype(float)   # un écran est rempli jusqu'à ses deux bords ; un titre posé sur une affiche noire, non
+            hauts = [k + 1 for k in range(2, c) if r[k - 2:k + 1].all() and not r[k + 1]][::-1][:3] + [0]; bas = [k for k in range(c + 1, H - 2) if r[k:k + 3].all() and not r[k - 1]][:3] + [H]
+            for j, (y, y2) in enumerate((u, v) for u in hauts for v in bas):   # un bord manque quand le téléphone sort de l'affiche
+                f = (y2 - y) / l; coupe = y == 0 or y2 == H
+                if l > .4 * L and (1.9 <= f <= 2.35 and not coupe or .7 <= f <= 2.2 and coupe and j in (3, len(bas) - 1, len(bas) * (len(hauts) - 1))): essais.append((abs(f - 2.165) * (.2 if not coupe else .5) + .01 * (n + j) + 1.5 * (1 - bord[y:y2].mean()), x, y, x2, y2, bord[y:y2].mean()))
+    essais = [e for e in essais if e[5] > .6]
+    if not essais: sys.exit('Cadre de téléphone pas trouvé : donner --zone=x,y,l,h (gauche, haut, largeur, hauteur, en pixels de l’image).')
+    _, x, y, x2, y2, _ = min(essais); o = np.asarray(i.crop((x, y, x2, y2))).copy(); h, l = o.shape[:2]; q = int(.17 * l)
+    for haut in (True, False):   # les coins du cadre, arrondis, prennent la couleur de l'écran juste à côté d'eux
+        for gauche in (True, False):
+            z = o[::1 if haut else -1, ::1 if gauche else -1]; s = z[:q, :q] @ np.array([.2126, .7152, .0722]) < 90
+            for k in range(q):
+                b = np.flatnonzero(s[k, :int(q - (q * q - (q - k) ** 2) ** .5) + 4])   # pas plus loin qu'un arrondi de cette taille : une photo sombre dans le coin reste entière
+                if len(b): n = min(int(b[-1]) + 4, l - 1); z[k, :n] = z[max(k, 4), n]
+    print(f'écran trouvé dans l’affiche : --zone={x},{y},{x2 - x},{y2 - y}'); return Image.fromarray(o)
+
+
+def ouvre(f, zone=None, largeur=None, decoupe=None):
     i = Image.open(f).convert('RGB')
+    if decoupe: i = ecran(i); largeur = largeur or 390; isinstance(decoupe, str) and i.save(decoupe)
     if zone: x, y, l, h = (int(v) for v in str(zone).split(',')); i = i.crop((x, y, x + l, y + h))
     L = int(largeur or CONNUES.get(i.width) or (i.width if i.width <= 900 else 390)); return i, L, i.width / L
 
@@ -49,8 +76,8 @@ def morceaux(masque):
     return [tuple(int(v) for v in g) for g in G.values()]   # aire, gauche, haut, droite, bas
 
 
-def releve(f, zone=None, largeur=None):
-    i, L, e = ouvre(f, zone, largeur); H = round(i.height / e); T = np.asarray(i.resize((L, H), Image.NEAREST)).astype(np.int16); n = L * H
+def releve(f, zone=None, largeur=None, decoupe=None):
+    i, L, e = ouvre(f, zone, largeur, decoupe); H = round(i.height / e); T = np.asarray(i.resize((L, H), Image.NEAREST)).astype(np.int16); n = L * H
     # les couleurs : les aplats exacts d'abord, puis tout ce qui leur ressemble
     C = Counter(map(tuple, T.reshape(-1, 3))).most_common(4000); pal = []
     for c, k in C:
@@ -121,5 +148,5 @@ def compare(a, b, sortie):
 
 if __name__ == '__main__':
     if not A: print(__doc__); sys.exit(2)
-    if len(A) == 1: R = releve(A[0], O.get('zone'), O.get('largeur')); dit(R); grille(R, O.get('grille') if isinstance(O.get('grille'), str) else os.path.splitext(A[0])[0] + '-grille.png')
-    else: compare(releve(A[0], O.get('zone'), O.get('largeur')), releve(A[1]), O.get('sortie', 'cote-a-cote.png'))
+    if len(A) == 1: R = releve(A[0], O.get('zone'), O.get('largeur'), O.get('ecran')); dit(R); grille(R, O.get('grille') if isinstance(O.get('grille'), str) else os.path.splitext(A[0])[0] + '-grille.png')
+    else: compare(releve(A[0], O.get('zone'), O.get('largeur'), O.get('ecran')), releve(A[1]), O.get('sortie', 'cote-a-cote.png'))

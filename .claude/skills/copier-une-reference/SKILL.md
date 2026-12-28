@@ -28,7 +28,8 @@ Copier `assets/releve.md` dans le dossier du site et le remplir pendant qu'on re
 - **les mouvements** : ce qui déclenche, ce qui bouge, combien de temps, quelle allure.
 
 ```bash
-python3 $S/mesure.py <capture>        # couleurs, blocs, arrondis, écriture, et une image quadrillée à lire
+python3 $S/mesure.py <capture>            # couleurs, blocs, arrondis, écriture, et une image quadrillée à lire
+python3 $S/mesure.py <affiche> --ecran    # une affiche de boutique : l'écran du téléphone dessiné dedans est trouvé et découpé tout seul
 ```
 
 ## 4. Choisir ce qu'on reprend
@@ -43,7 +44,7 @@ python3 $S/mesure.py <capture>        # couleurs, blocs, arrondis, écriture, et
 
 ## 5. Construire un écran, puis comparer
 ```bash
-python3 $S/mesure.py <modèle> <notre écran> --sortie=cote-a-cote.png
+python3 $S/mesure.py <modèle> <notre écran> [--ecran] --sortie=cote-a-cote.png
 ```
 Regarder l'image, puis le tableau des écarts. Les écarts habituels, dans l'ordre où ils se voient :
 1. **Trop de texte.** Compter les lignes du modèle et s'y tenir.
