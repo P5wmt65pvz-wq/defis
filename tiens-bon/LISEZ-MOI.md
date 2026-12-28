@@ -105,6 +105,13 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 28/12/2026 : l'animation du personnage revue (version 15)
+Monsieur : « Revois l'animation du personnage ». Filmée image par image, puis mesurée :
+- **Flou et saccadé** : au repos, les images sont espacées exprès pour économiser la batterie, et le garde-fou de vitesse prenait ça pour un téléphone lent. En 8 secondes, la toile passait de 208 à 117 px de large et de 52 à 15 images par seconde, pour de bon. Les images espacées ne comptent plus (`pause` dans `mascotte.js`). `coin.cjs` contrôle la netteté après vingt-cinq secondes. Le même garde-fou est dans `pompes/mascotte.js`, où il peut jouer quand la créature dort ou se cache : pas touché, à corriger si monsieur y revient.
+- **Dos à la page** : à l'ouverture, il pouvait rester tourné vers le bord de l'écran. Corrigé (`seuil` dans `peint.js`).
+- **Gestes refaits** (`AU_COIN` dans `moteur/betes.js`, pour les six) : chacun se prépare, part, se tient, se pose. Au repos, debout, il respire (3,9 s) et pose son regard quelque part, puis en change. Touché : il frotte sa tête (`caresse`), dit oui (`oui`), penche la tête (`penche`), s'ébroue (`ebroue`) ou fait deux petits bonds de 12 et 6 px (`joie`) ; ils passent tous avant qu'un seul revienne. Les autres gardent leur geste à eux (`numero`).
+- **Retiré à son poste** : l'assise (le dos se cassait en deux, il y passait la moitié du temps), le corps qui s'aplatit à chaque choc (ce sont les pattes qui plient), le balancement sans fin de la tête. Ne pas les lui remettre.
+
 ## Ajouté le 28/12/2026 : le retour haptique (version 14)
 Monsieur : « Ajoute un retour haptique pour toute l'app ».
 - Tout vit dans `outils.js` (`HAPT`, `vibre`). Un bouton qui ne demande rien vibre quand même, un petit coup ; les moments qui comptent ont leur rythme (règle validée, journée réussie, carte rare, photo). S'ajoutent : la règle touchée trop vite, le graphique suivi au doigt, une règle qu'on déplace, la bille qui arrive, le bocal secoué, le personnage soulevé puis posé.
@@ -117,7 +124,7 @@ Monsieur : « Ajoute un retour haptique pour toute l'app ».
 Monsieur : « l'ours, il fait des moves un peu chelous », « ajoute de la gravité, il vole trop ».
 - Le personnage est lourd (`LOURD`, `GL` dans `moteur/mascotte.js`, seulement « à son poste ») : il tombe plus de deux fois plus vite, ne s'envole plus quand on le lance (il montait jusqu'en haut de l'écran), ne rebondit plus sur les bords, encaisse au sol et rentre au trot. Son saut de joie passe de 48 à 9 px.
 - Porté, il pend par la peau du cou, l'arrière vers le bas ; il ne pédale plus dans le vide.
-- Le panda ne fait plus « coucou » (sa patte lui couvrait la bouche) ni l'étirement (une patte était coupée net) : il dodeline de la tête (`content`). Ne pas les lui remettre.
+- Le panda ne fait plus « coucou » (sa patte lui couvrait la bouche) ni l'étirement (une patte était coupée net) : il dodelinait de la tête (`content`, remplacé en version 15). Ne pas les lui remettre.
 - La barre du bas trop relevée venait du badge « Powered by Netlify » : elle redescend seule quand il est éteint. Il ne s'éteint que dans le compte Netlify (projet, Project configuration, General). Ne pas le masquer dans le code : sur l'offre gratuite, Netlify le présente comme une partie de l'offre, seul son réglage fait foi.
 
 ## Ajouté le 28/12/2026, après son essai (version 12)

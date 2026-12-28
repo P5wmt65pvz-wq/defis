@@ -68,6 +68,7 @@ Ce qui a aussi payé, à chaque fois :
 | « Des textes les uns dans les autres », sur un site contrôlé | le banc cherche les superpositions, sur chaque écran et pendant les animations |
 | Un bonhomme d'exercice « incompréhensible » (silhouette calculée) | un corps libre en trois dimensions, filmé d'avance dans Blender, et le mot juste au même instant |
 | Des bruitages « à chier » (sons calculés) | de vrais enregistrements CC0, courts, montés en un seul fichier ; ne pas dire qu'ils sont bons sans oreille humaine |
+| Un personnage « bof », flou et saccadé au bout de 8 secondes, jamais vu sur les captures | filmer chaque geste image par image, et mesurer dans la durée la taille de la toile et les images par seconde ; un garde-fou de vitesse ne compte jamais les images espacées exprès |
 | Une déchirure de paquet : « c'est quoi ? un trait » | un geste physique se montre en entier : la matière s'enroule, laisse un bord, tombe |
 | Une carte inclinée qui traverse celle de derrière | chaque objet en relief a son propre plan ; la pile derrière reste à plat |
 

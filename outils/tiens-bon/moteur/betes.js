@@ -29,6 +29,7 @@ window.BETES = (function () {
   /* ce que font les pattes : a = angle (vers l'avant si positif), l = levée, ar / av = l'arrière et l'avant qui s'abaissent, te = la tête, qu = la queue, dos = l'échine qui se bombe, gon = le ventre ou la laine qui gonfle, fl = fleur, flammes ou étoile, or = les oreilles */
   function allure(etat, ph, T, t, q, vie, info, s) {
     const A = [0, 0, 0, 0], L = [0, 0, 0, 0], r = { A, L, ar: 0, av: 0, te: 0, qu: sin(t * 2.6) * 7 * vie, ty: 0, rot: 0, dos: 0, gon: 0, fl: 0, or: 0, si: 0, pa: 0 }, c1 = (d, p) => cos((ph - p) * d * 2 * PI), va = allant(etat);
+    if (info.poste && AU_COIN[etat]) { AU_COIN[etat](r, T, q, info); return r }
     if (va) { const [amp, pose, haut, D] = PAS[va], S = amp * os(s);
       for (let i = 0; i < 4; i++) { const p = s.pattes[i]; if (!p) continue; const h = p[3] - p[2], f = ((ph + D[i]) % 1 + 1) % 1; let u; if (f < pose) u = 1 - 2 * f / pose; else { const g = (f - pose) / (1 - pose); u = -1 + 2 * g * g * (3 - 2 * g); L[i] = sin(PI * g) * haut } const a = Math.asin(borne(u * S / h, -.95, .95)); A[i] = a / RD; L[i] -= h * (1 - cos(a)) } }
     switch (etat) {
@@ -45,7 +46,6 @@ window.BETES = (function () {
       case 'recu': r.av = T < .09 ? 74 : 0; r.ar = T > .04 && T < .15 ? 66 : 0; r.te = T < .1 ? 13 : -3; r.qu = T < .12 ? -20 : 14; r.or = T < .1 ? -.25 : .1; break;
       case 'sautille': case 'joie': case 'pirouette': A[0] = A[2] = -30 * q.air; A[1] = A[3] = 30 * q.air; L[1] = L[3] = 40 * q.air; L[0] = L[2] = 14 * q.air; r.te = -8 * q.air; r.ar = 26 * (1 - q.air); r.av = 26 * (1 - q.air); r.dos = -8 * q.air; r.qu = sin(t * 17) * 24; r.or = q.air * .25 - .1; break;
       /* il s'assoit et salue de la patte */
-      case 'content': { const k = doux(0, .25, T) * (1 - doux(1.35, 1.65, T)); r.te = sin(T * 8.4) * 9 * k; r.ar = (9 + 9 * sin(T * 8.4)) * k; r.av = (9 - 9 * sin(T * 8.4)) * k; r.qu = sin(t * 15) * 22 * k; r.or = .1 * sin(T * 8.4) * k; break }
       case 'coucou': { const k = doux(0, .2, T), w = doux(.12, .3, T); r.si = k; r.pa = (128 + sin(T * 9) * 20) * w; r.te = -3 * k + sin(T * 5.5) * 3; r.qu = sin(t * 14) * 24; r.or = -.08; break }
       case 'assis': case 'mange': { const k = doux(0, .3, T); r.si = k; r.te = 2 * k + sin(T * .9) * 5; r.qu = sin(t * 2.2) * 10; break }
       case 'dodo': { const k = doux(0, .6, T); r.ar = 185 * k; r.av = 172 * k; r.pa = 74 * k; A[3] = 40 * k; A[0] = A[2] = 26 * k; r.te = 8 * k; r.ty = 10 * k; r.qu = -10 * k + sin(t * 1.3) * 4; r.gon = .035 * sin(T * 1.9); r.or = -.16; break }
@@ -68,6 +68,25 @@ window.BETES = (function () {
     return r;
   }
 
+  /* à son poste (Stay Cold, 28/12/2026) : il est debout, les quatre pattes au sol. Chaque geste se prépare, part, se tient, puis se pose ; entre deux, il ne fait que respirer.
+     La tête mène, le corps suit de peu, la queue en dernier. w : vitesse à laquelle il rejoint la pose (petit = calme) */
+  const temps = (T, l) => { let i = 0; while (i < l.length - 2 && T >= l[i + 1][0]) i++; const [a, x] = l[i], [b, y] = l[i + 1]; return x + (y - x) * doux(a, b, T) };
+  const AU_COIN = {
+    repos(r, T, q, i) { const g = i.garde ? {} : i.mine || {}; r.te = g.te || 0; r.ty = g.ty || 0; r.or = g.or || 0; r.ar = g.ar || 0; r.av = g.av || 0; r.qu = g.qu ? sin(T * 13) * 16 * g.qu : 0; r.w = i.versY === undefined ? 8 : 12; if (i.versY !== undefined) r.te += borne(i.versY * .06, -9, 9) },
+    /* il pousse la tête contre le doigt, yeux fermés, et s'y frotte lentement */
+    caresse(r, T) { r.te = temps(T, [[0, 0], [.1, 6], [.38, -13], [.8, -8], [1.22, -14], [1.6, -11], [1.95, 0]]); r.ty = temps(T, [[0, 0], [.1, 8], [.38, -13], [1.6, -11], [1.95, 0]]); r.av = temps(T, [[0, 0], [.12, 14], [.42, -9], [1.6, -8], [1.95, 0]]); r.ar = temps(T, [[0, 0], [.45, 12], [1.6, 11], [2, 0]]); r.or = temps(T, [[0, 0], [.3, -.2], [1.6, -.2], [1.9, 0]]); r.qu = sin(T * 12) * 13 * doux(.35, .6, T) * (1 - doux(1.4, 1.8, T)); r.w = 22 },
+    /* oui de la tête, deux fois, le second plus petit */
+    oui(r, T) { const k = [[0, 0], [.1, -5], [.27, 11], [.45, -3], [.62, 8], [.85, 0]]; r.te = temps(T, k); r.ty = temps(T, [[0, 0], [.1, -7], [.27, 13], [.45, -4], [.62, 9], [.85, 0]]); r.av = temps(T, [[0, 0], [.32, 9], [.5, 0], [.68, 6], [.95, 0]]); r.qu = sin(T * 12) * 14 * doux(.5, .75, T) * (1 - doux(1.3, 1.6, T)); r.w = 26 },
+    /* il penche la tête, il tient, il la redresse */
+    penche(r, T) { r.te = temps(T, [[0, 0], [.1, 4], [.36, -15], [1.35, -14], [1.65, 0]]); r.ty = temps(T, [[0, 0], [.36, -3], [1.35, -3], [1.65, 0]]); r.or = temps(T, [[0, 0], [.2, .2], [1.35, .16], [1.6, 0]]); r.av = temps(T, [[0, 0], [.4, 6], [1.35, 6], [1.7, 0]]); r.w = 20 },
+    /* il s'ébroue comme un animal qui sort de l'eau : la secousse part de la tête et finit à la queue (un ours : environ quatre tours par seconde) */
+    ebroue(r, T) { const o = 2 * PI * 4.2, k = (a, b, c, d) => doux(a, b, T) * (1 - doux(c, d, T)); r.av = temps(T, [[0, 0], [.16, 26], [.8, 20], [1.1, 0]]); r.ar = temps(T, [[0, 0], [.2, 20], [.95, 16], [1.2, 0]]); r.te = temps(T, [[0, 0], [.16, 7], [.8, 5], [1.05, 0]]) + sin(o * T) * 13 * k(.14, .26, .6, .85); r.rot = sin(o * T - 1.1) * 2.6 * k(.2, .32, .72, .98); r.dos = sin(o * T - 1.4) * 7 * k(.2, .32, .72, .98); r.or = sin(o * T + .6) * .3 * k(.14, .26, .65, .9); r.qu = sin(o * T - 2.2) * 30 * k(.26, .4, .85, 1.15); r.w = 60 },
+    /* deux petits bonds sur place : il fléchit, il décolle à peine, les pattes encaissent */
+    joie(r, T, q, i) { const a = q.air, bas = i.flex || 0; r.ar = 62 * bas; r.av = 70 * bas; r.te = 7 * bas - 7 * a; r.ty = 6 * bas - 5 * a; r.A[0] = r.A[2] = -13 * a; r.A[1] = r.A[3] = 12 * a; r.L[1] = r.L[3] = 16 * a; r.L[0] = r.L[2] = 7 * a; r.or = .2 * a - .16 * bas; r.qu = 20 * a - 12 * bas + sin(T * 13) * 14 * doux(.75, .95, T) * (1 - doux(1.3, 1.6, T)); r.w = 34 },
+    /* il touche le sol : l'avant encaisse, puis l'arrière, puis il se relève sans rebondir */
+    recu(r, T) { r.av = temps(T, [[0, 96], [.08, 104], [.42, 0]]); r.ar = temps(T, [[0, 40], [.12, 88], [.5, 0]]); r.te = temps(T, [[0, 6], [.1, 12], [.45, 0]]); r.ty = temps(T, [[0, 8], [.1, 14], [.5, 0]]); r.or = temps(T, [[0, .2], [.12, -.25], [.4, 0]]); r.qu = temps(T, [[0, 26], [.16, -14], [.5, 0]]); r.w = 40 }
+  };
+
   /* le numéro de chacun : une petite histoire (il se prépare, ça monte, ça éclate, il est content) */
   function numero(r, T, t, qui, s) {
     const { A, L } = r, k = (a, b) => doux(a, b, T);
@@ -82,6 +101,9 @@ window.BETES = (function () {
   /* un ressort : il rejoint la pose voulue, la dépasse un peu, puis se pose (raideur, amorti) */
   const RESSORT = { qu: [13, .34], fl: [15, .3], gon: [17, .4], or: [16, .38], te: [17, .55], dos: [18, .6], si: [13, .72], pa: [17, .6] };
   function ressort(o, v, n, but, dt, w, z) { v[n] += ((but - o[n]) * w * w - 2 * z * w * v[n]) * dt; o[n] += v[n] * dt }
+
+  /* le souffle d'un animal au calme : il inspire, il expire plus lentement, il marque un temps (environ quatre secondes) */
+  const souffle = t => { const u = t % 3.9 / 3.9; return doux(0, .36, u) - doux(.4, .88, u) };
 
   /* le tour de chaque tête du cerbère : la grande au milieu, puis les deux autres */
   const hurle = (j, T) => { const d = [1.15, .8, .45][j]; return doux(d, d + .16, T) * (1 - doux(d + .95, d + 1.25, T)) };
@@ -102,7 +124,7 @@ window.BETES = (function () {
       /* en marche, la pose suit le pas à la lettre ; sinon les pattes glissent en douceur, et celle qui n'est pas à sa place se lève pour y revenir */
       const suit = va ? 1 - Math.exp(-dt * (30 + T * 500)) : 0, seau = !va && !tient && !['saut', 'chute'].includes(nom);
       for (let i = 0; i < 4; i++) { const f = va ? suit : 1 - Math.exp(-dt * (nom === 'pend' || nom === 'grimpe' || nom === 'chute' ? 34 : i === 0 || i === 3 ? 19 : 11)), e = Math.abs(but.A[i] - c.A[i]); c.A[i] += (but.A[i] - c.A[i]) * f; c.L[i] += (but.L[i] + (seau && e > 5 ? Math.min(26, e) : 0) - c.L[i]) * f }
-      for (const n of ['ar', 'av', 'te', 'ty', 'rot', 'dos', 'qu', 'gon', 'fl', 'or', 'si', 'pa']) { if (va && n !== 'qu' && n !== 'fl' && n !== 'gon') { const x = c[n]; c[n] += (but[n] - c[n]) * suit; w[n] = borne((c[n] - x) / dt, -400, 400); continue } const [a, z] = RESSORT[n] || [20, .62]; ressort(c, w, n, but[n], dt, a, z) }
+      for (const n of ['ar', 'av', 'te', 'ty', 'rot', 'dos', 'qu', 'gon', 'fl', 'or', 'si', 'pa']) { if (va && n !== 'qu' && n !== 'fl' && n !== 'gon') { const x = c[n]; c[n] += (but[n] - c[n]) * suit; w[n] = borne((c[n] - x) / dt, -400, 400); continue } const [a, z] = but.w ? [n === 'qu' ? Math.min(but.w, 26) : n === 'te' || n === 'ty' ? but.w : but.w * .85, n === 'qu' ? .5 : .82] : RESSORT[n] || [20, .62]; const pas = Math.ceil(dt * a / .5); for (let i = 0; i < pas; i++) ressort(c, w, n, but[n], dt / pas, a, z) }
       ressort(c, w, 'jx', q.px * sg, dt, 16, .26); ressort(c, w, 'jz', q.pz || 0, dt, 17, .26); etat.lent += (c.qu - etat.lent) * (1 - Math.exp(-dt * 9));
     }
     if (assise) c.ar = c.av = 0;
@@ -112,7 +134,7 @@ window.BETES = (function () {
     /* assise, elle tourne sur ses coudes : quand elle s'agrippe ou se hisse, son angle et sa taille partent d'où ils étaient, eux aussi */
     let kx = borne(q.sx + (assise ? creux * .004 : 0), .7, 1.4), ky = borne(q.sy - (assise ? creux * .0055 : 0), .6, 1.3);
     if (assise && info.wx !== undefined) { const ap = tient + (nom === 'grimpe'), f = Math.exp(-dt * 11), R = etat.rr || (etat.rr = [0, 0, 0]), v = [r, kx, ky]; if (etat.appuiR !== undefined && etat.appuiR !== ap && !info.garde) for (let i = 0; i < 3; i++) R[i] = etat.rVu[i] - v[i]; etat.appuiR = ap; for (let i = 0; i < 3; i++) v[i] += R[i] *= f; [r, kx, ky] = v; etat.rVu = v }
-    const s0 = sin(t * (dodo ? 1.9 : 2.5)) * (dodo ? 1.2 : .7) * vie * (tient ? 0 : 1), pli = px * .1;
+    const s0 = (info.poste ? souffle(t) * 1.25 : sin(t * (dodo ? 1.9 : 2.5)) * (dodo ? 1.2 : .7)) * vie * (tient ? 0 : 1), pli = px * .1;
     const P = s.pattes, haut = assise ? s.sol : Math.min(...P.map(p => p[2])), G = s.g, W = s.lar, pivot = accroche ? P.length ? [(P[1][0] + P[1][1]) / 2 + 60, s.sol - 30] : [s.mil, s.ventre[1] - 150] /* assise, elle se retient avec les coudes */ : tenu ? s.prise : [s.mil, s.sol - (assise ? 40 : 120)];
     const tourne = (x, y, c, a) => { const C = cos(a), S = sin(a); x -= c[0]; y -= c[1]; return [c[0] + x * C - y * S, c[1] + x * S + y * C] };
     const tout = (x, y) => { const h = s.sol - y; x = s.mil + (x - s.mil) * kx + pli * h * h / 1000; y = s.sol - h * ky; return r ? tourne(x, y, pivot, r) : [x, y] };
@@ -147,7 +169,7 @@ window.BETES = (function () {
     const queue = (x, y) => { const d = Math.hypot(x - s.qp[0], y - s.qp[1]), l = Math.max(60, G > 0 ? s.qp[0] - G : 60); if (bout) { const u = borne((bout[1] - y) / (bout[1] - bout[3]), 0, 1); x += sin(u * 3.4 - t * 9 * vie) * 9 * u * vie; y += sin(t * 11) * 7 * u * u * vie - (bout[1] - y) * c.fl * u * (y < bout[1] ? 1 : 0) } const dd = doux(0, l, d), p = tourne(x, y, s.qp, aq * .4 * (1 - dd) + (aq * .35 + aL * .65) * dd); return tout(p[0] + q0[0] - s.qp[0], p[1] + q0[1] - s.qp[1]) };
     /* chaque tête garde son équilibre et suit avec un léger retard ; le cerbère en a trois, qui ne bougent jamais ensemble */
     const nT = s.cou.length, tetes = s.cou.map((co, j) => { const b = corps0(co[0], Math.min(co[1], haut - 30)), d0 = [b[0] - co[0], b[1] - Math.min(co[1], haut - 30)], ph = j * 2.1, mache = humeur === 'mange' ? .5 - .5 * cos(t * 13 + ph) : 0;
-      const a = borne((c.te + (nT > 1 ? sin(t * 1.7 + ph) * 2.6 * vie : 0)) * RD + (nom === 'numero' && info.qui === 'cerbere' ? -19 * RD * hurle(j, T) : 0) - r * (tenu ? .2 : .4 + .15 * acc) + jx * .34 + (info.tete || 0) * .011 * (j ? cos(ph) : 1) + sin(t * 1.25 + ph) * .017 * vie, -.46, .46), voix = (info.voix || 0), saut = nT > 1 ? sin(t * 2.6 + ph) * 3 * vie : 0;
+      const a = borne((c.te + (nT > 1 ? sin(t * 1.7 + ph) * 2.6 * vie : 0)) * RD + (nom === 'numero' && info.qui === 'cerbere' ? -19 * RD * hurle(j, T) : 0) - r * (tenu ? .2 : .4 + .15 * acc) + jx * .34 + (info.tete || 0) * .011 * (j ? cos(ph) : 1) + (info.poste ? 0 : sin(t * 1.25 + ph) * .017 * vie), -.46, .46), voix = (info.voix || 0), saut = nT > 1 ? sin(t * 2.6 + ph) * 3 * vie : 0;
       const f = (x, y) => { const L = s.plisT[j]; if (L.length) { const p = replis(L, x, y, j); x = p[0]; y = p[1] } const p = tourne(x, y, co, a); return tout(p[0] + d0[0], p[1] + d0[1] + jz * 14 + c.ty + saut - s0 * 5 + (mache - voix * .4) * 9) }; return f });
     const parle = info.voix > .45 && !['mal', 'oh', 'dodo', 'effort'].includes(humeur), cil = info.cil < .5, mot0 = parle ? (humeur === 'joie' ? 'joie' : 'parle') : humeur === 'mange' ? (sin(t * 13) > 0 ? 'parle' : '') : VISAGE[humeur] || (cil ? 'clos' : ''), motDe = j => nom === 'numero' && info.qui === 'cerbere' && hurle(j, T) > .4 ? 'oh' : mot0;
     let o = 0; for (const [n, N] of plan(s)) { const j = +n.slice(4) || 0, ex = n[0] === 'e', mot = ex ? motDe(j) : '', c = s.c[n === 'corps' && leve ? 'corpsA' : n === 'patte' ? (leve && !haute ? 'patte' : '') : n === 'main' ? (haute ? 'patte' : '') : ex ? (mot && !(nT > 1 && parle && j !== Math.floor(t * 1.3) % nT) ? mot + j : '') : n === 'flanc' ? (E[1] > .4 ? 'corps' : '') : n], nv = (N + 1) * (N + 1) * 4; if (!c) { V.fill(0, o, o += nv); continue }
@@ -156,7 +178,7 @@ window.BETES = (function () {
     let dx = 0, dy = 0; if (tenu) { const p = tout(...s.prise); dx = -(p[0] - s.mil) * k; dy = info.prise - 104 - (p[1] - s.sol) * k } else if (accroche) { const p = P.length ? main(3) : tout(...pivot); /* la patte avant est posée sur le bord */ dx = -(p[0] - s.mil) * k; dy = info.prise - 104 - (p[1] - s.sol) * k } else if (r) { let bas = -1e9; for (const p of s.bord) bas = Math.max(bas, tout(...p)[1]); dy = -(bas - s.sol - 6) * k }
     etat.tient = tient; etat.dx = dx * sg; etat.dy = dy;
     /* on pose chaque point entre le dessin (de trois quarts) et sa place de face, puis on choisit le côté. L'attache de la tête et de la queue suit toujours le corps. De face, la tête avance vers nous et la queue s'éloigne */
-    const D = defaces(s), pres = 1 + .05 * borne(E[0], 0, 1), loin = 1 - .16 * borne(E[2], 0, 1), piq = borne(-jz * .5 + (info.versY || 0) * .012 + (c.te || 0) * .02 + sin(t * .8) * .12 * vie, -1, 1) * 30, tas = etat.tas, elar = 1 - tas * .8; let o2 = 0, o3 = 0;
+    const D = defaces(s), pres = 1 + .05 * borne(E[0], 0, 1), loin = 1 - .16 * borne(E[2], 0, 1), piq = borne(-jz * .5 + (info.versY || 0) * .012 + (c.te || 0) * .02 + (info.poste ? 0 : sin(t * .8) * .12 * vie), -1, 1) * 30, tas = etat.tas, elar = 1 - tas * .8; let o2 = 0, o3 = 0;
     for (const [n, N] of plan(s)) { const nb = (N + 1) * (N + 1), tete = n[0] === 't' || n[0] === 'e', qu = n === 'queue', j = +n.slice(4) || 0, i = tete ? 0 : qu ? 2 : 1, e = E[i], co = cotes[i], ax = tete ? s.cou[j][0] : qu ? s.qp[0] : s.mil, ay = tete ? s.cou[j][1] : s.qp[1], ox = tete && s.tour.ox ? s.tour.ox[j] || 0 : 0, base = tete || qu ? cotes[1] * ((ax - s.mil) * (1 - E[1]) + ox * E[1]) : 0, z = tete ? pres : qu ? loin : 1, ya = 104 + (ay - s.sol) * k;
       if (n === 'flanc') { const g = .55 + .45 * doux(.45, 1, E[1]); for (let a = 0; a < nb; a++, o2 += 4, o3 += 2) { V[o2] = etat.dx + 50 - co * D[o3] * g * k * elar; V[o2 + 1] = etat.dy + 104 - (104 - V[o2 + 1]) * (1 + tas) } continue }
       for (let a = 0; a < nb; a++, o2 += 4, o3 += 2) { const x = (V[o2] - 50) / k + s.mil - ax; V[o2] = etat.dx + 50 + (base + co * (x + (D[o3] - x) * e) * z) * k * elar; let y = V[o2 + 1]; if (z !== 1) y = ya + (y - ya) * z; if (tete) y += (piq * D[o3 + 1] + 12 * borne(e, 0, 1)) * k; V[o2 + 1] = etat.dy + (tient ? y : 104 - (104 - y) * (1 + tas)) } }
