@@ -105,6 +105,13 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 28/12/2026, après son essai en ligne (version 13)
+Monsieur : « l'ours, il fait des moves un peu chelous », « ajoute de la gravité, il vole trop ».
+- Le personnage est lourd (`LOURD`, `GL` dans `moteur/mascotte.js`, seulement « à son poste ») : il tombe plus de deux fois plus vite, ne s'envole plus quand on le lance (il montait jusqu'en haut de l'écran), ne rebondit plus sur les bords, encaisse au sol et rentre au trot. Son saut de joie passe de 48 à 9 px.
+- Porté, il pend par la peau du cou, l'arrière vers le bas ; il ne pédale plus dans le vide.
+- Le panda ne fait plus « coucou » (sa patte lui couvrait la bouche) ni l'étirement (une patte était coupée net) : il dodeline de la tête (`content`). Ne pas les lui remettre.
+- La barre du bas trop relevée venait du badge « Powered by Netlify » : elle redescend seule quand il est éteint. Il ne s'éteint que dans le compte Netlify (projet, Project configuration, General). Ne pas le masquer dans le code : sur l'offre gratuite, Netlify le présente comme une partie de l'offre, seul son réglage fait foi.
+
 ## Ajouté le 28/12/2026, après son essai (version 12)
 Ses mots : « ça manque un petit peu d'accompagnement », « il y a des textes les uns dans les autres » ; le bonhomme : « incompréhensible, revois complètement ça » ; le paquet : « c'est un trait » ; la carte « se met dans l'autre carte qui est derrière elle », « ça te remet le paquet à chaque fois » ; « tous les bruitages sont à chier ».
 - **Accompagnement** (`guide.js`) : une carte en haut du jour dit la seule chose à faire maintenant, avec son bouton.

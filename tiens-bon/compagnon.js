@@ -1,7 +1,7 @@
 /* Ton personnage, à sa place : dans le coin, en bas à droite, sur Aujourd’hui, Parcours, Cartes et Amis. Il te regarde, réagit quand on le touche, se laisse déplacer, et revient toujours (moteur : monde.js). */
 const CO = { parle: null, der: {}, taps: [], large: 0, bille: 0 };
 const DIRE = {
-  tenu: ['Oh, je vole !', 'Doucement, s’il te plaît !', 'Où est-ce qu’on va ?'], secoue: ['J’ai la tête qui tourne !', 'Pas si fort !'], lance: ['Waouh !', 'Youhou !'],
+  tenu: ['Oh là !', 'Doucement, s’il te plaît !', 'Où est-ce qu’on va ?'], secoue: ['J’ai la tête qui tourne !', 'Pas si fort !'], lance: ['Waouh !', 'Youhou !'],
   mal: ['Aïe !', 'Rien de cassé.', 'Ça va, je me relève.'], encore: ['Encore ?', 'Je préfère rester au sol.', 'Et si on regardait ta liste ?'], vertige: ['J’ai la tête qui tourne.', 'Une seconde, je reprends mes esprits.'], ouf: ['Bien arrivé !', 'Et voilà !'], mur: ['Aïe, le bord !', 'Oups !'],
   retour: ['Je retourne à ma place.', 'Je reviens dans mon coin.'], chatouille: ['Hihi, ça chatouille !', 'Arrête, je vais tomber !'], enerve: ['Laisse-moi souffler un peu.', 'Ça suffit pour l’instant.']
 };

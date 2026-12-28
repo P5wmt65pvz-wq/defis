@@ -39,11 +39,13 @@ window.BETES = (function () {
       case 'elan': { const g = info.guette ? sin(T * 34) * doux(.1, .2, T) * (1 - doux(.42, .5, T)) : 0; r.ar = 82 - 26 * (info.guette ? 1 : 0); r.av = 62 + 34 * (info.guette ? 1 : 0); r.rot = g * 3; r.te = 5; r.dos = -8; r.qu = info.guette ? g * 30 + 10 : -16; r.or = -.1; break }
       /* le bond : étiré en montant, rassemblé en haut, pattes avant tendues vers l'arrivée */
       case 'saut': { const v = borne((info.vy || 0) / 800, -1, 1), hs = 1 - Math.abs(v); A[0] = A[2] = -44 + 62 * hs + (v > 0 ? 40 * v : 0); A[1] = 46 - 14 * hs; A[3] = 54 - 14 * hs; L[0] = L[2] = 34 * hs + 12; L[1] = L[3] = 22 + 14 * hs; r.rot = v * 17; r.te = -v * 9 - 3; r.dos = 22 * hs - 10; r.qu = -v * 30 + 8; r.or = .2 * -v; break }
-      case 'chute': { for (let i = 0; i < 4; i++) { A[i] = sin(t * 21 + i * 1.7) * 26; L[i] = 14 + sin(t * 21 + i * 1.7 + 1) * 14 } r.qu = 34 + sin(t * 17) * 10; r.dos = 12; r.or = -.22; break }
+      /* il tombe d'un bloc, les pattes tendues vers le sol, sans pédaler */
+      case 'chute': A[0] = A[2] = -9; A[1] = A[3] = 11; r.te = -5; r.qu = 30; r.dos = 6; r.or = .24; break;
       /* il touche le sol : l'avant encaisse, puis l'arrière, puis tout se relève */
       case 'recu': r.av = T < .09 ? 74 : 0; r.ar = T > .04 && T < .15 ? 66 : 0; r.te = T < .1 ? 13 : -3; r.qu = T < .12 ? -20 : 14; r.or = T < .1 ? -.25 : .1; break;
       case 'sautille': case 'joie': case 'pirouette': A[0] = A[2] = -30 * q.air; A[1] = A[3] = 30 * q.air; L[1] = L[3] = 40 * q.air; L[0] = L[2] = 14 * q.air; r.te = -8 * q.air; r.ar = 26 * (1 - q.air); r.av = 26 * (1 - q.air); r.dos = -8 * q.air; r.qu = sin(t * 17) * 24; r.or = q.air * .25 - .1; break;
       /* il s'assoit et salue de la patte */
+      case 'content': { const k = doux(0, .25, T) * (1 - doux(1.35, 1.65, T)); r.te = sin(T * 8.4) * 9 * k; r.ar = (9 + 9 * sin(T * 8.4)) * k; r.av = (9 - 9 * sin(T * 8.4)) * k; r.qu = sin(t * 15) * 22 * k; r.or = .1 * sin(T * 8.4) * k; break }
       case 'coucou': { const k = doux(0, .2, T), w = doux(.12, .3, T); r.si = k; r.pa = (128 + sin(T * 9) * 20) * w; r.te = -3 * k + sin(T * 5.5) * 3; r.qu = sin(t * 14) * 24; r.or = -.08; break }
       case 'assis': case 'mange': { const k = doux(0, .3, T); r.si = k; r.te = 2 * k + sin(T * .9) * 5; r.qu = sin(t * 2.2) * 10; break }
       case 'dodo': { const k = doux(0, .6, T); r.ar = 185 * k; r.av = 172 * k; r.pa = 74 * k; A[3] = 40 * k; A[0] = A[2] = 26 * k; r.te = 8 * k; r.ty = 10 * k; r.qu = -10 * k + sin(t * 1.3) * 4; r.gon = .035 * sin(T * 1.9); r.or = -.16; break }
@@ -55,7 +57,8 @@ window.BETES = (function () {
       case 'cherche': { const k = T % 3 > 1.5 ? 1 : 0; r.te = -8 + sin(T * 3) * 7; r.av = -8; r.pa = 40 * k; r.qu = 16 + sin(t * 4) * 6; r.or = .16 * Math.sign(sin(T * 4)); break }
       case 'montre': r.te = sin(T * 4) * 5; r.pa = 78; r.ar = 30; r.av = -6; r.rot = -4; r.qu = sin(t * 9) * 18; break;
       case 'colere': { const a = T * 16; L[1] = 54 * Math.max(0, sin(a)); L[3] = 54 * Math.max(0, -sin(a)); r.av = 16; r.te = 9; r.dos = 26; r.qu = 34 + sin(t * 30) * 5; r.or = -.25; r.fl = .25; break }
-      case 'tenu': { const z = info.tend || 0; /* un bord tout près : elle tend les pattes avant vers lui */ for (let i = 0; i < 4; i++) { const av = i === 1 || i === 3; A[i] = sin(t * 8 + i * 1.9) * 26 * (av ? 1 - z : 1) + (av ? z * (62 + 16 * sin(t * 13 + i)) : 0); L[i] = -8 + (av ? z * 14 : 0) } } r.te = -4 + 6 * (info.tend || 0); r.dos = 14; r.qu = sin(t * 9) * 24; break;
+      /* porté par la peau du cou : l'arrière pend, les pattes tombent droit, il se laisse faire */
+      case 'tenu': { const k = doux(0, .22, T); r.rot = -44 * k; for (let i = 0; i < 4; i++) A[i] = (-30 + sin(t * 2.6 + i * 1.3) * 5) * k; r.te = 14 * k; r.dos = 8 * k; r.qu = -14 * k + sin(t * 2.4) * 6; r.or = -.14; break }
       case 'pend': case 'grimpe': { const v = etat === 'grimpe' ? 1.5 : 1; for (const i of [0, 2]) { A[i] = 10 + sin(t * 15 * v + i * 1.6) * 38; L[i] = 22 + 22 * cos(t * 15 * v + i * 1.6) } A[1] = 0; A[3] = 22; r.te = -10; r.dos = 10 + 8 * sin(t * 7); r.qu = sin(t * 9) * 28; r.or = -.12; break }
       case 'effort': r.ar = 40; r.av = 60; r.te = 5; break;
       case 'numero': numero(r, T, t, info.qui, s); break;
