@@ -1,5 +1,5 @@
 /* Tout ce que l'appli raconte. Règle : une phrase de droit ou un numéro = une source officielle, vérifiée le 24/12/2026 (liste dans LISEZ-MOI.md). Aucun prix moyen inventé.
-   Le ton (demandes d'Adrien, 24 et 25/12/2026 : « elles sonnent pas humaines », puis « trop familier, bizarre », puis « le ton est à revoir ») : la charte est dans LISEZ-MOI.md.
+   Le ton (demandes de monsieur, 24 et 25/12/2026 : « elles sonnent pas humaines », puis « trop familier, bizarre », puis « le ton est à revoir ») : la charte est dans LISEZ-MOI.md.
    En bref : on dit « vous » à quelqu'un, comme un conseiller posé et bienveillant. Un verbe d'action, puis ce que la personne y gagne. « Nous » faisons, « vous » faites : jamais de tournure où personne n'agit (« se calculeront », « il reste à », « est à préparer », « on ne verse jamais »).
    À éviter aussi : le « tu », l'argot, les blagues, les slogans, le jargon non expliqué. Exception : les urgences, où l'on donne des ordres courts. */
 const SPU = 'https://www.service-public.gouv.fr/particuliers/vosdroits/';
@@ -392,7 +392,7 @@ const BUTS = [
     l: ['lit', 'frigo', 'table', 'double'] }
 ];
 
-/* ---- LE BILAN : six questions, une par écran, puis un parcours calculé d'après les réponses (demande d'Adrien, 24/12/2026 : « un accompagnement personnalisé, en posant des questions »).
+/* ---- LE BILAN : six questions, une par écran, puis un parcours calculé d'après les réponses (demande de monsieur, 24/12/2026 : « un accompagnement personnalisé, en posant des questions »).
    Méthode (GOV.UK, question pages) : une question par page, on dit pourquoi on la pose, « je ne sais pas » est une réponse, on peut revenir, on ne redemande jamais.
    k = la réponse gardée ; t = la question ; p = pourquoi ; c = [valeur, libellé, précision, pictogramme ou petit mot, couleur] ; grille = deux colonnes ; date = une date à saisir, sans = la sortie quand on ne sait pas.
    t, c et si peuvent dépendre des réponses déjà données. ---- */

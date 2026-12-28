@@ -21,7 +21,7 @@ Site statique, sans serveur, pour quitter le domicile de ses parents (public : 1
 - **Aucune IA payante** (monsieur, 24/12/2026) : le site ne rapporte rien, il ne doit rien coûter.
 
 ## Version 2 : une chose à la fois (24/12/2026)
-Retour d'Adrien sur la version 1 : « on comprend pas du tout par où commencer », trop long, trop d'infos, rien de pratique à retenir ; il aime la maison et le petit bonhomme.
+Retour de monsieur sur la version 1 : « on comprend pas du tout par où commencer », trop long, trop d'infos, rien de pratique à retenir ; il aime la maison et le petit bonhomme.
 - À l'ouverture : une question par écran, puis **une seule chose à faire** (`suites()`), avec un repère « Ici » sur la maison. Le reste est plié (`details.plus`), et reste ouvert quand la page se redessine.
 - Gestes et pannes : une étape par écran, en grand (`pas()` / `unPas()`), 27 mots au plus (le test le vérifie). Le 18 reste toujours visible ; pour le gaz, le numéro n'apparaît qu'une fois dehors.
 - « Il faut s'en souvenir » : on n'y compte plus. Quatre étiquettes à recopier et coller là où ça arrive (`#etiquettes`, feuille à imprimer), et les démarches mises dans l'agenda du téléphone (`agenda()`, fichier .ics avec rappel).
@@ -33,14 +33,14 @@ Ne pas rajouter de texte sans en enlever.
 L'accompagnement ne laisse pas en plan : quand une démarche a un outil, le bouton principal ouvre l'outil ; une fois les deux chiffres mis dans Argent, « C'est fait, la suite » coche la démarche et enchaîne. Une date déjà passée s'écrit « Dès maintenant ».
 
 ## Version 3 : comprendre en arrivant (24/12/2026)
-Demande d'Adrien : « plus facile à l'accès, compréhensible ». Design inchangé.
+Demande de monsieur : « plus facile à l'accès, compréhensible ». Design inchangé.
 - Arrivée : ce que fait l'appli en une phrase, trois réponses visibles sans défiler, menu caché tant qu'on n'a pas répondu (`body.arrivee`).
 - Une seule règle, dite une fois par le petit bonhomme (`.regle`) : chaque chose faite vide un carton (démarche, `vides`) ou gagne un meuble (geste). On alterne les deux.
 - La carte agit directement (`outil()`), sans fenêtre qui répète la même phrase. « Plus tard » au lieu de « Autre chose ».
 - Argent : on essaie un loyer, on n'est pas censé connaître le sien.
 
 ## Version 4 : guider, pas seulement dire quoi faire (24/12/2026)
-Demande d'Adrien : « tu dis quoi faire, mais tu le guides pas du tout […] fais ça pour tout le site ».
+Demande de monsieur : « tu dis quoi faire, mais tu le guides pas du tout […] fais ça pour tout le site ».
 - `GUIDES` (démarches), `GUIDES_MAISON` (tâches de la maison) et les gestes, dans `contenu.js` : une étape à l'écran à la fois, avec au besoin une précision (`n`), un message prêt à copier (`m`), un lien officiel (`l`) ou une page de l'appli (`va`). Phrase principale : 27 mots au plus.
 - `{date}` et `{logement}` se remplissent seuls. L'étape atteinte est gardée (`st.etape`) : « Reprendre, étape 3 sur 5 ».
 - Budget, étiquettes et comptes du mois n'ont pas de guide : leur outil guide déjà.
@@ -49,7 +49,7 @@ Demande d'Adrien : « tu dis quoi faire, mais tu le guides pas du tout […] fai
 - Connues seulement par des extraits de recherche, à relire avant une mise en ligne : visale.fr (durée du visa), énergie-info, Arcep, cybermalveillance, DossierFacile, et le délai de deux mois du premier versement de la Caf.
 
 ## Version 5 : recentrée sur l'aménagement (24/12/2026)
-Demande d'Adrien : « ça sert à rien de trop s'étendre, l'idée c'est d'accompagner un aménagement, ça sert à rien de parler de cuisine ».
+Demande de monsieur : « ça sert à rien de trop s'étendre, l'idée c'est d'accompagner un aménagement, ça sert à rien de parler de cuisine ».
 - Les 12 gestes (cuisiner, lessive, courses, factures…) sont remplacés par les 12 choses à installer : mesurer, transport, lit, frigo, vaisselle, salle d'eau, table, rangement, machine ou laverie, bureau, déco, canapé. Le meuble dessiné apparaît quand le vrai est là.
 - Meublé et résidence : ce qui est normalement fourni est déjà dessiné, on ne propose que le reste (7 et 4 choses). Démarche ajoutée : vérifier les meubles fournis (F34769, page lue en entier).
 - Aucun meuble proposé avant J-30, ni sans date : on n'achète rien tant qu'on ne sait pas où on va.
@@ -57,7 +57,7 @@ Demande d'Adrien : « ça sert à rien de trop s'étendre, l'idée c'est d'accom
 - Lu par extraits de recherche seulement : punaises de lit (ARS), délai avant de brancher un frigo (Liebherr, Electro Dépôt), réservation de place par la mairie (délais variables selon la ville).
 
 ## Version 6 : mode d'emploi, administratif, questions (24/12/2026)
-Demande d'Adrien : il bloque sur « comment l'utiliser concrètement, comment ça marche » ; en arrivant on cherche une explication ; accompagner aussi l'administratif ; une petite barre où poser une question à une IA spécialisée.
+Demande de monsieur : il bloque sur « comment l'utiliser concrètement, comment ça marche » ; en arrivant on cherche une explication ; accompagner aussi l'administratif ; une petite barre où poser une question à une IA spécialisée.
 - `notice()` : le mode d'emploi en trois écrans, ouvert une fois à l'arrivée, puis derrière « Comment ça marche ? » (accueil et réglages).
 - `questions.js` : `QUESTIONS`, les réponses courtes (62 mots au plus), toutes tirées de pages officielles lues le 24/12/2026, avec leur lien ; `CHERCHE()` : la recherche, dans la page, qui supporte fautes et phrases de tous les jours. Page `#questions`, barre sur l'accueil et dès l'arrivée.
 - **L'IA ne marche que dans la page privée claude.ai** (capacité `sample`, à déclarer) : elle reçoit nos réponses et n'a le droit de s'appuyer que sur elles ; sans fiche derrière, rien ne s'affiche. Refusée, en panne ou absente : la réponse toute prête. Sur un site public il faudrait un serveur et une clé payante : à décider avec monsieur.

@@ -1,7 +1,7 @@
 # Défis entre amis : dossier de passation
 
 En ligne : https://p5wmt65pvz-wq.github.io/defis/pompes/ (le dossier s'appelle toujours `pompes/` : l'adresse et les données des gens en dépendent).
-Propriétaire : Adrien. Messages dictés, réponses courtes. Toutes ses idées, triées : `../IDEES.md` (à tenir à jour, on n'y efface rien).
+Propriétaire : « monsieur ». Messages dictés, réponses courtes. Toutes ses idées, triées : `../IDEES.md` (à tenir à jour, on n'y efface rien).
 
 ## L'idée, depuis le 23/12/2026
 On ne lâche pas sa séance parce que les autres comptent dessus, et on sort ensemble quand la semaine est réussie.
@@ -44,10 +44,10 @@ Rester lisible (version 22, demandé le 24/12 : « le personnage à moitié dans
 - Retirer un ami = l'archiver ; il revient avec son histoire.
 
 ## La liaison
-Sans serveur à nous : PeerJS (0.peerjs.com pour se trouver, puis de téléphone à téléphone). On entre par un lien valable 30 jours, un carré à viser ou un code à 6 chiffres ; entrer, c'est rencontrer toute la bande. Limite à connaître : les nouvelles passent quand deux applis sont ouvertes en même temps. De vrais comptes demanderaient un serveur : à décider avec Adrien.
+Sans serveur à nous : PeerJS (0.peerjs.com pour se trouver, puis de téléphone à téléphone). On entre par un lien valable 30 jours, un carré à viser ou un code à 6 chiffres ; entrer, c'est rencontrer toute la bande. Limite à connaître : les nouvelles passent quand deux applis sont ouvertes en même temps. De vrais comptes demanderaient un serveur : à décider avec monsieur.
 
 ## Mettre en ligne
-Fusion vers `main` = publication (GitHub Pages). **Jamais sans l'accord explicite d'Adrien.** Avant : `node tests/version.cjs` (même numéro dans `sw.js`, `index.html`, `mentions-legales.html`), espaces insécables dans les textes, `mentions-legales.html` à jour si une donnée nouvelle est gardée ou échangée.
+Fusionner vers `main` ne publie rien. La publication (GitHub Pages) se lance à la main : `.github/workflows/pages.yml`, onglet Actions. **Jamais sans l'accord explicite de monsieur.** Avant : `node tests/version.cjs` (même numéro dans `sw.js`, `index.html`, `mentions-legales.html`), espaces insécables dans les textes, `mentions-legales.html` à jour si une donnée nouvelle est gardée ou échangée.
 
 ## Les essais
 Servir la racine du dépôt (`python3 -m http.server 8131`), puis `npm i --no-save axe-core peer` dans `tests/`. `PEER_LOCAL=1 PEER_PORT=913x` remplace 0.peerjs.com par un serveur local ; un port différent par suite permet de les lancer ensemble.
@@ -60,7 +60,7 @@ Servir la racine du dépôt (`python3 -m http.server 8131`), puis `npm i --no-sa
 Outils : `images.cjs` (images fixes, icône, image de partage), `musiques.cjs` (les quatre morceaux).
 
 ## La version d'essai
-`../outils/essai/` fabrique le même site avec trois amis joués par l'ordinateur (bouton jaune « Essai »), pour qu'Adrien juge une version sans rien mettre en ligne : `node construire.cjs <dossier>`, puis `node verif.cjs <dossier> <arrivee|duel|sortie|mot|seul|tailles>`, et le dossier part en page privée claude.ai (à mettre à jour, pas à recréer). Ce cadre refuse : liaison WebRTC, service worker, partage, `confirm()`, fichiers `.task` (le modèle de la caméra y voyage en JSON). La caméra demande une autorisation puis recharge la page ; dans l'appli mobile Claude, elle est refusée et on compte en touchant l'écran.
+`../outils/essai/` fabrique le même site avec trois amis joués par l'ordinateur (bouton jaune « Essai »), pour que monsieur juge une version sans rien mettre en ligne : `node construire.cjs <dossier>`, puis `node verif.cjs <dossier> <arrivee|duel|sortie|mot|seul|tailles>`, et le dossier part en page privée claude.ai (à mettre à jour, pas à recréer). Ce cadre refuse : liaison WebRTC, service worker, partage, `confirm()`, fichiers `.task` (le modèle de la caméra y voyage en JSON). La caméra demande une autorisation puis recharge la page ; dans l'appli mobile Claude, elle est refusée et on compte en touchant l'écran.
 
 **Jamais vérifié : un vrai téléphone, une vraie carte graphique, le serveur 0.peerjs.com** (bloqué ici ; remplacé par un serveur local dans les essais).
 

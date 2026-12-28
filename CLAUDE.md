@@ -1,8 +1,8 @@
 # Défis entre amis
 
-Dépôt de tout ce qui concerne les défis sportifs d'Adrien (créé le 22/12/2026). Priorité des vacances de Noël 2026.
+Dépôt de tout ce qui concerne les défis sportifs (créé le 22/12/2026). Priorité des vacances de Noël 2026.
 
-## Règles d'Adrien
+## Règles de monsieur
 - L'appeler « monsieur ».
 - Tout le travail sur les défis va dans ce dépôt, plus dans `memoclass`.
 - Messages dictés : lister la demande point par point, réponses courtes, une seule question à la fois.
@@ -27,7 +27,7 @@ Un outil ou un contrôle qui manque s'ajoute dans ces skills, jamais à côté :
 - `tiens-bon/` : « Stay Cold » (d'abord « Tiens bon » ; le dossier garde son nom), des règles à suivre 90 jours, seul ou avec des amis (25/12/2026). Les fonctionnalités de l'appli de la vidéo « winter », dans l'univers de `pompes/`. Lire `tiens-bon/LISEZ-MOI.md` (dont la charte du ton). Pas en ligne.
 - `outils/creatures/` : la fabrique des créatures (du dessin au squelette animé). Pas publié.
 - `outils/lieux/` : fabrique les fichiers d'endroits et de villes de `pompes/lieux/` (données ouvertes Overture Maps). Pas publié.
-- `outils/essai/` : fabrique la version d'essai (le site avec trois amis joués par l'ordinateur), à montrer à Adrien en page privée avant toute mise en ligne. Pas publié.
+- `outils/essai/` : fabrique la version d'essai (le site avec trois amis joués par l'ordinateur), à montrer à monsieur en page privée avant toute mise en ligne. Pas publié.
 - `outils/tiens-bon/` : fabrique la feuille de style, les 96 cartes et la page d'essai de `tiens-bon/`, avec ses essais. Pas publié.
 - `index.html` : simple renvoi vers `pompes/`.
 
