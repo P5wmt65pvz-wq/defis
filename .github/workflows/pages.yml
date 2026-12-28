@@ -1,7 +1,6 @@
 name: Déploiement GitHub Pages
+# À la main seulement (onglet Actions) : arriver sur main ne met rien en ligne. Demander l'accord avant de le lancer.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

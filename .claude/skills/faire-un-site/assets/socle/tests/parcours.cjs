@@ -1,11 +1,12 @@
 /* Le chemin complet, joué par quelqu'un, avec les vrais boutons. Cet essai lit contenu.js : il n'y a rien à réécrire quand les textes changent.
-   Ce qui est propre au site (une page à lui, un calcul, une règle) s'écrit dans tests/propre.cjs, sur le même modèle. */
-const path = require('path'), { sert, lance, telephone, ok, propre, essai } = require('BANC_ICI/telephone.cjs');
+   Ce qui est propre au site (une page à lui, un calcul, une règle) s'écrit dans tests/propre.cjs, sur le même modèle.
+   L'horloge est arrêtée : l'essai donne le même résultat dans six mois. JOUR=2027-03-28 devant la commande pour essayer un autre jour. */
+const path = require('path'), { sert, lance, telephone, ok, propre, essai } = require('BANC_ICI/telephone.cjs'), date = 'DATE_ICI';
 
 essai('parcours', async () => {
   const s = await sert(path.join(__dirname, '..')), b = await lance();
   for (const rang of [0, 1, -1]) { /* trois personnes : la première réponse à chaque question, la deuxième, la dernière */
-    const p = await telephone(b, { lumiere: rang ? 'nuit' : 'jour' }), qui = 'visite ' + (rang + 1) + ' : ', cle = await (await p.goto(s.url), p.evaluate(() => SITE.cle));
+    const p = await telephone(b, { date, lumiere: rang ? 'nuit' : 'jour' }), qui = 'visite ' + (rang + 1) + ' : ', cle = await (await p.goto(s.url), p.evaluate(() => SITE.cle));
     const Q = await p.evaluate(() => questions().length), arrivee = await p.evaluate(() => !!SITE.accueil); if (arrivee) await p.click('[data-a=commence]'); if (Q) ok(await p.voit('.question h1'), qui + 'le gros bouton ouvre la première question');
     /* les questions : l'avancée monte, « Revenir » garde la réponse */
     for (let n = 0; await p.locator('.question').count() && n < 40; n++) {
@@ -41,7 +42,7 @@ essai('parcours', async () => {
     propre(p, qui); await p.context().close();
   }
   /* hors connexion : le site s'ouvre sans réseau. En page d'essai (data-essai), pas de service worker */
-  const p = await telephone(b, { hors: true }); await p.goto(s.url); const sw = await p.evaluate(async () => { const r = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; return !!r.active || !!r.installing || !!r.waiting }).catch(e => e.message);
+  const p = await telephone(b, { date, hors: true }); await p.goto(s.url); const sw = await p.evaluate(async () => { const r = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; return !!r.active || !!r.installing || !!r.waiting }).catch(e => e.message);
   ok(sw === true, 'le service worker s’installe : ' + sw); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 5000 }).catch(() => { }); await p.context().setOffline(true); await p.reload().catch(() => { }); ok(await p.voit('main h1'), 'le site s’ouvre sans réseau');
   await b.close(); s.ferme();
 });

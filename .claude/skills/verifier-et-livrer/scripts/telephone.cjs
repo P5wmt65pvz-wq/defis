@@ -47,7 +47,9 @@ async function lance(options = {}) {
 
 /* un appareil neuf, mémoire vide. p.erreurs : ce que la console a signalé ; p.dehors : ce qui est parti vers un autre site.
    donnees : { cle: objet } posé dans localStorage avant l'ouverture (une fois, un rechargement ne l'efface pas).
-   date : l'horloge du site est arrêtée à ce jour (les essais ne doivent pas dépendre du jour où on les lance). */
+   date : l'horloge du site est arrêtée à ce jour (les essais ne doivent pas dépendre du jour où on les lance), 10 h si l'heure n'est pas dite.
+   JOUR=2027-03-28 ou JOUR=2027-01-31T21:30 devant la commande passe avant : le même essai, ou le même banc, comme si on était ce jour-là. */
+const aParis = t => { if (typeof t !== 'string') return new Date(t); if (!t.includes('T')) t += 'T10:00'; if (/(Z|[+-]\d\d:?\d\d)$/.test(t)) return new Date(t); const d = new Date(t + 'Z'); return new Date(2 * d - new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Paris' }) + ' UTC')) };
 async function telephone(b, { l = 390, h = 664, lumiere = 'light', calme = true, net = 1, donnees, date, hors = false, ...plus } = {}) {
   const mobile = l < 900;
   const c = await b.newContext({
@@ -58,7 +60,7 @@ async function telephone(b, { l = 390, h = 664, lumiere = 'light', calme = true,
   c.setDefaultTimeout(8000);
   if (donnees) await c.addInitScript(d => { if (!sessionStorage.getItem('__pose')) { sessionStorage.setItem('__pose', 1); for (const k in d) localStorage.setItem(k, typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k])) } }, donnees);
   const p = await c.newPage(); p.erreurs = []; p.dehors = [];
-  if (date) await p.clock.setFixedTime(new Date(date));
+  const quand = process.env.JOUR || date; if (quand) await p.clock.setFixedTime(aParis(quand));
   p.on('pageerror', e => p.erreurs.push(e.message.split('\n')[0]));
   p.on('console', m => m.type() === 'error' && p.erreurs.push(m.text().slice(0, 300) + (m.location().url ? ' [' + m.location().url.split('/').slice(3).join('/') + ']' : '')));
   let chez = ''; p.on('request', r => { const u = r.url(); if (/^(data|blob|about):/.test(u)) return; const o = new URL(u).origin; chez ||= o; if (o !== chez) p.dehors.push(u) });

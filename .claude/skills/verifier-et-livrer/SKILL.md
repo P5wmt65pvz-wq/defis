@@ -14,7 +14,7 @@ Deux règles, apprises à force de les oublier :
 B=.claude/skills/verifier-et-livrer/scripts
 node $B/banc.cjs <site> --sortie=<dossier>                    # quatre tailles, jour et nuit
 node $B/banc.cjs <site> --tailles=safari --lumiere=jour        # pendant qu'on travaille : quelques secondes
-node $B/banc.cjs <site> --seul=accueil                         # un seul écran
+node $B/banc.cjs <site> --seul=accueil,réglages                # seulement ces écrans
 node $B/banc.cjs <site> --sortie=apres --avant=avant           # ce qui a changé, et rien d'autre
 node $B/banc.cjs <site> --fluide                               # vitesse, processeur ralenti quatre fois
 node $B/banc.cjs <site> --film="nom d'un écran"                # l'animation qui y mène, image par image, sur une planche
@@ -50,8 +50,10 @@ Un essai long se découpe avec une ligne en tête du fichier, `essais: PARTIE=1 
 
 Écrire un essai de plus pour ce qui est propre au site : un calcul, une date, un message. Trois habitudes évitent les essais qui mentent :
 - attendre un texte précis (`p.voit`), jamais une durée ;
-- fixer la date quand le résultat en dépend ;
+- arrêter l'horloge (`date`, dans `telephone.cjs`) : un essai vert la veille a raté le lendemain sans que rien ne change, une échéance était passée devant une autre ;
 - faire rater l'essai exprès une fois, pour être sûr qu'il sait rater.
+
+Un site qui compte des jours s'essaie aussi à d'autres dates : `JOUR=2027-03-28` devant la commande, pour les essais comme pour le banc. Prendre un lundi, un dimanche soir, une fin de mois et les deux changements d'heure (dernier dimanche de mars et d'octobre).
 
 Essayer aussi ce qu'une vraie personne fera : fermer au milieu et revenir, recharger, revenir en arrière, mettre un texte très long, ne rien remplir, couper le réseau.
 
@@ -61,6 +63,8 @@ Tant que la personne n'a pas donné son accord, **rien ne part en ligne**. On mo
 node $B/page-privee.mjs <site> <dossier neuf> --titre="…" [--zero] [--avant=<dernier envoi>]
 ```
 Il prépare le dossier, signale ce que la page privée bloquera, et donne la liste des fichiers changés. Après l'envoi, comparer les empreintes, puis dire « mise à jour », pas « publiée ».
+
+Pour montrer quelques écrans dans la conversation : `banc.cjs <site> --tailles=safari --lumiere=jour --seul=arrivée,accueil --net` fait une planche nette.
 
 Fusionner vers la branche en ligne, publier chez un hébergeur, dépenser des crédits : à chaque fois, demander avant, en nommant l'action.
 

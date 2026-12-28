@@ -1,5 +1,6 @@
 /* Ce que tous les essais partagent : ouvrir un téléphone, poser un parcours tout fait, tenir le doigt, signer.  essais: aucun
-   Aucun serveur à lancer : chaque essai sert le dépôt lui-même. SITE=adresse pour en viser un autre. */
+   Aucun serveur à lancer : chaque essai sert le dépôt lui-même. SITE=adresse pour en viser un autre.
+   JOUR=2027-03-28T10:00 : comme si on était ce jour-là (heure de Paris en hiver) ; l'horloge continue d'avancer. À faire un lundi, un dimanche, une fin de mois, un changement d'heure. */
 const { pw, sertVite } = require('../../../.claude/skills/verifier-et-livrer/scripts/telephone.cjs'), fs = require('fs');
 const U = process.env.SITE || sertVite(require('path').resolve(__dirname, '../../..')).url + 'tiens-bon/', CLE = 'tiens-bon.v1', att = ms => new Promise(r => setTimeout(r, ms));
 const bilan = { n: 0, rates: 0 }, ok = (c, t) => { bilan.n++; if (!c) { bilan.rates++; console.log('RATÉ  ' + t) } return !!c };
@@ -11,6 +12,7 @@ async function telephone(b, o = {}) {
   if (!o.pair) await c.route(/peerjs\.com/, r => r.abort()); const p = await c.newPage(), err = [], dehors = []; p.err = err; p.dehors = dehors; p.on('pageerror', e => err.push(e.message + ' ' + String(e.stack || '').split('\n').slice(1, 2)));
   p.on('console', m => m.type() === 'error' && !/api\/(rappel|sante)/.test(m.location().url || '') && !/peerjs|WebSocket|ERR_FAILED|ERR_INTERNET/.test(m.text()) && err.push(m.text())); p.on('request', r => { if (!r.url().startsWith(new URL(U).origin) && !/^(data|blob):/.test(r.url())) dehors.push(r.url()) }); p.on('response', r => r.status() >= 400 && !/favicon|\/api\//.test(r.url()) && err.push(r.status() + ' ' + r.url())); await c.route(/favicon\.ico/, r => r.fulfill({ status: 204 }));
   /* à chaque image : la page ne s’élargit jamais, même le temps d’une animation (sur un téléphone, tout ce qui est fixe glisserait hors de l’écran) */
+  if (process.env.JOUR) await c.addInitScript(d => { const V = Date; globalThis.Date = class extends V { constructor(...a) { a.length ? super(...a) : super(V.now() + d) } static now() { return V.now() + d } } }, new Date(process.env.JOUR + ':00+01:00') - Date.now());
   await c.addInitScript(l => { let dit = 0; const f = () => { if (!dit && document.body && document.querySelector('meta[name=viewport]') && innerWidth > l + 1) { dit = 1; console.error('PAGE ÉLARGIE à ' + innerWidth + ' : ' + [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > l + 1 }).map(e => e.tagName + '.' + (e.getAttribute('class') || '') + '#' + e.id + ' ' + getComputedStyle(e).position + ' ' + Math.round(e.getBoundingClientRect().right)).slice(0, 9).join(' ; ')) } requestAnimationFrame(f) }; requestAnimationFrame(f) }, l); return p;
 }
 const etat = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), CLE);

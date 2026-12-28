@@ -42,6 +42,7 @@ Deux fabrications de suite donnent les mêmes images, au pixel près.
 
 ## Les essais (`essais/`)
 Tout relancer, en une commande, sans serveur à ouvrir (quatre à la fois, n'affiche que ce qui rate) : `node .claude/skills/verifier-et-livrer/scripts/essais.mjs outils/tiens-bon/essais`. Les captures et les contrôles d'affichage aux quatre tailles, jour et nuit : `node .claude/skills/verifier-et-livrer/scripts/banc.cjs tiens-bon --reglages=outils/tiens-bon/essais/banc.json`.
+L'appli compte des jours, des semaines et des mois : `JOUR=2027-03-28T10:00` devant la commande des essais les lance comme si on était ce jour-là. À refaire après tout changement dans les calculs, aux deux changements d'heure, un lundi et un dimanche soir.
 - `donnees.cjs` : calculs, contenus, ton des textes, liste hors connexion (sans navigateur).
 - `parcours.cjs` (`PARTIE=1..4`) : l'appli vécue au doigt, du premier jour au jour 90.
 - `accueil.cjs [390x664,1366x600…]` : les pages d'accueil tiennent dans l'écran sans défiler, et rien ne recouvre la bille à garder appuyée. À relancer dès qu'un mot de l'accueil change.

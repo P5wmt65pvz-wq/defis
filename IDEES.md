@@ -1,7 +1,7 @@
 # Les idées de monsieur
 
 Ici, rien ne s'efface. Une idée faite, reportée ou écartée reste écrite, avec sa date et la raison.
-Dernière mise à jour : 25 décembre 2026.
+Dernière mise à jour : 28 décembre 2026.
 
 ## L'idée principale
 
@@ -138,6 +138,11 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
   - regarder les avis, ce qui plaît et ce qui déplaît ; tout doit être gratuit (fait : 1 495 avis triés, trois corrections, « Gratuit, sans compte, sans publicité » dès le premier écran) ;
   - personnaliser une règle, « nul » chez Winterarc, doit être bien plus compréhensible (fait : trois questions, une par écran) ;
   - demandé dans les avis, à décider : plusieurs rappels par jour, choisir l'heure de fin de journée, un code pour ouvrir les photos.
+
+### Aller plus vite, avec la meilleure qualité à chaque fois (monsieur, 27/12/2026)
+- Son idée : « crée des skills, ou peu importe, pour aller plus vite et avoir le meilleur rendu possible à chaque fois », à partir de tout ce qui a été fait depuis le début : ce qui a marché, et pourquoi. **Fait** : cinq skills dans `.claude/skills/`.
+- Son intuition : « quand tu vas copier d'autres sites ou que tu fais des recherches, ça marche tout de suite mieux ». **Vérifiée** dans l'historique : tout ce qui a plu partait d'une référence réelle, mesurée puis reproduite (voir `.claude/skills/faire-un-site/references/bilan.md`).
+- Mesuré : un petit site complet et essayé en 12 minutes ; un site de départ créé, essayé et contrôlé en une minute environ.
 
 ### Le problème à régler (monsieur, 24/12/2026)
 Les gens ont plein de choses à faire et plus le temps. Ils veulent se mettre au sport, aller à la salle, mais ne savent pas trop comment se lancer. Ils perdent leur motivation, et la discipline est dure à mettre en place. **C'est ce problème que le site doit régler.**

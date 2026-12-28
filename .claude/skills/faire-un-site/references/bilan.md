@@ -57,6 +57,8 @@ Ce qui a aussi payé, à chaque fois :
 | « 0 problème » annoncé, trois défauts visibles sur la planche à 320 px | regarder les planches, puis apprendre au banc chaque défaut vu |
 | Des prénoms coupés, un score écrit dessus, seulement avec un prénom long | un prénom de douze lettres dans les données d'essai |
 | Des essais à lancer chacun à sa façon, donc plus relancés | une seule commande pour tous, sans serveur à ouvrir |
+| Un essai vert la veille, raté le lendemain sans rien changer | l'horloge des essais est arrêtée ; et on les lance exprès à d'autres dates (`JOUR=2027-03-28`) |
+| Neuf défauts dans des feuilles jamais photographiées, sur un site contrôlé des dizaines de fois | le banc passe sur toutes les feuilles, pas seulement sur les pages |
 | Des outils rangés sur une branche jamais fusionnée | un outil qu'on ne trouve pas n'existe pas : sur la branche principale, avec un nom clair |
 
 ## À compléter à chaque projet

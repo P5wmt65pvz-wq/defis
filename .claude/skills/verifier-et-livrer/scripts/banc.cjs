@@ -7,12 +7,13 @@
      --reglages=fichier.json   par défaut : tests/banc.json ou banc.json dans le dossier du site
      --tailles=safari,petit    parmi : petit se safari telephone tablette ordinateur, ou 412x915
      --lumiere=jour            par défaut : jour,nuit
-     --seul=mot                seulement les écrans dont le nom contient ce mot (le chemin pour y arriver est quand même suivi)
+     --seul=mot,autre          seulement les écrans dont le nom contient un de ces mots (le chemin pour y arriver est quand même suivi)
      --sortie=dossier          par défaut : un dossier neuf dans le dossier temporaire
      --avant=dossier           compare avec un passage précédent et ne montre que les écrans qui ont changé
      --plein                   ajoute les pages entières
      --fluide                  mesure la vitesse (processeur ralenti quatre fois) au lieu de photographier
      --images                  captures sans contrôles
+     --net                     captures deux fois plus fines, sans contrôles : une planche à montrer à quelqu'un
      --film=mot                l'animation qui mène à cet écran, image par image, sur une planche (--duree=2000, en millisecondes)
 
    Le fichier de réglages (tout est facultatif) :
@@ -48,6 +49,7 @@ const opt = Object.fromEntries(arg.filter(a => a.startsWith('--')).map(a => { co
 if (!cible || opt.aide) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0].replace(/^.*\n\/\* ?/, '')); process.exit(cible ? 0 : 2) }
 if (!/^https?:/.test(cible) && !fs.existsSync(path.join(cible, 'index.html'))) { console.error('Pas de index.html dans ' + path.resolve(cible)); process.exit(2) }
 const enLigne = /^https?:/.test(cible), liste = v => String(v).split(',').map(x => x.trim()).filter(Boolean);
+const net = opt.net ? 2 : 1, seul = opt.seul ? liste(opt.seul) : [''], voulu = nom => seul.some(m => nom.includes(m)); if (opt.net) opt.images = true;
 const R = (() => {
   const essais = opt.reglages ? [opt.reglages] : enLigne ? [] : [path.join(cible, 'tests/banc.json'), path.join(cible, 'banc.json')], f = essais.find(x => fs.existsSync(x));
   if (opt.reglages && !f) { console.error('Réglages introuvables : ' + opt.reglages); process.exit(2) }
@@ -279,7 +281,7 @@ async function contraste(p, lecteur) {
       const o = await p.evaluate(() => ({ lcp: Math.round(LCP), sauts: +SAUTS.toFixed(3) })), poids = F.reduce((a, x) => a + x[0], 0);
       console.log(`\n${P.nom} : première image utile à ${o.lcp} ms, sauts de mise en page ${o.sauts}${o.sauts > .1 ? ' (trop, viser 0,1)' : ''}, ${F.length} fichiers, ${Math.round(poids / 1024)} Ko ; les plus lourds : ${F.sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1] + ' ' + Math.round(x[0] / 1024) + ' Ko').join(', ')}`);
       const etat = {}; try { for await (const e of suis(p, P, s.url, etat)) {
-        if (opt.seul && !e.ecran.includes(opt.seul) || mesures.has(t + e.ecran)) continue; mesures.add(t + e.ecran);
+        if (!voulu(e.ecran) || mesures.has(t + e.ecran)) continue; mesures.add(t + e.ecran);
         const r = await p.evaluate(() => new Promise(f => { const T = []; let a = performance.now(), d = a, sens = 1; const pas = t => { T.push(t - a); a = t; const m = BANC.defilement(); if (m.y + m.fenetre >= m.haut - 2) sens = -1; if (m.y <= 0) sens = 1; BANC.defileA(m.y + 14 * sens); t - d < 1200 ? requestAnimationFrame(pas) : f(T.slice(2)) }; requestAnimationFrame(pas) }));
         const lentes = r.filter(x => x > 50).length; if (lentes > r.length * .1) process.exitCode = 1; if (!lentes) { fluides++; continue } console.log(`${lentes > r.length * .1 ? 'LENT ' : 'moyen'} ${e.ecran} : ${lentes} images sur ${r.length} au-delà de 50 ms, la plus longue ${Math.round(Math.max(0, ...r))} ms`);
       } } catch (x) { console.log('ARRÊT ' + x.message.split('\n')[0] + ' — ' + etat.ici); process.exitCode = 1 }
@@ -306,14 +308,14 @@ async function contraste(p, lecteur) {
   await Promise.all(Array.from({ length: Math.min(4, os.cpus().length || 2) }, async () => {
     for (let w; w = suite.shift();) {
       const { t, lum, P, n } = w, [l, h] = taille(t), dos = path.join(sortie, t + '-' + lum); fs.mkdirSync(dos, { recursive: true });
-      const p = await telephone(b, { l, h, lumiere: lum, date: P.date || R.date, donnees: P.donnees || R.donnees }); let k = 0, pos = 0; const etat = { ici: '' }, vus = VUS[t + lum] ||= new Set, rangs = RANGS[t + lum] ||= new Map;
+      const p = await telephone(b, { l, h, net, lumiere: lum, date: P.date || R.date, donnees: P.donnees || R.donnees }); let k = 0, pos = 0; const etat = { ici: '' }, vus = VUS[t + lum] ||= new Set, rangs = RANGS[t + lum] ||= new Map;
       const photo = async (nom, plein) => { if (plein) await p.evaluate(() => Promise.race([new Promise(r => setTimeout(r, 2500)), Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => 0) }))])); const f = path.join(dos, `${n}-${String(++k).padStart(2, '0')}-${fichier(nom)}${plein ? '-plein' : ''}.png`); await p.screenshot({ path: f, fullPage: !!plein, animations: 'disabled', timeout: 40000 }); return f };
       try {
         await p.goto(new URL(P.va || R.va || '', s.url).href);
         for await (const e of suis(p, P, s.url, etat)) {
           /* chaque écran a une clé (son contenu) et un rang (la première visite qui y passe) : deux passages donnent les mêmes noms, donc une comparaison juste */
           const cle = createHash('sha1').update(e.signe || P.nom + ' / ' + e.ecran + ' / ' + pos).digest('hex').slice(0, 10); rangs.set(cle, Math.min(rangs.get(cle) ?? 1e9, n * 1000 + pos++));
-          if (opt.seul && !e.ecran.includes(opt.seul)) continue; if (e.signe) { if (vus.has(e.signe)) continue; vus.add(e.signe) } /* un écran déjà photographié par un autre robot */
+          if (!voulu(e.ecran)) continue; if (e.signe) { if (vus.has(e.signe)) continue; vus.add(e.signe) } /* un écran déjà photographié par un autre robot */
           const E = { t, lum, cle, nom: e.ecran, f: await photo(e.ecran), mal: 0 }; ECRANS.push(E); if (opt.plein || e.plein) E.plein = (k--, await photo(e.ecran, true));
           if (!TEXTES.has(P.nom + ' / ' + e.ecran)) TEXTES.set(P.nom + ' / ' + e.ecran, await p.evaluate(() => [...BANC.lignes(), '— à toucher —', ...BANC.touches()]));
           if (opt.images) continue; const m = await p.evaluate(b => BANC.mesure(b), e.bouton ?? R.bouton), sauf = [].concat(e.passe || [], R.passe || []), garde = x => !sauf.some(y => x.includes(y)); if (!sauf.includes('contraste')) m.rate.push(...await contraste(p, lecteur));
@@ -337,7 +339,7 @@ async function contraste(p, lecteur) {
   }
 
   /* ---------- les planches : assez grandes pour être lues, jamais plus d'une douzaine d'écrans par image ---------- */
-  const vis = await sert('/'), pl = await (await b.newContext()).newPage(), P = [];
+  const vis = await sert('/'), pl = await (await b.newContext({ deviceScaleFactor: net })).newPage(), P = [];
   const planche = async (nom, cases, l) => { const cols = l >= 900 ? 3 : l >= 700 ? 4 : 6, w = l >= 900 ? 520 : l >= 700 ? 380 : 256, par = cols * (l >= 900 ? 3 : l >= 700 ? 2 : 2); for (let i = 0, k = 1; i < cases.length; i += par, k++) { const f = path.join(sortie, 'planche-' + nom + (cases.length > par ? '-' + k : '') + '.png'); await pl.setViewportSize({ width: cols * (w + 10) + 10, height: 400 }); await pl.goto(vis.url + 'dev/null').catch(() => { }); await pl.setContent(CASES(cols, w, cases.slice(i, i + par), vis.url)); await pl.waitForFunction(() => [...document.images].every(i => i.complete)); /* une longue page se lit en colonnes, pas en ruban */ await pl.evaluate(() => { for (const i of [...document.images]) { const w = i.clientWidth, h = i.clientHeight, H = 900; if (h <= H * 1.25) continue; const f = i.closest('figure'), n = Math.ceil(h / H), t = f.textContent, L = Array.from({ length: n }, (_, k) => { const g = document.createElement('figure'), c = document.createElement('figcaption'), d = document.createElement('div'); c.textContent = t + ' ' + (k + 1) + '/' + n; d.style.cssText = `width:${w}px;height:${Math.min(H, h - k * H)}px;background:url(${i.src}) 0 ${-k * H}px/${w}px auto no-repeat`; g.append(c, d); return g }); f.replaceWith(...L) } }); await pl.screenshot({ path: f, fullPage: true }); P.push(f) } };
   if (opt.avant) { for (const t of LES_TAILLES) { const L = change.filter(([, E]) => E.t === t); if (L.length) await planche('change-' + t, L.flatMap(([a, E, d]) => [...(a ? [[a, 'AVANT ' + E.nom + ' ' + E.lum, 0]] : []), [E.f, a ? 'APRÈS, ' + (d * 100).toFixed(1) + ' % changé' : 'NOUVEAU ' + E.nom, E.mal]]), taille(t)[0]) } }
   else for (const t of LES_TAILLES) for (const lum of LUM) { const L = ECRANS.filter(E => E.t === t && E.lum === lum).sort((a, b) => a.f < b.f ? -1 : 1); if (L.length) await planche(t + '-' + lum, L.map((E, i) => [E.f, (i + 1) + '. ' + E.nom, E.mal]), taille(t)[0]); const G = L.filter(E => E.plein); if (G.length) await planche(t + '-' + lum + '-plein', G.map(E => [E.plein, E.nom, 0]), taille(t)[0]) }

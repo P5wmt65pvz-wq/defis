@@ -1,12 +1,13 @@
 /* node cles/tests/essai.cjs : parcourt l'appli comme quelqu'un le ferait. Sans argument : tout. Avec 360, 700, 1280, parcours, dates, bouton, light ou dark : une partie (à lancer en parallèle).
    Tout d'un coup, quatre parties à la fois : node .claude/skills/verifier-et-livrer/scripts/essais.mjs cles/tests
    essais : 360 | 700 | 1280 | parcours | dates | bouton | light | dark
-   CAPTURES=dossier : garde quelques images. */
+   CAPTURES=dossier : garde quelques images. JOUR=2027-02-10 : comme si on était ce jour-là. */
 const { chromium } = require('/opt/node-tools/node_modules/playwright-core'), fs = require('fs');
 const { sert } = require('../../.claude/skills/verifier-et-livrer/scripts/telephone.cjs');
 let U = ''; /* l'adresse du site, servi le temps de l'essai */ const CAP = process.env.CAPTURES, CLE = 'double-des-cles.v1'; let rates = 0, n = 0;
 const ok = (c, t) => { n++; if (!c) { rates++; console.log('RATÉ  ' + t) } return c };
-const jour = k => { const x = new Date(); x.setDate(x.getDate() + k); return x.toLocaleDateString('en-CA') };
+const LE = new Date((process.env.JOUR || '2026-12-27') + 'T10:00:00'); /* l'horloge est arrêtée : un essai ne doit pas dépendre du jour où on le lance. JOUR=2027-02-10 pour le lancer à une autre date */
+const jour = k => { const x = new Date(LE); x.setDate(x.getDate() + k); return x.toLocaleDateString('en-CA') };
 const net = t => (t || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\u2060/g, '');
 const FAMILIER = /(^|[^\wàâéèêîôûç’-])(tu|ton|ta|tes|toi|appart|truc|pote|proprio)(?![\wàâéèêîôûç-])/i; /* on dit « vous » partout */
 const SALE = /[{}]|undefined|\[object|\bnull\b|\bNaN\b|\bfalse\b|=>/;
@@ -15,7 +16,7 @@ const ANCIEN = /se calculeront|s’adapte|Il reste à |est à (préparer|surveil
 /* une page neuve, et de quoi agir dessus */
 async function ouvre(b, w, h, plus = {}) {
   const c = await b.newContext({ viewport: { width: w, height: h }, locale: 'fr-FR', reducedMotion: 'reduce', acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...plus }); c.setDefaultTimeout(6000);
-  const p = await c.newPage(), err = [], dehors = [];
+  await c.clock.setFixedTime(LE); const p = await c.newPage(), err = [], dehors = [];
   p.on('pageerror', e => err.push(e.message)); p.on('console', m => m.type() === 'error' && err.push(m.text())); p.on('request', r => { if (!r.url().startsWith(U) && !/^(data:|blob:)/.test(r.url())) dehors.push(r.url()) });
   const o = {
     c, p, err, dehors, w,
@@ -89,7 +90,7 @@ async function visite(b, w, h) {
   /* ---- la vraie vie avance : trouvé, signé, les clés ; l'appli ne demande que ce qui manque ---- */
   await a('fait', 'visite'); await h1('Quel est votre logement ?'); ok((await st()).ou === 'trouve', 'logement trouvé'); await large('question dans la carte'); await a('rep', 'logement vide'); await h1('Vérifier le bail avant de signer');
   await go(); await a(':copie-ici'); await p.waitForFunction(() => /continuer/.test(document.querySelector('#pas .fort').textContent)); await bleu(); await p.fill('dialog [data-e=loyer]', '500'); ok(/maximum : 500 €/.test(await lit('#depot-max')), 'dépôt maximum d’un logement vide'); await p.click('dialog .ferme');
-  await a('fait', 'bail'); await h1('Quand recevez-vous les clés ?'); await un('question date'); await large('question date'); await p.fill('.carte [name=d]', jour(40)); await go(); ok((await st()).ou === 'signe' && (await st()).date === jour(40), 'bail signé, date connue'); await h1('Payer le dépôt de garantie'); ok(/^Au plus tard le/.test(await lit('.carte .echeance')), 'l’échéance est dans la carte'); ok(/Organiser le transport : vers le/.test(await lit('.autour a[href="#dates"]')), 'la prochaine date se voit dans le parcours');
+  await a('fait', 'bail'); await h1('Quand recevez-vous les clés ?'); await un('question date'); await large('question date'); await p.fill('.carte [name=d]', jour(40)); await go(); ok((await st()).ou === 'signe' && (await st()).date === jour(40), 'bail signé, date connue'); await h1('Payer le dépôt de garantie'); ok(/^Au plus tard le/.test(await lit('.carte .echeance')), 'l’échéance est dans la carte'); ok((jour(19) > '2027-01-15' && jour(0) <= '2027-01-15' ? /Parcoursup : au plus tard/ : /Organiser le transport : vers le/).test(await lit('.autour a[href="#dates"]')), 'la prochaine date se voit dans le parcours');
   await a('fait', 'locapass'); await a('suivant'); await h1('Assurer le logement'); await a('tard', 'assurance'); await h1('Ouvrir un contrat d’électricité'); await p.reload(); await h1('Ouvrir un contrat d’électricité');
 
   /* ---- vos dates : la liste, un bouton, un fichier ---- */

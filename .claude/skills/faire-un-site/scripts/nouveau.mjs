@@ -43,7 +43,7 @@ change('contenu.js', [["nom: 'Pique-nique'", `nom: '${o.nom.replace(/'/g, '’')
 change('LISEZ-MOI.md', [[/NOM/g, o.nom], [/CLE/g, slug + '.v1']]);
 /* les essais savent où est le banc : par un chemin relatif dans ce dépôt, par un chemin complet ailleurs */
 const banque = path.join(ICI, '../../verifier-et-livrer/scripts'), dehors = path.relative(path.join(ICI, '../../../..'), path.resolve(dossier)).startsWith('..');
-change('tests/parcours.cjs', [['BANC_ICI', (dehors ? banque : path.relative(path.resolve(f('tests')), banque)).split(path.sep).join('/')]]);
+change('tests/parcours.cjs', [['BANC_ICI', (dehors ? banque : path.relative(path.resolve(f('tests')), banque)).split(path.sep).join('/')], ['DATE_ICI', new Date().toISOString().slice(0, 10)]]);
 await icones(dossier, { picto });
 
 const ici = c => { const r = path.relative(process.cwd(), path.resolve(c)) || '.'; return r.startsWith('../..') ? path.resolve(c) : r }, d = ici(dossier), S = ici(ICI), V = ici(banque);
