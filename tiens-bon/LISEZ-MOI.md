@@ -2,7 +2,7 @@
 
 Nom choisi par monsieur le 26/12/2026 à la place de « Tiens bon ». **Le dossier `tiens-bon/`, les clés de stockage et les noms de fichiers ne changent pas.** Une marque de vêtements berlinoise s'appelle [Stay Cold Apparel](https://staycoldapparel.com/pages/about-us) ; le dépôt de la marque n'a pas été vérifié, à faire avant de vendre quoi que ce soit.
 
-Site statique (plus un tout petit serveur facultatif pour le rappel) pour suivre quelques règles pendant 90 jours, seul ou avec des amis (public : 12 à 25 ans environ). **Pas en ligne.** Demande de monsieur, 25/12/2026 : reprendre les fonctionnalités de l'appli de la vidéo « winter » (Winterarc), puis « garder l'esprit de ce qu'on avait fait ». D'où la règle de base :
+Site statique (plus un tout petit serveur facultatif pour le rappel) pour suivre quelques règles pendant 90 jours, seul ou avec des amis (public : 12 à 25 ans environ). **En ligne depuis le 28/12/2026 : https://stay-cold.netlify.app** (accord de monsieur du même jour, pour ce site seulement). Demande de monsieur, 25/12/2026 : reprendre les fonctionnalités de l'appli de la vidéo « winter » (Winterarc), puis « garder l'esprit de ce qu'on avait fait ». D'où la règle de base :
 - **les fonctionnalités** viennent de l'exemple ; ni sa marque, ni ses images, ni ses textes ;
 - **l'univers** vient de « Défis entre amis » : le bocal, les billes, les six personnages animés, les couleurs vives, les amis au centre. `pompes/` n'a pas été touché.
 
@@ -50,7 +50,7 @@ Tout est gratuit chez nous. Règles de calcul dans `donnees.js`, essayées dans 
 |---|---|
 | Hier (0:03) | La semaine en haut du cahier ; toucher un jour passé ouvre cette journée |
 | Accueil à faire glisser, photo du jour (0:47) | Cartes à faire glisser sous la liste |
-| Défis (1:01) et leur fiche (1:10) | Une silhouette fait le geste, trente cases, trois conseils, une version plus facile |
+| Défis (1:01) et leur fiche (1:10) | Une personne fait le geste, trente cases, trois conseils, une version plus facile |
 | Code d'un ami (2:22), groupe avec places (2:26) | Coller une invitation ; places libres d'un groupe |
 | Cartes (5:04 à 6:55) : éclats, aide, carte ouverte | Bulle des éclats, feuille « ? », carte vedette |
 | Classement (5:27) | Podium |
@@ -105,6 +105,14 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 28/12/2026, après son essai (version 12)
+Ses mots : « ça manque un petit peu d'accompagnement », « il y a des textes les uns dans les autres » ; le bonhomme : « incompréhensible, revois complètement ça » ; le paquet : « c'est un trait » ; la carte « se met dans l'autre carte qui est derrière elle », « ça te remet le paquet à chaque fois » ; « tous les bruitages sont à chier ».
+- **Accompagnement** (`guide.js`) : une carte en haut du jour dit la seule chose à faire maintenant, avec son bouton.
+- **La personne qui montre les exercices** (`gestes.js`, `gestes-vues.js`, `gestes/`) : un vrai corps en trois dimensions, filmé une fois pour toutes, à la place de la silhouette dessinée par du code. Sous elle, le mot juste au même instant (« Descends », « Pousse », « Tiens »), une flèche et le compte. Les trois conseils viennent tout de suite après. Les images ne se chargent que si on ouvre l'exercice (environ 300 Ko) ; une petite version s'affiche en attendant.
+- **Le paquet** (`paquet.js`) : la bande du haut se déchire là où passe le doigt et s'enroule ; les cartes sortent du sachet. **Les cartes** : la pile reste à plat derrière, celle du dessus se penche devant ; la toucher la retourne, sans revenir au paquet.
+- **Les bruitages** (`sons.js`, `sons.flac`, objet `SON`) : de vrais enregistrements libres (verre, papier, cartes), à la place des sons calculés. Un geste ordinaire fait un bruit court et discret ; le son riche est gardé pour les moments rares ([A Sound Effect](https://www.asoundeffect.com/), [Audiokinetic](https://www.audiokinetic.com/en/approaching-ui-audio-ui-design-perspective-2)). **Contrôlés par la mesure, jamais écoutés : l'oreille de monsieur décide.**
+- **Bandeau de Netlify** : l'offre gratuite ajoute un petit badge en bas de page. Place réservée (`body.badge`). Il s'éteint dans Netlify : Project configuration, General, « Powered by Netlify badge » ([aide](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/)).
+
 ## Le ton (revu le 25/12/2026 : « le ton est à revoir »)
 Avant, monsieur avait dit : « elles sonnent IA », « fais gaffe avec les mots », « drôlement familier ». Repère lu en entier : les [règles d'écriture d'Apple](https://developer.apple.com/design/human-interface-guidelines/writing).
 1. Parler comme quelqu'un de posé qui veut aider : phrases courtes, mots de tous les jours, une idée par phrase.
@@ -121,8 +129,8 @@ Mots arrêtés : « règle validée » et « journée réussie » (jamais « ten
 ## Fichiers
 - `contenu.js` : tous les textes longs (règles, rythmes, défis, phrases du jour, rappels, conseils selon la date, voix des personnages, enjeux).
 - `donnees.js` : tous les calculs, sans écran (`D.*`). `outils.js` : mémoire, sons, feuilles, geste d'appui.
-- `questions.js` (arrivée, questions, signature, rappel), `regles.js` (écrire, modifier et retirer une règle), `app.js` (Aujourd'hui, pompes, défis, photo), `pages.js` (Parcours, Réglages, partage, démarrage), `cartes.js`, `relief.js`, `graphes.js`, `rappel.js`, `sante.js`, `amis.js` (invitation, liaison entre téléphones), `partage.js` (images), `cour.js` (le bocal et les amis autour), `compagnon.js` (le personnage dans son coin, qui regarde et réagit au toucher), `ciel.js` (jour ou nuit).
-- **Fabriqués, ne pas modifier à la main** (voir `outils/tiens-bon/LISEZ-MOI.md`) : `style.css`, `monde.js`, `pictos.js`, `cartes-liste.js`, `cartes/`, `paquets/`, les icônes.
+- `questions.js` (arrivée, questions, signature, rappel), `regles.js` (écrire, modifier et retirer une règle), `app.js` (Aujourd'hui, pompes, défis, photo), `pages.js` (Parcours, Réglages, partage, démarrage), `cartes.js`, `relief.js`, `graphes.js`, `rappel.js`, `sante.js`, `amis.js` (invitation, liaison entre téléphones), `partage.js` (images), `cour.js` (le bocal et les amis autour), `compagnon.js` (le personnage dans son coin, qui regarde et réagit au toucher), `ciel.js` (jour ou nuit), `guide.js` (quoi faire maintenant), `gestes.js` (la personne qui montre), `paquet.js` (la déchirure).
+- **Fabriqués, ne pas modifier à la main** (voir `outils/tiens-bon/LISEZ-MOI.md`) : `style.css`, `monde.js`, `pictos.js`, `cartes-liste.js`, `cartes/`, `paquets/`, `gestes/`, `gestes-vues.js`, `sons.js`, `sons.flac`, les icônes.
 - `sw.js` : hors connexion. Augmenter `V` à chaque mise en ligne ; la liste des fichiers est vérifiée par les essais.
 - `mentions.html` : mentions légales, données, santé, crédits des tableaux.
 
@@ -137,6 +145,6 @@ Mots arrêtés : « règle validée » et « journée réussie » (jamais « ten
 - Numéros et repères de santé vérifiés le 25/12/2026 (Tabac info service, sommeil, dents) : à relire avant une mise en ligne.
 
 ## Limites connues
-- Jamais essayée sur un vrai téléphone, seulement dans Chromium.
+- Jamais essayée par nous sur un vrai téléphone, seulement dans Chromium. Le rappel n'a pas encore été reçu sur un vrai téléphone.
 - Deux amis se voient en direct si l'appli est ouverte chez les deux en même temps ; sinon, il faut envoyer sa journée par un lien.
 - Le bouton « Tout est fait » n'a été essayé que dans Chromium, pas sur un vrai téléphone Android.

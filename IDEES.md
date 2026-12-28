@@ -140,6 +140,8 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
   - demandé dans les avis, à décider : plusieurs rappels par jour, choisir l'heure de fin de journée, un code pour ouvrir les photos.
 - **Vu le 28/12/2026 dans l'historique des versions de Winterarc** (fait) : un nouveau parcours de 30, 60 ou 90 jours ; un mot au retour après plusieurs jours manqués ; dans le rappel, le bilan du lundi, la règle qui manque le dimanche et la veille du départ ; valider depuis la notification (Android seulement, Safari ne le permet pas). Pas repris : autres langues, connexion Google, nombre de personnes qui partent.
 
+**Son essai du 28/12/2026** (fait, version 12) : plus d'accompagnement, savoir comment avancer ; plus de textes les uns dans les autres ; refaire complètement le bonhomme des exercices ; un paquet plus beau à ouvrir ; la carte ne rentre plus dans celle de derrière, la toucher la retourne ; de meilleurs bruitages. « Sinon, c'est pas mal. »
+
 ### Aller plus vite, avec la meilleure qualité à chaque fois (monsieur, 27/12/2026)
 - Son idée : « crée des skills, ou peu importe, pour aller plus vite et avoir le meilleur rendu possible à chaque fois », à partir de tout ce qui a été fait depuis le début : ce qui a marché, et pourquoi. **Fait** : cinq skills dans `.claude/skills/`.
 - Son intuition : « quand tu vas copier d'autres sites ou que tu fais des recherches, ça marche tout de suite mieux ». **Vérifiée** dans l'historique : tout ce qui a plu partait d'une référence réelle, mesurée puis reproduite (voir `.claude/skills/faire-un-site/references/bilan.md`).

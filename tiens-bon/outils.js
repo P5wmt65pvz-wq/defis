@@ -33,23 +33,27 @@ const IMG = (() => { /* les photos du jour, dans une petite base à part */
 const TOAST = $('#toast'); let tDis; function dis(t, ms = 2600, geste) { const e = TOAST, f = $('#feuille'); (f && f.open ? f : document.body).append(e); e.textContent = t; e.classList.toggle('agit', !!geste); if (geste) { const b = document.createElement('button'); b.type = 'button'; b.textContent = geste[0]; b.onclick = () => { e.classList.remove('la', 'agit'); vibre(8); geste[1]() }; e.append(b) } /* une feuille qui monte jusqu’en haut ne laisse pas de place au-dessus : le message se pose alors juste au-dessus de ses boutons */ const la = f && f.open, dd = la && f.getBoundingClientRect().top < 96; e.classList.toggle('dedans', !!dd); if (dd) e.style.setProperty('--pied', ($('.f-pied', f) || { offsetHeight: 0 }).offsetHeight + 'px'); const co = $('#coBulle'); if (co) co.classList.remove('on'); void e.offsetWidth; e.classList.add('la'); clearTimeout(tDis); tDis = setTimeout(() => e.classList.remove('la', 'agit'), Math.max(ms, 1200 + t.length * 48)) }
 const vibre = m => { if (E.vibre && navigator.vibrate) try { navigator.vibrate(m) } catch { } };
 
-/* ---------- les sons : des billes de verre, très doucement. Tout est fabriqué ici. ---------- */
-const SON = (() => {
-  let a, souffle, roule, vaisselle, dernier = 0; const ctx = () => { if (!E.sons || document.hidden) return null; try { a = a || new (window.AudioContext || window.webkitAudioContext)(); if (a.state === 'suspended') a.resume(); if (!souffle) { souffle = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = souffle.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * .86 + (Math.random() * 2 - 1) * .14; d[i] = l } } return a } catch { return null } };
-  const bruit = (c, f, q, v, t0, dur, type = 'bandpass') => { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = souffle; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); s.connect(b).connect(g).connect(c.destination); s.start(t0); s.stop(t0 + dur + .05) };
-  const note = (c, f, v, t0, dur, vers) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(vers || c.destination); o.start(t0); o.stop(t0 + dur + .05) };
+/* ---------- les sons : du verre, du bois, du papier, très doucement ---------- */
+const SON = (() => { /* de vrais enregistrements, rangés bout à bout dans sons.flac (voir sons.js) ; chaque geste en a plusieurs, un peu différents à chaque fois */
+  let a, sortie, tout = null, charge = null, roule = null, dernier = 0; const vus = {};
+  const ctx = () => { if (!E.sons || document.hidden) return null; try { if (!a) { try { if (navigator.audioSession) navigator.audioSession.type = 'ambient' } catch { } a = new (window.AudioContext || window.webkitAudioContext)(); sortie = a.createGain(); sortie.gain.value = .8; const k = a.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; sortie.connect(k).connect(a.destination) } if (a.state !== 'running') a.resume(); prend(); return a } catch { return null } };
+  const prend = () => charge = charge || fetch('sons.flac').then(r => r.arrayBuffer()).then(b => new Promise((ok, non) => a.decodeAudioData(b, ok, non))).then(b => { tout = b }).catch(() => { charge = null });
+  /* v : volume ; h : hauteur ; r : retard ; d : jeu autour de la hauteur */
+  const joue = (nom, { v = 1, h = 1, r = 0, d = .035, boucle = false, n = null } = {}) => { const c = ctx(); if (!c) return null; if (!tout) { if (!boucle) { const t0 = performance.now(); prend().then(() => { if (tout && performance.now() - t0 < 220) joue(nom, { v, h, r, d, n }) }) } return null } const L = SONS[nom]; let i = n ?? Math.floor(Math.random() * L.length); if (n === null && L.length > 1 && i === vus[nom]) i = (i + 1) % L.length; vus[nom] = i; const [de, dur] = L[i], s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + r; s.buffer = tout; s.playbackRate.value = h * (1 + (Math.random() * 2 - 1) * d); g.gain.value = v * (.9 + Math.random() * .2); s.connect(g).connect(sortie); if (boucle) { s.loop = true; s.loopStart = de; s.loopEnd = de + dur; s.start(t, de) } else s.start(t, de, dur); return { s, g } };
   addEventListener('pointerdown', () => { if (E.sons) ctx() }, { passive: true });
   return {
-    /* la bille qui grossit sous le doigt : elle roule */
-    roule() { const c = ctx(); if (!c) return; SON.stop(); const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = souffle; s.loop = true; b.type = 'bandpass'; b.Q.value = 2.2; b.frequency.setValueAtTime(320, t); b.frequency.linearRampToValueAtTime(760, t + .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .12); s.connect(b).connect(g).connect(c.destination); s.start(); roule = { s, g } },
-    stop() { if (!roule) return; const c = a, x = roule; roule = null; x.g.gain.cancelScheduledValues(c.currentTime); x.g.gain.setTargetAtTime(0, c.currentTime, .02); x.s.stop(c.currentTime + .12) },
-    pose() { const c = ctx(); if (!c) return; const t = c.currentTime; note(c, 392, .055, t, .16); note(c, 1568, .03, t, .22); note(c, 4320, .012, t, .07) },
-    /* un choc de verre, plus grave si la bille est grosse (le même que dans « Défis entre amis ») */
-    tinte(force = .5, r = 12) { if (!a || a.state !== 'running' || !E.sons || document.hidden) return; const t = a.currentTime; if (t - dernier < .028) return; dernier = t; if (!vaisselle) { vaisselle = a.createGain(); vaisselle.gain.value = .5; const k = a.createDynamicsCompressor(); vaisselle.connect(k).connect(a.destination) }
-      const f = (2300 + Math.random() * 900) * Math.pow(12 / Math.max(5, r), .45), v = .012 + .05 * force * force; for (const [k, z, d] of [[1, 1, .075], [2.76, .45, .045], [5.4, .2, .025]]) if (f * k < 18000) note(a, f * k, v * z, t, d * (1 + force), vaisselle) },
-    fete() { const c = ctx(); if (!c) return; const t = c.currentTime + .1;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { note(c, f, .05, t + i * .09, 1.1); note(c, f * 2.76, .008, t + i * .09, .3) }) },
-    dechire() { const c = ctx(); if (!c) return; const t = c.currentTime; for (let i = 0; i < 7; i++) bruit(c, 1500 + i * 260, .7, .16, t + i * .035, .09); note(c, 90, .12, t + .22, .4) },
-    carte(r = 0) { const c = ctx(); if (!c) return; const t = c.currentTime; bruit(c, 700, .6, .13, t, .09); if (r > 1) [523.25, 659.25, 783.99, 1046.5].slice(0, r).forEach((f, i) => note(c, f, .045, t + .12 + i * .09, 1.1)) }
+    joue, pret: () => prend().then(() => !!tout),
+    /* la bille qui grossit sous le doigt : elle roule, de plus en plus vite */
+    roule() { SON.stop(); const x = joue('roule', { boucle: true, d: 0 }); if (!x) return; const t = a.currentTime; x.g.gain.setValueAtTime(0, t); x.g.gain.linearRampToValueAtTime(.9, t + .14); x.s.playbackRate.setValueAtTime(.8, t); x.s.playbackRate.linearRampToValueAtTime(1.3, t + .6); roule = x },
+    stop() { if (!roule) return; const t = a.currentTime, x = roule; roule = null; x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(0, t, .025); x.s.stop(t + .15) },
+    clic: () => joue('clic'), pose: () => joue('pose'),
+    /* un choc de verre dans le bocal : plus grave si la bille est grosse, plus fort si elle va vite */
+    tinte(force = .5, r = 12) { if (!a || a.state !== 'running') return; const t = a.currentTime; if (t - dernier < .035) return; dernier = t; joue('tinte', { v: .08 + .75 * Math.min(1, force) ** 1.7, h: Math.max(.72, Math.min(1.35, (12 / Math.max(5, r)) ** .4)), d: .05 }) },
+    /* le sachet : un petit morceau de déchirure à chaque pas du doigt, puis l’ouverture */
+    dechire: (k = 0) => joue('dechire', { v: .7 + .3 * k, h: .94 + .14 * k, d: .06 }), ouvre: () => joue('ouvre', { d: .02 }),
+    retourne: () => joue('retourne'), suivante: () => joue('suivante'), attente: () => joue('attente', { d: 0 }),
+    carte(r = 0) { joue('retourne'); if (r > 1) joue('rare', { n: Math.min(3, r - 2), r: .16, d: 0 }) },
+    fete: () => joue('fete', { d: 0, r: .06 })
   };
 })();
 

@@ -22,6 +22,10 @@ Dès qu'il y a plusieurs étapes, on montre en permanence les trois :
 
 Montrer la liste des étapes et celle où l'on se trouve évite de perdre le fil ([NN/g, « Wizards »](https://www.nngroup.com/articles/wizards/)). C'est le modèle `.voie` du socle.
 
+**Une journée se vit dans l'ordre.** Dans une appli qu'on rouvre chaque jour, une seule carte en haut dit la chose à faire maintenant (la première fois, un vrai geste à essayer ; ensuite, la prochaine tâche ; à la fin, ce qui attend demain). Une liste complète et belle ne suffit pas : « c'est assez compliqué de savoir comment avancer ».
+
+**Montrer un geste** : une vraie personne en volume, de trois quarts, et un seul mot à la fois, au moment où il sert (« Descends », « Pousse »). Un bonhomme dessiné par du code est resté « incompréhensible », même bien animé.
+
 ## Après un questionnaire
 C'est là qu'on perd les gens : ils ont répondu, puis tombent sur un tableau de bord.
 1. **Quatre à six questions**, une par écran, et seulement si la réponse change la suite. Ne jamais redemander ce qui a été dit.

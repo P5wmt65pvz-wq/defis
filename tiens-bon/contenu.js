@@ -172,32 +172,32 @@ const MODES = {
   doux: { n: 'En douceur', p: 'leaf', d: 'Toutes tes règles dès le premier jour. Sept sur dix suffisent pour réussir la journée.' }
 };
 
-/* les défis de 30 jours. n : titre ; q : par jour ; m : au bout des 30 jours ; d : la phrase ; z : ce que ça travaille ; c : couleur ; g : la silhouette (gestes.js, gestes-plus.js) et t : le moment du geste où elle s’arrête sur les cartes ;
+/* les défis de 30 jours. n : titre ; q : par jour ; m : au bout des 30 jours ; d : la phrase ; z : ce que ça travaille ; c : couleur ; g : l’exercice montré (gestes.js) ;
    e : trois conseils ; f : la version plus facile (l : ce qui change, en deux mots, puis ce qui remplace le reste) ; w : la précaution. Sources des conseils dans LISEZ-MOI.md. */
 const DOULEUR = 'Si tu ressens une douleur, arrête-toi.', DEFIS = [
-  { id: 'gainage', n: 'Gainage', q: '1 minute', m: '30 minutes', d: 'Une minute par jour en appui sur les avant-bras.', z: 'Ventre et dos', c: '#FFB86B', g: 'planche', t: 0, w: DOULEUR,
+  { id: 'gainage', n: 'Gainage', q: '1 minute', m: '30 minutes', d: 'Une minute par jour en appui sur les avant-bras.', z: 'Ventre et dos', c: '#FFB86B', g: 'planche', w: DOULEUR,
     e: ['Place les coudes juste sous les épaules.', 'Contracte le ventre et garde le corps bien droit.', 'Si ton dos se creuse, fais une pause, puis reprends.'], f: { l: 'genoux posés', d: 'Pose les genoux au sol et garde le dos droit.', g: 'planche_f' } },
-  { id: 'chaise', n: 'La chaise', q: '1 minute', m: '30 minutes', d: 'Une minute par jour, le dos contre un mur.', z: 'Cuisses', c: '#FFC928', g: 'chaise', t: 0, w: DOULEUR,
+  { id: 'chaise', n: 'La chaise', q: '1 minute', m: '30 minutes', d: 'Une minute par jour, le dos contre un mur.', z: 'Cuisses', c: '#FFC928', g: 'chaise', w: DOULEUR,
     e: ['Colle ton dos au mur, les pieds écartés à la largeur des épaules.', 'Descends jusqu’à avoir les cuisses à l’horizontale, les genoux au-dessus des chevilles.', 'Respire normalement, sans bloquer ton souffle.'], f: { l: 'moins bas', d: 'Arrête-toi plus haut, sans aller jusqu’à l’horizontale.', g: 'chaise_f' } },
-  { id: 'pompes', n: '50 pompes', q: '50 pompes', m: '1 500 pompes', d: 'En une seule fois ou réparties dans la journée.', z: 'Poitrine, épaules et bras', c: '#FF8F6E', g: 'pompes', t: .25, w: DOULEUR,
+  { id: 'pompes', n: '50 pompes', q: '50 pompes', m: '1 500 pompes', d: 'En une seule fois ou réparties dans la journée.', z: 'Poitrine, épaules et bras', c: '#FF8F6E', g: 'pompes', w: DOULEUR,
     e: ['Fais-les en plusieurs fois : 5 séries de 10 pour commencer.', 'Garde le corps bien droit et les coudes près du corps.', 'Descends jusqu’à frôler le sol, puis pousse.'], f: { l: 'genoux posés', d: 'Pose les genoux au sol. Tu peux aussi les faire debout, contre un mur.', g: 'pompes_f' } },
-  { id: 'squats', n: '30 squats', q: '30 squats', m: '900 squats', d: 'Descends comme pour t’asseoir, puis remonte.', z: 'Cuisses et fessiers', c: '#FF9EC4', g: 'squats', t: .55, w: DOULEUR,
+  { id: 'squats', n: '30 squats', q: '30 squats', m: '900 squats', d: 'Descends comme pour t’asseoir, puis remonte.', z: 'Cuisses et fessiers', c: '#FF9EC4', g: 'squats', w: DOULEUR,
     e: ['Place les pieds à la largeur des épaules.', 'Descends le dos droit, les talons bien posés au sol.', 'Remonte en poussant dans les talons.'], f: { l: 'avec une chaise', d: 'Assieds-toi un instant sur une chaise, puis relève-toi.', g: 'squats_f' } },
-  { id: 'burpees', n: '10 burpees', q: '10 burpees', m: '300 burpees', d: 'Accroupis-toi, passe en planche, reviens et saute.', z: 'Tout le corps', c: '#FFD84D', g: 'burpees', t: .75, w: DOULEUR,
-    e: ['Accroupis-toi et pose les mains au sol.', 'Envoie les pieds en arrière, jusqu’à la planche.', 'Ramène les pieds, puis saute les bras en l’air.'], f: { l: 'sans saut', d: 'Recule un pied après l’autre et remonte sans sauter. C’est aussi moins bruyant.', g: 'burpees_f', t: .4 } },
-  { id: 'lateral', n: 'Gainage de côté', q: '30 secondes par côté', j: '2 × 30 s', m: '30 minutes', d: 'Trente secondes par côté, le bassin levé.', z: 'Côtés du ventre', c: '#FF8F6E', g: 'cote', t: 0, w: DOULEUR,
+  { id: 'burpees', n: '10 burpees', q: '10 burpees', m: '300 burpees', d: 'Accroupis-toi, passe en planche, reviens et saute.', z: 'Tout le corps', c: '#FFD84D', g: 'burpees', w: DOULEUR,
+    e: ['Accroupis-toi et pose les mains au sol.', 'Envoie les pieds en arrière, jusqu’à la planche.', 'Ramène les pieds, puis saute les bras en l’air.'], f: { l: 'sans saut', d: 'Recule un pied après l’autre et remonte sans sauter. C’est aussi moins bruyant.', g: 'burpees_f' } },
+  { id: 'lateral', n: 'Gainage de côté', q: '30 secondes par côté', j: '2 × 30 s', m: '30 minutes', d: 'Trente secondes par côté, le bassin levé.', z: 'Côtés du ventre', c: '#FF8F6E', g: 'cote', w: DOULEUR,
     e: ['Place le coude juste sous l’épaule.', 'Lève le bassin pour former une ligne droite.', 'Tiens 30 secondes, puis change de côté.'], f: { l: 'genoux posés', d: 'Plie les jambes et garde le genou du bas au sol.', g: 'cote_f' } },
-  { id: 'tractions', n: '10 tractions', q: '10 tractions', m: '300 tractions', d: 'Tire sur la barre jusqu’à passer le menton au-dessus.', z: 'Dos et bras', c: '#7FE0D6', g: 'tractions', t: .5, w: DOULEUR,
+  { id: 'tractions', n: '10 tractions', q: '10 tractions', m: '300 tractions', d: 'Tire sur la barre jusqu’à passer le menton au-dessus.', z: 'Dos et bras', c: '#7FE0D6', g: 'tractions', w: DOULEUR,
     e: ['Place les mains un peu plus écartées que les épaules.', 'Monte jusqu’à passer le menton au-dessus de la barre.', 'Redescends lentement, sans te laisser tomber.'], f: { l: 'avec un appui', d: 'Garde les pieds sur une chaise, ou passe un élastique sous les genoux.', g: 'tractions_f' } },
-  { id: 'dips', n: '20 dips', q: '20 dips', m: '600 dips', d: 'Au bord d’une chaise stable ou d’un banc.', z: 'Arrière des bras', c: '#C9B8FF', g: 'dips_t', t: .55, w: DOULEUR,
+  { id: 'dips', n: '20 dips', q: '20 dips', m: '600 dips', d: 'Au bord d’une chaise stable ou d’un banc.', z: 'Arrière des bras', c: '#C9B8FF', g: 'dips_t', w: DOULEUR,
     e: ['Cale la chaise contre un mur et pose les mains au bord.', 'Plie les coudes vers l’arrière, jusqu’à l’angle droit, pas plus bas.', 'Remonte en gardant les épaules basses.'], f: { l: 'genoux pliés', d: 'Plie les genoux et rapproche les pieds de la chaise.', g: 'dips' } },
-  { id: 'marche', n: '10 000 pas', q: '10 000 pas', m: '300 000 pas', d: 'Prends les escaliers et descends un arrêt plus tôt.', z: 'Souffle et jambes', c: '#9BE3A8', g: 'balade', t: 0, w: '',
+  { id: 'marche', n: '10 000 pas', q: '10 000 pas', m: '300 000 pas', d: 'Prends les escaliers et descends un arrêt plus tôt.', z: 'Souffle et jambes', c: '#9BE3A8', g: 'balade', w: '',
     e: ['Prends les escaliers au lieu de l’ascenseur.', 'Descends un arrêt plus tôt et finis à pied.', 'Fais un tour dehors après le repas.'], f: { n: '6 000 pas', q: '6 000 pas', m: '180 000 pas', d: 'Commence par 6 000 pas, puis augmente quand c’est devenu facile.' } },
-  { id: 'course', n: '15 minutes de course', q: '15 minutes', m: '7 heures 30', d: 'À une allure où tu peux encore parler.', z: 'Souffle et jambes', c: '#FFA173', g: 'course', t: .25, w: DOULEUR,
+  { id: 'course', n: '15 minutes de course', q: '15 minutes', m: '7 heures 30', d: 'À une allure où tu peux encore parler.', z: 'Souffle et jambes', c: '#FFA173', g: 'course', w: DOULEUR,
     e: ['Commence par deux minutes de marche.', 'Cours à une allure où tu peux encore parler.', 'Si tu manques de souffle, marche un moment, puis reprends.'], f: { l: 'en marchant une minute sur deux', d: 'Alterne une minute de course et une minute de marche.', g: 'course_f' } },
-  { id: 'douche', n: 'Douche froide', q: '30 secondes', m: '15 minutes', d: 'Trente secondes d’eau froide, à la fin de ta douche.', z: 'Habitude du jour', c: '#7CC7F2', g: 'douche', t: 0, w: 'Évite ce défi si tu as un problème au cœur ou de la fièvre.',
+  { id: 'douche', n: 'Douche froide', q: '30 secondes', m: '15 minutes', d: 'Trente secondes d’eau froide, à la fin de ta douche.', z: 'Habitude du jour', c: '#7CC7F2', g: 'douche', w: 'Évite ce défi si tu as un problème au cœur ou de la fièvre.',
     e: ['Commence ta douche à l’eau tiède.', 'Baisse la température peu à peu, à la fin.', 'Respire lentement, et arrête si tu ne te sens pas bien.'], f: { q: '15 secondes', m: '7 minutes 30', d: 'Commence par 15 secondes, puis allonge quand tu te sens à l’aise.' } },
-  { id: 'sommeil', n: '8 heures de sommeil', q: '8 heures', m: '240 heures', d: 'Choisis l’heure du coucher d’après celle du réveil.', z: 'Repos', c: '#C9B8FF', g: 'sommeil', t: .3, w: '',
+  { id: 'sommeil', n: '8 heures de sommeil', q: '8 heures', m: '240 heures', d: 'Choisis l’heure du coucher d’après celle du réveil.', z: 'Repos', c: '#C9B8FF', g: 'sommeil', w: '',
     e: ['Compte 8 heures en arrière à partir de ton réveil : c’est l’heure du coucher.', 'Laisse ton téléphone dans une autre pièce.', 'Couche-toi à la même heure, le week-end aussi.'] }
 ];
 

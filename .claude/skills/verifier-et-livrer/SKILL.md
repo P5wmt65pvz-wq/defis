@@ -17,6 +17,7 @@ node $B/banc.cjs <site> --tailles=safari --lumiere=jour        # pendant qu'on t
 node $B/banc.cjs <site> --seul=accueil,réglages                # seulement ces écrans
 node $B/banc.cjs <site> --sortie=apres --avant=avant           # ce qui a changé, et rien d'autre
 node $B/banc.cjs <site> --fluide                               # vitesse, processeur ralenti quatre fois
+node $B/banc.cjs <site> --anime                                # cherche aussi les textes qui se croisent pendant les animations
 node $B/banc.cjs <site> --film="nom d'un écran"                # l'animation qui y mène, image par image, sur une planche
 ```
 Il se règle dans `<site>/tests/banc.json` (format complet en tête de `banc.cjs`). Un site monté sur le socle l'a déjà.
@@ -30,6 +31,8 @@ Il se règle dans `<site>/tests/banc.json` (format complet en tête de `banc.cjs
 Ce qu'il signale : débordement ; texte coupé, trop petit, qui sort de sa boîte ou en touche le bord, caché sous autre chose, écrit sur un autre texte ; gros titre dont un dessin mange un bout ; mot cassé au milieu ; date coupée dans son champ ; contraste trop faible ; gros bouton invisible sans défiler, en partie caché ou sur deux lignes ; zone trop petite pour un doigt ; bouton sans nom ; image absente ; apostrophe droite, émoji, `undefined`, `Invalid Date` ou `{trou}` affiché ; erreur du navigateur, appel vers un autre site.
 
 La taille `safari` compte le plus : c'est la hauteur que Safari laisse vraiment sur un iPhone courant (390 × 664), bien moins que la hauteur de l'écran. Un bouton « visible » sur une maquette est souvent caché en vrai.
+
+**Le moteur de Safari**, une fois avant de livrer (la plupart des iPhone l'utilisent) : `node $B/safari.cjs <site ou adresse> --sortie=<dossier> --avant=memoire.js --vues=vues.js` ouvre les écrans dans WebKit, relève les erreurs et photographie. Il a montré du premier coup une barre de défilement que Chromium cachait. Ce n'est pas un vrai iPhone : le son, les notifications et l'écran d'accueil ne s'y vérifient pas.
 
 ## 2. Regarder les planches
 Les lire toutes, de jour et de nuit, **la plus petite taille d'abord** (320 px : tout ce qui est trop juste s'y voit), puis `textes.txt` d'une traite. Le banc a déjà dit « 0 problème » sur un site où trois défauts sautaient aux yeux. Répondre pour chaque écran :
@@ -68,6 +71,12 @@ node $B/page-privee.mjs <site> <dossier neuf> --titre="…" [--zero] [--avant=<d
 Il prépare le dossier, signale ce que la page privée bloquera, et donne la liste des fichiers changés. Après l'envoi, comparer les empreintes, puis dire « mise à jour », pas « publiée ».
 
 Pour montrer quelques écrans dans la conversation : `banc.cjs <site> --tailles=safari --lumiere=jour --seul=arrivée,accueil --net` fait une planche nette.
+
+Une fois l'accord donné :
+- contrôler d'abord, envoyer ensuite, **une seule fois** : les offres gratuites comptent chaque envoi ;
+- relancer le banc sur la vraie adresse (`banc.cjs https://…`) : l'hébergeur peut ajouter quelque chose à la page (un badge en bas, qui couvre une barre d'onglets) et servir un type de fichier autrement ;
+- derrière un proxy, un envoi qui échoue avec « fetch failed » passe avec `NODE_USE_ENV_PROXY=1` ;
+- ne jamais écrire dans le dépôt une commande d'envoi qui contient un jeton.
 
 Fusionner vers la branche en ligne, publier chez un hébergeur, dépenser des crédits : à chaque fois, demander avant, en nommant l'action.
 

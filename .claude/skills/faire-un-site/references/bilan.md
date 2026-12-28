@@ -65,6 +65,11 @@ Ce qui a aussi payé, à chaque fois :
 | Un essai vert la veille, raté le lendemain sans rien changer | l'horloge des essais est arrêtée ; et on les lance exprès à d'autres dates (`JOUR=2027-03-28`) |
 | Neuf défauts dans des feuilles jamais photographiées, sur un site contrôlé des dizaines de fois | le banc passe sur toutes les feuilles, pas seulement sur les pages |
 | Des outils rangés sur une branche jamais fusionnée | un outil qu'on ne trouve pas n'existe pas : sur la branche principale, avec un nom clair |
+| « Des textes les uns dans les autres », sur un site contrôlé | le banc cherche les superpositions, sur chaque écran et pendant les animations |
+| Un bonhomme d'exercice « incompréhensible » (silhouette calculée) | un corps libre en trois dimensions, filmé d'avance dans Blender, et le mot juste au même instant |
+| Des bruitages « à chier » (sons calculés) | de vrais enregistrements CC0, courts, montés en un seul fichier ; ne pas dire qu'ils sont bons sans oreille humaine |
+| Une déchirure de paquet : « c'est quoi ? un trait » | un geste physique se montre en entier : la matière s'enroule, laisse un bord, tombe |
+| Une carte inclinée qui traverse celle de derrière | chaque objet en relief a son propre plan ; la pile derrière reste à plat |
 
 ## À compléter à chaque projet
 Une ligne dans chaque tableau suffit : ce qui a plu, ce qui a été refusé (avec les mots exacts), le temps par étape. Rien de personnel ici : ni nom, ni chiffre privé.
