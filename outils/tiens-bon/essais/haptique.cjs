@@ -1,4 +1,4 @@
-/* node haptique.cjs : tout ce qui se touche répond sous le doigt. Android : la fonction de vibration est notée à chaque appel. iPhone : on compte les vrais touchers qui arrivent sur un interrupteur caché (c’est lui qui fait vibrer), et rien ne doit bouger à l’écran.  essais: aucun */
+/* node haptique.cjs : tout ce qui se touche répond sous le doigt. Android : la fonction de vibration est notée à chaque appel. iPhone : on compte les vrais touchers qui arrivent sur un interrupteur caché (c’est lui qui fait vibrer), et rien ne doit bouger à l’écran.  */
 const { lance, telephone, pose, ok, att, tient, fini } = require('./pose.cjs');
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1';
 const PLAN = { n: 24, auj: 2, amis: 1, paquets: 2, geste: 1, pompes: 1, defi: 1 };
