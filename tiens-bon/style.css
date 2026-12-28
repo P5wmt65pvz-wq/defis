@@ -779,3 +779,7 @@ body.badge #feuille{--bas:env(safe-area-inset-bottom,0px)}
 /* la toile du paquet dépasse du paquet : elle ne doit jamais faire défiler l’écran de côté */
 #plein{overflow-x:hidden}
 @media (max-height:600px){.gym.mouv canvas{height:25dvh}.gym.mouv p{min-height:38px;font-size:18px}}
+/* iPhone : l’étiquette invisible qui fait vibrer chaque bouton (outils.js, HAPT). Elle ne change ni la place ni l’aspect de rien. */
+:where(html.hapt button){position:relative;isolation:isolate}
+.hap{position:absolute!important;inset:0;z-index:9;display:block;margin:0;padding:0;border:0;border-radius:inherit;background:none;-webkit-tap-highlight-color:transparent}html:not(.hapt) .hap{display:none}
+.hap input{position:absolute;width:1px;height:1px;margin:0;visibility:hidden}.hap.reste{position:fixed!important;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none}

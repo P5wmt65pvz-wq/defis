@@ -11,7 +11,7 @@ const COUCHE = matchMedia('(min-width:560px) and (max-height:500px)'); /* télé
 const ETROIT = matchMedia('(max-width:359px),(max-height:619px)'); /* petit téléphone : il est plus petit (style.css), et plus près du bord */
 const PRESENT = () => ['jour', 'parcours', 'cartes', 'amis'].includes(VUE) && !!(E.saison || E.vu.bienvenue) && E.balade !== 0 && !COUCHE.matches;
 const MA = MONDE.mascotte($('#compagnon'), $('#coBtn'), $('#coSvg'), {
-  calme: CALME, dit: reagit, suit: (x, y) => placeBulle(x, y), occupe: () => !$('#plein').hidden || $('#feuille').open, bords: () => [], sol: () => $('#nav').getBoundingClientRect().top,
+  calme: CALME, dit: (q, tout) => { if (q === 'tenu') vibre(14); if (q === 'mal' || q === 'encore' || q === 'ouf') vibre(26); reagit(q, tout) }, suit: (x, y) => placeBulle(x, y), occupe: () => !$('#plein').hidden || $('#feuille').open, bords: () => [], sol: () => $('#nav').getBoundingClientRect().top,
   poste: () => innerWidth - (innerWidth >= 960 ? 74 : ETROIT.matches ? 47 : 56)
 });
 COUCHE.addEventListener('change', () => dessineCompagnon());
@@ -30,6 +30,6 @@ function parleLibre(mot) { if (VUE !== 'jour' || !$('#plein').hidden || $('#feui
 /* ce qu’il pense de ta journée, avec sa voix à lui */
 function avis(c = D.auj()) { const V = VOIX[E.perso] || VOIX.panda, S = E.saison; if (!S || !enCours(c)) return hasard(V.libre); const x = D.jour(E, c), r = x.seuil - x.n, h = D.maintenant().getHours(), y = D.jour(E, D.plus(c, -1)); if (x.pause) return hasard(V.pause); if (x.tenu) return hasard(V.tenu); if (x.libre) return hasard(V.libre); if (!x.n && !y.hors && !y.pause && !y.libre && !y.tenu && Math.random() < .5) return hasard(V.rate); if (r === 1) return hasard(V.une); if (h >= 22 || h < 3) return Math.random() < .5 ? hasard(V.tard) : hasard(V.reste).replace('{r}', s_(r, 'règle')); return x.n ? hasard(V.reste).replace('{r}', s_(r, 'règle')) : hasard(V.matin) }
 $('#coBtn').onclick = () => {
-  if (MA.glisse()) return; const t = Date.now(), V = VOIX[E.perso] || VOIX.panda; CO.taps = CO.taps.filter(x => t - x < 2600); CO.taps.push(t); if (CO.taps.length >= 7) { CO.taps = []; bulle(choisit('enerve')); MA.fache(); return } if (CO.taps.length >= 4) return parle(choisit('chatouille'), 1);
+  if (MA.glisse()) return; vibre(12); const t = Date.now(), V = VOIX[E.perso] || VOIX.panda; CO.taps = CO.taps.filter(x => t - x < 2600); CO.taps.push(t); if (CO.taps.length >= 7) { CO.taps = []; bulle(choisit('enerve')); MA.fache(); return } if (CO.taps.length >= 4) return parle(choisit('chatouille'), 1);
   parle(t - CO.bille < 12e3 ? hasard(V.bille) : Math.random() < .3 ? hasard(V.libre) : avis(), 1);
 };

@@ -109,7 +109,7 @@ function ouvrir() {
     function bilan(o) {
       if (!E.cartes.vitrine.filter(Boolean).length) E.cartes.vitrine = meilleures(); garde(); const n = o.L.filter(x => x.neuf).length, pr = o.primes || [], ecl = o.eclats + pr.reduce((a, x) => a + x.e, 0);
       const c = plein(`<div class="scene"><h1 class="centre">${n === 5 ? 'Cinq nouvelles cartes !' : n ? s_(n, 'nouvelle carte', 'nouvelles cartes') : 'Aucune nouvelle carte'}</h1>${n ? '' : '<p class="centre">Tes doubles se transforment en éclats.</p>'}${eventail(o.L.map(x => x.n), 'cartes')}<div class="trois ${ecl ? '' : 'une'}"><div><b>${aCartes()}</b><span>cartes sur 96</span></div>${ecl ? `<div><b>+${ecl}</b><span>éclats</span></div>` : ''}</div>${pr.map(x => `<p class="prime">${P('trophy')}${x.t} : +${x.e} éclats</p>`).join('')}</div><div class="p-bas">${E.cartes.paquets ? `<button type="button" class="gros" id="en">Ouvrir un autre paquet</button><button type="button" class="lien centre" id="fi">Plus tard, il en reste ${E.cartes.paquets}</button>` : premier ? '<button type="button" class="gros" id="fi">Voir mes règles</button>' : '<button type="button" class="gros" id="fi">Terminer</button><button type="button" class="lien centre" id="al">Voir mes cartes</button>'}</div>`, 'nuitee', { nom: 'Le paquet est ouvert', retour: quitte });
-      if (pr.length) SON.fete(); $('#fi', c).onclick = quitte; if ($('#en', c)) $('#en', c).onclick = rayon; if ($('#al', c)) $('#al', c).onclick = () => { VUE = 'cartes'; quitte(); scrollTo(0, 0) };
+      if (pr.length) { SON.fete(); vibre([20, 60, 30]) } $('#fi', c).onclick = quitte; if ($('#en', c)) $('#en', c).onclick = rayon; if ($('#al', c)) $('#al', c).onclick = () => { VUE = 'cartes'; quitte(); scrollTo(0, 0) };
     }
   });
 }

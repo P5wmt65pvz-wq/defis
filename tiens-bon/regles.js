@@ -48,7 +48,7 @@ function creeRegle(o) {
   };
   const combien = () => {
     etapeF(3, 3, 'Combien de fois par semaine ?', `${apercu(r)}${semaineF(r.f)}<button type="button" class="lien centre" id="de">${P('paint-brush')}Changer le dessin</button>`, '<button type="button" class="gros" id="ok">Ajouter cette règle</button><p class="petite">Tu pourras la modifier quand tu veux.</p>', mots, o.fin);
-    brancheF(r, () => { fMain = 1 }); $('#sc').onclick = $('#de').onclick = () => choisisDessin(r, combien); $('#ok').onclick = () => { const { main, ...x } = r; finFeuille = null; fermeFeuille(); SON.pose(); o.prend(x); dis('Règle « ' + x.n + ' » ajoutée.') };
+    brancheF(r, () => { fMain = 1 }); $('#sc').onclick = $('#de').onclick = () => choisisDessin(r, combien); $('#ok').onclick = () => { const { main, ...x } = r; finFeuille = null; fermeFeuille(); SON.pose(); vibre(24); o.prend(x); dis('Règle « ' + x.n + ' » ajoutée.') };
   };
   quoi();
 }

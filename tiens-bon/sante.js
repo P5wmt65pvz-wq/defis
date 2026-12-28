@@ -29,7 +29,7 @@ const SANTE = {
   /* l’accord retiré : le serveur efface tout, et l’adresse ne sert plus à rien */
   async coupe() { const S = E.sante; if (S && S.code && !window.ESSAI) await fetch('/api/sante?c=' + S.code, { method: 'DELETE' }).catch(() => { }) }
 };
-A.santeOui = b => { const c = D.auj(), r = SANTE.regle(c, b.dataset.k), avant = D.jour(E, c).tenu; if (!r) return; const fete = (SANTE.valide(c, r), !avant && D.jour(E, c).tenu && !E.vu['t' + c]); SON.pose(); b.closest('.note').remove(); if (fete) { E.vu['t' + c] = 1; COUR.retiens(1) } COUR.bocal(); suite(c, fete) };
+A.santeOui = b => { const c = D.auj(), r = SANTE.regle(c, b.dataset.k), avant = D.jour(E, c).tenu; if (!r) return; const fete = (SANTE.valide(c, r), !avant && D.jour(E, c).tenu && !E.vu['t' + c]); SON.pose(); vibre(24); b.closest('.note').remove(); if (fete) { E.vu['t' + c] = 1; COUR.retiens(1) } COUR.bocal(); suite(c, fete) };
 A.santeNon = b => { const c = D.auj(), r = SANTE.regle(c, b.dataset.k); if (r) { (E.sante.non = E.sante.non || {})[c + r.id] = 1; garde() } b.closest('.note').remove() };
 
 /* ---------- le questionnaire : une question par écran, et rien n’est autorisé d’avance ---------- */

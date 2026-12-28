@@ -105,6 +105,14 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 28/12/2026 : le retour haptique (version 14)
+Monsieur : « Ajoute un retour haptique pour toute l'app ».
+- Tout vit dans `outils.js` (`HAPT`, `vibre`). Un bouton qui ne demande rien vibre quand même, un petit coup ; les moments qui comptent ont leur rythme (règle validée, journée réussie, carte rare, photo). S'ajoutent : la règle touchée trop vite, le graphique suivi au doigt, une règle qu'on déplace, la bille qui arrive, le bocal secoué, le personnage soulevé puis posé.
+- **Android** : `navigator.vibrate`, au moins 12 ms par coup.
+- **iPhone** : Safari n'a pas de vibration. Le seul moyen est un vrai toucher sur un interrupteur (`input switch`), par une étiquette invisible posée sur chaque bouton. Idée reprise d'`ios-haptics` 3.4.0 (licence MIT, https://www.npmjs.com/package/ios-haptics), réécrite. Depuis iOS 26.5, un toucher simulé par le code ne vibre plus, d'après plusieurs développeurs (https://github.com/flarum/framework/issues/4694). Donc : un seul coup par toucher, le même partout, rien pendant qu'on tient ou qu'on glisse. **Tenir une règle ne vibre sans doute pas sur iPhone.**
+- Réglages, « Vibrations » : apparaît maintenant aussi sur iPhone.
+- Vérifié dans Chromium et le moteur de Safari (le vrai toucher arrive sur l'interrupteur, même si le bouton disparaît). **Jamais senti sur un vrai téléphone.** Essai : `haptique.cjs`.
+
 ## Ajouté le 28/12/2026, après son essai en ligne (version 13)
 Monsieur : « l'ours, il fait des moves un peu chelous », « ajoute de la gravité, il vole trop ».
 - Le personnage est lourd (`LOURD`, `GL` dans `moteur/mascotte.js`, seulement « à son poste ») : il tombe plus de deux fois plus vite, ne s'envole plus quand on le lance (il montait jusqu'en haut de l'écran), ne rebondit plus sur les bords, encaisse au sol et rentre au trot. Son saut de joie passe de 48 à 9 px.
