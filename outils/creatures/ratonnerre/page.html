@@ -1,0 +1,8 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ratonnerre</title><style>
+@font-face{font-family:Titre;src:url(@@POLICE@@);font-weight:400}
+html,body{margin:0;height:100%;overflow:hidden;background:#f2453d;-webkit-user-select:none;user-select:none}canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab}
+header{position:fixed;left:0;right:0;top:max(26px,env(safe-area-inset-top));text-align:center;pointer-events:none;color:#fff;font-family:Titre,"Arial Rounded MT Bold",system-ui,sans-serif}
+h1{margin:0;font-size:clamp(42px,12.5vw,76px);line-height:1;font-weight:400;color:#fff;-webkit-text-stroke:.2em #231a3d;paint-order:stroke fill;transform:rotate(-2deg)}
+p{margin:.7em 0 0;font-size:18px;font-weight:400;color:#3a0d1f}
+#aide{position:fixed;left:0;right:0;bottom:max(40px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;font:400 18px Titre,system-ui,sans-serif;color:#5a1526;transition:opacity .4s}#aide.vu{opacity:0}
+</style></head><body><canvas id="c" role="img" aria-label="Ratonnerre, un raton laveur électrique. Touche-le pour le faire réagir."></canvas><header><h1>Ratonnerre</h1><p>Raton laveur + électricité</p></header><div id="aide">Touche-moi, ou attrape-moi</div><script>@@RATON@@</script><script>@@VIE@@</script></body></html>

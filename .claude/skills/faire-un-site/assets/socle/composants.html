@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Composants</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- La galerie : chaque composant une fois, sur une seule page. On règle theme.css en regardant une seule capture à côté de la référence, avant d'écrire le moindre écran. Ne part pas en ligne. -->
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="propre.css">
+</head>
+<body>
+<header><a class="marque" href="#"></a><nav aria-label="Pages"></nav><a class="rond" id="b-reglages" href="#" aria-label="Réglages"></a></header>
+<main id="vue"></main>
+<dialog id="feuille" aria-labelledby="f-titre"><div id="feuille-in"></div></dialog>
+<div id="mot" role="status"></div>
+<script src="pictos.js"></script>
+<script src="outils.js"></script>
+<script src="graphes.js"></script>
+<script src="contenu.js"></script>
+<script src="dessin.js"></script>
+<script>
+{ const N = Object.keys(PICTOS), p = (i, t, plus) => pic(N[i % N.length], t, plus), T = ['bleu', 'mauve', 'vert', 'corail', 'jaune', 'gris'], bloc = (t, h) => '<section><p class="etiquette">' + t + '</p>' + h + '</section>';
+const S = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'].map((x, i) => ({ x, v: [4, 6, 8, 5, undefined, 7, 9][i], dit: x })), J = Object.fromEntries([1, 2, 3, 5, 6, 8, 9, 10].map(n => { const d = DATE.auj(); return [DATE.ecris(new Date(d.getFullYear(), d.getMonth(), n)), n <= d.getDate()] }));
+$('.marque').innerHTML = P(N[8]) + '<span>Composants</span>'; $('#b-reglages').innerHTML = P('gear-six'); $('nav').innerHTML = [N[10], N[11], N[2]].map((n, i) => '<a href="#"' + (i ? '' : ' aria-current="page"') + '>' + P(n) + ['Premier', 'Deuxième', 'Troisième'][i] + (i === 1 ? '<u>3</u>' : '') + '</a>').join('');
+/* tous les dessins du site, seuls, en grand, avant de les mettre dans un écran : GALERIE = () => [[nom, dessin], …] dans dessin.js */
+const D = typeof GALERIE === 'function' ? '<section><p class="etiquette">Les dessins</p><ul class="tuiles">' + GALERIE().map(([n, h]) => '<li><div class="tuile"><i>' + h + '</i><small>' + n + '</small></div></li>').join('') + '</ul></section>' : '';
+$('#vue').innerHTML = typo('<div class="page">' + D +
+  '<div class="hero"><h1>Un grand titre avec <b>un mot fort</b>.</h1><p>Une phrase dit ce que la personne y gagne. Rien de plus.</p><button class="fort">Le gros bouton</button><ul class="confiance"><li>Gratuit</li><li>Sans inscription</li></ul></div>' +
+  bloc('Boutons', '<div class="boutons"><button class="fort">' + P('check') + 'Avec un signe</button><button class="second">Un autre choix</button><button class="second">Encore un</button></div><div class="petits"><button class="lien sobre">C’est déjà fait</button><button class="lien">Modifier</button></div>') +
+  bloc('Carte', '<div class="carte"><div class="entete">' + p(3, 'corail', 'grand') + '<div><p class="etiquette">Commencez par :</p><h2>Le titre de la carte</h2></div></div><p>Pourquoi le faire, en une phrase.</p><button class="fort">Commencer</button></div>') +
+  bloc('Réponses', '<div class="options"><button class="option" aria-pressed="true">' + p(5, 'mauve') + '<span><b>Réponse choisie</b><small>Une précision</small></span><i class="fleche"></i></button><button class="option">' + p(6, 'vert') + '<span><b>Une autre réponse</b></span><i class="fleche"></i></button></div><div class="options grille"><button class="option">' + p(7, 'jaune') + '<span><b>Deux par deux</b></span></button><button class="option">' + p(8, 'bleu') + '<span><b>Quatre au plus</b></span></button></div>') +
+  bloc('Parcours', '<div class="voie"><details class="acquis"><summary><i class="noeud ok"></i><span>Une étape terminée<small>2 étapes terminées</small></span></summary></details><div class="carte"><p class="rang"><i class="noeud la">3</i><span>Étape 3 sur 5</span></p><h2>L’étape en cours</h2><button class="fort">Continuer</button></div><ol class="suite"><li><button class="arret"><i class="noeud">4</i><span>La suivante</span></button></li><li><button class="arret"><i class="noeud">5</i><span>La dernière</span></button></li></ol></div>') +
+  bloc('Liste', '<ul class="liste"><li><button class="ligne">' + p(9, 'jaune') + '<span><b>Une ligne à ouvrir</b><small>Avec un détail</small></span><i class="fleche"></i></button></li><li><label class="coche"><input type="checkbox" checked><span>Une case cochée</span></label></li><li><label class="coche"><input type="checkbox"><span>Une case à cocher</span></label></li></ul><details class="repli"><summary>Un repli</summary><p>Ce qui n’est utile qu’à certains.</p></details>') +
+  bloc('Champs', '<label class="champ">Votre prénom<input placeholder="Camille"></label><div class="segments" role="group" aria-label="Taille"><button aria-pressed="true">Petit</button><button aria-pressed="false">Moyen</button><button aria-pressed="false">Grand</button></div><div class="puces"><button aria-pressed="true">Matin</button><button aria-pressed="false">Midi</button><button aria-pressed="false">Soir</button></div><div class="deux"><label class="champ">Du<input type="date" value="2026-06-12"></label><label class="champ">Au<input type="date" value="2026-06-20"></label></div>' + compteur('exemple', 7, { titre: 'Un nombre réglé au doigt', min: 1, dit: n => 'tous les ' + n + ' jours' }) + segments('quand', [['0', 'Aujourd’hui'], ['1', 'Hier'], ['', 'Je ne sais plus']], '', 'Une réponse courte, dans un formulaire') + '<label class="bascule"><span>Me prévenir<small>Une fois par jour</small></span><input type="checkbox" role="switch" checked></label>') +
+  bloc('Notes', '<div class="note">' + p(28, 'bleu') + '<div><b>Bon à savoir</b><span>Une information utile à ce moment-là.</span></div></div><div class="note alerte"><div><b>À éviter</b><span>L’erreur la plus courante.</span></div></div><div class="message"><p>Bonjour, voici un message prêt à envoyer.</p><button class="lien">Modifier</button></div>') +
+  bloc('Tuiles', '<ul class="tuiles">' + ['Une tuile', 'Une autre'].map((t, i) => '<li><button class="tuile" type="button"><i>' + p(14 + i, T[i], 'grand') + '</i><b>' + t + '</b><small' + (i ? '' : ' class="pastille"') + '>' + (i ? 'Dans 3 jours' : 'Aujourd’hui') + '</small></button></li>').join('') + '</ul>') +
+  bloc('Teintes', '<div class="puces">' + T.map((t, i) => p(12 + i, t)).join('') + pic('10+', 'bleu') + '</div>') +
+  bloc('Chiffres', '<div class="chiffres"><div><b>12</b><span>jours de suite</span></div><div><b>84 %</b><span>ce mois-ci</span></div><div><b>3</b><span>étapes</span></div></div>') +
+  bloc('Barres', '<div class="carte">' + GRAPHE.barres(S, { but: 8, titre: 'Cette semaine', unite: 'verres' }) + '</div>') + bloc('Courbe', '<div class="carte">' + GRAPHE.courbe(S, { titre: 'Cette semaine', unite: 'verres' }) + '</div>') +
+  bloc('Anneau et mois', '<div class="carte">' + GRAPHE.anneau(7, 10, 'jours') + GRAPHE.mois(DATE.auj(), J) + '</div>') +
+  bloc('Rien à montrer', '<div class="vide">' + p(33, 'gris', 'grand') + '<h3>Rien pour le moment</h3><p>Dites ici ce qui remplira cette page, et comment.</p><button class="second">Ajouter</button></div>') + '</div>');
+}
+</script>
+</body>
+</html>

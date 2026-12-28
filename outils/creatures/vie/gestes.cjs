@@ -1,0 +1,14 @@
+const {chromium}=require('/opt/node-tools/node_modules/playwright-core');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+await Promise.all([['tel',390,844,1],['petit',360,640,1],['ordi',1366,768,0]].map(async([n,w,h,t])=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:!!t,isMobile:!!t,deviceScaleFactor:t?2:1}),p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&err.push(m.text()));
+ await p.goto('file://'+__dirname+'/index.html');await p.waitForFunction('window.VIE&&VIE.etat().entree===1');const e=()=>p.evaluate('VIE.etat()'),R={};
+ await p.screenshot({path:`g_${n}_1.png`});
+ const X=w/2,Y=h*.55;t?await p.touchscreen.tap(X,Y):await p.mouse.click(X,Y);R.toucher=(await e()).gag===1;
+ await p.waitForFunction('VIE.etat().gag===null',null,{timeout:15000});
+ await p.click('#d');R.fleche=(await e()).qui==='teckel';
+ await p.click('nav button[data-n=vache]');R.vignette=(await e()).qui==='vache';await p.waitForFunction('VIE.etat().entree===1');
+ await p.mouse.move(X,Y);await p.mouse.down();await p.mouse.move(X+40,Y-120,{steps:5});await p.waitForTimeout(250);R.attrape=(await e()).pris;await p.screenshot({path:`g_${n}_2.png`});await p.mouse.up();R.lache=(await e()).chute;
+ await p.waitForFunction('!VIE.etat().chute',null,{timeout:15000});R.repose=true;
+ R.deborde=await p.evaluate('document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight');
+ R.ips=await p.evaluate(()=>new Promise(o=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<1500?requestAnimationFrame(f):o(Math.round(n/1.5))};f()}));
+ console.log(n,JSON.stringify(R),'erreurs',err)}));await b.close()})();

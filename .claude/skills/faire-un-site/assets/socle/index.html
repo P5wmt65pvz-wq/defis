@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pique-nique</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Organisez votre pique-nique sans rien oublier.">
+<meta name="theme-color" content="#C6E2FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#152C42" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="propre.css">
+</head>
+<body>
+<a class="saut" href="#vue">Aller au contenu</a>
+<header>
+  <a class="marque" href="#"></a>
+  <nav aria-label="Pages"></nav>
+  <a class="rond" id="b-reglages" href="#reglages" aria-label="Réglages"></a>
+</header>
+<main id="vue" tabindex="-1"></main>
+<dialog id="feuille" aria-labelledby="f-titre"><div id="feuille-in"></div></dialog>
+<div id="mot" role="status" aria-live="polite"></div>
+<noscript>Ce site a besoin de JavaScript pour fonctionner.</noscript>
+<script src="pictos.js"></script>
+<script src="outils.js"></script>
+<script src="contenu.js"></script>
+<script src="dessin.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Défis entre amis</title>
+<meta name="claude:search" content="Application française pour se lancer un défi long entre amis : pompes, planche, dessin, instrument. Chaque jour on se filme, les amis voient la vidéo, et son personnage monte une marche d'un escalier. Celui qui rate le plus de jours paie le resto. Escalier coloré, petits animaux dessinés.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Choisis un défi, filme-toi chaque jour. Qui rate le plus de jours paie le resto.">
+<meta name="theme-color" content="#3E7BF2">
+<meta property="og:title" content="Tu tiens plus longtemps que moi ?">
+<meta property="og:description" content="Un défi, une vidéo par jour. Qui rate le plus de jours paie le resto.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="tete"></header>
+<main id="page" tabindex="-1"></main>
+<nav id="barre" aria-label="Pages" hidden></nav>
+<dialog id="feuille" aria-labelledby="f-t"><div id="f-corps"></div></dialog>
+<dialog id="camera" aria-label="Filmer"><div id="c-corps"></div></dialog>
+<dialog id="lecteur" aria-label="Vidéo"><div id="l-corps"></div></dialog>
+<p id="mot" role="status" aria-live="polite"></p>
+<script src="catalogue.js"></script>
+<script src="video.js"></script>
+<script src="amis.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
