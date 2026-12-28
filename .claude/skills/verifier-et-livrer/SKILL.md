@@ -27,7 +27,7 @@ Il se règle dans `<site>/tests/banc.json` (format complet en tête de `banc.cjs
 - `"geste": "reglages"` ouvre une feuille par le nom de son bouton, sans avoir à le chercher ; `"donnees": "nom d'un autre parcours"` reprend sa mémoire. Contrôler **toutes les feuilles, pas seulement les pages** : sur un site déjà contrôlé des dizaines de fois, le premier passage sur ses 43 feuilles et sous-pages, à 320 px et avec un prénom long, a trouvé neuf vrais défauts en une minute.
 - `"plein": true` sur les pages qu'on fait défiler : sans lui, on ne photographie que le haut, et un défaut au milieu passe inaperçu.
 
-Ce qu'il signale : débordement ; texte coupé, trop petit, qui sort de sa boîte ou en touche le bord, caché sous autre chose, écrit sur un autre texte ; mot cassé au milieu ; date coupée dans son champ ; contraste trop faible ; gros bouton invisible sans défiler, en partie caché ou sur deux lignes ; zone trop petite pour un doigt ; bouton sans nom ; image absente ; apostrophe droite, émoji, `undefined`, `Invalid Date` ou `{trou}` affiché ; erreur du navigateur, appel vers un autre site.
+Ce qu'il signale : débordement ; texte coupé, trop petit, qui sort de sa boîte ou en touche le bord, caché sous autre chose, écrit sur un autre texte ; gros titre dont un dessin mange un bout ; mot cassé au milieu ; date coupée dans son champ ; contraste trop faible ; gros bouton invisible sans défiler, en partie caché ou sur deux lignes ; zone trop petite pour un doigt ; bouton sans nom ; image absente ; apostrophe droite, émoji, `undefined`, `Invalid Date` ou `{trou}` affiché ; erreur du navigateur, appel vers un autre site.
 
 La taille `safari` compte le plus : c'est la hauteur que Safari laisse vraiment sur un iPhone courant (390 × 664), bien moins que la hauteur de l'écran. Un bouton « visible » sur une maquette est souvent caché en vrai.
 
@@ -41,10 +41,13 @@ Ouvrir une capture seule quand la planche laisse un doute. Corriger, puis `--ava
 
 **Un défaut vu à l'œil devient un contrôle du banc**, le jour même, avec son cas dans `essai-du-banc.cjs`. Trois contrôles ajoutés ainsi ont trouvé dans la minute quatre vrais défauts sur un autre site, déjà contrôlé des dizaines de fois.
 
+**Une fausse alerte se corrige dans le banc, elle ne se met pas de côté** : regarder la capture ; si l'écran est bon, corriger le contrôle et écrire deux cas, la situation normale où il doit se taire et la vraie panne où il doit parler. Une liste d'alertes qu'on a pris l'habitude d'ignorer finit par en cacher une vraie.
+
 ## 3. Les essais
 ```bash
 node <site>/tests/parcours.cjs                # le chemin complet, la mémoire, l'annulation, hors connexion
 node $B/essais.mjs <site>/tests               # tous les essais du dossier, quatre à la fois ; n'affiche que ce qui rate
+JOUR=2027-03-28 node $B/essais.mjs <site>/tests/dates.cjs <site>/tests/parcours.cjs   # seulement ceux-là, comme si on était ce jour-là
 ```
 Un essai long se découpe avec une ligne en tête du fichier, `essais: PARTIE=1 | PARTIE=2` : les morceaux tournent en même temps. Tout doit partir de cette seule commande, sans serveur à ouvrir ni réglage à retenir (`sert` et `sertVite` dans `telephone.cjs`) : un essai compliqué à lancer n'est plus jamais lancé.
 
@@ -55,7 +58,7 @@ Un essai long se découpe avec une ligne en tête du fichier, `essais: PARTIE=1 
 
 Un site qui compte des jours s'essaie aussi à d'autres dates : `JOUR=2027-03-28` devant la commande, pour les essais comme pour le banc. Prendre un lundi, un dimanche soir, une fin de mois et les deux changements d'heure (dernier dimanche de mars et d'octobre).
 
-Essayer aussi ce qu'une vraie personne fera : fermer au milieu et revenir, recharger, revenir en arrière, mettre un texte très long, ne rien remplir, couper le réseau.
+Essayer aussi ce qu'une vraie personne fera : fermer au milieu et revenir, ne pas venir pendant une semaine, arriver à la fin, recharger, revenir en arrière, mettre un texte très long, ne rien remplir, couper le réseau.
 
 ## 4. Montrer
 Tant que la personne n'a pas donné son accord, **rien ne part en ligne**. On montre une page privée claude.ai, visible d'elle seule : lire `references/page-privee.md`.

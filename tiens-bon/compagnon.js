@@ -8,10 +8,11 @@ const DIRE = {
 const choisit = q => { const t = DIRE[q], l = t.length > 1 ? t.filter(x => x !== CO.der[q]) : t; return CO.der[q] = hasard(l) };
 function reagit(q, tout) { if (DIRE[q] && (tout || !$('#coBulle').classList.contains('on'))) bulle(choisit(q), !tout) }
 const COUCHE = matchMedia('(min-width:560px) and (max-height:500px)'); /* téléphone couché : pas la place, il couvrirait le bouton */
+const ETROIT = matchMedia('(max-width:359px),(max-height:619px)'); /* petit téléphone : il est plus petit (style.css), et plus près du bord */
 const PRESENT = () => ['jour', 'parcours', 'cartes', 'amis'].includes(VUE) && !!(E.saison || E.vu.bienvenue) && E.balade !== 0 && !COUCHE.matches;
 const MA = MONDE.mascotte($('#compagnon'), $('#coBtn'), $('#coSvg'), {
   calme: CALME, dit: reagit, suit: (x, y) => placeBulle(x, y), occupe: () => !$('#plein').hidden || $('#feuille').open, bords: () => [], sol: () => $('#nav').getBoundingClientRect().top,
-  poste: () => innerWidth - (innerWidth >= 960 ? 74 : 56)
+  poste: () => innerWidth - (innerWidth >= 960 ? 74 : ETROIT.matches ? 47 : 56)
 });
 COUCHE.addEventListener('change', () => dessineCompagnon());
 function dessineCompagnon() { const c = $('#compagnon'), k = E.perso; c.hidden = !PRESENT(); document.body.classList.toggle('avec-perso', !c.hidden); if (c.hidden) return; if (c.dataset.k !== k) { c.dataset.k = k; MA.habille(k, 0, 1); $('#coBtn').setAttribute('aria-label', PERSOS[k] + ', ton personnage : touche-le pour qu’il te parle') } MA.vit() }

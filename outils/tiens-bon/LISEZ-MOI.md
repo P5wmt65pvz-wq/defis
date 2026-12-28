@@ -47,7 +47,8 @@ L'appli compte des jours, des semaines et des mois : `JOUR=2027-03-28T10:00` dev
 - `parcours.cjs` (`PARTIE=1..4`) : l'appli vécue au doigt, du premier jour au jour 90.
 - `accueil.cjs [390x664,1366x600…]` : les pages d'accueil tiennent dans l'écran sans défiler, et rien ne recouvre la bille à garder appuyée. À relancer dès qu'un mot de l'accueil change.
 - `affichage.cjs <largeur> <jour|soir|nuit|matin> <hauteur>` (`MOITIE=1|2`, `CAPTURES=dossier`, `SEUL=mot`) : tous les écrans ; débordements, textes coupés, cibles trop petites, contrastes, vide en bas de page.
-- `rappel.cjs` (serveur et réglage du rappel), `notif.cjs` (ce que la notification écrit).
+- `rappel.cjs` (serveur, jour après jour : pause, fin, départ lointain ; réglage du rappel), `notif.cjs` (ce que la notification écrit, « Tout est fait »).
+- `duree.cjs [largeur]` (`PARTIE=1..2`) : un parcours de 30, 60 ou 90 jours, sa fin et la suite. `retour.cjs [largeur]` : revenir après plusieurs jours sans rien valider.
 - `plus.cjs [largeur]` (`PARTIE=1..3`, `LUM=nuit`, `VUES=dossier`) : résolutions, dates, ouverture du jour 1 ; photo gardée, flamme des semaines, partage ; duel, classement, groupes, bilan des 90 jours.
 - `sante.cjs [largeur]` : le questionnaire Santé et ce qu'il autorise. `coin.cjs [largeur]` : le personnage reste à sa place.
 - `ecrans.cjs [largeur]` : les écrans repris de la vidéo « Win », les listes de règles envoyées, la protection des données. `regles.cjs [largeur]` : écrire, modifier et retirer une règle.

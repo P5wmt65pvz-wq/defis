@@ -9,7 +9,7 @@ Ce qui est envoyé en exemple est un cahier des charges, pas une ambiance. Le re
 
 ## 1. Le récupérer
 - **Google Drive, partagé par lien** : `images_video.py <lien> <dossier>` le télécharge. Pour une image : `curl -sL -A text-reader/1.0 -o image.png "https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t"`.
-- **Une appli** : skill **lire-les-avis**, `avis.py fiche <id> --captures=<dossier>` donne ses captures officielles en grand.
+- **Une appli** : skill **lire-les-avis**, `avis.py fiche <id> --captures=<dossier>` donne ses captures officielles en grand, `avis.py versions <id>` tout ce que ses mises à jour ont ajouté.
 - **Un site** : `node .claude/skills/verifier-et-livrer/scripts/banc.cjs https://… --images --tailles=safari`. S'il est refusé par le réseau de la session, demander l'accès une seule fois, avec toutes les adresses utiles, et avancer sur le reste en attendant.
 
 ## 2. Regarder tout
@@ -23,7 +23,8 @@ Une vidéo de treize minutes donne une vingtaine de planches en trois minutes : 
 ## 3. Écrire le relevé
 Copier `assets/releve.md` dans le dossier du site et le remplir pendant qu'on regarde, pas après. Il contient :
 - **les écrans**, dans l'ordre : ce qu'on y fait, ce qu'on y voit en premier, ce que dit le bouton ;
-- **toutes les fonctions**, une par ligne, même les petites, avec une case « repris / adapté / pas repris, parce que… ». C'est cette liste qu'on relit à la fin ;
+- **toutes les fonctions**, une par ligne, même les petites, avec une case « repris / adapté / pas repris, parce que… ». C'est cette liste qu'on relit à la fin. Une vidéo n'en montre qu'une partie : y ajouter l'historique des versions, les réglages, et pour un site le menu, `sitemap.xml`, l'aide, les prix et les nouveautés ;
+- **ce qu'aucune image ne montre** : le premier lancement, une page vide, le retour après une absence, la fin du chemin, une autorisation refusée, sans réseau ;
 - **les mesures** de trois à cinq écrans types ;
 - **les mouvements** : ce qui déclenche, ce qui bouge, combien de temps, quelle allure.
 
@@ -56,4 +57,4 @@ Regarder l'image, puis le tableau des écarts. Les écarts habituels, dans l'ord
 Corriger et recommencer jusqu'à ce qu'on hésite entre les deux. Ce n'est qu'après qu'on fait les autres écrans.
 
 ## 6. Finir par la liste
-Reprendre le relevé ligne par ligne, devant le site qui tourne, et cocher ce qui marche vraiment. Dire à la personne ce qui n'a pas été repris et pourquoi, en une phrase chacun. Ce qui manque et qu'on ne dit pas est ce qui déçoit le plus.
+Reprendre le relevé ligne par ligne, devant le site qui tourne. **Chaque ligne reprise a son essai qui clique**, et son nom est écrit dans le relevé : une case cochée de mémoire ne prouve rien. Pour ce qu'un site ne sait pas faire, prendre ce qui le remplace (`faire-un-site/references/boite-a-outils.md`). Dire à la personne ce qui n'a pas été repris et pourquoi, en une phrase chacun. Ce qui manque et qu'on ne dit pas est ce qui déçoit le plus.

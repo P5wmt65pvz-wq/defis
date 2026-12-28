@@ -31,6 +31,19 @@ Ne pas en ajouter pour ce que le navigateur sait déjà faire : fenêtres (`<dia
 
 Un petit service gratuit peut suffire (une fonction chez l'hébergeur). Vérifier son offre du moment avant d'en parler, et demander l'accord avant de publier quoi que ce soit.
 
+## Une appli le fait, un site non : par quoi le remplacer
+Vérifié le 28/12/2026, par recherche ; à revérifier, ces listes bougent.
+
+| Dans une appli | Sur un site | À la place |
+|---|---|---|
+| Un widget sur l'écran du téléphone | aucun moyen trouvé | un nombre sur l'icône ([WebKit](https://webkit.org/blog/14112/badging-for-home-screen-web-apps/)), un fond d'écran à enregistrer |
+| Agir depuis la notification | Chrome sur Android, deux boutons au plus ; aucune version de Safari sur iPhone ([caniuse](https://caniuse.com/mdn-api_serviceworkerregistration_shownotification_options_actions_parameter), [Chrome](https://developer.chrome.com/blog/notification-actions)) | sur iPhone, la toucher ouvre le bon écran |
+| Vibrer | pas sur iPhone ([caniuse](https://caniuse.com/mdn-api_navigator_vibrate)) | un mouvement bref à l'écran |
+| Lire les pas, le sommeil | non | un raccourci iPhone qui envoie la mesure, ou un chiffre à noter soi-même |
+| Un compte, un classement entre inconnus | seulement avec un serveur | un lien d'invitation, un classement entre amis |
+
+Le dire dès le relevé, une phrase par ligne.
+
 ## À savoir
 - Safari efface les données d'un site après sept jours d'utilisation de Safari sans que la personne y revienne. Un site posé sur l'écran d'accueil y échappe ([WebKit](https://webkit.org/tracking-prevention/), [WebKit, 2020](https://webkit.org/blog/11338/cname-cloaking-and-web-privacy/)). D'où la copie à garder, et le conseil de poser le site sur l'écran d'accueil quand la personne a quelque chose à perdre.
 - `light-dark()` n'existe qu'à partir de Safari 17.5, Chrome 123 et Firefox 120 ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark)). Un iPhone resté en arrière n'aurait aucune couleur : `outils.js` lui donne celles de jour. À vérifier sur les sites montés sans le socle.

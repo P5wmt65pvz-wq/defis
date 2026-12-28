@@ -38,6 +38,7 @@ Ce qui a aussi payé, à chaque fois :
 - **séparer les textes du code** : réécrire 335 phrases sans toucher à l'appli ;
 - **regarder des planches** à plusieurs tailles, de jour et de nuit ;
 - **mettre le modèle et notre écran côte à côte** avant de montrer ;
+- **lire l'historique des versions du modèle** : il a donné six fonctions que deux relevés et une vidéo de treize minutes n'avaient pas montrées ;
 - **partir des avis d'utilisateurs** : ils disent ce qui compte vraiment, et rarement ce qu'on imaginait ;
 - **appliquer nos propres règles à nos textes** : une charte de dix lignes, et un essai qui refuse les tournures bannies.
 
@@ -53,8 +54,12 @@ Ce qui a aussi payé, à chaque fois :
 | Des textes qui sonnent faux, ou trop familiers | la charte (`ecran-evident/references/textes.md`), lue à voix haute |
 | Un rappel sous forme de fichier à enregistrer | si la solution est bizarre à expliquer, elle est mauvaise |
 | Un personnage qui bouge sans arrêt | l'animation répond à un geste, elle n'occupe pas l'écran |
+| « Toutes les fonctions sont là », dit d'après une vidéo et des captures | l'historique des versions, ligne par ligne, et un essai qui clique pour chacune |
+| Un rappel qui sonnait encore pendant une pause et après la fin | écrire d'abord quand un message doit se taire, puis ce qu'il dit |
+| À la fin du chemin, quatre boutons semblables | « Et maintenant ? », deux suites, chacune dit ce qu'on garde |
 | Un site lourd sur un ordinateur modeste | essayer processeur ralenti ; aucune image au-delà de 50 ms |
 | « 0 problème » annoncé, trois défauts visibles sur la planche à 320 px | regarder les planches, puis apprendre au banc chaque défaut vu |
+| Le gros titre rogné par le dessin placé dessous, sur les iPhone courants, depuis des jours | la planche `safari` se regarde en premier, et le banc mesure la part du titre qu'on voit vraiment |
 | Des prénoms coupés, un score écrit dessus, seulement avec un prénom long | un prénom de douze lettres dans les données d'essai |
 | Des essais à lancer chacun à sa façon, donc plus relancés | une seule commande pour tous, sans serveur à ouvrir |
 | Un essai vert la veille, raté le lendemain sans rien changer | l'horloge des essais est arrêtée ; et on les lance exprès à d'autres dates (`JOUR=2027-03-28`) |

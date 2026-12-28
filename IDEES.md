@@ -138,6 +138,7 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
   - regarder les avis, ce qui plaît et ce qui déplaît ; tout doit être gratuit (fait : 1 495 avis triés, trois corrections, « Gratuit, sans compte, sans publicité » dès le premier écran) ;
   - personnaliser une règle, « nul » chez Winterarc, doit être bien plus compréhensible (fait : trois questions, une par écran) ;
   - demandé dans les avis, à décider : plusieurs rappels par jour, choisir l'heure de fin de journée, un code pour ouvrir les photos.
+- **Vu le 28/12/2026 dans l'historique des versions de Winterarc** (fait) : un nouveau parcours de 30, 60 ou 90 jours ; un mot au retour après plusieurs jours manqués ; dans le rappel, le bilan du lundi, la règle qui manque le dimanche et la veille du départ ; valider depuis la notification (Android seulement, Safari ne le permet pas). Pas repris : autres langues, connexion Google, nombre de personnes qui partent.
 
 ### Aller plus vite, avec la meilleure qualité à chaque fois (monsieur, 27/12/2026)
 - Son idée : « crée des skills, ou peu importe, pour aller plus vite et avoir le meilleur rendu possible à chaque fois », à partir de tout ce qui a été fait depuis le début : ce qui a marché, et pourquoi. **Fait** : cinq skills dans `.claude/skills/`.

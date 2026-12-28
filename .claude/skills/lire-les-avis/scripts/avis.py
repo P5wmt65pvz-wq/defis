@@ -77,9 +77,11 @@ def versions(i):
     if not vus: sys.exit("Pas d'historique dans la page : Apple a pu en changer la forme. La lire à la main : " + u)
     n = html.unescape((re.search(r'<title>(.*?)</title>', t, re.S) or [0, i])[1]).strip('\u200e \n').split(' - App')[0]
     print(f'{n} : {len(vus)} versions, lues le {datetime.date.today():%d/%m/%Y} ({u}). Chaque nouveauté est une fonction à chercher chez nous, une par une.\n')
+    if len(vus) >= 25: print('La page en montre 25 au plus : les versions plus anciennes ne se voient pas ici.\n')
     dit = {}  # un même texte sert souvent à dix mises à jour (« quelques corrections ») : ne l'écrire qu'une fois
     for (v, d), x in vus.items(): dit.setdefault(x, []).append(f'{v} ({d})')
     for x, V in dit.items(): print((', '.join(V) if len(V) < 4 else f'{V[0]} et {len(V) - 1} autres') + '\n' + textwrap.indent(textwrap.fill(x or '(rien de dit : souvent la première version)', 160), '    '))
+    if len(vus) > 5 and len(dit) <= 2: print('\nPresque toujours le même texte : cet historique ne dit rien des fonctions. Regarder plutôt les captures (fiche) et une vidéo.')
 
 
 def planche(D):

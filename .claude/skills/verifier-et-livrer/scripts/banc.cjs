@@ -89,6 +89,8 @@ function DANS_LA_PAGE(R) {
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)) return e.type === 'hidden' || !!(e.labels && [...e.labels].some(l => l.textContent.trim())) || /^(submit|button)$/.test(e.type) && !!e.value;
     return !!e.textContent.trim() || tous('img[alt],svg[aria-label],svg title', e).some(i => (i.getAttribute('alt') || i.getAttribute('aria-label') || i.textContent).trim());
   };
+  /* la chose fixe (barre du bas, personnage dans un coin) qui porte cet élément, s'il y en a une */
+  const couche = e => { for (let z = e; z && z.nodeType === 1; z = z.parentElement) if (/fixed|sticky/.test(css(z).position)) return z };
   window.BANC = {
     defilement: () => { const d = defileur(); return { haut: d.scrollHeight, fenetre: d === document.scrollingElement ? innerHeight : d.clientHeight, y: d.scrollTop } },
     defileA: y => { defileur().scrollTo({ top: y, behavior: 'instant' }) },
@@ -161,7 +163,7 @@ function DANS_LA_PAGE(R) {
         const L = tous(bouton, r0).filter(e => visible(e) && !hors(e)); if (L.length > 1) voir.push(L.length + ' gros boutons sur un écran : ' + L.slice(0, 3).map(nom).join(', '));
         if (L.length) { const b = L[0], r = b.getBoundingClientRect(), x = r.left + r.width / 2, vu = y => { const q = y >= 0 && y < innerHeight && document.elementFromPoint(x, y); return q && (q === b || b.contains(q)) }; for (const n of b.childNodes) if (W >= 375 && n.nodeType === 3 && /\S/.test(n.data)) { const g = document.createRange(); g.selectNodeContents(n); const h = [...g.getClientRects()].map(x => x.top); if (h.length && Math.max(...h) - Math.min(...h) > 10) voir.push('le bouton ' + nom(b) + ' tient sur deux lignes : trouver plus court') }
           if (![r.top + 3, r.top + r.height / 2, r.bottom - 3].every(vu)) rate.push('le bouton ' + nom(b) + ' ne se voit pas sans défiler (il finit à ' + Math.round(r.bottom) + ' px, l’écran en montre ' + innerHeight + ')');
-          else { const cache = [.1, .25, .75, .9].map(k => document.elementFromPoint(r.left + r.width * k, r.top + r.height / 2)).find(q => q && q !== b && !b.contains(q) && !q.contains(b)); if (cache) rate.push('le bouton ' + nom(b) + ' est en partie caché par ' + nom(cache)) } }
+          else { const g = document.createRange(); g.selectNodeContents(b); const cache = [...[.1, .25, .75, .9].map(k => [r.left + r.width * k, r.top + r.height / 2]), ...[...g.getClientRects()].filter(q => q.width > 8).flatMap(q => [.06, .35, .65, .94].flatMap(k => [.3, .8].map(j => [q.left + q.width * k, q.top + q.height * j])))].map(([x, y]) => document.elementFromPoint(x, y)).find(q => q && q !== b && !b.contains(q) && !q.contains(b)); if (cache) rate.push('le bouton ' + nom(b) + ' est en partie caché par ' + nom(cache)) } }
       }
       /* la page défile dans le vide */
       const s = defileur(); if (s.scrollHeight > s.clientHeight + 4) { const y0 = s.scrollTop; s.scrollTop = 1e6; const bas = Math.max(0, ...tous('*', r0).filter(e => !hors(e) && css(e).position !== 'fixed' && visible(e) && (e.matches('img,svg,canvas,button,input') || e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && /\S/.test(n.data)))).map(e => e.getBoundingClientRect().bottom)), v = Math.round(s.scrollHeight - s.scrollTop + (s === document.scrollingElement ? 0 : s.getBoundingClientRect().top) - bas); s.scrollTop = y0; if (v > 170) voir.push(v + ' px de vide en bas de page') }
@@ -169,9 +171,22 @@ function DANS_LA_PAGE(R) {
     },
     /* ce qui apparaît en défilant est posé tout de suite, comme sur la capture : sinon on mesure un texte déjà recouvert */
     pose: () => new Promise(fini => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) { const f = a.effect?.getComputedTiming().endTime; if (typeof f === 'number' && isFinite(f)) try { a.finish() } catch { } } requestAnimationFrame(fini) }))),
+    /* les gros titres qu'un dessin touche : on vérifie ensuite, pixel par pixel, qu'il n'en mange rien */
+    titres: () => {
+      const G = [], D = defileur(), reste = D.scrollHeight - D.scrollTop - (D === document.scrollingElement ? innerHeight : D.clientHeight); tous('[data-banc-t],[data-banc-c]').forEach(e => { e.removeAttribute('data-banc-t'); e.removeAttribute('data-banc-c') }); const mots = tous('body *').filter(e => { const s = css(e); return s.pointerEvents === 'none' && s.position === 'fixed' && visible(e) }).map(e => e.getBoundingClientRect()); /* un petit mot qui passe ne compte pas */
+      for (const [e, L] of textes()) {
+        const s = css(e); if (G.length > 2 || parseFloat(s.fontSize) < 28 || e.ownerSVGElement || e.dataset.bancT || /text/.test(s.webkitBackgroundClip)) continue;
+        const g = Math.max(0, Math.min(...L.map(r => r.left))), h = Math.min(...L.map(r => r.top)), d = Math.min(innerWidth, Math.max(...L.map(r => r.right))), b = Math.max(...L.map(r => r.bottom)); if (h < 0 || b > innerHeight || d - g < 8 || mots.some(q => q.left < d && q.right > g && q.top < b && q.bottom > h)) continue;
+        const C = tous('body *').filter(q => { if (q.contains(e) || e.contains(q) || hors(q)) return; const a = q.getBoundingClientRect(); if (!(a.left < d - 2 && a.right > g + 2 && a.top < b - 2 && a.bottom > h + 2) || !visible(q)) return; if (/^(IMG|CANVAS|VIDEO|svg)$/.test(q.tagName)) return true; const z = css(q), k = (z.backgroundColor.match(/[\d.]+/g) || []).map(Number); return z.backgroundImage !== 'none' || k.length && (k.length < 4 || k[3] > .3) });
+        /* une barre fixe passe normalement devant la page : elle ne compte que si le titre ne peut pas en sortir en défilant */
+        const F = C.filter(q => { const z = couche(q); if (!z || z.contains(e)) return true; const y = z.getBoundingClientRect().top; if (y < b - h || reste < b - y) return true; z.setAttribute('data-banc-c', '') });
+        if (F.length) { e.setAttribute('data-banc-t', G.length); G.push({ n: nom(e), par: classe(F.at(-1)), clip: { x: g, y: h, width: d - g, height: b - h } }) }
+      }
+      return G;
+    },
     /* les textes à l'écran et que rien ne cache, avec leur couleur : de quoi mesurer le contraste réel. Et ceux que quelque chose recouvre */
     ici: () => {
-      const X = new Set, U = [], couche = e => { for (let z = e; z && z.nodeType === 1; z = z.parentElement) if (/fixed|sticky/.test(css(z).position)) return z }, lies = (a, b) => a === b || a.contains(b) || b.contains(a);
+      const X = new Set, U = [], lies = (a, b) => a === b || a.contains(b) || b.contains(a);
       /* y a-t-il vraiment de l'encre à cet endroit ? Le vide d'un dessin ou d'une image détourée ne cache rien */
       const un = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
       const peint = (q, x, y) => { if (![...q.getClientRects()].some(r => x >= r.left - 1 && x <= r.right + 1 && y >= r.top - 1 && y <= r.bottom + 1)) return false; /* une zone de touche agrandie par ::after */ let o = 1; for (let z = q; z && z.nodeType === 1; z = z.parentElement) o *= +css(z).opacity; if (o < .5) return false; if (q.ownerSVGElement || /^(CANVAS|VIDEO|INPUT|SELECT|TEXTAREA)$/.test(q.tagName)) return true;
@@ -179,6 +194,8 @@ function DANS_LA_PAGE(R) {
         const s = css(q), a = (s.backgroundColor.match(/[\d.]+/g) || []).map(Number); if (a.length && (a.length < 4 || a[3] > .3) || s.backgroundImage !== 'none') return true; return [...q.childNodes].some(n => { if (n.nodeType !== 3 || !/\S/.test(n.data)) return; const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()].some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) }) };
       /* un petit mot qui passe devant, sans arrêter le doigt : ce qu'il cache un instant n'est pas un défaut */
       const T = [], voiles = [...tous('*').filter(e => { const s = css(e); return s.pointerEvents === 'none' && s.position === 'fixed' && visible(e) }), ...(R.sauf || []).flatMap(s => tous(s).flatMap(e => [e, ...tous('*', e)])).filter(visible)].map(e => [e, e.getBoundingClientRect()]);
+      /* un titre qui laisse passer le doigt ne répond pas à elementFromPoint : on le rend touchable le temps de la mesure, sinon le décor d'en dessous a l'air de le recouvrir */
+      const muets = [...textes()].filter(([e]) => css(e).pointerEvents === 'none' && !voiles.some(([v]) => v.contains(e)) /* sauf un petit mot en train de s'effacer */).map(([e]) => [e.style, e.style.getPropertyValue('pointer-events'), e.style.getPropertyPriority('pointer-events')]); for (const [s] of muets) s.setProperty('pointer-events', 'auto', 'important');
       /* une ligne qui a défilé hors de sa feuille ou de sa bande n'est pas à l'écran */
       const dedans = (e, r) => { for (let z = e; z && z !== document.body && z !== document.documentElement; z = z.parentElement) if (css(z).overflowY !== 'visible' && css(z).display !== 'inline') { const q = z.getBoundingClientRect(); if (r.top < q.top - 1 || r.bottom > q.bottom + 1 || r.left < q.left - 1 || r.right > q.right + 1) return false } return true };
       for (const [e, L] of textes()) for (const r of L.slice(0, 3)) {
@@ -193,7 +210,7 @@ function DANS_LA_PAGE(R) {
         const s = css(e); let o = 1; for (let z = e; z; z = z.parentElement) o *= +css(z).opacity;
         T.push({ x: r.left, y: r.top, w: r.width, h: r.height, c: e.ownerSVGElement ? s.fill : s.webkitTextFillColor || s.color, t: parseFloat(s.fontSize), g: +s.fontWeight >= 700, o, n: nom(e) });
       }
-      return [T, [...X]];
+      for (const [s, v, i] of muets) s.setProperty('pointer-events', v, i); return [T, [...X]];
     }
   };
 }
@@ -217,6 +234,20 @@ const DIFFERENCE = async ([a, b]) => {
   const d = [p, q].map(i => { const g = new OffscreenCanvas(i.width, i.height).getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data }); let n = 0;
   for (let i = 0; i < d[0].length; i += 4) if (Math.abs(d[0][i] - d[1][i]) + Math.abs(d[0][i + 1] - d[1][i + 1]) + Math.abs(d[0][i + 2] - d[1][i + 2]) > 36) n++; return n / (d[0].length / 4);
 };
+
+/* la part d'un titre qu'on voit vraiment : dans la page (avec et sans ses lettres), puis tout seul sur du blanc */
+const RESTE = async P => {
+  const D = []; for (const s of P) { const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + s)).blob()), g = new OffscreenCanvas(i.width, i.height).getContext('2d'); g.drawImage(i, 0, 0); D.push(g.getImageData(0, 0, i.width, i.height).data) }
+  const e = (a, b, i) => Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); let t = 0, v = 0; for (let i = 0; i < D[0].length; i += 4) if (e(D[2], D[3], i) > 500) { t++; if (e(D[0], D[1], i) > 36) v++ } return t ? v / t : 1;
+};
+async function rognes(p, lecteur) {
+  const X = []; for (const [i, g] of (await p.evaluate(() => BANC.titres())).entries()) {
+    const q = `[data-banc-t="${i}"]`, base = `${q}{text-shadow:none!important;transition:none!important}[data-banc-c],[data-banc-c] *{visibility:hidden!important}` + (R.sauf || []).map(s => s + '{visibility:hidden!important}').join(''), vide = `${q}{color:transparent!important;-webkit-text-fill-color:transparent!important}`, seul = `html,body{background:#fff!important}body *{visibility:hidden!important}body ${q}{visibility:visible!important;background:none!important;border-color:transparent!important}`, noir = `${q}{color:#000!important;-webkit-text-fill-color:#000!important}`, P = [];
+    for (const content of [base, base + vide, base + seul + noir, base + seul + vide]) { const s = await p.addStyleTag({ content }); P.push((await p.screenshot({ clip: g.clip, animations: 'disabled' })).toString('base64')); await s.evaluate(e => e.remove()) }
+    const reste = await lecteur.evaluate(RESTE, P); if (reste < .97) X.push('titre en partie caché (' + Math.round((1 - reste) * 100) + ' %) : ' + g.n + ', un dessin passe devant (' + g.par + ')');
+  }
+  return X;
+}
 
 /* une planche : des images rangées, chacune avec son titre */
 const CASES = (cols, w, cases, racine) => `<style>body{margin:0;padding:10px;background:#777;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:10px;align-items:start;font:600 13px system-ui;color:#fff}figure{margin:0}figcaption{padding:3px 6px;background:#222;overflow:hidden;white-space:nowrap}img{display:block;width:100%}.mal{outline:4px solid #f33}.mal figcaption{background:#b00}</style>` + cases.map(([f, t, mal]) => `<figure class="${mal ? 'mal' : ''}"><figcaption>${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</figcaption>${f ? `<img src="${racine}${encodeURI(f.slice(1))}">` : ''}</figure>`).join('');
@@ -318,7 +349,7 @@ async function contraste(p, lecteur) {
           if (!voulu(e.ecran)) continue; if (e.signe) { if (vus.has(e.signe)) continue; vus.add(e.signe) } /* un écran déjà photographié par un autre robot */
           const E = { t, lum, cle, nom: e.ecran, f: await photo(e.ecran), mal: 0 }; ECRANS.push(E); if (opt.plein || e.plein) E.plein = (k--, await photo(e.ecran, true));
           if (!TEXTES.has(P.nom + ' / ' + e.ecran)) TEXTES.set(P.nom + ' / ' + e.ecran, await p.evaluate(() => [...BANC.lignes(), '— à toucher —', ...BANC.touches()]));
-          if (opt.images) continue; const m = await p.evaluate(b => BANC.mesure(b), e.bouton ?? R.bouton), sauf = [].concat(e.passe || [], R.passe || []), garde = x => !sauf.some(y => x.includes(y)); if (!sauf.includes('contraste')) m.rate.push(...await contraste(p, lecteur));
+          if (opt.images) continue; const m = await p.evaluate(b => BANC.mesure(b), e.bouton ?? R.bouton), sauf = [].concat(e.passe || [], R.passe || []), garde = x => !sauf.some(y => x.includes(y)); if (!sauf.includes('contraste')) m.rate.push(...await contraste(p, lecteur)); m.rate.push(...await rognes(p, lecteur));
           m.rate.push(...p.erreurs.splice(0).map(x => 'erreur : ' + x), ...p.dehors.splice(0).map(x => 'parti vers un autre site : ' + x)); for (const g of ['rate', 'voir']) for (const x of m[g].filter(garde)) { note(g, x, `${t} ${lum}, ${e.ecran}`); if (g === 'rate') E.mal++ }
         }
       } catch (x) { casse++; note('arret', x.message.split('\n')[0].replace(/\x1b\[\d+m/g, '').slice(0, 200) + ' — ' + etat.ici + '\n        À l’écran à ce moment : ' + (await p.evaluate(() => BANC.touches().slice(0, 8).join(' | ')).catch(() => 'rien')), `${t} ${lum}, parcours « ${P.nom} »`); try { rangs.set('arret' + n, n * 1000 + 999); ECRANS.push({ t, lum, cle: 'arret' + n, nom: 'ARRÊT', f: await photo('arret'), mal: 1 }) } catch { } }

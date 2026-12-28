@@ -44,6 +44,13 @@ Quand la personne fabrique quelque chose (une règle, un objectif, un rappel) : 
 - **Une page vide dit quoi faire**, avec le bouton pour le faire.
 - **Une erreur dit comment s'en sortir**, avec des mots simples, à côté de ce qui ne va pas.
 
+## Les moments qu'on oublie
+Ils ne sont sur aucune maquette, et c'est là que les gens partent.
+- **Le retour après une absence** : dire ce qui est gardé, proposer la plus petite chose à faire et une façon d'alléger. Ni reproche, ni compte des jours manqués.
+- **La fin** : « Et maintenant ? », deux suites au plus. Chacune dit ce qu'on garde et ce qu'on recommence.
+- **Un message envoyé** (rappel, notification) : lister d'abord quand il se tait (c'est fait, en pause, pas commencé, terminé), puis écrire ce qu'il dit.
+- **Un refus** (notifications, photos, lieu) : l'appli marche sans, et dit comment changer d'avis.
+
 ## L'essai des cinq secondes, puis le robot
 1. Regarder la capture cinq secondes, la cacher, répondre : à quoi sert cet écran ? où appuie-t-on ? que se passe-t-il ensuite ? Une hésitation : recommencer l'écran.
 2. **Le robot pressé** du banc (`"robot"` dans `tests/banc.json`) ne lit rien : il remplit les champs obligatoires, prend une réponse, appuie sur le gros bouton. Il doit arriver au bout. S'il s'arrête (« rien n'indique quoi faire sur cet écran »), une vraie personne s'arrêterait aussi.

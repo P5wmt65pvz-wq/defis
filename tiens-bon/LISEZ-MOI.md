@@ -38,7 +38,7 @@ Tout est gratuit chez nous. Règles de calcul dans `donnees.js`, essayées dans 
 | Groupes, avec sortie du classement | Flamme du groupe ; groupe « tranquille » ou « exigeant » (retour le lundi, choix de notre côté) |
 | Classement | Classement des séries entre amis et groupes |
 | Partage | Affiche, sur sa photo, ou sans fond (PNG transparent) |
-| Rappels, Apple Santé | Rappel et relais Santé prêts, ils demandent la mise en ligne |
+| Rappels, Apple Santé | Rappel et relais Santé prêts, ils demandent la mise en ligne ; ce que dit le rappel : voir « Ajouté le 28/12/2026 » |
 | Widgets | **Impossible sur un site.** À la place : fond d'écran à enregistrer et nombre de règles restantes sur l'icône (iPhone : si les notifications sont acceptées, [WebKit](https://webkit.org/blog/14112/badging-for-home-screen-web-apps/)) |
 | Classement mondial, compte, notifications d'amis | Demandent un serveur et des comptes : à décider avec monsieur |
 | Offre payante, réduction à durée limitée, demande de note | Volontairement absents |
@@ -62,7 +62,7 @@ Tout est gratuit chez nous. Règles de calcul dans `donnees.js`, essayées dans 
 |---|---|---|
 | Payer | 386 / 134 | Tout est gratuit, et c'est dit dès le premier écran |
 | Suivi clair | 106 / 251 | Bocal, semaine, trois onglets de parcours |
-| Ça plante | 97 / 32 | 46 essais automatiques avant chaque envoi |
+| Ça plante | 97 / 32 | 38 essais automatiques (environ 4 000 contrôles) avant chaque envoi |
 | Motivation | 29 / 223 | Personnages, cartes, amis |
 | Simple | 48 / 238 | Une action par écran |
 | Compte et vie privée | 69 / 98 | Aucun compte ; tout reste sur le téléphone |
@@ -86,6 +86,25 @@ Un tri par mots-clés compte des sujets, pas des opinions exactes : un même avi
 
 **À décider avec monsieur** (demandé dans des avis, pas fait) : plusieurs rappels par jour, choisir l'heure de fin de journée, un code pour ouvrir les photos.
 
+## Ajouté le 28/12/2026 (l'historique complet des versions de Winterarc, 1.0 à 1.9.0)
+Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app/id6808932056)). Six choses qu'aucune image ne montrait :
+| Chez eux (version) | Chez nous |
+|---|---|
+| Un nouveau parcours de 30, 60 ou 90 jours (1.4.0) | Fait. La question vient seulement à partir du deuxième parcours : le premier reste de 90 jours |
+| Reprendre après quelques jours lâchés (1.4.0) | `retour` dans `app.js` : après deux jours sans rien valider, « Tu peux reprendre aujourd'hui », les jours réussis sont gardés, une façon d'alléger. Rien de validé depuis le début : une autre date de départ |
+| Bilan de la semaine le lundi (1.0.3) | Dans la notification : « La semaine dernière, tu as réussi 5 jours sur 7. » Sans reproche si la semaine est vide |
+| La séance qui manque le dimanche (1.0.3) | « Dernier jour cette semaine pour « Sport ». » |
+| Cocher ses règles depuis l'écran verrouillé (1.4.0) | « Tout est fait » dans la notification, sur Chrome pour Android ; Safari ne permet pas de bouton ([caniuse](https://caniuse.com/mdn-api_serviceworkerregistration_shownotification_options_actions_parameter)) |
+| Un rappel chaque soir avant le départ (1.0.1) | Un seul, la veille : on reproche aux applis leurs rappels trop nombreux |
+
+**Pas repris** : autres langues, connexion Google, nombre de personnes qui partent, statistiques d'usage, défi de novembre.
+
+**Quand le rappel se tait** (`silences` dans `rappel.js`, `muet` dans `envoi.mjs`) : journée réussie, semaine en pause, avant la veille du départ, après le lendemain de la fin. Avant le 28/12, il sonnait encore pendant une pause et après la fin.
+**Quand il change de message** (`message` dans `sw.js`) : trois jours sans nouvelles, « Une règle ce soir ? ». Sans parcours, il suit les pompes et les défis.
+**« Tout est fait »** note le jour dans la mémoire du téléphone ; l'appli valide ses règles à l'ouverture (`releve`).
+**Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
+**La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
+
 ## Le ton (revu le 25/12/2026 : « le ton est à revoir »)
 Avant, monsieur avait dit : « elles sonnent IA », « fais gaffe avec les mots », « drôlement familier ». Repère lu en entier : les [règles d'écriture d'Apple](https://developer.apple.com/design/human-interface-guidelines/writing).
 1. Parler comme quelqu'un de posé qui veut aider : phrases courtes, mots de tous les jours, une idée par phrase.
@@ -108,7 +127,7 @@ Mots arrêtés : « règle validée » et « journée réussie » (jamais « ten
 - `mentions.html` : mentions légales, données, santé, crédits des tableaux.
 
 ## Données
-- `localStorage` `tiens-bon.v1`, photos dans la base `tiens-bon`. **Ne jamais renommer.** Rien ne sort du téléphone tant qu'on n'a invité personne ; ensuite, PeerJS met les deux téléphones en relation. Les photos ne partent jamais. La liste des règles part seulement dans le lien d'invitation, et seulement si la personne allume « Envoyer aussi mes règles » (éteint au départ). Le serveur du rappel ne garde que l'adresse de notification et l'heure.
+- `localStorage` `tiens-bon.v1`, photos dans la base `tiens-bon`. **Ne jamais renommer.** Rien ne sort du téléphone tant qu'on n'a invité personne ; ensuite, PeerJS met les deux téléphones en relation. Les photos ne partent jamais. La liste des règles part seulement dans le lien d'invitation, et seulement si la personne allume « Envoyer aussi mes règles » (éteint au départ). Le serveur du rappel ne garde que l'adresse de notification, l'heure, le fuseau et les jours où se taire.
 - La journée finit à 3 h du matin. Une journée s'écrit `jours['2026-12-25'] = { regle: 1 }`.
 
 ## Décisions
@@ -120,4 +139,4 @@ Mots arrêtés : « règle validée » et « journée réussie » (jamais « ten
 ## Limites connues
 - Jamais essayée sur un vrai téléphone, seulement dans Chromium.
 - Deux amis se voient en direct si l'appli est ouverte chez les deux en même temps ; sinon, il faut envoyer sa journée par un lien.
-- À 360 px, « Tous les soirs à » passe sur deux lignes dans les réglages.
+- Le bouton « Tout est fait » n'a été essayé que dans Chromium, pas sur un vrai téléphone Android.

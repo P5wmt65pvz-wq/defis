@@ -1,6 +1,6 @@
 # Relevé : <nom du modèle>
 
-Source : <lien ou nom du fichier>, regardé en entier le <date>. <Durée, nombre d'écrans.> Son : <écouté ou non>.
+Source : <lien ou nom du fichier>, regardé en entier le <date>. <Durée, nombre d'écrans.> Son : <écouté ou non>. Historique des versions : <lu ou non, jusqu'à quelle version>.
 Ce qu'il règle, en une phrase : <…>
 
 ## Les écrans, dans l'ordre
@@ -9,9 +9,19 @@ Ce qu'il règle, en une phrase : <…>
 | 0:00 | | | | |
 
 ## Toutes les fonctions
-| Fonction | Où | Chez nous |
+| Fonction | Où (écran, minute ou version) | Chez nous | Essai qui le prouve |
+|---|---|---|---|
+| | | repris / adapté : … / pas repris, parce que … | |
+
+## Ce qu'aucune image ne montre
+| Moment | Chez le modèle | Chez nous |
 |---|---|---|
-| | | repris / adapté : … / pas repris, parce que … |
+| Premier lancement | | |
+| Page vide | | |
+| Retour après une absence | | |
+| Fin du chemin | | |
+| Autorisation refusée | | |
+| Sans réseau | | |
 
 ## Les mesures (en pixels de page)
 | | Modèle | Le nôtre |

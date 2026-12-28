@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
 /* ---------- le rappel : le serveur envoie un signal vide, le message s’écrit ici avec ce que l’appli a noté ---------- */
 const jourDe = d => { const x = new Date(d.getTime() - 108e5); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') };
 const range = (u, o) => caches.open('rappel').then(k => k.put(u, new Response(JSON.stringify(o)))), relis = async u => { try { return await (await (await caches.open('rappel')).match(u)).json() } catch { return null } }, lis = () => relis('/rappel-etat');
-const plus = (c, n) => { const [a, m, j] = c.split('-').map(Number); return new Date(Date.UTC(a, m - 1, j + n)).toISOString().slice(0, 10) }, lundi = c => plus(c, -((new Date(c + 'T12:00Z').getUTCDay() + 6) % 7));
+const plus = (c, n) => { const [a, m, j] = c.split('-').map(Number); return new Date(Date.UTC(a, m - 1, j + n)).toISOString().slice(0, 10) }, lundi = c => plus(c, -((new Date(c + 'T12:00Z').getUTCDay() + 6) % 7)), ecart = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 /* ce que dit la notification : [titre, texte, règles que « Tout est fait » peut valider]. x : ce que l’appli a noté ; F : les jours validés depuis une notification, que l’appli n’a pas encore vus */
 function message(x, d, F = {}) {
   if (!x) return ['Stay Cold', 'Pense à valider tes règles du jour.', 0]; const j = jourDe(d), min = d.getHours() * 60 + d.getMinutes(), loin = hm => { if (!hm) return 9999; const [h, m] = hm.split(':').map(Number), e = (min - h * 60 - m + 1440) % 1440; return Math.min(e, 1440 - e) }, matin = !!x.m && loin(x.m) < loin(x.h), ici = x.c === j, fait = !!F[j] || (ici && x.tenu), n = fait ? 0 : ici ? x.n : (x.R || {})[j] ?? 0, dedans = !!x.depart && j >= x.depart && !(x.clos && j >= x.clos);
@@ -24,11 +24,13 @@ function message(x, d, F = {}) {
   if (x.depart && j === plus(x.depart, -1) && !(matin && n)) return ['Ton parcours commence demain', 'Prépare tes affaires ce soir, ce sera plus simple.', 0];
   if (x.clos && (j === x.clos ? matin || !x.m || !n : j > x.clos && !n)) return ['Ton parcours est terminé', 'Viens voir ton bilan et choisir la suite.', 0];
   /* le lundi : la semaine qui vient de finir, sans reproche */
-  const l = plus(j, -7), w = j === lundi(j) && (x.W || {})[l], t = w ? Math.min(w[1], w[0] + Object.keys(F).filter(k => k >= l && k < j).length) : 0, sem = !w ? '' : t === w[1] ? 'La semaine dernière, tu as réussi tous tes jours. Bravo !' : t ? 'La semaine dernière, tu as réussi ' + t + (t > 1 ? ' jours' : ' jour') + ' sur ' + w[1] + '.' : 'Une nouvelle semaine commence, avec un nouveau bocal.';
+  const l = plus(j, -7), w = j === lundi(j) && (x.W || {})[l], t = w ? Math.min(w[1], w[0] + Object.keys(F).filter(k => k >= l && k < j).length) : 0, loin3 = ecart([x.c, ...Object.keys(F)].sort().pop(), j) > 2, sem = !w ? '' : t === w[1] ? 'La semaine dernière, tu as réussi tous tes jours. Bravo !' : t && !loin3 ? 'La semaine dernière, tu as réussi ' + t + (t > 1 ? ' jours' : ' jour') + ' sur ' + w[1] + '.' : 'Une nouvelle semaine commence, avec un nouveau bocal.';
   /* le dimanche : ce qu’on avait promis de faire plusieurs fois par semaine, et qui n’y est pas encore */
   const h = n ? (x.H || {})[j] : 0, dim = h ? 'Dernier jour cette semaine pour ' + (h.length > 2 ? h.length + ' règles.' : h.map(r => '« ' + r + ' »').join(' et ') + '.') : '';
   if (matin) return ['Bonjour' + (x.p ? ' ' + x.p : ''), sem || dim || (x.M || {})[j] || 'Une nouvelle journée commence.', 0];
   if (!n) return [fait ? 'Journée réussie' : 'Rien à valider ce soir', 'Repose-toi bien, à demain.', 0];
+  /* trois jours sans nouvelles : une seule règle, et rien n’est perdu */
+  if (loin3 && dedans && n > 1) return ['Une règle ce soir ?', x.ok > 1 ? 'Choisis la plus facile. Tes ' + x.ok + ' jours réussis sont gardés.' : 'Choisis la plus facile pour commencer.', n];
   const L = x.T || [], q = L[Math.floor(d.getTime() / 864e5) % (L.length || 1)] || 'Pense à valider ta journée.', titre = !dedans ? x.autre : n > 1 ? 'Il te reste ' + n + ' règles' : 'Plus qu’une règle';
   return [titre, dim || (!x.m && t ? sem : '') || (x.serie > 2 && ici && d.getDate() % 2 ? 'Valide ta journée pour garder ta série de ' + x.serie + ' jours.' : dedans ? q : 'Valide ce que tu as fait aujourd’hui.'), n];
 }
