@@ -489,3 +489,11 @@ svg.pt{overflow:visible}svg.pt path{fill:none;stroke:#2B1660;stroke-width:3.5;st
 .score.long{grid-template-columns:auto minmax(0,1fr);gap:2px 12px}.score.long strong{grid-column:1/-1;grid-row:2;justify-self:center}
 @media (max-width:389px){.fl-sem{column-gap:4px}.score,.duel .score{grid-template-columns:auto minmax(0,1fr);gap:2px 12px}.score strong{grid-column:1/-1;grid-row:2;justify-self:center}}
 @media (max-width:359px){.paire{gap:9px 8px}.paire:not(.seul)>span:nth-child(odd){max-width:62px}.paire .semr .bj{--t:20px}.rang{grid-template-columns:16px 40px minmax(0,1fr) auto;gap:8px}.rang .av{width:40px;height:40px}.rang .semr .bj{--t:15px}.rang>b{font-size:20px}.rang>b small{font-size:13px}}
+
+/* ---------- prénoms longs et tout petits téléphones ---------- */
+.copain .nom i{min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal}
+.f-corps>.album:first-child{padding-top:10px}
+.chances sup{font-size:12.5px;line-height:0}
+@media (max-height:620px){.stock .eventail.paquets{height:118px}}
+@media (max-width:359px){.dix span{font-size:12px;letter-spacing:-.02em}.six b{font-size:12px;letter-spacing:-.045em}.six-p b{font-size:16.5px}nav button{letter-spacing:-.03em}}
+@media (max-height:620px){.dos-c{width:min(136px,40vw);margin-bottom:10px}}

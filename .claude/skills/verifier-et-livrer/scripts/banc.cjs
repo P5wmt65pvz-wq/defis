@@ -22,10 +22,12 @@
      "passe": ["api/rappel"],          messages à taire (dire pourquoi dans les notes du site)
      "date": "2026-12-27T10:00:00",     arrête l'horloge du site
      "donnees": { "cle.v1": {} },       la mémoire du site au départ
+     "ferme": "ferme()",                du code lancé avant chaque geste, pour refermer la feuille d'avant
      "tailles": [...], "lumieres": [...],
      "parcours": [ étapes… ]  ou, s'il y en a plusieurs :
      "parcours": { "première visite": [ { "ecran": "arrivée" }, { "clic": "[data-a=commence]", "ecran": "question 1" } ],
-                   "au milieu": { "donnees": {...}, "etapes": [ ... ] } } }
+                   "au milieu": { "donnees": {...}, "etapes": [ ... ] },
+                   "les feuilles": { "donnees": "au milieu", "etapes": [ ... ] } } }   (la même mémoire que l'autre)
    Le robot pressé, quand le site a un chemin à suivre : il ne touche que ce qui est évident (il remplit les champs obligatoires, choisit une réponse, appuie sur le gros bouton),
    photographie chaque écran, et doit arriver au bout. S'il s'arrête en route, une vraie personne s'arrêterait aussi. Aucune étape à écrire :
      "robot": { "fin": ".carte.ok",       ce qui se voit quand le chemin est terminé
@@ -34,7 +36,7 @@
                 "remplis": { "[name=heure]": "12 h 30" },  sinon il met l'exemple du champ
                 "pages": ["#liste"] }      les pages à ouvrir ensuite ; par défaut, tous les liens du menu
    Une étape fait une ou plusieurs de ces choses, dans cet ordre, puis photographie si elle a un "ecran" :
-     va, donnees, fait (du code), clic, tient, remplis {champ: valeur}, choisis {liste: valeur}, touche, attends (sélecteur ou millisecondes), bas
+     va, donnees, fait (du code), geste ("ajoute" ou ["semaine", {"w": 1}] : ce que ferait un bouton data-a, sans aller le chercher), clic, tient, remplis {champ: valeur}, choisis {liste: valeur}, touche, attends (sélecteur ou millisecondes), bas
    et peut porter "bouton": false, "plein": true, "passe": ["début du message"] pour cet écran seulement.
    Pour écrire les étapes sans tâtonner : textes.txt donne, écran par écran, ce qui se lit et ce qui se touche (avec son sélecteur). */
 const fs = require('fs'), path = require('path'), os = require('os'), { createHash } = require('crypto');
@@ -53,6 +55,7 @@ const R = (() => {
 })();
 const ROBOT = R.robot && { fin: '', choix: '.option', rangs: [0], max: 80, ...(R.robot === true ? {} : R.robot) };
 const PARCOURS = [...(ROBOT ? ROBOT.rangs.map((rang, i) => ({ nom: i ? 'robot ' + (i + 1) : 'robot', rang, robot: true, etapes: [] })) : []), ...Object.entries(Array.isArray(R.parcours) ? { visite: R.parcours } : R.parcours || (ROBOT ? {} : { page: [{ ecran: 'accueil' }] })).map(([nom, x]) => ({ nom, ...(Array.isArray(x) ? { etapes: x } : x) }))];
+for (const P of PARCOURS) if (typeof P.donnees === 'string') { const Q = PARCOURS.find(q => q.nom === P.donnees); if (!Q) { console.error('Pas de parcours nommé ' + P.donnees); process.exit(2) } P.donnees = Q.donnees }
 const taille = t => TAILLES[t] || (/^\d+x\d+$/.test(t) ? t.split('x').map(Number) : (console.error('Taille inconnue : ' + t), process.exit(2)));
 const LES_TAILLES = opt.tailles ? liste(opt.tailles) : opt.fluide ? ['safari'] : R.tailles || ['petit', 'safari', 'tablette', 'ordinateur'], LUM = opt.lumiere ? liste(opt.lumiere) : opt.fluide ? ['jour'] : R.lumieres || ['jour', 'nuit'];
 const sortie = path.resolve(opt.sortie || fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'banc-'))); fs.mkdirSync(sortie, { recursive: true });
@@ -117,13 +120,16 @@ function DANS_LA_PAGE(R) {
         const b = bande(e, r0);
         if (b) { const q = b.getBoundingClientRect(); if (q.left < -1 || q.right > W + 1) C.add('bande hors de l’écran : ' + nom(e)) }
         else {
-          if (L.some(r => r.left < -1 || r.right > W + 1)) C.add('hors de l’écran : ' + nom(e));
-          else for (let x = e; x && x !== r0; x = x.parentElement) { const s = css(x); if (/hidden|clip/.test(s.overflowX + s.overflowY)) { const q = x.getBoundingClientRect(); if (L.some(r => r.right > q.right + 2 || r.left < q.left - 2 || (/hidden|clip/.test(s.overflowY) && r.top + r.height * .5 > q.bottom && q.height > 0))) C.add('texte coupé : ' + nom(e)); break } }
+          let x = e; while (x && x !== r0 && !/hidden|clip/.test(css(x).overflowX + css(x).overflowY)) x = x.parentElement;
+          const q = x && x !== r0 && x.getBoundingClientRect(); /* la boîte qui coupe ce texte, s'il y en a une */
+          if (L.some(r => r.left < -1 || r.right > W + 1) && !(q && q.left >= -1 && q.right <= W + 1)) C.add('hors de l’écran : ' + nom(e));
+          else if (q && L.some(r => r.right > q.right + 2 || r.left < q.left - 2 || (/hidden|clip/.test(css(x).overflowY) && r.top + r.height * .5 > q.bottom && q.height > 0))) C.add('texte coupé : ' + nom(e));
         }
-        const t = parseFloat(css(e).fontSize), z = !b && boite(e, r0); if (z) { const q = z.getBoundingClientRect(); if (L.some(r => r.right > q.right + 2 || r.left < q.left - 2 || r.top < q.top - t * .4 || r.bottom > q.bottom + t * .4)) C.add('texte qui sort de sa boîte : ' + nom(e) + ' hors de ' + classe(z)) }
+        const t = parseFloat(css(e).fontSize), z = !b && boite(e, r0); if (z) { const q = z.getBoundingClientRect(); if (L.some(r => r.right > q.right + 2 || r.left < q.left - 2 || r.top < q.top - t * .4 || r.bottom > q.bottom + t * .4)) C.add('texte qui sort de sa boîte : ' + nom(e) + ' hors de ' + classe(z));
+          else { const s = css(z), a = (s.backgroundColor.match(/[\d.]+/g) || []).map(Number), g = Math.min(...L.map(r => Math.min(r.left - q.left - parseFloat(s.borderLeftWidth), q.right - parseFloat(s.borderRightWidth) - r.right))); if (g < 1.5 && s.display !== 'inline' && q.width > 40 && (a.length && (a.length < 4 || a[3] > .1) || parseFloat(s.borderLeftWidth))) A.add('texte au ras de sa boîte : ' + nom(e) + ' dans ' + classe(z)) } }
         if (t < 12) P.add(nom(e) + ' ' + Math.round(t * 10) / 10 + ' px');
         if (L.length > 1) for (const w of n.data.matchAll(/[\p{L}\d]{4,}/gu)) { const g = document.createRange(); g.setStart(n, w.index); g.setEnd(n, w.index + w[0].length); const h = [...g.getClientRects()].filter(r => r.width > 1).map(r => r.top); if (h.length > 1 && Math.max(...h) - Math.min(...h) > t * .6) rate.push('mot coupé au milieu : « ' + w[0] + ' » dans ' + nom(e)) }
-        const m = n.data.match(/undefined|\[object|\bNaN\b|\{\w+\}|\$\{/); if (m) rate.push('texte cassé (' + m[0] + ') : ' + nom(e));
+        const m = n.data.match(/undefined|\[object|\bNaN\b|Invalid Date|\{\w+\}|\$\{/); if (m) rate.push('texte cassé (' + m[0] + ') : ' + nom(e));
         if (/\p{Emoji_Presentation}/u.test(n.data)) A.add('emoji : ' + nom(e));
         if (fr) {
           if (/\p{L}'\p{L}/u.test(n.data)) A.add('apostrophe droite : ' + nom(e));
@@ -152,7 +158,8 @@ function DANS_LA_PAGE(R) {
       if (bouton) {
         const L = tous(bouton, r0).filter(e => visible(e) && !hors(e)); if (L.length > 1) voir.push(L.length + ' gros boutons sur un écran : ' + L.slice(0, 3).map(nom).join(', '));
         if (L.length) { const b = L[0], r = b.getBoundingClientRect(), x = r.left + r.width / 2, vu = y => { const q = y >= 0 && y < innerHeight && document.elementFromPoint(x, y); return q && (q === b || b.contains(q)) }; for (const n of b.childNodes) if (W >= 375 && n.nodeType === 3 && /\S/.test(n.data)) { const g = document.createRange(); g.selectNodeContents(n); const h = [...g.getClientRects()].map(x => x.top); if (h.length && Math.max(...h) - Math.min(...h) > 10) voir.push('le bouton ' + nom(b) + ' tient sur deux lignes : trouver plus court') }
-          if (![r.top + 3, r.top + r.height / 2, r.bottom - 3].every(vu)) rate.push('le bouton ' + nom(b) + ' ne se voit pas sans défiler (il finit à ' + Math.round(r.bottom) + ' px, l’écran en montre ' + innerHeight + ')') }
+          if (![r.top + 3, r.top + r.height / 2, r.bottom - 3].every(vu)) rate.push('le bouton ' + nom(b) + ' ne se voit pas sans défiler (il finit à ' + Math.round(r.bottom) + ' px, l’écran en montre ' + innerHeight + ')');
+          else { const cache = [.1, .25, .75, .9].map(k => document.elementFromPoint(r.left + r.width * k, r.top + r.height / 2)).find(q => q && q !== b && !b.contains(q) && !q.contains(b)); if (cache) rate.push('le bouton ' + nom(b) + ' est en partie caché par ' + nom(cache)) } }
       }
       /* la page défile dans le vide */
       const s = defileur(); if (s.scrollHeight > s.clientHeight + 4) { const y0 = s.scrollTop; s.scrollTop = 1e6; const bas = Math.max(0, ...tous('*', r0).filter(e => !hors(e) && css(e).position !== 'fixed' && visible(e) && (e.matches('img,svg,canvas,button,input') || e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && /\S/.test(n.data)))).map(e => e.getBoundingClientRect().bottom)), v = Math.round(s.scrollHeight - s.scrollTop + (s === document.scrollingElement ? 0 : s.getBoundingClientRect().top) - bas); s.scrollTop = y0; if (v > 170) voir.push(v + ' px de vide en bas de page') }
@@ -165,7 +172,7 @@ function DANS_LA_PAGE(R) {
       const X = new Set, U = [], couche = e => { for (let z = e; z && z.nodeType === 1; z = z.parentElement) if (/fixed|sticky/.test(css(z).position)) return z }, lies = (a, b) => a === b || a.contains(b) || b.contains(a);
       /* y a-t-il vraiment de l'encre à cet endroit ? Le vide d'un dessin ou d'une image détourée ne cache rien */
       const un = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
-      const peint = (q, x, y) => { let o = 1; for (let z = q; z && z.nodeType === 1; z = z.parentElement) o *= +css(z).opacity; if (o < .5) return false; if (q.ownerSVGElement || /^(CANVAS|VIDEO|INPUT|SELECT|TEXTAREA)$/.test(q.tagName)) return true;
+      const peint = (q, x, y) => { if (![...q.getClientRects()].some(r => x >= r.left - 1 && x <= r.right + 1 && y >= r.top - 1 && y <= r.bottom + 1)) return false; /* une zone de touche agrandie par ::after */ let o = 1; for (let z = q; z && z.nodeType === 1; z = z.parentElement) o *= +css(z).opacity; if (o < .5) return false; if (q.ownerSVGElement || /^(CANVAS|VIDEO|INPUT|SELECT|TEXTAREA)$/.test(q.tagName)) return true;
         if (q.tagName === 'IMG') { const r = q.getBoundingClientRect(); try { un.clearRect(0, 0, 1, 1); un.drawImage(q, (x - r.left) / r.width * q.naturalWidth, (y - r.top) / r.height * q.naturalHeight, 1, 1, 0, 0, 1, 1); return un.getImageData(0, 0, 1, 1).data[3] > 100 } catch { return true } }
         const s = css(q), a = (s.backgroundColor.match(/[\d.]+/g) || []).map(Number); if (a.length && (a.length < 4 || a[3] > .3) || s.backgroundImage !== 'none') return true; return [...q.childNodes].some(n => { if (n.nodeType !== 3 || !/\S/.test(n.data)) return; const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()].some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) }) };
       /* un petit mot qui passe devant, sans arrêter le doigt : ce qu'il cache un instant n'est pas un défaut */
@@ -180,7 +187,7 @@ function DANS_LA_PAGE(R) {
         const sur = []; for (const i of [.04, .27, .5, .73, .96]) for (const j of [.3, .5, .7]) { const a = r.left + r.width * i, b = r.top + r.height * j, q = document.elementFromPoint(a, b); if (q && !lies(q, e) && !hors(q) && couche(q) === couche(e) && visible(q) && peint(q, a, b)) sur.push(q) } if (sur.length > 2) X.add('texte recouvert : ' + nom(e) + ' sous ' + nom(sur[0]));
         for (const [f, q] of U) if (!lies(f, e) && couche(f) === couche(e)) { const m = .22 /* le vide au-dessus et au-dessous des lettres */, l = Math.min(q.right, r.right) - Math.max(q.left, r.left), h = Math.min(q.bottom - q.height * m, r.bottom - r.height * m) - Math.max(q.top + q.height * m, r.top + r.height * m); if (l > 4 && h > Math.min(q.height, r.height) * .25) X.add('deux textes l’un sur l’autre : ' + nom(f) + ' et ' + nom(e)) } U.push([e, r]);
         if (e.closest(':disabled,[aria-disabled=true]')) continue;
-        if (![[x, y], [r.left + 1, y], [r.right - 1, y]].every(([x, y]) => { const q = document.elementFromPoint(x, y); return q && (q === e || q.contains(e) || e.contains(q)) })) continue;
+        if (![[x, y], [r.left + 1, y], [r.right - 1, y], [x, r.top + 2], [x, r.bottom - 2]].every(([x, y]) => { const q = document.elementFromPoint(x, y); return q && (q === e || q.contains(e) || e.contains(q)) })) continue;
         const s = css(e); let o = 1; for (let z = e; z; z = z.parentElement) o *= +css(z).opacity;
         T.push({ x: r.left, y: r.top, w: r.width, h: r.height, c: e.ownerSVGElement ? s.fill : s.webkitTextFillColor || s.color, t: parseFloat(s.fontSize), g: +s.fontWeight >= 700, o, n: nom(e) });
       }
@@ -218,6 +225,10 @@ async function agis(p, e, base) {
   if (e.va !== undefined) { const u = new URL(e.va, base).href; if (u === p.url()) await p.reload(); else await p.goto(u) } /* déjà sur cette page : on la rouvre, sinon une feuille resterait ouverte */
   if (e.donnees) { await p.evaluate(d => { for (const k in d) d[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k])) }, e.donnees); await p.reload() }
   if (e.fait) await p.evaluate(e.fait);
+  if (e.geste) {
+    if (R.ferme) { await p.evaluate(R.ferme); await p.waitForTimeout(300) }
+    await p.evaluate(([a, d]) => { const x = document.createElement('button'); x.dataset.a = a; Object.assign(x.dataset, d); (document.querySelector('#appli') || document.body).append(x); x.click(); x.remove() }, [[].concat(e.geste)[0], [].concat(e.geste)[1] || {}]); await p.waitForTimeout(350);
+  }
   if (e.clic) for (const s of [].concat(e.clic)) await la(s).click();
   if (e.tient) await p.tient(e.tient, e.duree || 800);
   if (e.remplis) for (const [s, v] of Object.entries(e.remplis)) await la(s).fill(v);
@@ -296,7 +307,7 @@ async function contraste(p, lecteur) {
     for (let w; w = suite.shift();) {
       const { t, lum, P, n } = w, [l, h] = taille(t), dos = path.join(sortie, t + '-' + lum); fs.mkdirSync(dos, { recursive: true });
       const p = await telephone(b, { l, h, lumiere: lum, date: P.date || R.date, donnees: P.donnees || R.donnees }); let k = 0, pos = 0; const etat = { ici: '' }, vus = VUS[t + lum] ||= new Set, rangs = RANGS[t + lum] ||= new Map;
-      const photo = async (nom, plein) => { const f = path.join(dos, `${n}-${String(++k).padStart(2, '0')}-${fichier(nom)}${plein ? '-plein' : ''}.png`); await p.screenshot({ path: f, fullPage: !!plein, animations: 'disabled' }); return f };
+      const photo = async (nom, plein) => { if (plein) await p.evaluate(() => Promise.race([new Promise(r => setTimeout(r, 2500)), Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => 0) }))])); const f = path.join(dos, `${n}-${String(++k).padStart(2, '0')}-${fichier(nom)}${plein ? '-plein' : ''}.png`); await p.screenshot({ path: f, fullPage: !!plein, animations: 'disabled', timeout: 40000 }); return f };
       try {
         await p.goto(new URL(P.va || R.va || '', s.url).href);
         for await (const e of suis(p, P, s.url, etat)) {
