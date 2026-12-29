@@ -105,6 +105,11 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 29/12/2026 : la tête reste attachée quand on le soulève (version 21)
+Monsieur : « quand tu le prends et tu le soulèves, sa tête se décolle toujours ». Porté, la tête basculait jusqu'à 26° et découvrait le bord découpé de la nuque.
+- `cou.py` dessine aussi la nuque du panda sous sa tête ; `betes.js` : porté, la tête ne bascule plus que d'environ 7° par rapport au corps, et la patte arrière du fond (à moitié dessinée) reste cachée.
+- `persos/leve.cjs` : photos de près, saisi, soulevé, secoué, reposé. À refaire pour les six dès qu'on touche au personnage, en regardant les images en grand.
+
 ## Ajouté le 29/12/2026 : la tête reste attachée au corps (version 20)
 Monsieur : « on dirait que la tête du panda se décolle de son corps ». Sous la joue, le corps découpé s'arrêtait net, sans contour ; dès que le menton se levait, la coupe se voyait.
 - `outils/tiens-bon/persos/cou.py` prolonge le poitrail du panda sous sa tête, arrondi et avec son trait (rien ne change au repos) ; `monde.cjs` copie ce panda-là.
