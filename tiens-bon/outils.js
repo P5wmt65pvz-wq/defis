@@ -14,7 +14,7 @@ const deQui = n => (/^[aeiouyhàâéèêëîïôöûùü]/i.test(n) ? 'd’' : '
 const CLE = window.CLE_ESSAI || 'tiens-bon.v1', BASE = window.CLE_ESSAI ? 'tiens-bon.essai' : 'tiens-bon';
 const VIDE = () => ({ v: 1, prenom: '', perso: 'panda', ton: 'doux', heure: '21:00', matin: '', rappel: '', bille: 'coccinelle', sons: 1, vibre: 1, saison: null, jours: {}, pauses: {}, archives: [], pompes: null, defis: {}, cartes: { eclats: 0, paquets: 0, ouverts: 0, garantie: 0, album: {}, neuves: {}, vitrine: [], gagnes: {} }, photos: {}, amis: { id: '', liste: {}, groupes: {} }, vu: {} });
 const complete = x => { const b = VIDE(); if (!x || typeof x !== 'object' || x.v !== 1) return b; const o = Object.assign(b, x); o.cartes = Object.assign(VIDE().cartes, x.cartes); o.amis = Object.assign(VIDE().amis, x.amis); return o };
-let E = VIDE(), MUETTE = false; try { E = complete(JSON.parse(localStorage.getItem(CLE))) } catch { MUETTE = true }
+let E = VIDE(), MUETTE = false; try { E = complete(JSON.parse((localStorage.getItem(CLE) || 'null').replace(/#C9B8FF/gi, '#AFCDFB'))) /* les règles gardent leur couleur : l’ancien lilas devient bleu (29/12/2026) */ } catch { MUETTE = true }
 const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); MUETTE = false } catch { if (!MUETTE) dis('Ton navigateur ne peut pas garder tes données. Quitte la navigation privée pour continuer.'); MUETTE = true } if (typeof RAPPEL !== 'undefined') RAPPEL.suit(); pastille() };
 /* Safari efface les données d’un site resté sept jours sans visite, sauf s’il est sur l’écran d’accueil (webkit.org/blog/10218). Ailleurs, le navigateur les garde si on le lui demande. */
 const fragile = () => !window.ESSAI && !installee() && (IOS || /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent));
@@ -47,24 +47,25 @@ if (HAPT.iphone) {
   addEventListener('click', e => { const l = e.isTrusted && e.target.closest && e.target.closest('.hap'); if (!l || (l.isConnected && l.getClientRects().length)) return; l.classList.add('reste'); ($('#feuille').open ? $('#feuille') : document.body).append(l); l.getBoundingClientRect(); setTimeout(() => l.remove(), 500) });
 }
 
-/* ---------- les sons : du verre, du bois, du papier, très doucement ---------- */
-const SON = (() => { /* de vrais enregistrements, rangés bout à bout dans sons.flac (voir sons.js) ; chaque geste en a plusieurs, un peu différents à chaque fois */
-  let a, sortie, tout = null, charge = null, roule = null, dernier = 0; const vus = {};
+/* ---------- les sons : marimba, kalimba, harpe, clochettes, tous dans la même gamme, doucement ---------- */
+const SON = (() => { /* de vrais instruments, rangés bout à bout dans sons.flac (voir sons.js) ; chaque geste en a plusieurs, un peu différents à chaque fois */
+  let a, sortie, tout = null, charge = null, monte = [], dernier = 0, rang = 0, quand = -1e9; const vus = {};
   const ctx = () => { if (!E.sons || document.hidden) return null; try { if (!a) { try { if (navigator.audioSession) navigator.audioSession.type = 'ambient' } catch { } a = new (window.AudioContext || window.webkitAudioContext)(); sortie = a.createGain(); sortie.gain.value = .8; const k = a.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; sortie.connect(k).connect(a.destination) } if (a.state !== 'running') a.resume(); prend(); return a } catch { return null } };
   const prend = () => charge = charge || fetch('sons.flac').then(r => r.arrayBuffer()).then(b => new Promise((ok, non) => a.decodeAudioData(b, ok, non))).then(b => { tout = b }).catch(() => { charge = null });
   /* v : volume ; h : hauteur ; r : retard ; d : jeu autour de la hauteur */
-  const joue = (nom, { v = 1, h = 1, r = 0, d = .035, boucle = false, n = null } = {}) => { const c = ctx(); if (!c) return null; if (!tout) { if (!boucle) { const t0 = performance.now(); prend().then(() => { if (tout && performance.now() - t0 < 220) joue(nom, { v, h, r, d, n }) }) } return null } const L = SONS[nom]; let i = n ?? Math.floor(Math.random() * L.length); if (n === null && L.length > 1 && i === vus[nom]) i = (i + 1) % L.length; vus[nom] = i; const [de, dur] = L[i], s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + r; s.buffer = tout; s.playbackRate.value = h * (1 + (Math.random() * 2 - 1) * d); g.gain.value = v * (.9 + Math.random() * .2); s.connect(g).connect(sortie); if (boucle) { s.loop = true; s.loopStart = de; s.loopEnd = de + dur; s.start(t, de) } else s.start(t, de, dur); return { s, g } };
+  const joue = (nom, { v = 1, h = 1, r = 0, d = 0, boucle = false, n = null } = {}) => { const c = ctx(); if (!c) return null; if (!tout) { if (!boucle) { const t0 = performance.now(); prend().then(() => { if (tout && performance.now() - t0 < 220) joue(nom, { v, h, r, d, n }) }) } return null } const L = SONS[nom]; let i = n ?? Math.floor(Math.random() * L.length); if (n === null && L.length > 1 && i === vus[nom]) i = (i + 1) % L.length; vus[nom] = i; const [de, dur] = L[i], s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + r; s.buffer = tout; s.playbackRate.value = h * (1 + (Math.random() * 2 - 1) * d); g.gain.value = v * (.9 + Math.random() * .2); s.connect(g).connect(sortie); if (boucle) { s.loop = true; s.loopStart = de; s.loopEnd = de + dur; s.start(t, de) } else s.start(t, de, dur); return { s, g, t } };
   addEventListener('pointerdown', () => { if (E.sons) ctx() }, { passive: true });
   return {
     joue, pret: () => prend().then(() => !!tout),
-    /* la bille qui grossit sous le doigt : elle roule, de plus en plus vite */
-    roule() { SON.stop(); const x = joue('roule', { boucle: true, d: 0 }); if (!x) return; const t = a.currentTime; x.g.gain.setValueAtTime(0, t); x.g.gain.linearRampToValueAtTime(.9, t + .14); x.s.playbackRate.setValueAtTime(.8, t); x.s.playbackRate.linearRampToValueAtTime(1.3, t + .6); roule = x },
-    stop() { if (!roule) return; const t = a.currentTime, x = roule; roule = null; x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(0, t, .025); x.s.stop(t + .15) },
-    clic: () => joue('clic'), pose: () => joue('pose'),
-    /* un choc de verre dans le bocal : plus grave si la bille est grosse, plus fort si elle va vite */
-    tinte(force = .5, r = 12) { if (!a || a.state !== 'running') return; const t = a.currentTime; if (t - dernier < .035) return; dernier = t; joue('tinte', { v: .08 + .75 * Math.min(1, force) ** 1.7, h: Math.max(.72, Math.min(1.35, (12 / Math.max(5, r)) ** .4)), d: .05 }) },
-    /* le sachet : un petit morceau de déchirure à chaque pas du doigt, puis l’ouverture */
-    dechire: (k = 0) => joue('dechire', { v: .7 + .3 * k, h: .94 + .14 * k, d: .06 }), ouvre: () => joue('ouvre', { d: .02 }),
+    /* la bille qui grossit sous le doigt : des notes qui montent, tout bas, jusqu'à la fin du geste ; on relâche, elles s'arrêtent */
+    roule(ms = 560, de = 0) { SON.stop(); const N = SONS.monte.length; for (let i = Math.floor(de * N); i < N; i++) { const x = joue('monte', { n: i, r: Math.max(0, (i / N - de) * ms / 1000), v: .55 + .45 * i / N }); if (!x) return; monte.push(x) } },
+    stop() { if (!a) return; const t = a.currentTime; for (const x of monte) if (x.t > t) try { x.s.stop() } catch { } monte = [] },
+    /* valider : deux notes qui montent. n = combien sont déjà faites aujourd'hui ; sans n, chaque réussite proche de la précédente joue le degré suivant */
+    clic: () => joue('clic'), pose(n) { const t = performance.now(), N = SONS.pose.length; rang = Number.isFinite(n) ? n : t - quand < 9e3 ? rang + 1 : 0; quand = t; joue('pose', { n: rang < N ? rang : N - 1 - (rang - N) % 2 }) },
+    /* deux billes se touchent dans le bocal : une boîte à musique, plus grave si la bille est grosse, plus forte si elle va vite */
+    tinte(force = .5, r = 12) { if (!a || a.state !== 'running') return; const t = a.currentTime; if (t - dernier < .06) return; dernier = t; const N = SONS.tinte.length; joue('tinte', { v: .06 + .6 * Math.min(1, force) ** 1.7, n: Math.max(0, Math.min(N - 1, Math.round((16 - r) / 11 * (N - 1) + (Math.random() - .5) * 3))) }) },
+    /* le sachet : du papier et une note de harpe à chaque pas du doigt, de plus en plus haut, puis l’ouverture */
+    dechire: (k = 0) => joue('dechire', { v: .75 + .25 * k, n: Math.min(SONS.dechire.length - 1, Math.floor(k * SONS.dechire.length)) }), ouvre: () => joue('ouvre'),
     retourne: () => joue('retourne'), suivante: () => joue('suivante'), attente: () => joue('attente', { d: 0 }),
     carte(r = 0) { joue('retourne'); if (r > 1) joue('rare', { n: Math.min(3, r - 2), r: .16, d: 0 }) },
     fete: () => joue('fete', { d: 0, r: .06 })
@@ -108,8 +109,9 @@ const demande = (t, d, oui, grave, non = 'Annuler') => new Promise(ok => { let r
 
 /* ---------- le geste : poser le doigt et tenir ; la bille grossit dans le creux ---------- */
 const TENUE = 560, MAINS = new Map(), POSE = {}; /* POSE[type](données, vrai/faux, bouton) */
+const faites = () => { try { return E.saison ? D.jour(E, D.auj()).n : 0 } catch { return 0 } }; /* combien de règles déjà validées aujourd'hui : la note monte avec elles */
 const doux = k => k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
-function pose(b, ok, x, y) { const r = b.getBoundingClientRect(), z = $('.sceau', b).getBoundingClientRect(); b.classList.remove('tient', 'lache'); b.classList.toggle('ok', ok); b.setAttribute('aria-pressed', ok); b.style.removeProperty('--p'); if (ok) { b.classList.add('pose'); setTimeout(() => b.classList.remove('pose'), 520); pouf(z.x + z.width / 2, z.y + z.height / 2, getComputedStyle(b).getPropertyValue('--c')); SON.pose(); vibre(24) } else vibre(12); if (r) POSE[b.dataset.g](b.dataset, ok, b) }
+function pose(b, ok, x, y) { const r = b.getBoundingClientRect(), z = $('.sceau', b).getBoundingClientRect(); b.classList.remove('tient', 'lache'); b.classList.toggle('ok', ok); b.setAttribute('aria-pressed', ok); b.style.removeProperty('--p'); if (ok) { b.classList.add('pose'); setTimeout(() => b.classList.remove('pose'), 520); pouf(z.x + z.width / 2, z.y + z.height / 2, getComputedStyle(b).getPropertyValue('--c')); SON.pose(faites()); vibre(24) } else vibre(12); if (r) POSE[b.dataset.g](b.dataset, ok, b) }
 function lache(id, tap) { const m = MAINS.get(id); if (!m) return; MAINS.delete(id); SON.stop(); const b = m.b; b.classList.remove('tient'); b.classList.add('lache'); b.style.removeProperty('--p'); setTimeout(() => b.classList.remove('lache'), 430); if (tap && performance.now() - m.t < 330) { if (b.dataset.tape) A[b.dataset.tape](b); else indice(b) } }
 function indice(b) { b.classList.remove('indice'); void b.offsetWidth; b.classList.add('indice'); vibre([12, 70, 12]); setTimeout(() => b.classList.remove('indice'), 1500); dis(b.classList.contains('ok') ? 'Garde le doigt appuyé pour annuler.' : 'Garde le doigt appuyé un peu plus longtemps.') }
 function appuie(b, e) {

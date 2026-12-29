@@ -16,13 +16,13 @@ const PAQUET = (() => {
     function corps(xa, xb) { /* xa..xb : la partie déjà ouverte */
       if (xb > xa) {
         /* le dos du sachet, un peu plus haut, puis l’ombre à l’intérieur */
-        g.save(); xa = Math.max(9, xa); xb = Math.min(L - 9, xb); contour(xa, xb, -9, 1); g.lineTo(xb, Y + 26); g.lineTo(xa, Y + 26); g.closePath(); g.fillStyle = metal(0, L, .82); g.fill(); g.clip(); const o = g.createLinearGradient(0, Y - 12, 0, Y + 46); o.addColorStop(0, 'rgba(20,8,48,.25)'); o.addColorStop(1, 'rgba(12,4,32,.95)'); g.fillStyle = o; g.fillRect(0, 0, L, 230); g.restore();
+        g.save(); xa = Math.max(9, xa); xb = Math.min(L - 9, xb); contour(xa, xb, -9, 1); g.lineTo(xb, Y + 26); g.lineTo(xa, Y + 26); g.closePath(); g.fillStyle = metal(0, L, .82); g.fill(); g.clip(); const o = g.createLinearGradient(0, Y - 12, 0, Y + 46); o.addColorStop(0, 'rgba(11,23,45,.25)'); o.addColorStop(1, 'rgba(6,14,30,.95)'); g.fillStyle = o; g.fillRect(0, 0, L, 230); g.restore();
       }
     }
     function devant(xa, xb, xt = sens > 0 ? L + 90 : -90) {
       g.save(); g.beginPath(); if (xa > 0) { g.moveTo(0, -4); g.lineTo(xa, -4) } for (let x = xa; x <= xb; x += PAS / 2) g.lineTo(x, yb(x)); if (xb < L) { g.lineTo(xb, -4); g.lineTo(L, -4) } g.lineTo(L, H + 4); g.lineTo(0, H + 4); g.closePath(); g.save(); g.clip(); g.drawImage(image, 0, 0, L, H); g.restore();
       if (xb > xa) { /* la tranche étirée : claire, avec ses fibres */
-        contour(xa, xb, 1.5); for (let x = xb; x > xa; x -= PAS / 2) g.lineTo(x, yb(x) - yf(x)); g.closePath(); g.fillStyle = '#F3F1F8'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = 'rgba(70,50,110,.5)'; contour(xa, xb, 2.4); g.stroke();
+        contour(xa, xb, 1.5); for (let x = xb; x > xa; x -= PAS / 2) g.lineTo(x, yb(x) - yf(x)); g.closePath(); g.fillStyle = '#F3F1F8'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = 'rgba(54,72,106,.5)'; contour(xa, xb, 2.4); g.stroke();
         const l = g.createLinearGradient(0, Y, 0, Y + 60); l.addColorStop(0, 'rgba(255,214,120,.30)'); l.addColorStop(1, 'rgba(255,214,120,0)'); g.save(); contour(xa, xb); g.lineTo(xb, 200); g.lineTo(xa, 200); g.closePath(); g.clip(); g.globalCompositeOperation = 'screen'; g.fillStyle = l; for (let x = xa; x < xb; x += PAS) { g.globalAlpha = Math.min(1, (sens > 0 ? xt - x : x + PAS - xt) / 90, (x + 4) / 40, (L - x) / 40); if (g.globalAlpha > 0) g.fillRect(x, Y - 20, PAS + .3, 100) } g.restore() }
       g.restore();
     }
@@ -34,15 +34,15 @@ const PAQUET = (() => {
       for (const [s, x, z, t] of F) {
         const c = Math.cos(t), src = xt - sens * s, x0 = sens > 0 ? src - PAS : src; if (x0 < -PAS || x0 > L) continue; const w = Math.max(1.1, Math.abs(c) * PAS + .9), e = 1 + z / 900, leve = -s * .16 - z * .10, lar = w * e, px = x * e - lar / 2, hh = yb(x0) + (c > 0 ? 0 : 1), lum = c > 0 ? .5 - .5 * c : 0;
         g.save(); g.translate(px, leve - (e - 1) * Y * .5); g.scale(1, e);
-        if (c > 0) { if (sens > 0) { g.scale(-1, 1); g.translate(-lar, 0) } g.drawImage(image, Math.max(0, x0), 0, PAS, hh, 0, 0, lar, hh); if (lum > .03) { g.fillStyle = `rgba(16,6,40,${lum * .75})`; g.fillRect(0, 2, lar, hh - 2) } }
+        if (c > 0) { if (sens > 0) { g.scale(-1, 1); g.translate(-lar, 0) } g.drawImage(image, Math.max(0, x0), 0, PAS, hh, 0, 0, lar, hh); if (lum > .03) { g.fillStyle = `rgba(9,19,37,${lum * .75})`; g.fillRect(0, 2, lar, hh - 2) } }
         else { const b = Math.pow(Math.abs(Math.sin(t * 1.15 + .55)), 2.4), q = 138 + 117 * b - (Math.floor(x0 / 11) % 2 ? 20 : 0); g.fillStyle = `rgb(${q | 0},${q + 2 | 0},${Math.min(255, q + 16) | 0})`; g.fillRect(0, 3, lar, hh - 3); if (b > .25) { g.fillStyle = `hsla(${(x0 * .9 + s) % 360},85%,70%,${(.34 * b).toFixed(2)})`; g.fillRect(0, 3, lar, hh - 3) } }
         g.fillStyle = '#F3F1F8'; g.fillRect(0, hh - 1, lar, yf(x0) * .8); g.restore();
       }
       g.restore();
     }
-    const jette = (x, n) => { for (let i = 0; i < n; i++) miettes.push({ x: x + (Math.random() - .5) * 10, y: Y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 260 - sens * 60, vy: -120 - Math.random() * 260, r: 2 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - .5) * 16, t: 0, c: Math.random() < .5 ? '#F3F1F8' : ['#8FE3E0', '#C9B8FF', '#FFC9E3', '#FFE9A6'][Math.random() * 4 | 0] }) };
+    const jette = (x, n) => { for (let i = 0; i < n; i++) miettes.push({ x: x + (Math.random() - .5) * 10, y: Y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 260 - sens * 60, vy: -120 - Math.random() * 260, r: 2 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - .5) * 16, t: 0, c: Math.random() < .5 ? '#F3F1F8' : ['#8FE3E0', '#AFCDFB', '#FFC9E3', '#FFE9A6'][Math.random() * 4 | 0] }) };
     function cartes(m) { /* m : 0 au fond du sachet, 1 sorties */
-      const w = 524, h = w * 1.4, e = freine(m), y0 = entre(Y + 26, -H * .27, e); g.save(); g.translate(L / 2, y0 + h / 2); for (let i = 2; i >= 0; i--) { g.save(); g.translate([0, 9, -8][i] * (.4 + e), [0, -7, -13][i] * (.5 + .5 * e)); g.rotate([0, .034, -.04][i] * (.4 + .6 * e)); g.beginPath(); if (g.roundRect) g.roundRect(-w / 2, -h / 2, w, h, 30); else g.rect(-w / 2, -h / 2, w, h); g.save(); g.shadowColor = 'rgba(8,3,28,.45)'; g.shadowBlur = 16 * u; g.fillStyle = '#2B1660'; g.fill(); g.restore(); g.clip(); g.drawImage(dos, -w / 2, -h / 2, w, h); if (i) { g.fillStyle = `rgba(16,6,40,${.16 * i})`; g.fillRect(-w / 2, -h / 2, w, h) } g.restore() } g.restore();
+      const w = 524, h = w * 1.4, e = freine(m), y0 = entre(Y + 26, -H * .27, e); g.save(); g.translate(L / 2, y0 + h / 2); for (let i = 2; i >= 0; i--) { g.save(); g.translate([0, 9, -8][i] * (.4 + e), [0, -7, -13][i] * (.5 + .5 * e)); g.rotate([0, .034, -.04][i] * (.4 + .6 * e)); g.beginPath(); if (g.roundRect) g.roundRect(-w / 2, -h / 2, w, h, 30); else g.rect(-w / 2, -h / 2, w, h); g.save(); g.shadowColor = 'rgba(5,12,26,.45)'; g.shadowBlur = 16 * u; g.fillStyle = '#14244F'; g.fill(); g.restore(); g.clip(); g.drawImage(dos, -w / 2, -h / 2, w, h); if (i) { g.fillStyle = `rgba(9,19,37,${.16 * i})`; g.fillRect(-w / 2, -h / 2, w, h) } g.restore() } g.restore();
     }
     function dessine(t) {
       if (!vif || !T.isConnected) { removeEventListener('resize', taille); return } const dt = Math.min(.04, (t - (der || t)) / 1000); der = t; requestAnimationFrame(dessine); if (!prete) return;
@@ -55,7 +55,7 @@ const PAQUET = (() => {
         g.save(); g.translate(L / 2, H / 2 + ch); g.rotate(tombe * -.12); g.translate(-L / 2, -H / 2); g.globalAlpha = 1 - borne((tombe - .6) / .4); devant(0, L); g.restore();
         if (q < .9) { g.globalAlpha = 1 - borne((q - .5) / .4); bande(sens > 0 ? L : 0, L, sens * (vole.vx * q), -260 * q + 900 * q * q - 60 * q, sens * q * 1.9, true); g.globalAlpha = 1 }
         if (q >= .98) { vif = false; vole.fin() }
-      } else { corps(xa, xb); if (kk > .02) { g.save(); g.beginPath(); g.rect(xa + 6, Y - 40, xb - xa - 12, 260); g.clip(); cartes(0); const o = g.createLinearGradient(0, Y, 0, Y + 60); o.addColorStop(0, 'rgba(12,4,32,.15)'); o.addColorStop(1, 'rgba(12,4,32,.85)'); g.fillStyle = o; g.fillRect(0, Y - 30, L, 260); g.restore() } devant(xa, xb, xt); if (kk > 0) bande(xt, sens > 0 ? xt : L - xt, 0, 0, 0, false) }
+      } else { corps(xa, xb); if (kk > .02) { g.save(); g.beginPath(); g.rect(xa + 6, Y - 40, xb - xa - 12, 260); g.clip(); cartes(0); const o = g.createLinearGradient(0, Y, 0, Y + 60); o.addColorStop(0, 'rgba(6,14,30,.15)'); o.addColorStop(1, 'rgba(6,14,30,.85)'); g.fillStyle = o; g.fillRect(0, Y - 30, L, 260); g.restore() } devant(xa, xb, xt); if (kk > 0) bande(xt, sens > 0 ? xt : L - xt, 0, 0, 0, false) }
       for (let i = miettes.length; i--;) { const m = miettes[i]; m.t += dt; m.vy += 900 * dt; m.x += m.vx * dt; m.y += m.vy * dt; m.a += m.va * dt; if (m.t > 1.1) { miettes.splice(i, 1); continue } g.save(); g.globalAlpha = 1 - borne((m.t - .7) / .4); g.translate(m.x, m.y); g.rotate(m.a); g.scale(1, Math.abs(Math.cos(m.a * 1.3)) * .8 + .2); g.fillStyle = m.c; g.beginPath(); g.moveTo(-m.r, -m.r * .5); g.lineTo(m.r * .8, -m.r * .7); g.lineTo(m.r, m.r * .6); g.lineTo(-m.r * .6, m.r * .5); g.fill(); g.restore() }
     }
     image.src = 'paquets/' + espece + '.webp'; dos.src = 'images/dos.webp'; const pret = Promise.all([image.decode().catch(() => 0), dos.decode().catch(() => 0)]).then(() => { prete = true; hote.classList.add('pret') }); requestAnimationFrame(dessine);

@@ -20,7 +20,7 @@ const CIEL = (() => {
     let choix = q.get('lumiere'); if (!choix) try { choix = localStorage.getItem('tiens-bon.lumiere') } catch (e) { }
     if (COULEUR[choix]) return choix;
     const h = d.getHours() + d.getMinutes() / 60, s = soleil(d);
-    return h < s.lever - .6 || h > s.coucher + .7 ? 'nuit' : h < s.lever + 1 ? 'matin' : h > s.coucher - 1 ? 'soir' : 'jour';
+    return 'jour';
   }
   function saison(d = maintenant()) {
     const m = (d.getMonth() + 1) * 100 + d.getDate();

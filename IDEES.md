@@ -146,6 +146,10 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
 
 **L'animation du personnage** (« Revois l'animation du personnage », 28/12/2026 ; fait, version 15) : plus net et plus fluide au repos, cinq réactions au toucher refaites, plus d'assise ni de corps mou. **Refusée le jour même** (« les animations sont abominables, revois tout depuis le début ») : c'est encore un seul dessin qu'on déforme, déjà refusé le 23/12. À refaire avec de vrais dessins, une pose par image : **fait pour le panda le 29/12/2026 (version 17)**, avec la planche de huit poses de monsieur ; les cinq autres personnages attendent la leur. Demandé aussi : une gravité « un tout petit peu moins forte » (fait).
 
+**Le personnage d'avant** (29/12/2026 ; fait, version 18) : les huit poses fixes lui donnaient l'air « mort ». Le dessin qui respire est revenu, avec trois gestes simples, pour les six personnages. « Ne cherche pas à vouloir en faire trop. »
+
+**Moins de gravité, d'autres bruitages, plus aucun violet** (29/12/2026 ; fait, version 18) : notes d'instruments accordées, couleurs du jour à toute heure, encre bleu marine.
+
 ### Aller plus vite, avec la meilleure qualité à chaque fois (monsieur, 27/12/2026)
 - Son idée : « crée des skills, ou peu importe, pour aller plus vite et avoir le meilleur rendu possible à chaque fois », à partir de tout ce qui a été fait depuis le début : ce qui a marché, et pourquoi. **Fait** : cinq skills dans `.claude/skills/`.
 - Son intuition : « quand tu vas copier d'autres sites ou que tu fais des recherches, ça marche tout de suite mieux ». **Vérifiée** dans l'historique : tout ce qui a plu partait d'une référence réelle, mesurée puis reproduite (voir `.claude/skills/faire-un-site/references/bilan.md`).

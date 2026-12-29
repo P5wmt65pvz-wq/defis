@@ -55,8 +55,8 @@ const COUR = (() => {
   /* un bocal dessiné une fois pour toutes (étagère, image à partager) : W = { gens: [{ bille, n, o, k }] } */
   function peint(g, k, d, W, o = {}) {
     const R = rayons(W), b = MONDE.creeBocal(null, FORME), l = []; for (const p of W.gens) l.push(...lot(p, R, p.n, p.k)); b.remplis(l.sort(() => Math.random() - .5)); for (let i = b.B.length; i--;) if (b.B[i].y < 46 + b.B[i].r * .5) b.B.splice(i, 1); /* rien ne flotte au-dessus du couvercle */
-    g.save(); g.scale(k, k); g.fillStyle = 'rgba(227,239,255,.6)'; g.fill(new Path2D(PEAU.corps)); b.peins(g, 0, 0, Math.max(.5, k * d)); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#2B1660'; g.lineWidth = o.trait || (k < .5 ? 8 : 5); g.stroke(new Path2D(PEAU.contour)); g.strokeStyle = '#fff'; g.lineWidth = 8; g.stroke(new Path2D(PEAU.reflets));
-    g.fillStyle = '#FF6A2B'; g.strokeStyle = '#2B1660'; g.lineWidth = k < .5 ? 7 : 4; g.beginPath(); g.roundRect(44, 30, 148, 17, 8); g.fill(); g.stroke(); g.restore();
+    g.save(); g.scale(k, k); g.fillStyle = 'rgba(227,239,255,.6)'; g.fill(new Path2D(PEAU.corps)); b.peins(g, 0, 0, Math.max(.5, k * d)); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#14244F'; g.lineWidth = o.trait || (k < .5 ? 8 : 5); g.stroke(new Path2D(PEAU.contour)); g.strokeStyle = '#fff'; g.lineWidth = 8; g.stroke(new Path2D(PEAU.reflets));
+    g.fillStyle = '#FF6A2B'; g.strokeStyle = '#14244F'; g.lineWidth = k < .5 ? 7 : 4; g.beginPath(); g.roundRect(44, 30, 148, 17, 8); g.fill(); g.stroke(); g.restore();
   }
 
   /* ---------- la saison, les craies ---------- */

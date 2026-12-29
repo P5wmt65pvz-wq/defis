@@ -90,7 +90,7 @@ const AMIS = (() => {
 /* ---------- petits morceaux ---------- */
 const REGLE_G = 'Après deux journées manquées dans la semaine, on sort du classement jusqu’à lundi.';
 const COUDES = ['Où en es-tu aujourd’hui ?', 'Il te reste combien de règles ?', 'J’ai terminé ma journée. Et toi ?', 'Tu y es presque !', 'On remplit le bocal ensemble ?', 'Courage pour ce soir !'];
-const FONDS = { panda: '#9BE3A8', tortue: '#7FE0D6', fennec: '#FFC98A', mouton: '#C9B8FF', chat: '#A9DBFF', cerbere: '#FFA98F' }, avatar = (k, h = '') => `<span class="av" style="--c:${FONDS[k] || '#FFD84D'}">${perso(k in FONDS ? k : 'panda', h)}</span>`, nomDe = a => a.p === '…' ? 'Quelqu’un' : a.p;
+const FONDS = { panda: '#9BE3A8', tortue: '#7FE0D6', fennec: '#FFC98A', mouton: '#AFCDFB', chat: '#A9DBFF', cerbere: '#FFA98F' }, avatar = (k, h = '') => `<span class="av" style="--c:${FONDS[k] || '#FFD84D'}">${perso(k in FONDS ? k : 'panda', h)}</span>`, nomDe = a => a.p === '…' ? 'Quelqu’un' : a.p;
 /* mon prénom d’abord, une seule fois */
 const presente = suite => { if (E.prenom) return suite(); feuille('Comment t’appelles-tu ?', '<p>Tes amis verront ce prénom.</p><label class="cache" for="pn">Ton prénom</label><input class="champ" id="pn" maxlength="14" autocomplete="given-name" placeholder="Prénom ou surnom" style="margin-top:14px">', '<button type="button" class="gros" id="ok" disabled>Continuer</button>'); const i = $('#pn'), b = $('#ok'); i.oninput = () => { b.disabled = !i.value.trim() }; b.onclick = () => { E.prenom = AMIS.texte(i.value, 14); garde(); nav(); suite() } };
 const flammeDe = (a, c) => D.flamme(D.trace(E, c), a.t, c);

@@ -3,7 +3,7 @@
 .pi{width:1.35em;height:1.35em;fill:currentColor;flex:none}
 .cache{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body.bloque{overflow:hidden}
-body[data-vue=parcours]{--fond:var(--lilas)}body[data-vue=cartes]{--fond:var(--rose)}body[data-vue=amis]{--fond:var(--lagon)}body[data-vue=reglages]{--fond:var(--ciel)}
+body[data-vue=parcours]{--fond:#93DFA9}html[data-ciel=nuit] body[data-vue=parcours]{--fond:#1C5A3C}body[data-vue=cartes]{--fond:var(--rose)}body[data-vue=amis]{--fond:var(--lagon)}body[data-vue=reglages]{--fond:var(--ciel)}
 .regle,.empreinte,.paquet,.c3d,.signe canvas,.bocal{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #page{display:block;position:relative}#page:focus,#vue:focus{outline:0}
 body:not([data-vue=jour]) #vue,.cour[hidden]+#vue{padding-top:calc(74px + var(--haut))}

@@ -1,7 +1,7 @@
 /* Les graphiques, dessinés à la taille exacte de l’écran. On pose le doigt dessus (ou les flèches du clavier) : la ligne du haut donne la valeur exacte.
    Une seule échelle par graphique, une seule couleur par rôle : menthe = la mesure, jaune = ce qu’on regarde, orange = l’objectif. */
 const GRAPHES = (() => {
-  const enc = '#2B1660', M = '#7FE0B5', S = '#FFC928', O = '#FF6A2B'; let F = [];
+  const enc = '#14244F', M = '#7FE0B5', S = '#FFC928', O = '#FF6A2B'; let F = [];
   /* o : { t: 'courbe' | 'barres', V: [{ v, l: étiquette du bas, d: ce qu’on lit }], max, u: v => texte, but, fort: indice mis en avant, h, img } */
   const zone = (id, titre, sous, o) => { F.push([id, o]); return `<section class="gra" id="g-${id}"><h3>${titre}</h3>${sous ? `<p>${sous}</p>` : ''}<p class="lu" aria-live="polite"><b></b><span></span></p><div class="dessin" tabindex="0" role="img"></div>${o.butT ? `<p class="cible">${o.butT}</p>` : ''}</section>` };
   function dessine(z, o) {

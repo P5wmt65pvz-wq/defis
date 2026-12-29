@@ -1,5 +1,6 @@
 """Découpe une planche de poses (fond bleu uni, 8 poses, 2 rangées de 4, tourné vers la droite) en une seule image, avec la place des pieds de chaque pose.
-   python3 -I outils/tiens-bon/poses/fabrique.py   (écrit tiens-bon/persos/poses/<nom>.webp et outils/tiens-bon/moteur/poses-fiches.js)
+   python3 -I outils/tiens-bon/poses/fabrique.py   (écrit <nom>-poses.webp et poses-fiches.js, à côté)
+   RANGÉ le 29/12/2026, pas dans l'appli : monsieur a trouvé le panda « mort » avec des dessins fixes. Il préfère le personnage qui respire (moteur/betes.js, peint.js).
    Les dessins ne sont pas retouchés. Seuls ajouts : les paupières baissées (yeux recouverts de la couleur de la tache) et le bras qui salue, tourné à l'épaule."""
 import json, os, math
 import numpy as np
@@ -47,6 +48,6 @@ def range_(I):
 PIEDS = {'panda': {1: [186, 336], 2: [504, 336], 3: [822, 336], 4: [1150, 327], 5: [205, 682], 6: [522, 690], 7: [830, 690], 8: [1140, 688]}}
 F = {}
 for nom, r in PLANCHES.items():
-    I, _ = fabrique(nom, r); P, pos = range_(I); os.makedirs(os.path.join(RACINE, 'tiens-bon/persos/poses'), exist_ok=True); f = os.path.join(RACINE, 'tiens-bon/persos/poses', nom + '.webp'); P.save(f, quality=90, alpha_quality=100, method=6)
+    I, _ = fabrique(nom, r); P, pos = range_(I); f = os.path.join(ICI, nom + '-poses.webp'); P.save(f, quality=90, alpha_quality=100, method=6)
     F[nom] = {k: [*pos[k], im.width, im.height, PIEDS[nom][int(k[0])][0] - x0, PIEDS[nom][int(k[0])][1] - y0] for k, (im, x0, y0) in I.items()}; print(nom, P.size, os.path.getsize(f) // 1024, 'Ko')
-open(os.path.join(ICI, '..', 'moteur', 'poses-fiches.js'), 'w').write('/* Fabriqué par outils/tiens-bon/poses/fabrique.py. Pour chaque pose : x, y, largeur, hauteur dans l’image, puis le point posé au sol. */\nwindow.POSES_FICHES = ' + json.dumps(F).replace(' ', '') + ';\n')
+open(os.path.join(ICI, 'poses-fiches.js'), 'w').write('/* Fabriqué par outils/tiens-bon/poses/fabrique.py. Pour chaque pose : x, y, largeur, hauteur dans l’image, puis le point posé au sol. */\nwindow.POSES_FICHES = ' + json.dumps(F).replace(' ', '') + ';\n')
