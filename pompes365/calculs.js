@@ -11,11 +11,17 @@ const C = {
   but: n => Math.max(0, Math.min(C.JOURS, n)),
   /* tableau des pompes par numéro de jour, case 0 vide */
   parJour(debut, e) { const t = new Array(C.JOURS + 1).fill(0); for (const k in e) { const n = C.num(debut, e[k][0]); if (n >= 1 && n <= C.JOURS) t[n] += e[k][1] } return t },
-  total: t => t.reduce((a, b) => a + b, 0),
-  /* les jours réussis de suite ; aujourd'hui ne casse rien tant qu'il n'est pas fini */
-  serie(t, n) { let i = Math.min(n, C.JOURS), s = 0; if (i >= 1 && t[i] < i) i--; while (i >= 1 && t[i] >= i) { s++; i-- } return s },
-  reussis: (t, n) => t.reduce((s, x, i) => s + (i >= 1 && i <= n && x >= i ? 1 : 0), 0),
-  record: e => Object.values(e).reduce((m, x) => Math.max(m, x[1]), 0),
+  /* la règle : un jour sans ses pompes coûte une vie. Trois vies ; au jour raté suivant, l'autre gagne. Aujourd'hui ne compte pas tant qu'il n'est pas fini. */
+  VIES: 3,
+  rates(t, de, n) { const l = []; for (let j = Math.max(1, de); j < n && j <= C.JOURS; j++) if (t[j] < j) l.push(j); return l },
+  /* moi, ami : { t: pompes par jour, la: jour d'arrivée }. Le duel commence le lendemain du jour où les deux sont là, jamais avant le premier jour.
+     lu : dernier jour où l'on a eu des nouvelles de l'ami ; sans réseau, on ne le déclare pas en retard.
+     qui : '' (en cours), 'moi', 'ami', 'deux' (tenu jusqu'au bout), 'aucun' (perdu le même jour) ; fin : le jour où ça s'est décidé */
+  duel(debut, moi, ami, n, lu = n) {
+    const la = [moi.la, ami.la].filter(Boolean).sort().pop() || debut, de = Math.max(1, C.num(debut, la) + 1), M = C.rates(moi.t, de, n), A = C.rates(ami.t, de, Math.min(n, lu)), pm = M[C.VIES] || 0, pa = A[C.VIES] || 0;
+    const fin = Math.min(pm || 999, pa || 999), qui = fin < 999 ? pm === pa ? 'aucun' : pa === fin ? 'moi' : 'ami' : n > C.JOURS && lu > C.JOURS ? 'deux' : '', f = l => l.filter(j => j <= fin);
+    return { de, moi: f(M), ami: f(A), qui, fin: qui === 'deux' ? C.JOURS : fin < 999 ? fin : 0, vies: l => Math.max(0, C.VIES - l.length) };
+  },
   /* deux copies du même carnet : pour chaque série, la version la plus récente gagne */
   fusionne(a, b) { const r = { ...a }; for (const k in b) if (!r[k] || (b[k][2] || 0) > (r[k][2] || 0)) r[k] = b[k]; return r },
   mot: (n, m) => n + ' ' + m + (n > 1 ? 's' : ''),

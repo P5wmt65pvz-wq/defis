@@ -2,7 +2,7 @@
    id : une empreinte du secret du lien ; q : la personne (tirée au hasard). Qui n'a pas le lien ne connaît pas l'id. */
 import { boite, balaie, GARDE } from '../../commun.mjs';
 const rep = (x, status = 200) => new Response(status === 204 ? null : JSON.stringify(x), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-const CARNET = 6e5, MORCEAU = 3.2e6, MAX_I = 26, MAX_FILMS = 16;
+const CARNET = 6e5, MORCEAU = 3.2e6, MAX_I = 26, MAX_FILMS = 60;
 export default async req => {
   const u = new URL(req.url), P = u.searchParams, id = P.get('id') || '', q = P.get('q') || ''; if (!/^[0-9a-f]{32}$/.test(id) || (q && !/^[\w-]{8}$/.test(q))) return rep({ non: 'adresse' }, 400); const B = boite();
   const M = async () => (await B.list({ prefix: `d/${id}/` })).blobs.map(b => b.key.split('/')[2]);

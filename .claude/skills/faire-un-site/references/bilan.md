@@ -83,6 +83,6 @@ Une ligne dans chaque tableau suffit : ce qui a plu, ce qui a été refusé (ave
 | Projet | Du départ au premier écran montré | Jusqu'à la version complète | Refusé ou refait |
 |---|---|---|---|
 | Un petit site d'arrosage de plantes, pour essayer ces skills | 5 min 44 s | 12 min 6 s, essais compris | trois défauts à 320 px, corrigés ensuite |
-| Un défi de pompes à deux (caméra, envoi chiffré, graphiques) | non mesuré | non mesuré | un compteur vert aux essais mais bloqué sur de vraies images : ses essais ne lui montraient que des angles parfaits. **Toute lecture par la caméra s'essaie avec un film passé en fausse caméra** (`outils/pompes365/essais/film.py`) |
+| Un défi de pompes à deux (caméra, envoi chiffré, graphiques) | non mesuré | non mesuré | un compteur vert aux essais mais bloqué sur de vraies images : ses essais ne lui montraient que des angles parfaits. **Toute lecture par la caméra s'essaie avec un film passé en fausse caméra** (`outils/pompes365/essais/film.py`). Première version jugée trop chargée : **pour « un truc simple », montrer d'abord une seule chose par écran, sans graphiques** |
 
 Comment lire cette ligne : deux pages et quatre feuilles, huit plantes dessinées, un modèle choisi parmi les applis les mieux notées, 4 335 avis lus. Le modèle et les avis venaient d'être téléchargés, et la session qui l'a monté est celle qui a écrit ces skills. C'est la preuve que le départ ne prend plus des jours, pas la promesse d'une grande appli en douze minutes : le dessin, les textes justes et les vraies informations à vérifier gardent leur durée.

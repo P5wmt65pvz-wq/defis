@@ -9,6 +9,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F1F3F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="365 pompes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
@@ -22,8 +24,11 @@
 <main id="arrivee" hidden>
   <div class="arr">
     <h1 id="arrTitre">365 jours de pompes, à deux</h1>
-    <p id="arrTexte">Jour 1, une pompe. Jour 2, deux pompes. Et ainsi de suite, jusqu’à 365.</p>
-    <svg id="arrMont" class="mont" viewBox="0 0 358 132" aria-hidden="true"></svg>
+    <ul>
+      <li>Une pompe le jour 1, deux le jour 2, et ainsi de suite.</li>
+      <li>Tu te filmes, ton ami reçoit la vidéo.</li>
+      <li>Trois jours ratés permis. Au quatrième, l’autre gagne.</li>
+    </ul>
     <form id="arrForm" autocomplete="off">
       <label for="nom">Ton prénom</label>
       <input id="nom" maxlength="16" required autocapitalize="words" autocomplete="given-name" enterkeyhint="go">
@@ -39,35 +44,23 @@
 
 <!-- le site : une seule page -->
 <main id="accueil" hidden>
-  <header>
-    <h1 id="jour"></h1>
-    <button class="rond" id="ouvreRegl" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
-  </header>
-  <section class="heros" id="heros" aria-label="Aujourd’hui">
-    <div class="qui moi"><p class="nm" id="moiNom"></p><p class="nb"><b id="moiN"></b><span id="moiSur"></span></p></div>
-    <svg id="mont" class="mont" role="img"></svg>
-    <div class="qui ami" id="amiBloc"><p class="nm" id="amiNom"></p><p class="nb"><b id="amiN"></b><span id="amiSur"></span></p></div>
-    <button class="invite" id="inviter" hidden>Inviter ton ami</button>
-  </section>
-  <div class="action">
+  <section class="heros" id="heros" aria-labelledby="jour">
+    <div class="tete"><h1 id="jour"></h1><button class="rond" id="ouvreRegl" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+    <p class="nb" id="nb"><b id="hN"></b><span id="hMot"></span></p>
     <button class="gros" id="filmer"></button>
     <button class="lien" id="aussi" hidden></button>
-    <p id="envoi" class="envoi" role="status" hidden></p>
-  </div>
-  <section id="vidBloc" hidden>
-    <h2>Les vidéos</h2>
-    <div id="vids" class="vids"></div>
   </section>
-  <section>
-    <div class="tete"><h2>14 derniers jours</h2><p id="b14Dit" aria-live="polite"></p></div>
-    <svg id="b14" class="graph" role="img"></svg>
+  <p id="envoi" class="envoi" role="status" hidden></p>
+  <section class="duo" aria-label="Les vies">
+    <div class="pers moi" id="pMoi"></div>
+    <div class="pers ami" id="pAmi"></div>
+    <p id="regle"></p>
   </section>
-  <section>
-    <h2>Total de pompes</h2>
-    <svg id="cumul" class="graph" role="img"></svg>
-  </section>
-  <section>
-    <table id="chiffres"></table>
+  <button class="ligne carte" id="rappel" hidden><b>Me le rappeler chaque jour</b><span>Une notification, si tes pompes ne sont pas faites.</span></button>
+  <section id="regBloc">
+    <h2>Registre</h2>
+    <div id="registre"></div>
+    <button class="lien" id="avant" hidden>Voir les jours d’avant</button>
   </section>
 </main>
 
@@ -96,8 +89,9 @@
 <div id="lecteur" role="dialog" aria-modal="true" aria-label="Vidéo" hidden>
   <video id="lit" playsinline controls></video>
   <button class="rond" id="litFerme" aria-label="Fermer la vidéo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <p id="litTitre"></p>
   <p id="litDit" role="status"></p>
-  <button class="lien" id="litPartage">Garder ou partager la vidéo</button>
+  <button class="gros" id="litPartage">Envoyer sur WhatsApp</button>
 </div>
 
 <!-- réglages -->
@@ -105,18 +99,29 @@
   <div class="tete"><h2 id="reglT">Réglages</h2><button class="rond" id="reglFerme" aria-label="Fermer les réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <label for="nom2">Ton prénom</label>
   <input id="nom2" maxlength="16" autocomplete="off">
+  <button class="ligne" id="rRappel"><b>Rappel</b><span id="rRappelDit"></span></button>
   <button class="ligne" id="rInvite"><b>Inviter ton ami</b><span>Le défi se fait à deux.</span></button>
   <button class="ligne" id="rRetour"><b>Changer de téléphone</b><span>Copie un lien personnel : il rouvre ton défi ailleurs. Garde-le pour toi.</span></button>
   <button class="ligne rouge" id="rQuitte"><b>Quitter le défi</b><span>Tes chiffres et tes vidéos sont effacés.</span></button>
-  <p class="note">Tes vidéos et tes chiffres sont chiffrés sur ton téléphone avant l’envoi : seul ton ami peut les ouvrir. Une vidéo quitte le serveur dès qu’il l’a reçue, ou au bout de 14 jours. Aucun compte, aucune publicité.</p>
+  <p class="note">Tes vidéos et tes chiffres sont chiffrés sur ton téléphone avant l’envoi : seul ton ami peut les ouvrir. Une vidéo quitte le serveur dès qu’il l’a reçue, ou au bout de 14 jours. Le registre est gardé sur ton téléphone ; s’il manque de place, les plus vieilles vidéos s’en vont.</p>
 </dialog>
 
 <dialog id="sur" aria-labelledby="surT"><h2 id="surT"></h2><p id="surP"></p><button class="gros" id="surOui"></button><button class="lien" id="surNon">Annuler</button></dialog>
+<dialog id="rap" aria-labelledby="rapT">
+  <div class="tete"><h2 id="rapT">Rappel de chaque jour</h2><button class="rond" id="rapFerme" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="rapIOS" hidden>
+    <p>Sur iPhone, un rappel ne sonne que si le site est sur l’écran d’accueil.</p>
+    <ol><li>Touche <b>Partager</b> dans Safari.</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre <b>365 pompes</b> depuis sa nouvelle icône et active le rappel.</li></ol>
+  </div>
+  <div id="rapH"><label for="heure">À quelle heure ?</label><input id="heure" type="time" value="18:00"><button class="gros" id="rapOui">Activer le rappel</button><button class="lien" id="rapNon" hidden>Ne plus me le rappeler</button></div>
+</dialog>
+<dialog id="colle" aria-labelledby="colT"><h2 id="colT">Reprendre ton défi</h2><p>Sur ton ancien téléphone, ouvre les réglages et touche « Changer de téléphone ». Colle ici le lien copié.</p><label for="colL">Ton lien</label><input id="colL" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"><button class="gros" id="colOui">Reprendre</button><button class="lien" id="colNon">Annuler</button></dialog>
 <div id="mot" role="status" aria-live="polite"></div>
 
 <script src="calculs.js"></script>
 <script src="duo.js"></script>
 <script src="camera.js"></script>
+<script src="rappel.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

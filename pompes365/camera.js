@@ -21,7 +21,7 @@ const CAM = (() => {
     taille(); const W = vue.width, H = vue.height, k = Math.max(W / v.videoWidth, H / v.videoHeight); g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(v, (W - v.videoWidth * k) / 2, (H - v.videoHeight * k) / 2, v.videoWidth * k, v.videoHeight * k); g.restore();
     /* le chiffre dans la vidéo : c'est ce que l'ami verra */
     const u = Math.min(W, H) / 480, n = String(S.n); g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.font = `900 ${76 * u}px Archivo, sans-serif`; const a = g.measureText(n).width; g.font = `700 ${21 * u}px Archivo, sans-serif`; const b = g.measureText(o.titre).width, w = Math.max(a, b) + 32 * u;
-const x = W - 16 * u - w, y = 16 * u; /* en haut à droite : le corps et les mains sont en bas */
+    const x = W - 16 * u - w, y = 16 * u; /* en haut à droite : le corps et les mains sont en bas */
     g.fillStyle = 'rgba(7,9,13,.8)'; g.beginPath(); g.roundRect(x, y, w, 118 * u, 18 * u); g.fill(); g.fillStyle = '#fff'; g.fillText(o.titre, x + 16 * u, y + 32 * u); g.font = `900 ${76 * u}px Archivo, sans-serif`; g.fillText(n, x + 16 * u, y + 100 * u);
   }
   function corps(L) { const W = traits.width, H = traits.height; h.clearRect(0, 0, W, H); if (!L) return; const ok = i => (L[i].visibility ?? 1) >= .5; h.lineWidth = 5; h.lineCap = 'round'; h.strokeStyle = 'rgba(255,255,255,.85)'; for (const [a, b] of OS) if (ok(a) && ok(b)) { h.beginPath(); h.moveTo(W - L[a].x * W, L[a].y * H); h.lineTo(W - L[b].x * W, L[b].y * H); h.stroke() } }
@@ -44,7 +44,7 @@ const x = W - 16 * u - w, y = 16 * u; /* en haut à droite : le corps et les mai
     navigator.wakeLock && navigator.wakeLock.request('screen').then(w => veille = w).catch(() => { });
     dis('Préparation du compteur…'); const ici = o; try { const p = await modele(); if (ici === o && tourne) { pose = p; etat = 'oui' } } catch { if (ici === o && tourne) { etat = 'non'; dis('Le compteur ne marche pas ici. Filme-toi, tu noteras ton nombre à la fin.') } }
   }
-  function demarre() { S = C.compteur(); $('#camN').textContent = 0; taille(); bouts = []; vig = ''; rec = new MediaRecorder(vue.captureStream(30), { mimeType: format(), videoBitsPerSecond: 8e5 }); rec.ondataavailable = e => e.data.size && bouts.push(e.data); rec.start(1000); if (etat !== 'non') dis(etat ? 'Mets-toi en place.' : 'Préparation du compteur…') }
+  function demarre() { S = C.compteur(); $('#camN').textContent = 0; taille(); bouts = []; vig = ''; rec = new MediaRecorder(vue.captureStream(30), { mimeType: format(), videoBitsPerSecond: o.but > 60 ? 3e5 : 5e5 }); rec.ondataavailable = e => e.data.size && bouts.push(e.data); rec.start(1000); if (etat !== 'non') dis(etat ? 'Mets-toi en place.' : 'Préparation du compteur…') }
   /* la petite image : prise en pleine pompe, pas quand on revient arrêter la caméra */
   let vig = ''; function image() { try { const c = document.createElement('canvas'), W = 198, H = 264, k = Math.max(W / v.videoWidth, H / v.videoHeight), x = c.getContext('2d'); c.width = W; c.height = H; x.translate(W, 0); x.scale(-1, 1); x.drawImage(v, (W - v.videoWidth * k) / 2, (H - v.videoHeight * k) / 2, v.videoWidth * k, v.videoHeight * k); vig = c.toDataURL('image/jpeg', .6) } catch { } }
   /* rend la vidéo, le nombre compté (null si le compteur n'a pas pu servir) et une petite image */

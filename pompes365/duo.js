@@ -29,14 +29,15 @@ const DUO = (() => {
 })();
 /* les vidéos gardées sur ce téléphone, clé « qui|moment » */
 const VID = (() => {
-  let b = null; const db = () => b || (b = new Promise((ok, ko) => { const r = indexedDB.open('pompes365', 1); r.onupgradeneeded = () => r.result.createObjectStore('videos'); r.onsuccess = () => ok(r.result); r.onerror = () => { b = null; ko(r.error) } }));
-  const fait = async (mode, f) => { const d = await db(); return new Promise((ok, ko) => { const t = d.transaction('videos', mode), r = f(t.objectStore('videos')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ko(t.error || new Error('base')) }) };
+  let b = null; const db = () => b || (b = new Promise((ok, ko) => { const r = indexedDB.open('pompes365', 2); r.onupgradeneeded = () => { for (const n of ['videos', 'images']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n) }; r.onsuccess = () => ok(r.result); r.onerror = () => { b = null; ko(r.error) } }));
+  const fait = async (mode, f, ou = 'videos') => { const d = await db(); return new Promise((ok, ko) => { const t = d.transaction(ou, mode), r = f(t.objectStore(ou)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ko(t.error || new Error('base')) }) };
   const cles = () => fait('readonly', s => s.getAllKeys()), jette = k => fait('readwrite', s => s.delete(k));
   const moment = k => +k.split('|')[1];
   return {
-    lit: k => fait('readonly', s => s.get(k)).catch(() => null), jette, cles, vide: () => fait('readwrite', s => s.clear()),
+    lit: k => fait('readonly', s => s.get(k)).catch(() => null), jette, cles, vide: () => Promise.all(['videos', 'images'].map(o => fait('readwrite', s => s.clear(), o))),
+    /* les petites images du registre, gardées à part : toute l'année tient dans quelques mégaoctets */
+    image: k => fait('readonly', s => s.get(k), 'images').catch(() => ''), gardeImage: (k, v) => fait('readwrite', s => s.put(v, k), 'images').catch(() => { }),
     /* plus de place : les plus vieilles s'en vont, jamais celles qui attendent d'être envoyées */
-    async garde(k, blob, retient = []) { for (let i = 0; i < 6; i++) try { await fait('readwrite', s => s.put(blob, k)); return true } catch { const l = (await cles().catch(() => [])).filter(x => x !== k && !retient.includes(x)).sort((a, z) => moment(a) - moment(z)).slice(0, 4); if (!l.length) return false; for (const x of l) await jette(x).catch(() => { }) } return false },
-    async range(max, retient = []) { const l = (await cles()).filter(x => !retient.includes(x)).sort((a, z) => moment(z) - moment(a)).slice(max); for (const x of l) await jette(x) }
+    async garde(k, blob, retient = []) { for (let i = 0; i < 6; i++) try { await fait('readwrite', s => s.put(blob, k)); return true } catch { const l = (await cles().catch(() => [])).filter(x => x !== k && !retient.includes(x)).sort((a, z) => moment(a) - moment(z)).slice(0, 4); if (!l.length) return false; for (const x of l) await jette(x).catch(() => { }) } return false }
   };
 })();
