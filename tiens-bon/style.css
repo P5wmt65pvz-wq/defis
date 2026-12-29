@@ -783,3 +783,7 @@ body.badge #feuille{--bas:env(safe-area-inset-bottom,0px)}
 :where(html.hapt button){position:relative;isolation:isolate}
 .hap{position:absolute!important;inset:0;z-index:9;display:block;margin:0;padding:0;border:0;border-radius:inherit;background:none;-webkit-tap-highlight-color:transparent}html:not(.hapt) .hap{display:none}
 .hap input{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;visibility:hidden!important}.hap.reste{position:fixed!important;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none}
+/* derrière une fenêtre ouverte dans Cartes : un voile chaud, le bleu sur le rose donnait du violet (29/12/2026) */
+body[data-vue=cartes] dialog::backdrop{background:rgba(58,10,24,.66)}
+/* le personnage tient en entier dans son cadre (il était coupé dans « La photo du jour ») */
+.gym{grid-template-rows:100%}
