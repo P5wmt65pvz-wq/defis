@@ -105,6 +105,12 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 29/12/2026 : l'animation du panda en vrais dessins (version 17)
+Monsieur a fourni une planche de huit poses (Gemini, à partir de son panda) : une pose par image, rien n'est déformé.
+- `outils/tiens-bon/poses/panda.jpg` (sa planche) → `poses/fabrique.py` détoure le bleu, range les poses dans `tiens-bon/persos/poses/panda.webp` et note où sont les pieds (`moteur/poses-fiches.js`). Seuls ajouts : les yeux fermés, et le bras qui salue tourné à l'aisselle.
+- `moteur/poses.js` joue les poses : quatre gestes au toucher (`salut`, `rire`, `surprise`, `bond`), chacun préparé, vif, puis tenu ; assis au calme, il respire, cligne des yeux, se lève parfois ; porté, il pend par la peau du cou ; lâché, il se reçoit ; il rentre par bonds. `mascotte.js` garde la physique.
+- Un personnage sans planche garde l'ancien dessin déformé. Pour en ajouter un : la même planche (fond bleu uni, huit poses dans le même ordre, tourné vers la droite), une entrée dans `PLANCHES` et `PIEDS`, relancer `fabrique.py` puis `monde.cjs`, ajouter l'image à `sw.js`.
+
 ## Ajouté le 28/12/2026 : gravité un peu moins forte (version 16)
 Monsieur : « un tout petit peu moins forte ». `GL` passe de 4600 à 3400 ; ses deux petits bonds montent à 15 et 8 px. L'animation de la version 15 est refusée (« abominable, revois tout depuis le début ») : ne plus régler la déformation d'un seul dessin, passer à de vrais dessins, une pose par image (planche demandée à monsieur).
 
