@@ -14,8 +14,8 @@ La boucle, toujours la même :
 4. On y va, on accroche la photo au mur, et ma créature grandit.
 
 ### Le défi des 365 jours, tout simple (29/12/2026)
-Monsieur : un site à part, pour le faire avec un ami. Caméra, enregistrer, envoyer, l'avancée en petits graphiques. **Fait** dans `pompes365/`, pas en ligne.
-Puis, le même jour : « vraiment plus simple ». Un rappel du nombre de pompes, un registre de toutes les vidéos, trois vies (trois jours ratés permis, ensuite l'autre gagne), envoyer sur WhatsApp. **Fait**, graphiques retirés.
+Monsieur : un site à part, pour le faire avec un ami. Caméra, enregistrer, envoyer, l'avancée en petits graphiques. **Fait** dans `pompes365/`.
+Puis, le même jour : « vraiment plus simple ». Un rappel du nombre de pompes, un registre de toutes les vidéos, trois vies (trois jours ratés permis, ensuite l'autre gagne), envoyer sur WhatsApp. **Fait**, graphiques retirés. Ensuite : une courbe de progression. **Fait**, et le site est en ligne (365-pompes.netlify.app).
 
 ### Nouvelles pistes : une idée où les persos sont indispensables (24/12/2026)
 Monsieur : inutile de rivaliser avec les applis de sport ; les personnages ont un vrai style, mais ils ne doivent pas être que de la déco. Quatre pistes proposées, concurrence cherchée avant :
