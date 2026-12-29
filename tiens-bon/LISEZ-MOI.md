@@ -105,6 +105,14 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 29/12/2026 : les personnages ne sautent plus (version 22)
+Monsieur : « quand tu commences, ils sautent, on dirait qu'ils sont contents, c'est vraiment bizarre », puis « regarde comment font les géants », « regarde Clash of Critters ». Analyse mesurée et règles : `.claude/skills/faire-un-site/references/personnages.md`.
+- **Plus aucun bond** : arrivée, choix du personnage, jour 1, quand il parle, à la fête, amis dans la cour. La fête reste (billes, confettis), eux restent posés.
+- **Visage calme par défaut.** Le grand sourire ne reste que sur l'image d'un ami, quand sa journée est réussie, et sur le graphique d'une série de trois jours ou plus.
+- **Au toucher** : il cligne des yeux, puis fait oui ou penche la tête. Le geste `joie` existe toujours dans le moteur, mais rien ne l'appelle : ne pas le remettre.
+- L'idée d'un personnage qui bouge « d'un seul bloc » a été essayée puis abandonnée (« ça va être ultra chelou »).
+- Accueil : la phrase « Gratuit, sans compte » était à moitié cachée sous « Continuer » ; corrigé, et `accueil.cjs` le vérifie.
+
 ## Ajouté le 29/12/2026 : la tête reste attachée quand on le soulève (version 21)
 Monsieur : « quand tu le prends et tu le soulèves, sa tête se décolle toujours ». Porté, la tête basculait jusqu'à 26° et découvrait le bord découpé de la nuque.
 - `cou.py` dessine aussi la nuque du panda sous sa tête ; `betes.js` : porté, la tête ne bascule plus que d'environ 7° par rapport au corps, et la patte arrière du fond (à moitié dessinée) reste cachée.

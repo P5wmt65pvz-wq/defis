@@ -152,6 +152,8 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
 
 **La tête du panda reste attachée au corps** (29/12/2026 ; fait, version 20, pour les six personnages). Aussi quand on le soulève (version 21).
 
+**Des personnages mignons, pas malaisants** (29/12/2026 ; fait, version 22) : plus de sauts ni de joie forcée, comme dans Clash of Critters, Duolingo, Finch et Focus Friend, étudiés pour cela.
+
 **Il parle moins** (« fais moins parler le panda », 29/12/2026 ; fait, version 19) : bienvenue, journée réussie, et une phrase toutes les deux minutes au plus quand on le touche.
 
 ### Aller plus vite, avec la meilleure qualité à chaque fois (monsieur, 27/12/2026)

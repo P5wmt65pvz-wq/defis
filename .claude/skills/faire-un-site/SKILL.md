@@ -73,5 +73,6 @@ Mieux vaut une phrase le premier jour que trois versions refusées.
 ## Références
 - `references/socle.md` : fichiers, format de `contenu.js`, composants, écrire une page de plus. À lire avant l'étape 6.
 - `references/allure.md` : ce qui fait professionnel, ce qui fait « créé par une IA ». À lire avant l'étape 4.
+- `references/personnages.md` : rendre un petit personnage mignon et pas malaisant, mesures et règles. À lire avant d'en animer un.
 - `references/boite-a-outils.md` : bibliothèques libres vérifiées, ce qu'un site sans serveur peut et ne peut pas faire. À lire quand une idée sort du socle.
 - `references/bilan.md` : ce qui a marché, ce qui a raté, où est passé le temps. À compléter à la fin de chaque projet : c'est ainsi que la méthode s'améliore.

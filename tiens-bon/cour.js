@@ -74,10 +74,9 @@ const COUR = (() => {
     const l = autour(); let h = l.map(([id, a], i) => { const n = tenuDe(a, c), w = a.w && a.w[0] === D.lundi(c) ? a.w[1] : null, etat = n === true ? 'journée réussie' : n === null ? 'pas de nouvelles aujourd’hui' : 'journée en cours'; return `<button type="button" class="copain c${i}${n === true ? ' ok' : ''}" data-a="ami" data-i="${esc(id)}" aria-label="${esc(a.p)} : ${etat}">${perso(a.k, n === true ? 'joie' : '')}<span class="nom${AMIS.la(id) ? ' la' : ''}">${bille(motifDe(a))}<i>${esc(a.p)}</i>${n === true ? CHECK : w !== null ? ` <b>${w}</b>` : ''}</span></button>` }).join('');
     if (l.length < 2) h += `<button type="button" class="copain libre c${l.length}" data-a="invite" data-t="duo" aria-label="Inviter un ami"><span class="vide-p"></span><span class="craie-t">Inviter</span></button>`; const b = $('#copains'); if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h }
   }
-  /* la fête : tout le monde saute, le calot tombe */
+  /* la fête : le calot tombe dans le bocal ; les personnages restent calmes */
   function fete() {
     if (CALME) return; scrollTo({ top: 0, behavior: 'smooth' }); const c = $('#cour'); c.classList.remove('fete'); void c.offsetWidth; c.classList.add('fete'); clearTimeout(fete.t); fete.t = setTimeout(() => c.classList.remove('fete'), 2600);
-    $$('#copains .copain:not(.libre) .perso').forEach((im, i) => { const s = im.getAttribute('src'); im.src = MONDE.persoHumeur(s, 'joie'); setTimeout(() => { if (im.isConnected) im.src = s }, 2500); im.animate([{ transform: 'none' }, { transform: 'scale(1.12,.82)', offset: .14 }, { transform: 'translateY(-52px) scale(.95,1.07)', offset: .44 }, { transform: 'scale(1.12,.84)', offset: .78 }, { transform: 'none' }], { duration: 640, delay: 260 + i * 140, iterations: 3, easing: 'ease-in-out' }) });
   }
   return { bocal, semaine, autour, vole, lance, pose: pose2, peint, decor, titre, copains, fete, mini: suitMini, retiens: n => { retenu = n }, tenusSem, oublie: () => { sig = '' }, FORME, get en() { return en } };
 })();

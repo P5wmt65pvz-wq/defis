@@ -73,6 +73,7 @@ Ce qui a aussi payé, à chaque fois :
 | Des bruitages tirés de bruits d'objets, refusés deux fois (« à chier », « c'est nul ») | de vrais instruments accordés dans une même gamme, une note qui monte à chaque réussite (29/12/2026 : « les sons me plaisent »). La fabrique `outils/tiens-bon/sons.py` se réutilise |
 | Un personnage « bof », flou et saccadé au bout de 8 secondes, jamais vu sur les captures | filmer chaque geste image par image, et mesurer dans la durée la taille de la toile et les images par seconde ; un garde-fou de vitesse ne compte jamais les images espacées exprès |
 | « Sa tête se décolle », corrigé au repos, encore visible quand on le soulève (29/12/2026) : les photos de la prise en main avaient été regardées trop petites | un défaut signalé se cherche dans toutes les situations (repos, gestes, saisi, soulevé, secoué, lâché), chaque image vue à 400 px au moins |
+| « Ils sautent, on dirait qu'ils sont contents, c'est bizarre » (29/12/2026) : des bonds et un grand sourire dès l'ouverture, sans raison | mesurer la référence (13 créatures : pieds posés, visage neutre) avant de régler ; filmer la première ouverture écran par écran ; voir `personnages.md` |
 | Une déchirure de paquet : « c'est quoi ? un trait » | un geste physique se montre en entier : la matière s'enroule, laisse un bord, tombe |
 | Une carte inclinée qui traverse celle de derrière | chaque objet en relief a son propre plan ; la pile derrière reste à plat |
 
