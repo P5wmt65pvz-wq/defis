@@ -110,7 +110,7 @@ POSE.p = (d, ok) => { const c = d.j, p = D.pompes(E.pompes, c); if (ok) E.pompes
 POSE.d = (d, ok) => { const f = E.defis[d.i].faits; if (ok) f[d.j] = 1; else delete f[d.j]; suite(d.j) };
 function suite(c, fete) {
   const G = D.gains(E, D.auj()); garde(); maj(); AMIS.diffuse(); if (fete) return setTimeout(() => tenue(c, G), CALME ? 60 : 950);
-  if (G.length) dis(s_(G.reduce((a, g) => a + g.n, 0), 'paquet gagné', 'paquets gagnés') + '. ' + G[0].t + '.', 3000); else if (VUE === 'jour' && !$('#feuille').open && Math.random() < .4) { const V = VOIX[E.perso]; if (V) bulle(hasard(V.bille), true) }
+  if (G.length) dis(s_(G.reduce((a, g) => a + g.n, 0), 'paquet gagné', 'paquets gagnés') + '. ' + G[0].t + '.', 3000);
 }
 /* remet la page à jour sans la redessiner : la ligne reste sous le doigt */
 function maj() {

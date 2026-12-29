@@ -150,6 +150,8 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
 
 **Moins de gravité, d'autres bruitages, plus aucun violet** (29/12/2026 ; fait, version 18) : notes d'instruments accordées, couleurs du jour à toute heure, encre bleu marine.
 
+**Il parle moins** (« fais moins parler le panda », 29/12/2026 ; fait, version 19) : bienvenue, journée réussie, et une phrase toutes les deux minutes au plus quand on le touche.
+
 ### Aller plus vite, avec la meilleure qualité à chaque fois (monsieur, 27/12/2026)
 - Son idée : « crée des skills, ou peu importe, pour aller plus vite et avoir le meilleur rendu possible à chaque fois », à partir de tout ce qui a été fait depuis le début : ce qui a marché, et pourquoi. **Fait** : cinq skills dans `.claude/skills/`.
 - Son intuition : « quand tu vas copier d'autres sites ou que tu fais des recherches, ça marche tout de suite mieux ». **Vérifiée** dans l'historique : tout ce qui a plu partait d'une référence réelle, mesurée puis reproduite (voir `.claude/skills/faire-un-site/references/bilan.md`).

@@ -105,6 +105,9 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 29/12/2026 : il parle moins (version 19)
+Monsieur : « fais moins parler le panda ». Pour les six personnages, il ne parle plus que dans trois cas : la bienvenue, la journée réussie, et quand on le touche, une phrase utile toutes les deux minutes au plus (`SILENCE` dans `compagnon.js`) ; entre-temps, il répond par un geste. Plus aucune phrase quand on le porte, le lance ou le chatouille, quand une règle est validée, ni quand on touche les dessins à la craie.
+
 ## Ajouté le 29/12/2026 : personnage, gravité, bruitages, couleurs (version 18)
 - **Le personnage d'avant est revenu.** Monsieur, sur la version 17 : « il est trop bizarre, on dirait qu'il est mort, il était bien avant, je t'avais juste demandé de revoir les animations qui étaient bizarres », puis « ça vaut pour tous les persos, ne cherche pas à vouloir en faire trop ». Le dessin qui respire (`betes.js`, `peint.js`) est remis pour les six ; les poses fixes sont rangées dans `outils/tiens-bon/poses/`, hors de l'appli. **Ne pas les remettre.** Au toucher, trois gestes simples, les mêmes pour tous : oui de la tête, tête penchée, deux petits bonds. S'ébrouer, se frotter et les « numéros » ne sont plus appelés.
 - **Gravité** : `GL` passe de 3400 à 2500, celle du bond de 2100 à 1750.
