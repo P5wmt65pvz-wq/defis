@@ -3,7 +3,7 @@
 Demandé par monsieur le 29/12/2026 : « juste un truc simple : caméra, tu enregistres, tu envoies, ça te met ton avancée avec des petits graphiques ». Pour lui et un ami. Rien n'est repris des autres sites : pas de personnages, pas d'univers.
 **Pas en ligne** : attend son accord.
 
-**Simplifié le jour même**, à sa demande : « vraiment plus simple ». L'essentiel : le nombre de pompes du jour, on se filme, ça part chez l'autre, et un registre de toutes les vidéos. Les graphiques de la première version sont retirés (ils restent dans l'historique du dépôt, commit 5a3be04). Ne pas en remettre sans demande.
+**Simplifié le jour même**, à sa demande : « vraiment plus simple ». L'essentiel : le nombre de pompes du jour, on se filme, ça part chez l'autre, et un registre de toutes les vidéos. Les graphiques de la première version sont retirés (ils restent dans l'historique du dépôt, commit 5a3be04). Ne pas en remettre sans demande. Une seule courbe est revenue, à sa demande : « Progression », le total de pompes des deux.
 
 ## La règle
 - Jour 1, une pompe. Jour 2, deux. Jour 365, 365. Les deux font le même nombre, en une ou plusieurs vidéos.

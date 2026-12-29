@@ -71,7 +71,18 @@ fieldset { border: 0; padding: 0; margin: 16px 0 0; min-width: 0 }
 .pers span.ok { color: var(--vert); font-weight: 800 }
 .pers button { min-height: 48px; padding: 0; margin: -4px 0 -8px; font-weight: 800; color: var(--moi); text-decoration: underline; text-underline-offset: 4px; text-align: left }
 #regle { grid-column: 1 / -1; color: var(--gris); font-size: 15px; text-align: center; text-wrap: balance; padding: 2px 8px 0 }
-.ligne.carte { margin-top: 18px; padding: 13px 16px; border: 0; border-radius: var(--r); background: var(--carte) }
+.ligne.carte { margin-top: 18px; padding: 13px 16px; border: 0 }
+.heros .gros svg { width: 28px; height: 28px; margin: -5px 10px -7px 0; fill: currentColor }
+
+.carte { background: var(--carte); border-radius: var(--r) }
+#progres { margin-top: 18px; padding: 15px 16px 10px }
+#progDit { color: var(--gris); font-size: 15px; font-variant-numeric: tabular-nums }
+.courbe { display: block; width: 100%; margin-top: 8px; touch-action: pan-y; cursor: pointer }
+.courbe text { font-size: 14px; fill: var(--gris); font-variant-numeric: tabular-nums }
+.courbe .fin { font-weight: 800; font-size: 17px; fill: var(--encre) }
+.courbe .bas, .courbe .ici { stroke: var(--trait) } .courbe .ici { stroke: var(--gris); opacity: .6 }
+.courbe path { fill: none; stroke: var(--moi); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round } .courbe path.a { stroke: var(--ami); stroke-width: 8 }
+.courbe circle { fill: var(--moi); stroke: var(--carte); stroke-width: 2 } .courbe circle.a { fill: var(--ami) }
 
 #regBloc { margin-top: 28px }
 #registre { margin-top: 10px }

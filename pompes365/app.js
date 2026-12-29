@@ -39,6 +39,7 @@ const etatJour = () => {
   const n = C.num(E.debut, C.auj()), T = C.parJour(E.debut, E.e), A = E.ami ? C.parJour(E.debut, E.ami.e) : null;
   return { n, but: C.but(n), T, A, fait: T[n] || 0, sien: A ? A[n] || 0 : 0, D: A && C.duel(E.debut, { t: T, la: E.la }, { t: A, la: E.ami.la }, n, E.lu ? C.num(E.debut, E.lu) : n) };
 };
+const CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6h9A2.5 2.5 0 0 1 16 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 2 15.5v-7A2.5 2.5 0 0 1 4.5 6zM17.5 10.3l3.200-2.300a.8.8 0 0 1 1.300.65v6.700a.8.8 0 0 1-1.300.65l-3.200-2.300z"/></svg>';
 const COEUR = '<svg viewBox="0 0 24 24" class="CL"><path d="M12 20.6 3.9 12.7a5.2 5.2 0 0 1 7.4-7.4l.7.7.7-.7a5.2 5.2 0 0 1 7.4 7.4z"/></svg>', JOUE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 function rendre() {
   if (!E.secret) return; sel('#arrivee', 0); sel('#accueil', 1); const { n, but, T, A, fait, sien, D } = etatJour(), avant = n < 1, reste = Math.max(0, but - fait), fini = n > C.JOURS || !!(D && D.qui), fete = !avant && !fini && !reste, ami = ech(amiNom());
@@ -52,12 +53,24 @@ function rendre() {
   $('#hN').innerHTML = gros; $('#hMot').innerHTML = sous; $('#nb').classList.toggle('dit', fete || fini); $('#nb').classList.toggle('long', !fete && !fini && reste > 99);
   /* un seul gros bouton : filmer ; une fois fait, inviter si l'ami n'est pas là, sinon WhatsApp */
   const wa = fete && DER(), F = [avant ? 'Essayer la caméra' : fini ? 'Filmer quand même' : fait ? 'Filmer la suite' : 'Me filmer', filme], I = ['Inviter ton ami', invite], W = ['Envoyer sur WhatsApp', () => whatsapp('moi', DER())], L = fini ? n <= C.JOURS ? [F] : [] : !A ? avant ? [I, F] : fete ? wa ? [I, W] : [I] : [F, I] : fete ? wa ? [W] : [] : [F];
-  ['#filmer', '#aussi'].forEach((b, i) => { sel(b, !!L[i]); if (L[i]) { $(b).textContent = L[i][0]; $(b).onclick = L[i][1] } });
+  ['#filmer', '#aussi'].forEach((b, i) => { sel(b, !!L[i]); if (L[i]) { $(b).innerHTML = (L[i][1] === filme && !i ? CAMERA : '') + L[i][0]; $(b).onclick = L[i][1] } });
   /* les vies */
   const pers = (s, nom, l, ok) => { const v = D.vies(l); $(s).innerHTML = `<b>${nom}</b><div class="vies" role="img" aria-label="${C.mot(v, 'vie')} sur ${C.VIES}">${[0, 1, 2].map(i => COEUR.replace('CL', i < v ? '' : 'non')).join('')}</div>` + (avant || fini ? '' : `<span class="${ok ? 'ok' : ''}">${ok ? 'Fait' : 'Pas encore fait'}</span>`) };
   sel('.duo', !!A); if (A) { pers('#pMoi', 'Toi', D.moi, fait >= but); pers('#pAmi', ami, D.ami, sien >= but) }
   if (A) $('#regle').textContent = D.qui ? '' : !D.vies(D.moi) ? 'Tu n’as plus de vie. Au prochain jour raté, ' + E.ami.nom + ' gagne.' : !D.vies(D.ami) ? E.ami.nom + ' n’a plus de vie. Au prochain jour raté, tu gagnes.' : 'Un jour raté coûte une vie. Sans vie, le jour raté suivant fait gagner l’autre.'; sel('#regle', !!(A && !D.qui));
-  const e = RAPPEL.etat(); sel('#rappel', !avant && !fini && (e === 'possible' || e === 'installer')); registre(); dire(); RAPPEL.suit();
+  const e = RAPPEL.etat(); sel('#rappel', !avant && !fini && (e === 'possible' || e === 'installer')); courbe(); registre(); dire(); RAPPEL.suit();
+}
+
+/* ---------- la courbe : le total de pompes, jour après jour. Le doigt dessus donne le détail d'un jour ---------- */
+function courbe() {
+  const { n, T, A } = etatJour(), N = Math.min(n, C.JOURS), som = X => { let a = 0; const r = [0]; for (let j = 1; j <= N; j++) r.push(a += X[j]); return r }, M = N > 0 ? som(T) : [0], B = N > 0 && A ? som(A) : null, haut = Math.max(M[M.length - 1], B ? B[N] : 0); sel('#progres', N >= 2 && haut > 0); if (N < 2 || !haut) return;
+  const W = 340, H = 172, x0 = 6, x1 = W - (B ? Math.min(140, Math.max(78, 20 + 7.8 * E.ami.nom.length)) : 78), bas = H - 26, y0 = 12, x = j => x0 + (x1 - x0) * j / N, y = v => bas - (bas - y0) * v / haut, trace = r => r.map((v, j) => (j ? 'L' : 'M') + x(j).toFixed(1) + ' ' + y(v).toFixed(1)).join(''), nb = v => v.toLocaleString('fr-FR');
+  /* les deux font souvent le même nombre : l'orange, plus large, reste visible sous le bleu */
+  const F = [['m', 'Toi', M], ...(B ? [['a', E.ami.nom, B]] : [])], egal = B && B[N] === M[N], P = egal ? [['m', 'Toi et ' + E.ami.nom, M]] : [...F].sort((a, b) => b[2][N] - a[2][N]); let Y = P.map(f => Math.min(bas - 16, Math.max(y0 + 4, y(f[2][N])))); if (Y.length > 1 && Y[1] - Y[0] < 40) { const c = Math.min(bas - 36, Math.max(y0 + 24, (Y[0] + Y[1]) / 2)); Y = [c - 20, c + 20] }
+  const v = $('#courbe'); v.setAttribute('viewBox', `0 0 ${W} ${H}`); v.setAttribute('aria-label', 'Total de pompes. ' + F.map(f => f[1] + ' : ' + f[2][N]).join(', '));
+  v.innerHTML = `<line class="bas" x1="${x0}" x2="${x1}" y1="${bas}" y2="${bas}"/><line class="ici" y1="${y0 - 8}" y2="${bas}" visibility="hidden"/>` + [...F].reverse().map(f => `<path class="${f[0]}" d="${trace(f[2])}"/>`).join('') + [...F].reverse().map(f => `<circle class="${f[0]}" r="${f[0] === 'a' && egal ? 8 : 6}"/>`).join('') + P.map((f, i) => `<text class="fin" x="${x1 + 14}" y="${Y[i] + 2}">${nb(f[2][N])}</text><text x="${x1 + 14}" y="${Y[i] + 18}">${ech(egal ? 'à égalité' : f[1])}</text>`).join('') + `<text x="${x0}" y="${H - 6}">Jour 1</text><text x="${x1}" y="${H - 6}" text-anchor="end">Jour ${N}</text>`;
+  const R = [...F].reverse(), montre = j => { const l = v.querySelector('.ici'); l.setAttribute('x1', x(j)); l.setAttribute('x2', x(j)); l.setAttribute('visibility', j < N ? 'visible' : 'hidden'); v.querySelectorAll('circle').forEach((c, i) => { c.setAttribute('cx', x(j)); c.setAttribute('cy', y(R[i][2][j])) }); $('#progDit').textContent = j === N ? 'Total de pompes' : `Jour ${j} : ` + F.map(f => `${f[1]} ${nb(f[2][j])}`).join(', ') };
+  montre(N); v.onpointerdown = v.onpointermove = e => { if (e.type === 'pointermove' && e.pointerType !== 'mouse' && !e.buttons) return; const r = v.getBoundingClientRect(); montre(Math.max(1, Math.min(N, Math.round(((e.clientX - r.left) * W / r.width - x0) / (x1 - x0) * N)))) }; v.onpointerleave = () => montre(N);
 }
 
 /* ---------- le registre : tous les jours, le plus récent en haut, les vidéos des deux côte à côte ---------- */

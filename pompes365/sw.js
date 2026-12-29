@@ -1,5 +1,5 @@
 /* Hors connexion : la page s'ouvre toujours. Le compteur (lourd) est gardé la première fois qu'on filme. Changer un fichier ? Augmenter V. */
-const V = 'pompes365-2', BASE = ['./', 'index.html', 'style.css', 'calculs.js', 'duo.js', 'camera.js', 'rappel.js', 'app.js', 'manifest.webmanifest', 'police/archivo.woff2', 'icone.svg', 'icone-192.png'], LOURD = 'pompes365-compteur-1';
+const V = 'pompes365-3', BASE = ['./', 'index.html', 'style.css', 'calculs.js', 'duo.js', 'camera.js', 'rappel.js', 'app.js', 'manifest.webmanifest', 'police/archivo.woff2', 'icone.svg', 'icone-192.png'], LOURD = 'pompes365-compteur-1';
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('pompes365-') && k !== V && k !== LOURD).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
