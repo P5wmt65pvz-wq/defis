@@ -1,0 +1,145 @@
+/* 365 pompes. Deux couleurs : la tienne (bleu), celle de l'ami (orange). Le reste est neutre. */
+@font-face { font-family: Archivo; src: url(police/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap }
+:root {
+  color-scheme: light dark;
+  --fond: #F1F3F6; --carte: #FFFFFF; --encre: #10151F; --gris: #566072; --trait: #DCE1E9;
+  --moi: #1F4FE0; --moi-pale: #D3DCF8; --ami: #E8590C; --ami-pale: #FADCCB; --sur: #FFFFFF; --rouge: #C4221B; --vert: #0B7A4B;
+  --r: 18px;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --fond: #0E1116; --carte: #181D26; --encre: #F1F4F9; --gris: #A0AABB; --trait: #2A313D;
+  --moi: #5B82F5; --moi-pale: #232D4D; --ami: #E0702F; --ami-pale: #432A1D; --sur: #0B0E14; --rouge: #FF8A80; --vert: #5FD39B;
+} }
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html { background: var(--fond); -webkit-text-size-adjust: 100% }
+body { font: 400 16px/1.45 Archivo, system-ui, sans-serif; color: var(--encre); background: var(--fond); -webkit-tap-highlight-color: transparent; overflow-wrap: break-word }
+h1, h2, b, .gros { font-weight: 800 }
+h2 { font-size: 18px; line-height: 1.2 }
+button, input { font: inherit; color: inherit }
+button { background: none; border: 0; cursor: pointer; touch-action: manipulation }
+:focus-visible { outline: 3px solid var(--moi); outline-offset: 3px }
+main { max-width: 520px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) }
+
+.gros { display: block; width: 100%; min-height: 58px; padding: 12px 20px; border-radius: var(--r); background: var(--moi); color: var(--sur); font-size: 18px; transition: transform .12s ease-out }
+.gros:active { transform: scale(.98) }
+.gros:disabled { opacity: .55 }
+.lien { display: block; min-height: 48px; margin: 4px auto 0; padding: 0 14px; color: var(--gris); font-weight: 600; text-decoration: underline; text-underline-offset: 4px }
+.rond { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--carte); flex: none }
+.rond svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round }
+input { width: 100%; min-height: 54px; padding: 0 16px; border: 2px solid var(--trait); border-radius: 14px; background: var(--carte); font-size: 18px; font-weight: 600 }
+input:focus { outline: 0; border-color: var(--moi) }
+label, legend { display: block; padding: 0; font-weight: 700; margin-bottom: 6px }
+
+/* l'arrivée */
+.arr { padding-top: 2vh }
+.arr h1 { font-size: clamp(33px, 10vw, 42px); line-height: 1.02; font-stretch: 108%; letter-spacing: -.02em; text-wrap: balance }
+.arr p { margin-top: 12px; font-size: 17px; color: var(--gris) }
+.arr .mont { display: block; width: 100%; margin: 2px 0 18px }
+fieldset { border: 0; padding: 0; margin: 16px 0 0; min-width: 0 }
+.choix { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px }
+.choix button { min-height: 52px; border: 2px solid var(--trait); border-radius: 14px; background: var(--carte); font-weight: 700 }
+.choix [aria-pressed=true] { border-color: var(--moi); background: var(--moi-pale) }
+
+/* la page */
+#accueil > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px }
+#jour { font-size: 26px; line-height: 1.1; font-stretch: 108%; letter-spacing: -.015em }
+#jour span { color: var(--gris); font-weight: 500; font-stretch: 100%; letter-spacing: 0; font-size: 18px }
+.heros { position: relative; background: var(--carte); border-radius: 24px; aspect-ratio: 358 / 372; container-type: inline-size }
+.heros .mont { position: absolute; inset: 0; width: 100%; height: 100% }
+.mont rect, .graph .ba { transform-box: fill-box }
+.qui { position: absolute; left: 18px; z-index: 1; max-width: 46% }
+.qui.moi { top: 14px } .qui.ami { bottom: 12px }
+.nm { font-weight: 700; font-size: 16px; line-height: 1.2; margin-bottom: 3px; display: flex; align-items: center; gap: 7px }
+.nm::before { content: ''; width: 11px; height: 11px; border-radius: 4px; background: var(--moi); flex: none }
+.nm, .nb span { text-shadow: 0 0 3px var(--carte), 0 0 3px var(--carte), 0 0 3px var(--carte), 0 0 5px var(--carte) }
+.qui .nm { white-space: nowrap }
+.ami .nm::before { background: var(--ami) }
+.nb { display: flex; flex-direction: column; align-items: flex-start; line-height: .95 }
+.nb b { font-size: 21cqw; font-weight: 900; font-stretch: 118%; letter-spacing: -.045em; font-variant-numeric: tabular-nums }
+.nb.long b { font-size: 16cqw }
+.nb.total b { font-size: 10.5cqw; line-height: 1.15 }
+.nb span { font-size: 16px; line-height: 1.2; font-weight: 600; color: var(--gris) }
+.nb span.ok { color: var(--vert); font-weight: 800 }
+.invite { position: absolute; left: 16px; bottom: 16px; min-height: 48px; padding: 0 18px; border-radius: 14px; background: var(--ami-pale); font-weight: 800; z-index: 1 }
+.action { margin: 12px 0 0 }
+.envoi { text-wrap: balance; margin-top: 10px; text-align: center; color: var(--gris); font-weight: 600 }
+.envoi button { min-height: 48px; padding: 0 8px; font-weight: 700; color: var(--moi); text-decoration: underline; text-underline-offset: 4px }
+main > section:not(.heros) { margin-top: 30px }
+.tete { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.tete h2 { flex: none }
+.tete p { color: var(--gris); font-size: 15px; text-align: right }
+.tete p i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; background: var(--moi) } .tete p i.am { background: var(--ami) }
+
+.vids { display: flex; gap: 10px; overflow-x: auto; margin: 12px -16px 0; padding: 2px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 16px }
+.vids::-webkit-scrollbar { display: none }
+.vid { position: relative; flex: 0 0 132px; border-radius: 16px; overflow: hidden; padding: 0; background: var(--carte); text-align: left; scroll-snap-align: start; display: flex; flex-direction: column }
+.vid em { display: block; width: 100%; height: 150px; background: #1A2130 center / cover; border-bottom: 5px solid var(--moi) }
+.vid.ami em { border-color: var(--ami) }
+.vid span { padding: 8px 11px 11px; font-size: 14px; line-height: 1.3; color: var(--gris) }
+.vid span b { display: block; font-size: 16px; color: var(--encre) }
+.vid i { position: absolute; top: 9px; left: 9px; padding: 3px 9px; border-radius: 9px; background: var(--ami); color: #0B0E14; font-style: normal; font-weight: 800; font-size: 14px }
+
+.graph { display: block; width: 100%; margin-top: 12px; background: var(--carte); border-radius: var(--r); overflow: visible }
+.graph text { font-size: 13px; fill: var(--gris); font-variant-numeric: tabular-nums }
+.graph .gl { stroke: var(--trait); stroke-width: 1 }
+.graph .but { stroke: var(--gris); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 5; fill: none }
+.graph .co { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round }
+.graph .fin { font-weight: 800; font-size: 15px; fill: var(--encre) }
+.graph .touche { fill: transparent; cursor: pointer }
+.graph .touche.on { fill: var(--encre); opacity: .07 }
+.graph .vide { font-size: 15px }
+.m { fill: var(--moi) } .a { fill: var(--ami) } .mp { fill: var(--moi-pale) } .ap { fill: var(--ami-pale) }
+table { width: 100%; border-collapse: collapse; background: var(--carte); border-radius: var(--r); overflow: hidden; font-variant-numeric: tabular-nums }
+th, td { padding: 13px 14px 13px 0; text-align: right; vertical-align: baseline; font-weight: 800; border-top: 1px solid var(--trait) }
+td { white-space: nowrap }
+tr:first-child > * { border-top: 0 }
+th:first-child { text-align: left; font-weight: 500; padding-left: 16px }
+thead th { font-weight: 700; hyphens: auto }
+
+/* la caméra, la fin, le lecteur : tout noir, on regarde l'image */
+#cam, #fin, #lecteur { position: fixed; inset: 0; z-index: 10; background: #07090D; color: #fff; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); --moi: #5B82F5; --sur: #0B0E14 }
+#flux { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1) } /* sous le dessin : Safari arrête une vidéo cachée */
+.image { position: relative; flex: 1; min-height: 0 }
+.image canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
+#conseil { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 14px; background: rgba(7, 9, 13, .82); font-weight: 700; font-size: 17px; text-align: center; text-wrap: balance }
+#conseil:empty { display: none }
+#camFerme, #litFerme { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; background: rgba(7, 9, 13, .72); z-index: 2 }
+.bas { flex: none; width: 100%; max-width: 520px; margin: 0 auto; padding: 8px 20px 14px; text-align: center }
+.compte { display: flex; align-items: baseline; justify-content: center; gap: 10px; line-height: .95 }
+.compte b { font-size: 96px; font-weight: 900; font-stretch: 122%; letter-spacing: -.045em; font-variant-numeric: tabular-nums }
+.compte span { white-space: nowrap; font-size: 20px; font-weight: 600; color: #B4BDCB }
+.compte.top b { animation: top .22s ease-out }
+@keyframes top { 40% { transform: scale(1.12) } }
+.compte b { display: inline-block }
+#rec { width: 76px; height: 76px; border: 5px solid #fff; border-radius: 50%; padding: 6px; margin-top: 4px }
+#rec i { display: block; width: 100%; height: 100%; border-radius: 50%; background: #F0382C; transition: border-radius .18s, transform .18s }
+#rec.on i { border-radius: 12px; transform: scale(.56) }
+#recDit { font-weight: 700; margin-top: 2px }
+#fin video, #lecteur video { flex: 1; min-height: 0; width: 100%; background: #000; object-fit: contain }
+.regle { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px }
+.regle .compte { flex-direction: column; align-items: center; gap: 2px }
+#finN { width: 168px; min-height: 72px; padding: 0; border: 0; border-bottom: 2px solid #3A4456; border-radius: 0; background: none; text-align: center; font-size: 68px; line-height: 1; font-weight: 900; font-stretch: 118%; letter-spacing: -.04em; font-variant-numeric: tabular-nums }
+.regle .rond { width: 56px; height: 56px; background: #202836 }
+#fin .lien, #lecteur .lien { color: #B4BDCB }
+#litDit { position: absolute; inset: 45% 24px auto; text-align: center; font-weight: 700; font-size: 18px }
+#litDit:empty { display: none }
+#lecteur .lien { margin-bottom: 10px }
+@media (orientation: landscape) and (max-height: 560px) { #cam, #fin { flex-direction: row } #cam .bas, #fin .bas { width: 250px; align-self: center; padding: 8px 14px } .compte { flex-direction: column; align-items: center } .compte b { font-size: 84px } }
+
+/* réglages, confirmation, petit mot */
+dialog { width: 100%; max-width: 520px; max-height: 92dvh; margin: auto auto 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: 26px 26px 0 0; background: var(--carte); color: var(--encre); overflow-y: auto }
+dialog::backdrop { background: rgba(8, 11, 18, .55) }
+@media (min-width: 640px) { dialog { margin: auto; border-radius: 26px } }
+dialog .rond { background: var(--fond) } dialog .tete { margin-bottom: 12px }
+dialog input { background: var(--fond) }
+.ligne { display: block; width: 100%; min-height: 60px; padding: 14px 0; text-align: left; border-top: 1px solid var(--trait) }
+input + .ligne { margin-top: 18px }
+.ligne b { display: block } .ligne span { color: var(--gris); font-size: 15px } .rouge b { color: var(--rouge) }
+.note { padding-top: 14px; border-top: 1px solid var(--trait); color: var(--gris); font-size: 14px }
+#arrForm .gros { margin-top: 20px }
+#sur p { margin: 8px 0 18px; color: var(--gris) }
+#sur .gros { background: var(--rouge) }
+#mot { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 24px); width: max-content; max-width: calc(100% - 32px); padding: 13px 18px; border-radius: 14px; background: var(--encre); color: var(--fond); font-weight: 700; text-align: center; opacity: 0; visibility: hidden; pointer-events: none; transition: .2s ease-out; z-index: 20 }
+#mot.on { opacity: 1; visibility: visible; transform: translate(-50%, 0) }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }

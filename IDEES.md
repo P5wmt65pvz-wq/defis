@@ -1,7 +1,7 @@
 # Les idées de monsieur
 
 Ici, rien ne s'efface. Une idée faite, reportée ou écartée reste écrite, avec sa date et la raison.
-Dernière mise à jour : 28 décembre 2026.
+Dernière mise à jour : 29 décembre 2026.
 
 ## L'idée principale
 
@@ -12,6 +12,9 @@ La boucle, toujours la même :
 2. Chaque minute de sport est une bille à ma couleur. Elle tombe dans le bocal de la bande.
 3. Le bocal est plein avant dimanche soir ? On a gagné une sortie. On choisit l'idée, le jour, et chacun répond.
 4. On y va, on accroche la photo au mur, et ma créature grandit.
+
+### Le défi des 365 jours, tout simple (29/12/2026)
+Monsieur : un site à part, pour le faire avec un ami. Caméra, enregistrer, envoyer, l'avancée en petits graphiques. **Fait** dans `pompes365/`, pas en ligne.
 
 ### Nouvelles pistes : une idée où les persos sont indispensables (24/12/2026)
 Monsieur : inutile de rivaliser avec les applis de sport ; les personnages ont un vrai style, mais ils ne doivent pas être que de la déco. Quatre pistes proposées, concurrence cherchée avant :
