@@ -105,6 +105,11 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 29/12/2026 : la tête reste attachée au corps (version 20)
+Monsieur : « on dirait que la tête du panda se décolle de son corps ». Sous la joue, le corps découpé s'arrêtait net, sans contour ; dès que le menton se levait, la coupe se voyait.
+- `outils/tiens-bon/persos/cou.py` prolonge le poitrail du panda sous sa tête, arrondi et avec son trait (rien ne change au repos) ; `monde.cjs` copie ce panda-là.
+- `betes.js` : pour les six, la tête ne se lève plus que d'environ 4° et ne remonte presque plus par rapport au corps ; « tête penchée » penche vers l'avant ; dans les bonds, la tête suit le corps. Contrôlé au repos, en geste, porté, secoué, lâché.
+
 ## Ajouté le 29/12/2026 : il parle moins (version 19)
 Monsieur : « fais moins parler le panda ». Pour les six personnages, il ne parle plus que dans trois cas : la bienvenue, la journée réussie, et quand on le touche, une phrase utile toutes les deux minutes au plus (`SILENCE` dans `compagnon.js`) ; entre-temps, il répond par un geste. Plus aucune phrase quand on le porte, le lance ou le chatouille, quand une règle est validée, ni quand on touche les dessins à la craie.
 

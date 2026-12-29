@@ -22,5 +22,5 @@ const DECOR = /^(rond|soleil|lune|morpion|coeur|batons|chat|fusee|etoile|t-plein
 /* et pas les autres coloris des persos : ici, on n’en change pas */
 const PERSO = /^(?!.*-c\d)(?!panda)/; /* le panda : ses images fixes viennent de persos.cjs, avec le même dessin que lorsqu'il marche */
 for (const [d, g] of [['persos', f => PERSO.test(f)], ['decor', f => DECOR.test(f)], ['polices', null]]) { const [n, o] = copie(path.join(P, d), path.join(T, d), g); console.log(d, n, 'fichiers', Math.round(o / 1024), 'Ko') }
-fs.copyFileSync(path.join(P, 'persos/vif/panda-1d.webp'), path.join(T, 'persos/vif/panda-1.webp'));
+fs.copyFileSync(path.join(__dirname, 'persos/panda-1.webp') /* le panda au cou prolongé : persos/cou.py */, path.join(T, 'persos/vif/panda-1.webp'));
 console.log('monde.js', Math.round(code.length / 1024), 'Ko');

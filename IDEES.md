@@ -150,6 +150,8 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
 
 **Moins de gravité, d'autres bruitages, plus aucun violet** (29/12/2026 ; fait, version 18) : notes d'instruments accordées, couleurs du jour à toute heure, encre bleu marine.
 
+**La tête du panda reste attachée au corps** (29/12/2026 ; fait, version 20, pour les six personnages).
+
 **Il parle moins** (« fais moins parler le panda », 29/12/2026 ; fait, version 19) : bienvenue, journée réussie, et une phrase toutes les deux minutes au plus quand on le touche.
 
 ### Aller plus vite, avec la meilleure qualité à chaque fois (monsieur, 27/12/2026)
