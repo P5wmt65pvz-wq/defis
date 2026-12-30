@@ -2,7 +2,7 @@
 
 Nom choisi par monsieur le 26/12/2026 à la place de « Tiens bon ». **Le dossier `tiens-bon/`, les clés de stockage et les noms de fichiers ne changent pas.** Une marque de vêtements berlinoise s'appelle [Stay Cold Apparel](https://staycoldapparel.com/pages/about-us) ; le dépôt de la marque n'a pas été vérifié, à faire avant de vendre quoi que ce soit.
 
-Site statique (plus un tout petit serveur facultatif pour le rappel) pour suivre quelques règles pendant 90 jours, seul ou avec des amis (public : 12 à 25 ans environ). **Pas en ligne.** Demande de monsieur, 25/12/2026 : reprendre les fonctionnalités de l'appli de la vidéo « winter » (Winterarc), puis « garder l'esprit de ce qu'on avait fait ». D'où la règle de base :
+Site statique (plus un tout petit serveur facultatif pour le rappel) pour suivre quelques règles pendant 90 jours, seul ou avec des amis (public : 12 à 25 ans environ). **En ligne depuis le 28/12/2026 : https://stay-cold.netlify.app** (accord de monsieur du même jour, pour ce site seulement). Demande de monsieur, 25/12/2026 : reprendre les fonctionnalités de l'appli de la vidéo « winter » (Winterarc), puis « garder l'esprit de ce qu'on avait fait ». D'où la règle de base :
 - **les fonctionnalités** viennent de l'exemple ; ni sa marque, ni ses images, ni ses textes ;
 - **l'univers** vient de « Défis entre amis » : le bocal, les billes, les six personnages animés, les couleurs vives, les amis au centre. `pompes/` n'a pas été touché.
 
@@ -50,7 +50,7 @@ Tout est gratuit chez nous. Règles de calcul dans `donnees.js`, essayées dans 
 |---|---|
 | Hier (0:03) | La semaine en haut du cahier ; toucher un jour passé ouvre cette journée |
 | Accueil à faire glisser, photo du jour (0:47) | Cartes à faire glisser sous la liste |
-| Défis (1:01) et leur fiche (1:10) | Une silhouette fait le geste, trente cases, trois conseils, une version plus facile |
+| Défis (1:01) et leur fiche (1:10) | Une personne fait le geste, trente cases, trois conseils, une version plus facile |
 | Code d'un ami (2:22), groupe avec places (2:26) | Coller une invitation ; places libres d'un groupe |
 | Cartes (5:04 à 6:55) : éclats, aide, carte ouverte | Bulle des éclats, feuille « ? », carte vedette |
 | Classement (5:27) | Podium |
@@ -105,6 +105,72 @@ Lu avec `avis.py versions 6808932056` ([App Store](https://apps.apple.com/fr/app
 **Le haut de l'écran du jour** : la hauteur du bocal (`--bh`) se calcule pour que le couvercle commence là où le titre finit ; avant le 28/12, il mordait sur « 60 jours ! » sur les iPhone courants. Sur un petit téléphone, le personnage est réduit à 80 % pour ne pas couvrir le gros bouton.
 **La fin d'un parcours** : « Et maintenant ? », deux suites expliquées, au lieu de quatre boutons semblables. Paliers, duel, phrases du jour et images à partager suivent la durée.
 
+## Ajouté le 29/12/2026 : les personnages ne sautent plus (version 22)
+Monsieur : « quand tu commences, ils sautent, on dirait qu'ils sont contents, c'est vraiment bizarre », puis « regarde comment font les géants », « regarde Clash of Critters ». Analyse mesurée et règles : `.claude/skills/faire-un-site/references/personnages.md`.
+- **Plus aucun bond** : arrivée, choix du personnage, jour 1, quand il parle, à la fête, amis dans la cour. La fête reste (billes, confettis), eux restent posés.
+- **Visage calme par défaut.** Le grand sourire ne reste que sur l'image d'un ami, quand sa journée est réussie, et sur le graphique d'une série de trois jours ou plus.
+- **Au toucher** : il cligne des yeux, puis fait oui ou penche la tête. Le geste `joie` existe toujours dans le moteur, mais rien ne l'appelle : ne pas le remettre.
+- L'idée d'un personnage qui bouge « d'un seul bloc » a été essayée puis abandonnée (« ça va être ultra chelou »).
+- Accueil : la phrase « Gratuit, sans compte » était à moitié cachée sous « Continuer » ; corrigé, et `accueil.cjs` le vérifie.
+
+## Ajouté le 29/12/2026 : la tête reste attachée quand on le soulève (version 21)
+Monsieur : « quand tu le prends et tu le soulèves, sa tête se décolle toujours ». Porté, la tête basculait jusqu'à 26° et découvrait le bord découpé de la nuque.
+- `cou.py` dessine aussi la nuque du panda sous sa tête ; `betes.js` : porté, la tête ne bascule plus que d'environ 7° par rapport au corps, et la patte arrière du fond (à moitié dessinée) reste cachée.
+- `persos/leve.cjs` : photos de près, saisi, soulevé, secoué, reposé. À refaire pour les six dès qu'on touche au personnage, en regardant les images en grand.
+
+## Ajouté le 29/12/2026 : la tête reste attachée au corps (version 20)
+Monsieur : « on dirait que la tête du panda se décolle de son corps ». Sous la joue, le corps découpé s'arrêtait net, sans contour ; dès que le menton se levait, la coupe se voyait.
+- `outils/tiens-bon/persos/cou.py` prolonge le poitrail du panda sous sa tête, arrondi et avec son trait (rien ne change au repos) ; `monde.cjs` copie ce panda-là.
+- `betes.js` : pour les six, la tête ne se lève plus que d'environ 4° et ne remonte presque plus par rapport au corps ; « tête penchée » penche vers l'avant ; dans les bonds, la tête suit le corps. Contrôlé au repos, en geste, porté, secoué, lâché.
+
+## Ajouté le 29/12/2026 : il parle moins (version 19)
+Monsieur : « fais moins parler le panda ». Pour les six personnages, il ne parle plus que dans trois cas : la bienvenue, la journée réussie, et quand on le touche, une phrase utile toutes les deux minutes au plus (`SILENCE` dans `compagnon.js`) ; entre-temps, il répond par un geste. Plus aucune phrase quand on le porte, le lance ou le chatouille, quand une règle est validée, ni quand on touche les dessins à la craie.
+
+## Ajouté le 29/12/2026 : personnage, gravité, bruitages, couleurs (version 18)
+- **Le personnage d'avant est revenu.** Monsieur, sur la version 17 : « il est trop bizarre, on dirait qu'il est mort, il était bien avant, je t'avais juste demandé de revoir les animations qui étaient bizarres », puis « ça vaut pour tous les persos, ne cherche pas à vouloir en faire trop ». Le dessin qui respire (`betes.js`, `peint.js`) est remis pour les six ; les poses fixes sont rangées dans `outils/tiens-bon/poses/`, hors de l'appli. **Ne pas les remettre.** Au toucher, trois gestes simples, les mêmes pour tous : oui de la tête, tête penchée, deux petits bonds. S'ébrouer, se frotter et les « numéros » ne sont plus appelés.
+- **Gravité** : `GL` passe de 3400 à 2500, celle du bond de 2100 à 1750.
+- **Bruitages** (« c'est nul », carte blanche) : de vrais instruments accordés dans une même gamme (sol majeur, cinq notes), au lieu de bruits d'objets. Chaque règle validée dans la journée joue la note suivante, un degré plus haut ; la bille qui grossit sous le doigt monte en notes douces ; les billes du bocal sonnent comme une boîte à musique, grave si elles sont grosses ; la déchirure du paquet monte à la harpe. `outils/tiens-bon/sons.py`, `sons/ORIGINE.md`. Justesse, attaque et volumes mesurés. **Validés par monsieur le 29/12/2026 (« les sons me plaisent ») : ne plus y toucher sans demande.**
+- **Plus aucun violet** (« c'est moche, reviens à ce que t'avais fait avant ») : le soir et la nuit, murs et sol tournaient au violet ; l'appli garde maintenant ses couleurs du jour (`?lumiere=nuit` reste pour les essais). Encre bleu marine, Parcours vert, pastilles bleues : `outils/tiens-bon/bleu.py`, appelé par `style.py`.
+
+## Ajouté le 29/12/2026 : l'animation du panda en vrais dessins (version 17, retirée en version 18)
+Monsieur a fourni une planche de huit poses (Gemini, à partir de son panda) : une pose par image, rien n'est déformé.
+- `outils/tiens-bon/poses/panda.jpg` (sa planche) → `poses/fabrique.py` détoure le bleu, range les poses dans `tiens-bon/persos/poses/panda.webp` et note où sont les pieds (`moteur/poses-fiches.js`). Seuls ajouts : les yeux fermés, et le bras qui salue tourné à l'aisselle.
+- `moteur/poses.js` joue les poses : quatre gestes au toucher (`salut`, `rire`, `surprise`, `bond`), chacun préparé, vif, puis tenu ; assis au calme, il respire, cligne des yeux, se lève parfois ; porté, il pend par la peau du cou ; lâché, il se reçoit ; il rentre par bonds. `mascotte.js` garde la physique.
+- Un personnage sans planche garde l'ancien dessin déformé. Pour en ajouter un : la même planche (fond bleu uni, huit poses dans le même ordre, tourné vers la droite), une entrée dans `PLANCHES` et `PIEDS`, relancer `fabrique.py` puis `monde.cjs`, ajouter l'image à `sw.js`.
+
+## Ajouté le 28/12/2026 : gravité un peu moins forte (version 16)
+Monsieur : « un tout petit peu moins forte ». `GL` passe de 4600 à 3400 ; ses deux petits bonds montent à 15 et 8 px. L'animation de la version 15 est refusée (« abominable, revois tout depuis le début ») : ne plus régler la déformation d'un seul dessin, passer à de vrais dessins, une pose par image (planche demandée à monsieur).
+
+## Ajouté le 28/12/2026 : l'animation du personnage revue (version 15)
+Monsieur : « Revois l'animation du personnage ». Filmée image par image, puis mesurée :
+- **Flou et saccadé** : au repos, les images sont espacées exprès pour économiser la batterie, et le garde-fou de vitesse prenait ça pour un téléphone lent. En 8 secondes, la toile passait de 208 à 117 px de large et de 52 à 15 images par seconde, pour de bon. Les images espacées ne comptent plus (`pause` dans `mascotte.js`). `coin.cjs` contrôle la netteté après vingt-cinq secondes. Le même garde-fou est dans `pompes/mascotte.js`, où il peut jouer quand la créature dort ou se cache : pas touché, à corriger si monsieur y revient.
+- **Dos à la page** : à l'ouverture, il pouvait rester tourné vers le bord de l'écran. Corrigé (`seuil` dans `peint.js`).
+- **Gestes refaits** (`AU_COIN` dans `moteur/betes.js`, pour les six) : chacun se prépare, part, se tient, se pose. Au repos, debout, il respire (3,9 s) et pose son regard quelque part, puis en change. Touché : il frotte sa tête (`caresse`), dit oui (`oui`), penche la tête (`penche`), s'ébroue (`ebroue`) ou fait deux petits bonds de 12 et 6 px (`joie`) ; ils passent tous avant qu'un seul revienne. Les autres gardent leur geste à eux (`numero`).
+- **Retiré à son poste** : l'assise (le dos se cassait en deux, il y passait la moitié du temps), le corps qui s'aplatit à chaque choc (ce sont les pattes qui plient), le balancement sans fin de la tête. Ne pas les lui remettre.
+
+## Ajouté le 28/12/2026 : le retour haptique (version 14)
+Monsieur : « Ajoute un retour haptique pour toute l'app ».
+- Tout vit dans `outils.js` (`HAPT`, `vibre`). Un bouton qui ne demande rien vibre quand même, un petit coup ; les moments qui comptent ont leur rythme (règle validée, journée réussie, carte rare, photo). S'ajoutent : la règle touchée trop vite, le graphique suivi au doigt, une règle qu'on déplace, la bille qui arrive, le bocal secoué, le personnage soulevé puis posé.
+- **Android** : `navigator.vibrate`, au moins 12 ms par coup.
+- **iPhone** : Safari n'a pas de vibration. Le seul moyen est un vrai toucher sur un interrupteur (`input switch`), par une étiquette invisible posée sur chaque bouton. Idée reprise d'`ios-haptics` 3.4.0 (licence MIT, https://www.npmjs.com/package/ios-haptics), réécrite. Depuis iOS 26.5, un toucher simulé par le code ne vibre plus, d'après plusieurs développeurs (https://github.com/flarum/framework/issues/4694). Donc : un seul coup par toucher, le même partout, rien pendant qu'on tient ou qu'on glisse. **Tenir une règle ne vibre sans doute pas sur iPhone.**
+- Réglages, « Vibrations » : apparaît maintenant aussi sur iPhone.
+- Vérifié dans Chromium et le moteur de Safari (le vrai toucher arrive sur l'interrupteur, même si le bouton disparaît). **Jamais senti sur un vrai téléphone.** Essai : `haptique.cjs`.
+
+## Ajouté le 28/12/2026, après son essai en ligne (version 13)
+Monsieur : « l'ours, il fait des moves un peu chelous », « ajoute de la gravité, il vole trop ».
+- Le personnage est lourd (`LOURD`, `GL` dans `moteur/mascotte.js`, seulement « à son poste ») : il tombe plus de deux fois plus vite, ne s'envole plus quand on le lance (il montait jusqu'en haut de l'écran), ne rebondit plus sur les bords, encaisse au sol et rentre au trot. Son saut de joie passe de 48 à 9 px.
+- Porté, il pend par la peau du cou, l'arrière vers le bas ; il ne pédale plus dans le vide.
+- Le panda ne fait plus « coucou » (sa patte lui couvrait la bouche) ni l'étirement (une patte était coupée net) : il dodelinait de la tête (`content`, remplacé en version 15). Ne pas les lui remettre.
+- La barre du bas trop relevée venait du badge « Powered by Netlify » : elle redescend seule quand il est éteint. Il ne s'éteint que dans le compte Netlify (projet, Project configuration, General). Ne pas le masquer dans le code : sur l'offre gratuite, Netlify le présente comme une partie de l'offre, seul son réglage fait foi.
+
+## Ajouté le 28/12/2026, après son essai (version 12)
+Ses mots : « ça manque un petit peu d'accompagnement », « il y a des textes les uns dans les autres » ; le bonhomme : « incompréhensible, revois complètement ça » ; le paquet : « c'est un trait » ; la carte « se met dans l'autre carte qui est derrière elle », « ça te remet le paquet à chaque fois » ; « tous les bruitages sont à chier ».
+- **Accompagnement** (`guide.js`) : une carte en haut du jour dit la seule chose à faire maintenant, avec son bouton.
+- **La personne qui montre les exercices** (`gestes.js`, `gestes-vues.js`, `gestes/`) : un vrai corps en trois dimensions, filmé une fois pour toutes, à la place de la silhouette dessinée par du code. Sous elle, le mot juste au même instant (« Descends », « Pousse », « Tiens »), une flèche et le compte. Les trois conseils viennent tout de suite après. Les images ne se chargent que si on ouvre l'exercice (environ 300 Ko) ; une petite version s'affiche en attendant.
+- **Le paquet** (`paquet.js`) : la bande du haut se déchire là où passe le doigt et s'enroule ; les cartes sortent du sachet. **Les cartes** : la pile reste à plat derrière, celle du dessus se penche devant ; la toucher la retourne, sans revenir au paquet.
+- **Les bruitages** (`sons.js`, `sons.flac`, objet `SON`) : de vrais enregistrements libres (verre, papier, cartes), à la place des sons calculés. Un geste ordinaire fait un bruit court et discret ; le son riche est gardé pour les moments rares ([A Sound Effect](https://www.asoundeffect.com/), [Audiokinetic](https://www.audiokinetic.com/en/approaching-ui-audio-ui-design-perspective-2)). **Contrôlés par la mesure, jamais écoutés : l'oreille de monsieur décide.**
+- **Bandeau de Netlify** : l'offre gratuite ajoute un petit badge en bas de page. Place réservée (`body.badge`). Il s'éteint dans Netlify : Project configuration, General, « Powered by Netlify badge » ([aide](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/)).
+
 ## Le ton (revu le 25/12/2026 : « le ton est à revoir »)
 Avant, monsieur avait dit : « elles sonnent IA », « fais gaffe avec les mots », « drôlement familier ». Repère lu en entier : les [règles d'écriture d'Apple](https://developer.apple.com/design/human-interface-guidelines/writing).
 1. Parler comme quelqu'un de posé qui veut aider : phrases courtes, mots de tous les jours, une idée par phrase.
@@ -121,8 +187,8 @@ Mots arrêtés : « règle validée » et « journée réussie » (jamais « ten
 ## Fichiers
 - `contenu.js` : tous les textes longs (règles, rythmes, défis, phrases du jour, rappels, conseils selon la date, voix des personnages, enjeux).
 - `donnees.js` : tous les calculs, sans écran (`D.*`). `outils.js` : mémoire, sons, feuilles, geste d'appui.
-- `questions.js` (arrivée, questions, signature, rappel), `regles.js` (écrire, modifier et retirer une règle), `app.js` (Aujourd'hui, pompes, défis, photo), `pages.js` (Parcours, Réglages, partage, démarrage), `cartes.js`, `relief.js`, `graphes.js`, `rappel.js`, `sante.js`, `amis.js` (invitation, liaison entre téléphones), `partage.js` (images), `cour.js` (le bocal et les amis autour), `compagnon.js` (le personnage dans son coin, qui regarde et réagit au toucher), `ciel.js` (jour ou nuit).
-- **Fabriqués, ne pas modifier à la main** (voir `outils/tiens-bon/LISEZ-MOI.md`) : `style.css`, `monde.js`, `pictos.js`, `cartes-liste.js`, `cartes/`, `paquets/`, les icônes.
+- `questions.js` (arrivée, questions, signature, rappel), `regles.js` (écrire, modifier et retirer une règle), `app.js` (Aujourd'hui, pompes, défis, photo), `pages.js` (Parcours, Réglages, partage, démarrage), `cartes.js`, `relief.js`, `graphes.js`, `rappel.js`, `sante.js`, `amis.js` (invitation, liaison entre téléphones), `partage.js` (images), `cour.js` (le bocal et les amis autour), `compagnon.js` (le personnage dans son coin, qui regarde et réagit au toucher), `ciel.js` (jour ou nuit), `guide.js` (quoi faire maintenant), `gestes.js` (la personne qui montre), `paquet.js` (la déchirure).
+- **Fabriqués, ne pas modifier à la main** (voir `outils/tiens-bon/LISEZ-MOI.md`) : `style.css`, `monde.js`, `pictos.js`, `cartes-liste.js`, `cartes/`, `paquets/`, `gestes/`, `gestes-vues.js`, `sons.js`, `sons.flac`, les icônes.
 - `sw.js` : hors connexion. Augmenter `V` à chaque mise en ligne ; la liste des fichiers est vérifiée par les essais.
 - `mentions.html` : mentions légales, données, santé, crédits des tableaux.
 
@@ -137,6 +203,6 @@ Mots arrêtés : « règle validée » et « journée réussie » (jamais « ten
 - Numéros et repères de santé vérifiés le 25/12/2026 (Tabac info service, sommeil, dents) : à relire avant une mise en ligne.
 
 ## Limites connues
-- Jamais essayée sur un vrai téléphone, seulement dans Chromium.
+- Jamais essayée par nous sur un vrai téléphone, seulement dans Chromium. Le rappel n'a pas encore été reçu sur un vrai téléphone.
 - Deux amis se voient en direct si l'appli est ouverte chez les deux en même temps ; sinon, il faut envoyer sa journée par un lien.
 - Le bouton « Tout est fait » n'a été essayé que dans Chromium, pas sur un vrai téléphone Android.

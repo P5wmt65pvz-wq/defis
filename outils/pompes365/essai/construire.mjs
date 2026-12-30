@@ -1,0 +1,12 @@
+/* La page à regarder, sans caméra ni serveur : le site au jour 14, avec un ami inventé. node construire.mjs <dossier neuf> */
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const ici = path.dirname(fileURLToPath(import.meta.url)), la = process.argv[2] && path.resolve(process.argv[2]); if (!la || (existsSync(la) && readdirSync(la).length)) { console.log('Donner un dossier neuf ou vide.'); process.exit(2) } mkdirSync(la, { recursive: true });
+cpSync(path.join(ici, '../../../pompes365'), la, { recursive: true, filter: f => !/pompes365\/(lib|sw\.js|LISEZ-MOI\.md)/.test(f) }); cpSync(path.join(ici, 'exemple.mp4'), la + '/exemple.mp4');
+const vig = 'data:image/jpeg;base64,' + readFileSync(path.join(ici, 'exemple.jpg')).toString('base64');
+writeFileSync(la + '/exemple.js', `/* un défi inventé, au quatorzième jour */
+(() => { const D = C.plus(C.auj(), -13), t0 = Date.now() - 13 * 864e5, vig = ${JSON.stringify(vig)}, e = {}, v = {}, e2 = {}, v2 = {};
+  for (let j = 1; j <= 14; j++) for (const [E, V, sauf, d] of [[e, v, [8, 14], 36e5], [e2, v2, [], 72e5]]) if (!sauf.includes(j)) { const t = String(t0 + (j - 1) * 864e5 - d), J = C.plus(D, j - 1); E[t] = [J, j, 1]; V[t] = [J, j, vig, 1, 'video/mp4'] }
+  localStorage.setItem('pompes365.v1', JSON.stringify({ secret: 'A'.repeat(22), moi: 'aaaaaaaa', nom: 'Toi', debut: D, la: C.plus(D, -1), e, v, file: [], ami: { q: 'bbbbbbbb', nom: 'Ton ami', la: C.plus(D, -1), e: e2, v: v2 }, vu: Object.fromEntries(Object.keys(v2).slice(0, 13).map(k => [k, 1])), perdu: {}, lu: C.auj(), sale: 0 })) })();
+VID.lit = () => fetch('exemple.mp4').then(r => r.blob()); DUO.lit = () => new Promise(() => { });
+addEventListener('click', e => { if (e.target.closest('#filmer, #aussi, #litPartage, #rappel, #rRappel, #rRetour')) { e.stopImmediatePropagation(); mot('Page d’exemple : ce bouton marchera sur le vrai site.', 5000) } }, true);
+`); const f = la + '/index.html'; writeFileSync(f, readFileSync(f, 'utf8').replace('<script src="app.js">', '<script src="exemple.js"></script>\n<script src="app.js">').replace(/<link rel="manifest"[^>]*>\n/, '').replace('</title>', '</title>\n<meta name="claude:search" content="Page d’exemple d’un défi de 365 jours de pompes à deux : une pompe de plus chaque jour. On y voit le nombre de pompes du jour, les trois vies de chacun et le registre des vidéos échangées, jour par jour. Données inventées, bloc bleu, fond clair.">')); console.log('prêt : ' + la);

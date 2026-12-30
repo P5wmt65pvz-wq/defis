@@ -38,7 +38,7 @@ Vérifié le 28/12/2026, par recherche ; à revérifier, ces listes bougent.
 |---|---|---|
 | Un widget sur l'écran du téléphone | aucun moyen trouvé | un nombre sur l'icône ([WebKit](https://webkit.org/blog/14112/badging-for-home-screen-web-apps/)), un fond d'écran à enregistrer |
 | Agir depuis la notification | Chrome sur Android, deux boutons au plus ; aucune version de Safari sur iPhone ([caniuse](https://caniuse.com/mdn-api_serviceworkerregistration_shownotification_options_actions_parameter), [Chrome](https://developer.chrome.com/blog/notification-actions)) | sur iPhone, la toucher ouvre le bon écran |
-| Vibrer | pas sur iPhone ([caniuse](https://caniuse.com/mdn-api_navigator_vibrate)) | un mouvement bref à l'écran |
+| Vibrer | Chrome sur Android ; pas sur iPhone ([caniuse](https://caniuse.com/mdn-api_navigator_vibrate)) | sur iPhone, une étiquette invisible reliée à un `input switch` caché sur chaque bouton : un coup par vrai toucher, jamais par le code ([ios-haptics](https://www.npmjs.com/package/ios-haptics)) |
 | Lire les pas, le sommeil | non | un raccourci iPhone qui envoie la mesure, ou un chiffre à noter soi-même |
 | Un compte, un classement entre inconnus | seulement avec un serveur | un lien d'invitation, un classement entre amis |
 

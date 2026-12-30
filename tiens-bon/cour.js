@@ -31,8 +31,8 @@ const COUR = (() => {
     $('#bocal').setAttribute('aria-label', 'Le bocal de la semaine : ' + s_(W.n, 'bille') + (W.o ? ' sur ' + W.o : '') + '. ' + (W.gens.length > 1 ? W.gens.map(g => (g.id === 'moi' ? 'Toi' : g.nom) + ' ' + g.n).join(', ') + '.' : '')); mini(W); return W;
   }
   /* le petit bocal collé en haut quand le grand est sorti de l’écran */
-  function mini(W) { const m = $('#mini'); m.style.setProperty('--m', teinte(E.bille)); m.style.setProperty('--n', Math.min(1, W.o ? (W.n - en) / W.o : 0)); $('b', m).innerHTML = `${W.n - en}<small> sur ${W.o}</small>` }
-  const suitMini = () => $('#mini').classList.toggle('la', VUE === 'jour' && !$('#cour').hidden && !!E.saison && enCours() && !(E.pauses || {})[D.lundi(D.auj())] && $('#cour').getBoundingClientRect().bottom < 120);
+  function mini(W) { const m = $('#mini'); $('span', m).textContent = typeof enBref === 'function' ? enBref() : ''; m.style.setProperty('--m', teinte(E.bille)); m.style.setProperty('--n', Math.min(1, W.o ? (W.n - en) / W.o : 0)); $('b', m).innerHTML = `${W.n - en}<small> sur ${W.o}</small>` }
+  const suitMini = () => { const s = $('#mini span'), t = typeof enBref === 'function' ? enBref() : ''; if (s.textContent !== t) s.textContent = t; $('#mini').classList.toggle('la', VUE === 'jour' && !$('#cour').hidden && !!E.saison && enCours() && !(E.pauses || {})[D.lundi(D.auj())] && $('#cour').getBoundingClientRect().bottom < 120) };
   addEventListener('scroll', () => { suitMini(); if (visible() && B && sig) { clearTimeout(suitMini.t); suitMini.t = setTimeout(() => bocal(), 140) } }, { passive: true }); let tR; addEventListener('resize', () => { clearTimeout(tR); tR = setTimeout(() => { if (VUE === 'jour') { sig = ''; decor(); titre(); bocal() } }, 200) });
   /* une bille lancée d’un point à un autre, en cloche */
   function lance(x0, y0, x1, y1, o = {}) {
@@ -43,20 +43,20 @@ const COUR = (() => {
   /* elle part de la ligne et tombe dans le bocal (ou dans le petit, en haut, si le grand est sorti de l’écran) */
   async function vole(b) {
     if (CALME || VUE !== 'jour' || $('#cour').hidden || $('#feuille').open) { bocal(); return APRES_VOL() } const a = $('.sceau', b).getBoundingClientRect(), gd = visible(), v = (gd ? $('#couvercle') : $('#mini .mb')).getBoundingClientRect(); if (!gd) $('#mini').classList.add('la'); en++;
-    await lance(a.x + a.width / 2, a.y + a.height / 2, v.x + v.width / 2, gd ? v.y : v.y + 6, { k: gd ? .8 : .45 }); en = Math.max(0, en - 1); const W = bocal(); if (!gd) { SON.tinte(.6, 10); const k = $('#mini'); if (W) mini(W); k.classList.remove('hop'); void k.offsetWidth; k.classList.add('hop'); suitMini() } APRES_VOL();
+    await lance(a.x + a.width / 2, a.y + a.height / 2, v.x + v.width / 2, gd ? v.y : v.y + 6, { k: gd ? .8 : .45 }); en = Math.max(0, en - 1); vibre(12); const W = bocal(); if (!gd) { SON.tinte(.6, 10); const k = $('#mini'); if (W) mini(W); k.classList.remove('hop'); void k.offsetWidth; k.classList.add('hop'); suitMini() } APRES_VOL();
   }
   /* un autre bocal vivant, posé n’importe où (l’arrivée) */
   function pose2(boite, liste) { const z = $('#bocal').cloneNode(true); z.removeAttribute('id'); z.classList.add('seul'); z.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); z.querySelector('.tamp').remove(); boite.append(z); const b = MONDE.creeBocal(z.querySelector('canvas'), FORME); b.taille(); b.quandChoc((f, r) => SON.tinte(f, r)); b.remplis(liste); return { b, z } }
   /* secouer le bocal, plonger le doigt dedans, pencher le téléphone */
   { const b = $('#bocal'); let bas = null, penche = 0; const p = e => { const r = $('#cvBocal').getBoundingClientRect(), k = 236 / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k - FORME.haut } };
     const incline = e => { if (!B || performance.now() > penche) return removeEventListener('deviceorientation', incline); const g = Math.max(-50, Math.min(50, +e.gamma || 0)); B.gravite(Math.sin(g * Math.PI / 180), Math.max(.25, Math.cos(g * Math.PI / 180))) };
-    b.addEventListener('pointerdown', e => { if (!B || CALME) return; bas = { x: e.clientX, y: e.clientY }; if (B.B.length) B.secoue(.42); if (performance.now() > penche) addEventListener('deviceorientation', incline); penche = performance.now() + 9000; setTimeout(() => B.gravite(0, 1), 9100); b.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-2.2deg)' }, { transform: 'rotate(1.8deg)' }, { transform: 'rotate(-1deg)' }, { transform: 'rotate(0)' }], { duration: 420, easing: 'ease-out' }) });
+    b.addEventListener('pointerdown', e => { if (!B || CALME) return; bas = { x: e.clientX, y: e.clientY }; if (B.B.length) { B.secoue(.42); vibre([12, 50, 12]) } if (performance.now() > penche) addEventListener('deviceorientation', incline); penche = performance.now() + 9000; setTimeout(() => B.gravite(0, 1), 9100); b.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-2.2deg)' }, { transform: 'rotate(1.8deg)' }, { transform: 'rotate(-1deg)' }, { transform: 'rotate(0)' }], { duration: 420, easing: 'ease-out' }) });
     b.addEventListener('pointermove', e => { if (bas && B && Math.hypot(e.clientX - bas.x, e.clientY - bas.y) > 8) B.doigt(p(e)) }); for (const f of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(f, () => { bas = null; B && B.doigt(null) }) }
   /* un bocal dessiné une fois pour toutes (étagère, image à partager) : W = { gens: [{ bille, n, o, k }] } */
   function peint(g, k, d, W, o = {}) {
     const R = rayons(W), b = MONDE.creeBocal(null, FORME), l = []; for (const p of W.gens) l.push(...lot(p, R, p.n, p.k)); b.remplis(l.sort(() => Math.random() - .5)); for (let i = b.B.length; i--;) if (b.B[i].y < 46 + b.B[i].r * .5) b.B.splice(i, 1); /* rien ne flotte au-dessus du couvercle */
-    g.save(); g.scale(k, k); g.fillStyle = 'rgba(227,239,255,.6)'; g.fill(new Path2D(PEAU.corps)); b.peins(g, 0, 0, Math.max(.5, k * d)); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#2B1660'; g.lineWidth = o.trait || (k < .5 ? 8 : 5); g.stroke(new Path2D(PEAU.contour)); g.strokeStyle = '#fff'; g.lineWidth = 8; g.stroke(new Path2D(PEAU.reflets));
-    g.fillStyle = '#FF6A2B'; g.strokeStyle = '#2B1660'; g.lineWidth = k < .5 ? 7 : 4; g.beginPath(); g.roundRect(44, 30, 148, 17, 8); g.fill(); g.stroke(); g.restore();
+    g.save(); g.scale(k, k); g.fillStyle = 'rgba(227,239,255,.6)'; g.fill(new Path2D(PEAU.corps)); b.peins(g, 0, 0, Math.max(.5, k * d)); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#14244F'; g.lineWidth = o.trait || (k < .5 ? 8 : 5); g.stroke(new Path2D(PEAU.contour)); g.strokeStyle = '#fff'; g.lineWidth = 8; g.stroke(new Path2D(PEAU.reflets));
+    g.fillStyle = '#FF6A2B'; g.strokeStyle = '#14244F'; g.lineWidth = k < .5 ? 7 : 4; g.beginPath(); g.roundRect(44, 30, 148, 17, 8); g.fill(); g.stroke(); g.restore();
   }
 
   /* ---------- la saison, les craies ---------- */
@@ -66,8 +66,7 @@ const COUR = (() => {
     const c = $('#chutes'), n = CALME || FAIBLE || !s.tombe ? 0 : s.tombe === 'neige' ? 22 : 9; if (c.dataset.n !== n + s.tombe) { c.dataset.n = n + s.tombe; c.innerHTML = Array.from({ length: n }, (_, i) => `<i style="left:${i * 37 % 100}%;--t:${7 + i * 13 % 7}s;--d:-${i * 29 % 13}s;--x:${(i % 2 ? 1 : -1) * (10 + i * 7 % 30)}px;--z:${.5 + i * 11 % 7 / 10}"></i>`).join('') }
   }
   $('#guirlande').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { b.classList.toggle('off'); SON.tinte(.35, 6) } });
-  const CRAIES = { 'g-chat': ['Miaou !'], 'g-coeur': ['Il est joli, ce cœur.'], 'g-fusee': ['Trois, deux, un, décollage !'], 'g-batons': ['Quelqu’un comptait les jours.'], 'g-morpion': ['Qui a gagné ?'], 'g-etoile': ['Elle est pour toi.'] };
-  $('#craies').addEventListener('click', e => { const i = e.target.closest('img'); if (!i) return; if (!CALME) i.animate([{ transform: 'rotate(var(--r,0deg)) scale(1)' }, { transform: 'rotate(calc(var(--r,0deg) - 9deg)) scale(1.16)' }, { transform: 'rotate(calc(var(--r,0deg) + 6deg)) scale(1.05)' }, { transform: 'rotate(var(--r,0deg)) scale(1)' }], { duration: 460, easing: 'ease-out' }); const k = i.classList[1]; if (k === 'g-soleil' || k === 'g-lune') { document.documentElement.dataset.ciel = k === 'g-soleil' ? 'nuit' : 'jour'; return bulle(k === 'g-soleil' ? 'Bonne nuit !' : 'Bonjour !') } if (CRAIES[k]) bulle(hasard(CRAIES[k])) });
+  $('#craies').addEventListener('click', e => { const i = e.target.closest('img'); if (!i) return; if (!CALME) i.animate([{ transform: 'rotate(var(--r,0deg)) scale(1)' }, { transform: 'rotate(calc(var(--r,0deg) - 9deg)) scale(1.16)' }, { transform: 'rotate(calc(var(--r,0deg) + 6deg)) scale(1.05)' }, { transform: 'rotate(var(--r,0deg)) scale(1)' }], { duration: 460, easing: 'ease-out' }); const k = i.classList[1]; if (k === 'g-soleil' || k === 'g-lune') document.documentElement.dataset.ciel = k === 'g-soleil' ? 'nuit' : 'jour' });
 
   /* ---------- le titre, les amis ---------- */
   function titre(t, sous) { const s = $('#titre'), z = s.parentElement; if (t !== undefined) { s.innerHTML = `<span>${t}</span>${sous ? `<small>${sous}</small>` : ''}`; s.dataset.k = '' } const L = z.clientWidth, H = z.clientHeight, k = L + 'x' + H; if (!L || s.dataset.k === k) return; s.dataset.k = k; for (let p = innerWidth >= 900 ? 124 : 74; p > 26; p -= 2) { s.style.fontSize = p + 'px'; if (s.scrollWidth <= L && s.offsetHeight <= H) break } }
@@ -75,10 +74,9 @@ const COUR = (() => {
     const l = autour(); let h = l.map(([id, a], i) => { const n = tenuDe(a, c), w = a.w && a.w[0] === D.lundi(c) ? a.w[1] : null, etat = n === true ? 'journée réussie' : n === null ? 'pas de nouvelles aujourd’hui' : 'journée en cours'; return `<button type="button" class="copain c${i}${n === true ? ' ok' : ''}" data-a="ami" data-i="${esc(id)}" aria-label="${esc(a.p)} : ${etat}">${perso(a.k, n === true ? 'joie' : '')}<span class="nom${AMIS.la(id) ? ' la' : ''}">${bille(motifDe(a))}<i>${esc(a.p)}</i>${n === true ? CHECK : w !== null ? ` <b>${w}</b>` : ''}</span></button>` }).join('');
     if (l.length < 2) h += `<button type="button" class="copain libre c${l.length}" data-a="invite" data-t="duo" aria-label="Inviter un ami"><span class="vide-p"></span><span class="craie-t">Inviter</span></button>`; const b = $('#copains'); if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h }
   }
-  /* la fête : tout le monde saute, le calot tombe */
+  /* la fête : le calot tombe dans le bocal ; les personnages restent calmes */
   function fete() {
     if (CALME) return; scrollTo({ top: 0, behavior: 'smooth' }); const c = $('#cour'); c.classList.remove('fete'); void c.offsetWidth; c.classList.add('fete'); clearTimeout(fete.t); fete.t = setTimeout(() => c.classList.remove('fete'), 2600);
-    $$('#copains .copain:not(.libre) .perso').forEach((im, i) => { const s = im.getAttribute('src'); im.src = MONDE.persoHumeur(s, 'joie'); setTimeout(() => { if (im.isConnected) im.src = s }, 2500); im.animate([{ transform: 'none' }, { transform: 'scale(1.12,.82)', offset: .14 }, { transform: 'translateY(-52px) scale(.95,1.07)', offset: .44 }, { transform: 'scale(1.12,.84)', offset: .78 }, { transform: 'none' }], { duration: 640, delay: 260 + i * 140, iterations: 3, easing: 'ease-in-out' }) });
   }
   return { bocal, semaine, autour, vole, lance, pose: pose2, peint, decor, titre, copains, fete, mini: suitMini, retiens: n => { retenu = n }, tenusSem, oublie: () => { sig = '' }, FORME, get en() { return en } };
 })();

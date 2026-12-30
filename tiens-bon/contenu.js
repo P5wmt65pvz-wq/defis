@@ -6,22 +6,22 @@ const GROUPES = { laisse: 'J’évite', fais: 'Je fais', corps: 'Pour mon corps'
 const REGLES = [
   ['soda', 'Pas de soda', 'laisse', 'pint-glass', '#7CC7F2', 7],
   ['table', 'Pas de téléphone à table', 'laisse', 'device-mobile-slash', '#7FE0D6', 7],
-  ['ecran', 'Pas d’écran au lit', 'laisse', 'eye-slash', '#C9B8FF', 7],
+  ['ecran', 'Pas d’écran au lit', 'laisse', 'eye-slash', '#AFCDFB', 7],
   ['sport', 'Sport', 'fais', 'barbell', '#FF8F6E', 3],
   ['lire', '10 pages de lecture', 'fais', 'book-open', '#FFB86B', 7],
   ['dehors', '20 minutes dehors', 'fais', 'sun', '#FFD84D', 7],
   ['merci', 'Noter un bon moment', 'fais', 'heart', '#FF9EC4', 7, 'Une phrase suffit'],
   ['pas', '10 000 pas', 'corps', 'person-simple-walk', '#9BE3A8', 7],
-  ['dodo', '8 heures de sommeil', 'corps', 'moon-stars', '#C9B8FF', 7, 'La nuit dernière'],
+  ['dodo', '8 heures de sommeil', 'corps', 'moon-stars', '#AFCDFB', 7, 'La nuit dernière'],
   /* les neuf premières sont proposées d’office ; les suivantes sont dans « Ajouter une règle » */
   ['reseaux', 'Une heure de réseaux au maximum', 'laisse', 'clock', '#FFC928', 7],
   ['fastfood', 'Pas de fast-food', 'laisse', 'hamburger', '#FFA173', 7],
   ['clope', 'Pas de cigarette ni de puff', 'laisse', 'cigarette-slash', '#FF8F6E', 7],
   ['alcool', 'Pas d’alcool', 'laisse', 'wine', '#FF9EC4', 7],
-  ['raler', 'Ne pas râler', 'laisse', 'speaker-simple-slash', '#C9B8FF', 7],
+  ['raler', 'Ne pas râler', 'laisse', 'speaker-simple-slash', '#AFCDFB', 7],
   ['achat', 'Pas d’achat inutile', 'laisse', 'shopping-bag', '#8FE3C0', 7],
   ['jeux', 'Pas de jeux avant d’avoir travaillé', 'laisse', 'game-controller', '#7CC7F2', 7],
-  ['episode', 'Un seul épisode par soir', 'laisse', 'television', '#C9B8FF', 7],
+  ['episode', 'Un seul épisode par soir', 'laisse', 'television', '#AFCDFB', 7],
   ['reviser', '30 minutes de révisions', 'fais', 'student', '#7CC7F2', 5],
   ['projet', 'Avancer sur mon projet', 'fais', 'target', '#8FE3C0', 5],
   ['ranger', '10 minutes de rangement', 'fais', 'broom', '#9BE3A8', 7],
@@ -29,7 +29,7 @@ const REGLES = [
   ['velo', 'Vélo', 'fais', 'bicycle', '#7FE0D6', 2],
   ['nager', 'Nager', 'fais', 'person-simple-swim', '#7CC7F2', 1],
   ['anglais', '10 mots d’anglais', 'fais', 'translate', '#7FE0D6', 7],
-  ['musique', 'Jouer de la musique', 'fais', 'music-notes', '#C9B8FF', 5],
+  ['musique', 'Jouer de la musique', 'fais', 'music-notes', '#AFCDFB', 5],
   ['dessin', 'Dessiner', 'fais', 'paint-brush', '#FF9EC4', 3],
   ['cuisine', 'Cuisiner moi-même', 'fais', 'cooking-pot', '#FFC928', 3],
   ['appel', 'Appeler un proche', 'fais', 'phone-call', '#FF9EC4', 1],
@@ -37,7 +37,7 @@ const REGLES = [
   ['cote', 'Mettre de l’argent de côté', 'fais', 'piggy-bank', '#9BE3A8', 1],
   ['chien', 'Sortir le chien', 'fais', 'dog', '#FFD84D', 7],
   ['eau', 'Boire assez d’eau', 'corps', 'waves', '#7CC7F2', 7],
-  ['couche', 'Au lit avant 23 h', 'corps', 'bed', '#C9B8FF', 7, 'Hier soir'],
+  ['couche', 'Au lit avant 23 h', 'corps', 'bed', '#AFCDFB', 7, 'Hier soir'],
   ['etirer', '5 minutes d’étirements', 'corps', 'person-simple-tai-chi', '#7FE0D6', 7],
   ['calme', '5 minutes au calme', 'corps', 'leaf', '#8FE3C0', 7],
   ['froid', 'Finir la douche à l’eau froide', 'corps', 'shower', '#7FE0D6', 7],
@@ -54,10 +54,10 @@ const PROGRAMMES = [
   ['course', 'Me mettre à courir', 'Deux sorties par semaine, et de quoi récupérer.', 'person-simple-run', '#FFA173', ['courir', 'etirer', 'dehors', 'dodo', 'eau', 'fruits']],
   ['etudes', 'Mieux travailler', 'Révisions, lecture et moins de téléphone.', 'student', '#7CC7F2', ['reviser', 'lire', 'table', 'jeux', 'couche', 'dehors']],
   ['ecrans', 'Passer moins de temps sur les écrans', 'Des moments sans téléphone, et de quoi les remplir.', 'device-mobile-slash', '#7FE0D6', ['table', 'ecran', 'episode', 'dehors', 'lire', 'appel']],
-  ['sommeil', 'Mieux dormir', 'Des soirées plus calmes et des nuits plus longues.', 'moon-stars', '#C9B8FF', ['couche', 'ecran', 'dodo', 'calme', 'lire', 'dehors']],
+  ['sommeil', 'Mieux dormir', 'Des soirées plus calmes et des nuits plus longues.', 'moon-stars', '#AFCDFB', ['couche', 'ecran', 'dodo', 'calme', 'lire', 'dehors']],
   ['calme', 'Me sentir plus calme', 'Un peu d’air, de calme et de temps pour toi.', 'leaf', '#9BE3A8', ['calme', 'dehors', 'merci', 'appel', 'ecran', 'etirer']]
 ].map(([id, n, d, p, c, r]) => ({ id, n, d, p, c, r }));
-const COULEURS = ['#FF8F6E', '#FFA173', '#FFB86B', '#FFC928', '#9BE3A8', '#8FE3C0', '#7FE0D6', '#7CC7F2', '#C9B8FF', '#FF9EC4'];
+const COULEURS = ['#FF8F6E', '#FFA173', '#FFB86B', '#FFC928', '#9BE3A8', '#8FE3C0', '#7FE0D6', '#7CC7F2', '#AFCDFB', '#FF9EC4'];
 
 /* ---------- écrire sa propre règle ---------- */
 /* des exemples à toucher, selon ce qu’on veut changer ; aucun n’est déjà dans REGLES */
@@ -70,7 +70,7 @@ const EXEMPLES = {
 const DESSINS = {
   'Sport': ['#FF8F6E', 'barbell Haltère', 'person-simple-run Course', 'person-simple-walk Marche', 'bicycle Vélo', 'person-simple-swim Natation', 'person-simple-hike Randonnée', 'person-simple-tai-chi Étirements', 'soccer-ball Football', 'basketball Basket', 'volleyball Volley', 'tennis-ball Tennis', 'ping-pong Ping-pong', 'boxing-glove Boxe', 'hand-fist Force', 'steps Escaliers', 'sneaker Chaussure'],
   'École et travail': ['#7CC7F2', 'student Études', 'book-open Lecture', 'notebook Cahier', 'pencil-line Écriture', 'calculator Calcul', 'translate Langues', 'exam Devoirs', 'graduation-cap Diplôme', 'laptop Ordinateur', 'code Code', 'backpack Sac', 'target Objectif'],
-  'Loisirs': ['#C9B8FF', 'music-notes Musique', 'guitar Guitare', 'piano-keys Piano', 'microphone-stage Chant', 'headphones Écoute', 'paint-brush Dessin', 'camera Photo', 'film-slate Cinéma', 'puzzle-piece Puzzle', 'dice-five Jeux', 'scissors Atelier', 'game-controller Console'],
+  'Loisirs': ['#AFCDFB', 'music-notes Musique', 'guitar Guitare', 'piano-keys Piano', 'microphone-stage Chant', 'headphones Écoute', 'paint-brush Dessin', 'camera Photo', 'film-slate Cinéma', 'puzzle-piece Puzzle', 'dice-five Jeux', 'scissors Atelier', 'game-controller Console'],
   'Maison': ['#9BE3A8', 'house Maison', 'broom Ménage', 'bed Lit', 'washing-machine Linge', 't-shirt Habits', 'cooking-pot Cuisine', 'shopping-bag Courses', 'recycle Tri', 'dog Chien', 'cat Chat', 'potted-plant Plantes', 'piggy-bank Argent'],
   'Santé': ['#7FE0D6', 'drop Eau', 'orange Fruit', 'carrot Légumes', 'coffee Matin', 'moon-stars Sommeil', 'tooth Dents', 'shower Douche', 'hand-soap Soin', 'pill Traitement', 'heartbeat Forme', 'leaf Calme', 'sun Dehors'],
   'À éviter': ['#FFA173', 'prohibit Interdit', 'pint-glass Soda', 'hamburger Burger', 'cookie Sucre', 'popcorn Grignotage', 'wine Alcool', 'cigarette-slash Tabac', 'device-mobile-slash Téléphone', 'eye-slash Écran', 'television Télé', 'speaker-simple-slash Silence', 'hourglass Retard'],
@@ -172,32 +172,32 @@ const MODES = {
   doux: { n: 'En douceur', p: 'leaf', d: 'Toutes tes règles dès le premier jour. Sept sur dix suffisent pour réussir la journée.' }
 };
 
-/* les défis de 30 jours. n : titre ; q : par jour ; m : au bout des 30 jours ; d : la phrase ; z : ce que ça travaille ; c : couleur ; g : la silhouette (gestes.js, gestes-plus.js) et t : le moment du geste où elle s’arrête sur les cartes ;
+/* les défis de 30 jours. n : titre ; q : par jour ; m : au bout des 30 jours ; d : la phrase ; z : ce que ça travaille ; c : couleur ; g : l’exercice montré (gestes.js) ;
    e : trois conseils ; f : la version plus facile (l : ce qui change, en deux mots, puis ce qui remplace le reste) ; w : la précaution. Sources des conseils dans LISEZ-MOI.md. */
 const DOULEUR = 'Si tu ressens une douleur, arrête-toi.', DEFIS = [
-  { id: 'gainage', n: 'Gainage', q: '1 minute', m: '30 minutes', d: 'Une minute par jour en appui sur les avant-bras.', z: 'Ventre et dos', c: '#FFB86B', g: 'planche', t: 0, w: DOULEUR,
+  { id: 'gainage', n: 'Gainage', q: '1 minute', m: '30 minutes', d: 'Une minute par jour en appui sur les avant-bras.', z: 'Ventre et dos', c: '#FFB86B', g: 'planche', w: DOULEUR,
     e: ['Place les coudes juste sous les épaules.', 'Contracte le ventre et garde le corps bien droit.', 'Si ton dos se creuse, fais une pause, puis reprends.'], f: { l: 'genoux posés', d: 'Pose les genoux au sol et garde le dos droit.', g: 'planche_f' } },
-  { id: 'chaise', n: 'La chaise', q: '1 minute', m: '30 minutes', d: 'Une minute par jour, le dos contre un mur.', z: 'Cuisses', c: '#FFC928', g: 'chaise', t: 0, w: DOULEUR,
+  { id: 'chaise', n: 'La chaise', q: '1 minute', m: '30 minutes', d: 'Une minute par jour, le dos contre un mur.', z: 'Cuisses', c: '#FFC928', g: 'chaise', w: DOULEUR,
     e: ['Colle ton dos au mur, les pieds écartés à la largeur des épaules.', 'Descends jusqu’à avoir les cuisses à l’horizontale, les genoux au-dessus des chevilles.', 'Respire normalement, sans bloquer ton souffle.'], f: { l: 'moins bas', d: 'Arrête-toi plus haut, sans aller jusqu’à l’horizontale.', g: 'chaise_f' } },
-  { id: 'pompes', n: '50 pompes', q: '50 pompes', m: '1 500 pompes', d: 'En une seule fois ou réparties dans la journée.', z: 'Poitrine, épaules et bras', c: '#FF8F6E', g: 'pompes', t: .25, w: DOULEUR,
+  { id: 'pompes', n: '50 pompes', q: '50 pompes', m: '1 500 pompes', d: 'En une seule fois ou réparties dans la journée.', z: 'Poitrine, épaules et bras', c: '#FF8F6E', g: 'pompes', w: DOULEUR,
     e: ['Fais-les en plusieurs fois : 5 séries de 10 pour commencer.', 'Garde le corps bien droit et les coudes près du corps.', 'Descends jusqu’à frôler le sol, puis pousse.'], f: { l: 'genoux posés', d: 'Pose les genoux au sol. Tu peux aussi les faire debout, contre un mur.', g: 'pompes_f' } },
-  { id: 'squats', n: '30 squats', q: '30 squats', m: '900 squats', d: 'Descends comme pour t’asseoir, puis remonte.', z: 'Cuisses et fessiers', c: '#FF9EC4', g: 'squats', t: .55, w: DOULEUR,
+  { id: 'squats', n: '30 squats', q: '30 squats', m: '900 squats', d: 'Descends comme pour t’asseoir, puis remonte.', z: 'Cuisses et fessiers', c: '#FF9EC4', g: 'squats', w: DOULEUR,
     e: ['Place les pieds à la largeur des épaules.', 'Descends le dos droit, les talons bien posés au sol.', 'Remonte en poussant dans les talons.'], f: { l: 'avec une chaise', d: 'Assieds-toi un instant sur une chaise, puis relève-toi.', g: 'squats_f' } },
-  { id: 'burpees', n: '10 burpees', q: '10 burpees', m: '300 burpees', d: 'Accroupis-toi, passe en planche, reviens et saute.', z: 'Tout le corps', c: '#FFD84D', g: 'burpees', t: .75, w: DOULEUR,
-    e: ['Accroupis-toi et pose les mains au sol.', 'Envoie les pieds en arrière, jusqu’à la planche.', 'Ramène les pieds, puis saute les bras en l’air.'], f: { l: 'sans saut', d: 'Recule un pied après l’autre et remonte sans sauter. C’est aussi moins bruyant.', g: 'burpees_f', t: .4 } },
-  { id: 'lateral', n: 'Gainage de côté', q: '30 secondes par côté', j: '2 × 30 s', m: '30 minutes', d: 'Trente secondes par côté, le bassin levé.', z: 'Côtés du ventre', c: '#FF8F6E', g: 'cote', t: 0, w: DOULEUR,
+  { id: 'burpees', n: '10 burpees', q: '10 burpees', m: '300 burpees', d: 'Accroupis-toi, passe en planche, reviens et saute.', z: 'Tout le corps', c: '#FFD84D', g: 'burpees', w: DOULEUR,
+    e: ['Accroupis-toi et pose les mains au sol.', 'Envoie les pieds en arrière, jusqu’à la planche.', 'Ramène les pieds, puis saute les bras en l’air.'], f: { l: 'sans saut', d: 'Recule un pied après l’autre et remonte sans sauter. C’est aussi moins bruyant.', g: 'burpees_f' } },
+  { id: 'lateral', n: 'Gainage de côté', q: '30 secondes par côté', j: '2 × 30 s', m: '30 minutes', d: 'Trente secondes par côté, le bassin levé.', z: 'Côtés du ventre', c: '#FF8F6E', g: 'cote', w: DOULEUR,
     e: ['Place le coude juste sous l’épaule.', 'Lève le bassin pour former une ligne droite.', 'Tiens 30 secondes, puis change de côté.'], f: { l: 'genoux posés', d: 'Plie les jambes et garde le genou du bas au sol.', g: 'cote_f' } },
-  { id: 'tractions', n: '10 tractions', q: '10 tractions', m: '300 tractions', d: 'Tire sur la barre jusqu’à passer le menton au-dessus.', z: 'Dos et bras', c: '#7FE0D6', g: 'tractions', t: .5, w: DOULEUR,
+  { id: 'tractions', n: '10 tractions', q: '10 tractions', m: '300 tractions', d: 'Tire sur la barre jusqu’à passer le menton au-dessus.', z: 'Dos et bras', c: '#7FE0D6', g: 'tractions', w: DOULEUR,
     e: ['Place les mains un peu plus écartées que les épaules.', 'Monte jusqu’à passer le menton au-dessus de la barre.', 'Redescends lentement, sans te laisser tomber.'], f: { l: 'avec un appui', d: 'Garde les pieds sur une chaise, ou passe un élastique sous les genoux.', g: 'tractions_f' } },
-  { id: 'dips', n: '20 dips', q: '20 dips', m: '600 dips', d: 'Au bord d’une chaise stable ou d’un banc.', z: 'Arrière des bras', c: '#C9B8FF', g: 'dips_t', t: .55, w: DOULEUR,
+  { id: 'dips', n: '20 dips', q: '20 dips', m: '600 dips', d: 'Au bord d’une chaise stable ou d’un banc.', z: 'Arrière des bras', c: '#AFCDFB', g: 'dips_t', w: DOULEUR,
     e: ['Cale la chaise contre un mur et pose les mains au bord.', 'Plie les coudes vers l’arrière, jusqu’à l’angle droit, pas plus bas.', 'Remonte en gardant les épaules basses.'], f: { l: 'genoux pliés', d: 'Plie les genoux et rapproche les pieds de la chaise.', g: 'dips' } },
-  { id: 'marche', n: '10 000 pas', q: '10 000 pas', m: '300 000 pas', d: 'Prends les escaliers et descends un arrêt plus tôt.', z: 'Souffle et jambes', c: '#9BE3A8', g: 'balade', t: 0, w: '',
+  { id: 'marche', n: '10 000 pas', q: '10 000 pas', m: '300 000 pas', d: 'Prends les escaliers et descends un arrêt plus tôt.', z: 'Souffle et jambes', c: '#9BE3A8', g: 'balade', w: '',
     e: ['Prends les escaliers au lieu de l’ascenseur.', 'Descends un arrêt plus tôt et finis à pied.', 'Fais un tour dehors après le repas.'], f: { n: '6 000 pas', q: '6 000 pas', m: '180 000 pas', d: 'Commence par 6 000 pas, puis augmente quand c’est devenu facile.' } },
-  { id: 'course', n: '15 minutes de course', q: '15 minutes', m: '7 heures 30', d: 'À une allure où tu peux encore parler.', z: 'Souffle et jambes', c: '#FFA173', g: 'course', t: .25, w: DOULEUR,
+  { id: 'course', n: '15 minutes de course', q: '15 minutes', m: '7 heures 30', d: 'À une allure où tu peux encore parler.', z: 'Souffle et jambes', c: '#FFA173', g: 'course', w: DOULEUR,
     e: ['Commence par deux minutes de marche.', 'Cours à une allure où tu peux encore parler.', 'Si tu manques de souffle, marche un moment, puis reprends.'], f: { l: 'en marchant une minute sur deux', d: 'Alterne une minute de course et une minute de marche.', g: 'course_f' } },
-  { id: 'douche', n: 'Douche froide', q: '30 secondes', m: '15 minutes', d: 'Trente secondes d’eau froide, à la fin de ta douche.', z: 'Habitude du jour', c: '#7CC7F2', g: 'douche', t: 0, w: 'Évite ce défi si tu as un problème au cœur ou de la fièvre.',
+  { id: 'douche', n: 'Douche froide', q: '30 secondes', m: '15 minutes', d: 'Trente secondes d’eau froide, à la fin de ta douche.', z: 'Habitude du jour', c: '#7CC7F2', g: 'douche', w: 'Évite ce défi si tu as un problème au cœur ou de la fièvre.',
     e: ['Commence ta douche à l’eau tiède.', 'Baisse la température peu à peu, à la fin.', 'Respire lentement, et arrête si tu ne te sens pas bien.'], f: { q: '15 secondes', m: '7 minutes 30', d: 'Commence par 15 secondes, puis allonge quand tu te sens à l’aise.' } },
-  { id: 'sommeil', n: '8 heures de sommeil', q: '8 heures', m: '240 heures', d: 'Choisis l’heure du coucher d’après celle du réveil.', z: 'Repos', c: '#C9B8FF', g: 'sommeil', t: .3, w: '',
+  { id: 'sommeil', n: '8 heures de sommeil', q: '8 heures', m: '240 heures', d: 'Choisis l’heure du coucher d’après celle du réveil.', z: 'Repos', c: '#AFCDFB', g: 'sommeil', w: '',
     e: ['Compte 8 heures en arrière à partir de ton réveil : c’est l’heure du coucher.', 'Laisse ton téléphone dans une autre pièce.', 'Couche-toi à la même heure, le week-end aussi.'] }
 ];
 
@@ -371,6 +371,8 @@ const CONSEILS = [
   ['12-01', '12-19', 'moon', 'Il fait nuit tôt', 'Fais ton sport juste après les cours ou le travail, avant de rentrer.']
 ];
 /* deux conseils par règle : on montre d’abord ceux des règles choisies (le second un jour sur deux) */
+/* quand on s’occupe d’une règle : ce qu’on évite se valide le soir, la nuit se valide le matin. Le reste se fait dans la journée. */
+const QUAND = { dodo: 'matin', couche: 'matin', matin: 'matin', froid: 'matin', etirer: 'matin', lire: 'soir', merci: 'soir', pas: 'soir', eau: 'soir', fruits: 'soir', dents: 'soir' };
 const ASTUCES = {
   soda: ['Garde une bouteille d’eau fraîche au frigo, bien visible.', 'De l’eau pétillante avec une rondelle de citron peut remplacer un soda.'],
   table: ['Laisse ton téléphone dans une autre pièce pendant le repas.', 'Propose aux autres de ranger leur téléphone aussi.'],
@@ -427,11 +429,11 @@ const ENJEUX = ['offre un goûter', 'invite l’autre au cinéma', 'fait la vais
 /* les six personnages des cartes */
 const PERSOS = { panda: 'Pandodo', tortue: 'Tortulotus', fennec: 'Fennétoile', mouton: 'Moutonnerre', chat: 'Glachaton', cerbere: 'Cerbraise' };
 const TECHNIQUES = [
-  { id: 'gravure', n: 'Gravures', un: 'Gravure', r: 'Commune', c: '#D9D2EC', forge: 40, fonte: 5 },
+  { id: 'gravure', n: 'Gravures', un: 'Gravure', r: 'Commune', c: '#D4DCEA', forge: 40, fonte: 5 },
   { id: 'affiche', n: 'Affiches', un: 'Affiche', r: 'Peu commune', c: '#9BE3A8', forge: 80, fonte: 10 },
   { id: 'neon', n: 'Néons', un: 'Néon', r: 'Rare', c: '#7CC7F2', forge: 160, fonte: 25 },
-  { id: 'vitrail', n: 'Vitraux', un: 'Vitrail', r: 'Très rare', c: '#C9B8FF', forge: 320, fonte: 60 },
+  { id: 'vitrail', n: 'Vitraux', un: 'Vitrail', r: 'Très rare', c: '#AFCDFB', forge: 320, fonte: 60 },
   { id: 'toile', n: 'Tableaux', un: 'Tableau', r: 'Chef-d’œuvre', c: '#FFB86B', forge: 560, fonte: 120 },
   { id: 'or', n: 'Médailles', un: 'Médaille', r: 'Secrète', c: '#FFD84D', forge: 1000, fonte: 300 }
 ];
-if (typeof module !== 'undefined') module.exports = { GROUPES, REGLES, COULEURS, EXEMPLES, DESSINS, MOTS, DEPART, PROGRAMMES, MODES, DEFIS, PHRASES, PHRASES_LIBRES, phraseDuJour, RAPPELS, CONSEILS, ASTUCES, VOIX, ENJEUX, PERSOS, TECHNIQUES };
+if (typeof module !== 'undefined') module.exports = { GROUPES, REGLES, COULEURS, EXEMPLES, DESSINS, MOTS, DEPART, PROGRAMMES, MODES, DEFIS, PHRASES, PHRASES_LIBRES, phraseDuJour, RAPPELS, CONSEILS, ASTUCES, QUAND, VOIX, ENJEUX, PERSOS, TECHNIQUES };

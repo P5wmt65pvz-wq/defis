@@ -1,0 +1,150 @@
+/* 365 pompes. Un bloc bleu dit quoi faire, le reste est calme. Deux couleurs : la tienne (bleu), celle de l'ami (orange). Le reste est neutre. */
+@font-face { font-family: Archivo; src: url(police/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap }
+:root {
+  color-scheme: light dark;
+  --fond: #F1F3F6; --carte: #FFFFFF; --encre: #10151F; --gris: #566072; --trait: #DCE1E9;
+  --moi: #1F4FE0; --moi-pale: #D3DCF8; --ami: #E8590C; --ami-pale: #FADCCB; --sur: #FFFFFF; --rouge: #C4221B; --vert: #0B7A4B;
+  --r: 18px;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --fond: #0E1116; --carte: #181D26; --encre: #F1F4F9; --gris: #A0AABB; --trait: #2A313D;
+  --moi: #5B82F5; --moi-pale: #232D4D; --ami: #E0702F; --ami-pale: #432A1D; --sur: #0B0E14; --rouge: #FF8A80; --vert: #5FD39B;
+} }
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html { background: var(--fond); -webkit-text-size-adjust: 100% }
+body { font: 400 16px/1.45 Archivo, system-ui, sans-serif; color: var(--encre); background: var(--fond); -webkit-tap-highlight-color: transparent; overflow-wrap: break-word }
+h1, h2, b, .gros { font-weight: 800 }
+h2 { font-size: 18px; line-height: 1.2 }
+button, input { font: inherit; color: inherit }
+button { background: none; border: 0; cursor: pointer; touch-action: manipulation }
+:focus-visible { outline: 3px solid var(--moi); outline-offset: 3px }
+main { max-width: 520px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) }
+
+.gros { display: block; width: 100%; min-height: 58px; padding: 12px 20px; border-radius: var(--r); background: var(--moi); color: var(--sur); font-size: 18px; transition: transform .12s ease-out }
+.gros:active { transform: scale(.98) }
+.gros:disabled { opacity: .55 }
+.lien { display: block; min-height: 48px; margin: 4px auto 0; padding: 0 14px; color: var(--gris); font-weight: 600; text-decoration: underline; text-underline-offset: 4px }
+.rond { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--carte); flex: none }
+.rond svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round }
+input { width: 100%; min-height: 54px; padding: 0 16px; border: 2px solid var(--trait); border-radius: 14px; background: var(--carte); font-size: 18px; font-weight: 600 }
+input:focus { outline: 0; border-color: var(--moi) }
+label, legend { display: block; padding: 0; font-weight: 700; margin-bottom: 6px }
+
+/* l'arrivée */
+.arr { padding-top: 2vh }
+.arr h1 { font-size: clamp(33px, 10vw, 42px); line-height: 1.02; font-stretch: 108%; letter-spacing: -.02em; text-wrap: balance }
+.arr ul { list-style: none; padding: 0; margin: 14px 0 18px; border-top: 1px solid var(--trait) }
+.arr li { padding: 9px 0; border-bottom: 1px solid var(--trait); font-size: 17px; line-height: 1.35 }
+fieldset { border: 0; padding: 0; margin: 16px 0 0; min-width: 0 }
+.choix { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px }
+.choix button { min-height: 52px; border: 2px solid var(--trait); border-radius: 14px; background: var(--carte); font-weight: 700 }
+.choix [aria-pressed=true] { border-color: var(--moi); background: var(--moi-pale) }
+
+/* la page : le bloc bleu d'abord */
+.tete { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.heros { background: #1F4FE0; color: #fff; border-radius: 26px; padding: 12px 14px 16px 20px; container-type: inline-size }
+.heros .tete { margin-right: -2px }
+.heros .rond { background: rgba(255, 255, 255, .16) }
+.heros :focus-visible { outline-color: #fff }
+#jour { font-size: 22px; line-height: 1.15 }
+#jour span { font-weight: 500 }
+.nb { padding: 10px 0 20px; line-height: .86 }
+.nb b { display: block; margin-left: -.04em; font-size: 50cqw; font-weight: 900; font-stretch: 118%; letter-spacing: -.055em; font-variant-numeric: tabular-nums }
+.nb.long b { font-size: 39cqw; line-height: 1.05 }
+.nb.dit b { font-size: clamp(38px, 15cqw, 60px); line-height: 1.02; letter-spacing: -.03em; padding: 18px 0 8px; text-wrap: balance }
+.nb span { display: block; margin-top: 14px; font-size: 21px; line-height: 1.25; font-weight: 700 }
+.nb.dit span { margin-top: 0; font-weight: 500; font-size: 19px }
+.heros .gros { width: calc(100% + 2px); margin-left: -4px; background: #fff; color: #10151F }
+.heros .lien { color: #fff; margin-bottom: -8px }
+.envoi { text-wrap: balance; margin-top: 12px; text-align: center; color: var(--gris); font-weight: 600 }
+.envoi button { min-height: 48px; padding: 0 8px; font-weight: 700; color: var(--moi); text-decoration: underline; text-underline-offset: 4px }
+
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px }
+.pers { background: var(--carte); border-radius: var(--r); padding: 13px 14px 12px; min-width: 0 }
+.pers b { display: block; font-size: 17px; line-height: 1.2 }
+.vies { display: flex; gap: 4px; margin: 8px 0 6px }
+.vies svg { width: 27px; height: 27px; fill: var(--moi) }
+.ami .vies svg { fill: var(--ami) }
+.vies svg.non { fill: none; stroke: var(--gris); stroke-width: 1.6; opacity: .55 }
+.pers span { color: var(--gris); font-weight: 600; font-size: 15px }
+.pers span.ok { color: var(--vert); font-weight: 800 }
+.pers button { min-height: 48px; padding: 0; margin: -4px 0 -8px; font-weight: 800; color: var(--moi); text-decoration: underline; text-underline-offset: 4px; text-align: left }
+#regle { grid-column: 1 / -1; color: var(--gris); font-size: 15px; text-align: center; text-wrap: balance; padding: 2px 8px 0 }
+.ligne.carte { margin-top: 18px; padding: 13px 16px; border: 0 }
+.heros .gros svg { width: 28px; height: 28px; margin: -5px 10px -7px 0; fill: currentColor }
+
+.carte { background: var(--carte); border-radius: var(--r) }
+#progres { margin-top: 18px; padding: 15px 16px 10px }
+#progDit { color: var(--gris); font-size: 15px; font-variant-numeric: tabular-nums }
+.courbe { display: block; width: 100%; margin-top: 8px; touch-action: pan-y; cursor: pointer }
+.courbe text { font-size: 14px; fill: var(--gris); font-variant-numeric: tabular-nums }
+.courbe .fin { font-weight: 800; font-size: 17px; fill: var(--encre) }
+.courbe .bas, .courbe .ici { stroke: var(--trait) } .courbe .ici { stroke: var(--gris); opacity: .6 }
+.courbe path { fill: none; stroke: var(--moi); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round } .courbe path.a { stroke: var(--ami); stroke-width: 8 }
+.courbe circle { fill: var(--moi); stroke: var(--carte); stroke-width: 2 } .courbe circle.a { fill: var(--ami) }
+
+#regBloc { margin-top: 28px }
+#registre { margin-top: 10px }
+.rang { display: grid; grid-template-columns: 62px 1fr 1fr; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--trait) }
+.rang.noms { border: 0; padding: 0 0 6px; color: var(--gris); font-weight: 700; font-size: 15px }
+.rang > p { font-size: 14px; line-height: 1.25; color: var(--gris) }
+.rang > p b { display: block; font-size: 22px; line-height: 1.05; color: var(--encre); font-weight: 900; font-variant-numeric: tabular-nums }
+.case { position: relative; display: grid; place-items: center; width: 100%; height: 92px; padding: 6px; border-radius: 14px; color: var(--gris); font-weight: 700; font-size: 15px; text-align: center; line-height: 1.2; min-width: 0 }
+.case.rate { color: var(--rouge); background: var(--carte) }
+.case.fait { background: var(--carte); color: var(--vert) }
+.vid { background: #1A2130 center 72% / cover; color: #fff; border-bottom: 5px solid var(--moi) }
+.vid.ami { border-color: var(--ami) }
+.vid svg { width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: rgba(7, 9, 13, .72); fill: #fff }
+.vid i, .vid em { position: absolute; font-style: normal; font-weight: 800; font-size: 13px; line-height: 1.2; padding: 3px 7px; border-radius: 8px }
+.vid i { top: 6px; left: 6px; background: var(--ami); color: #0B0E14 }
+.vid em { bottom: 5px; right: 6px; background: rgba(7, 9, 13, .8) }
+
+/* la caméra, la fin, le lecteur : tout noir, on regarde l'image */
+#cam, #fin, #lecteur { position: fixed; inset: 0; z-index: 10; background: #07090D; color: #fff; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); --moi: #5B82F5; --sur: #0B0E14 }
+#flux { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1) } /* sous le dessin : Safari arrête une vidéo cachée */
+.image { position: relative; flex: 1; min-height: 0 }
+.image canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
+#conseil { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 14px; background: rgba(7, 9, 13, .82); font-weight: 700; font-size: 17px; text-align: center; text-wrap: balance }
+#conseil:empty { display: none }
+#camFerme, #litFerme { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; background: rgba(7, 9, 13, .72); z-index: 2 }
+.bas { flex: none; width: 100%; max-width: 520px; margin: 0 auto; padding: 8px 20px 14px; text-align: center }
+.compte { display: flex; align-items: baseline; justify-content: center; gap: 10px; line-height: .95 }
+.compte b { font-size: 96px; font-weight: 900; font-stretch: 122%; letter-spacing: -.045em; font-variant-numeric: tabular-nums }
+.compte span { white-space: nowrap; font-size: 20px; font-weight: 600; color: #B4BDCB }
+.compte.top b { animation: top .22s ease-out }
+@keyframes top { 40% { transform: scale(1.12) } }
+.compte b { display: inline-block }
+#rec { width: 76px; height: 76px; border: 5px solid #fff; border-radius: 50%; padding: 6px; margin-top: 4px }
+#rec i { display: block; width: 100%; height: 100%; border-radius: 50%; background: #F0382C; transition: border-radius .18s, transform .18s }
+#rec.on i { border-radius: 12px; transform: scale(.56) }
+#recDit { font-weight: 700; margin-top: 2px }
+#fin video, #lecteur video { flex: 1; min-height: 0; width: 100%; background: #000; object-fit: contain }
+.regle { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px }
+.regle .compte { flex-direction: column; align-items: center; gap: 2px }
+#finN { width: 168px; min-height: 72px; padding: 0; border: 0; border-bottom: 2px solid #3A4456; border-radius: 0; background: none; text-align: center; font-size: 68px; line-height: 1; font-weight: 900; font-stretch: 118%; letter-spacing: -.04em; font-variant-numeric: tabular-nums }
+.regle .rond { width: 56px; height: 56px; background: #202836 }
+#fin .lien { color: #B4BDCB }
+#litDit { position: absolute; inset: 45% 24px auto; text-align: center; font-weight: 700; font-size: 18px }
+#litDit:empty { display: none }
+#lecteur .gros { width: calc(100% - 32px); max-width: 488px; margin: 12px auto; background: #fff }
+#litTitre { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 72px; right: 16px; min-height: 48px; display: flex; align-items: center; font-weight: 700; z-index: 2; text-shadow: 0 0 6px #000 }
+@media (orientation: landscape) and (max-height: 560px) { #cam, #fin { flex-direction: row } #cam .bas, #fin .bas { width: 250px; align-self: center; padding: 8px 14px } .compte { flex-direction: column; align-items: center } .compte b { font-size: 84px } }
+
+/* réglages, confirmation, petit mot */
+dialog { width: 100%; max-width: 520px; max-height: 92dvh; margin: auto auto 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: 26px 26px 0 0; background: var(--carte); color: var(--encre); overflow-y: auto }
+dialog::backdrop { background: rgba(8, 11, 18, .55) }
+@media (min-width: 640px) { dialog { margin: auto; border-radius: 26px } }
+dialog .rond { background: var(--fond) }
+dialog input + .gros { margin-top: 14px } dialog ol { padding-left: 22px; margin: 12px 0 4px } dialog li { padding: 6px 0 } dialog .tete { margin-bottom: 12px }
+dialog input { background: var(--fond) }
+.ligne { display: block; width: 100%; min-height: 60px; padding: 14px 0; text-align: left; border-top: 1px solid var(--trait) }
+input + .ligne { margin-top: 18px }
+.ligne b { display: block } .ligne span { color: var(--gris); font-size: 15px } .rouge b { color: var(--rouge) }
+.note { padding-top: 14px; border-top: 1px solid var(--trait); color: var(--gris); font-size: 14px }
+#arrForm .gros { margin-top: 20px }
+#sur p, #colle p { margin: 8px 0 18px; color: var(--gris) }
+#sur .gros { background: var(--rouge) }
+#mot { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 24px); width: max-content; max-width: calc(100% - 32px); padding: 13px 18px; border-radius: 14px; background: var(--encre); color: var(--fond); font-weight: 700; text-align: center; opacity: 0; visibility: hidden; pointer-events: none; transition: .2s ease-out; z-index: 20 }
+#mot.on { opacity: 1; visibility: visible; transform: translate(-50%, 0) }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }

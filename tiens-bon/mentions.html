@@ -14,12 +14,12 @@ body{background:var(--mur)}
 .legal{max-width:680px;margin:0 auto;padding:calc(18px + var(--haut)) 18px calc(56px + var(--bas));display:grid;gap:20px;color:var(--craie)}
 .legal h1{font:700 clamp(38px,11vw,60px)/.95 Bagel,sans-serif;margin:10px 0 0;color:var(--craie);text-shadow:var(--ox) 4px 0 var(--trait);max-width:11ch}
 .legal .bref{font-size:18px;font-weight:600;line-height:1.4;margin:0}
-.legal section{color:#2B1660;background:#FFF9EA;border:3px solid var(--trait);border-radius:7px 18px 9px 20px;padding:18px 20px 20px;box-shadow:var(--ox) 6px 0 var(--trait)}
+.legal section{color:#14244F;background:#FFF9EA;border:3px solid var(--trait);border-radius:7px 18px 9px 20px;padding:18px 20px 20px;box-shadow:var(--ox) 6px 0 var(--trait)}
 .legal section:nth-of-type(2n){border-radius:18px 8px 20px 7px}
-.legal h2{font:700 25px/1.1 Bagel,sans-serif;margin:0 0 8px;color:#2B1660}
+.legal h2{font:700 25px/1.1 Bagel,sans-serif;margin:0 0 8px;color:#14244F}
 .legal section :is(p,ul){margin:0;line-height:1.5}.legal ul{list-style:disc;padding-left:19px;display:grid;gap:8px}.legal li::marker{color:#C81F36}
 .legal :is(p+p,p+ul,ul+p){margin-top:10px!important}.legal section a{color:#1F3BB0;font-weight:700;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
-.retour{display:inline-flex;align-items:center;gap:8px;min-height:48px;width:max-content;font-weight:700;color:#2B1660;background:#FFF9EA;border:3px solid var(--trait);border-radius:15px 13px 16px 12px;padding:4px 16px 4px 12px;text-decoration:none}
+.retour{display:inline-flex;align-items:center;gap:8px;min-height:48px;width:max-content;font-weight:700;color:#14244F;background:#FFF9EA;border:3px solid var(--trait);border-radius:15px 13px 16px 12px;padding:4px 16px 4px 12px;text-decoration:none}
 .retour svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .tete-m{display:grid;grid-template-columns:1fr auto;align-items:end;gap:6px}.tete-m img{width:118px;height:118px;margin-bottom:-14px}.legal .sousT{margin:0;font-weight:700}
 </style>
@@ -33,8 +33,8 @@ body{background:var(--mur)}
 
 <section>
 <h2>Le site</h2>
-<p>Ce site est édité à titre non professionnel par une personne physique. Comme la loi le permet pour préserver son anonymat, seuls le nom et l’adresse de l’hébergeur sont indiqués ; les éléments d’identification de l’éditeur ont été communiqués à l’hébergeur (article 1-1, II de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, dans sa version issue de la loi n° 2024-449 du 21 mai 2024).</p>
-<p>Hébergeur : GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+<p>Ce site est édité à titre non professionnel par une personne physique. Comme la loi le permet pour préserver son anonymat, seuls le nom et l’adresse de l’hébergeur sont indiqués (article 1-1, II de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, dans sa version issue de la loi n° 2024-449 du 21 mai 2024).</p>
+<p>Hébergeur : Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis.</p>
 </section>
 
 <section>
@@ -45,7 +45,7 @@ body{background:var(--mur)}
 <li><b>Entre deux téléphones.</b> Quand tu as des amis dans l’appli et que vos deux applis sont ouvertes, elles s’échangent ces mêmes informations directement, par une connexion chiffrée. Ta liste de règles n’en fait pas partie. Pour se trouver, elles passent par le serveur public de PeerJS (0.peerjs.com) et par un serveur de Google (stun.l.google.com), qui voient l’adresse IP de chaque téléphone et un identifiant tiré au hasard, jamais tes journées. Si la liaison directe est impossible, les données chiffrées peuvent passer par un relais de PeerJS, qui ne peut pas les lire. Tant que tu n’as invité personne, aucun de ces serveurs n’est contacté.</li>
 <li><b>Tes photos</b> du jour restent sur ton téléphone, même dans un groupe.</li>
 <li><b>Effacer.</b> « Tout effacer », dans les réglages, supprime tout. Vider les données du navigateur aussi : enregistre une copie avant.</li>
-<li>Comme tout hébergeur, GitHub peut enregistrer des informations techniques au chargement des pages, dont l’adresse IP (voir sa <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité</a>).</li>
+<li>Comme tout hébergeur, Netlify peut enregistrer des informations techniques au chargement des pages, dont l’adresse IP (voir sa <a href="https://www.netlify.com/privacy/">déclaration de confidentialité</a>).</li>
 <li>L’éditeur ne reçoit aucune donnée. Pour une question ou un problème, tu peux t’adresser à la CNIL, sur <a href="https://www.cnil.fr/fr/plaintes">cnil.fr</a>.</li>
 </ul>
 <p>Ce stockage sert uniquement à faire marcher l’appli : il n’a pas besoin de consentement (article 82 de la loi Informatique et Libertés), il n’y a donc pas de bandeau.</p>
@@ -92,7 +92,9 @@ body{background:var(--mur)}
 <li>Liaison entre deux téléphones : PeerJS, licence MIT (<a href="lib/LICENSE-peerjs.txt">texte de la licence</a>).</li>
 <li>Code à scanner de l’invitation (QR code) : Lean QR, licence MIT (<a href="lib/LICENSE-lean-qr.txt">texte de la licence</a>).</li>
 <li>Personnages : images générées par intelligence artificielle pour ce site, puis découpées et animées ici.</li>
-<li>Billes, bocal, dessins à la craie, cartes, paquets et sons : faits pour ce site.</li>
+<li>Billes, bocal, dessins à la craie, cartes et paquets : faits pour ce site.</li>
+<li>Exercices : images fabriquées pour ce site avec Blender, à partir du corps humain de MakeHuman (domaine public, CC0).</li>
+<li>Bruitages : joués pour ce site avec les instruments de MuseScore_General, licence MIT (<a href="LICENCE-instruments.txt">texte de la licence</a>), et des bruits de papier de Kenney et de « SFX Kit by Wyzowl » (domaine public, CC0).</li>
 </ul>
 </section>
 </main>

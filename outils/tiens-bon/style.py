@@ -25,7 +25,9 @@ o+=['']+bloc('.post .si{','.trou{')
 o+=['']+bloc('nav{position:fixed','/* ---------- les jeux')
 o+=['']+bloc('/* ---------- la mascotte','/* ---------- la séance ----------')
 o+=['']+bloc('.toast{position:fixed','/* ---------- bouger')
-import re
+import re,sys
+sys.path.insert(0,ICI)
+from bleu import bleu
 t='\n'.join(o)+'\n'
 t=t.replace('data-vue=accueil','data-vue=jour').replace('repeat(5,minmax(0,1fr));gap:1px;color:var(--encre);background:var(--bois)','repeat(4,minmax(0,1fr));gap:2px;color:#2B1660;background:var(--bois)')
 t=re.sub(r'\nnav \.milieu\{.*?(?=\nnav \.on)','',t,flags=re.S).replace('nav .milieu.on span{color:var(--encre)}','').replace('nav .on{','nav [aria-current]{').replace('nav button.on .ic{','nav [aria-current] .pi{').replace('nav .ic{width:27px;height:27px;stroke-width:2.4}','nav .pi{width:28px;height:28px}').replace('.outil .ic{width:27px;height:27px}','.outil .pi{width:27px;height:27px}')
@@ -34,5 +36,5 @@ t=t.replace('\n.rond{position:absolute','\n.cour .rond{position:absolute').repla
 assert '.cour .rond{position' in t and '.copain.libre{color' in t
 i=t.index('.b-jour{margin-top:16px')
 propre=open(os.path.join(ICI,'propre.css'),encoding='utf8').read()
-open(os.path.join(R,'tiens-bon/style.css'),'w',encoding='utf8').write(re.sub(r'\n{3,}','\n\n',t)+propre)
+open(os.path.join(R,'tiens-bon/style.css'),'w',encoding='utf8').write(bleu(re.sub(r'\n{3,}','\n\n',t)+propre))
 print(len(t),len(propre))

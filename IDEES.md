@@ -1,7 +1,7 @@
 # Les idées de monsieur
 
 Ici, rien ne s'efface. Une idée faite, reportée ou écartée reste écrite, avec sa date et la raison.
-Dernière mise à jour : 28 décembre 2026.
+Dernière mise à jour : 29 décembre 2026.
 
 ## L'idée principale
 
@@ -12,6 +12,10 @@ La boucle, toujours la même :
 2. Chaque minute de sport est une bille à ma couleur. Elle tombe dans le bocal de la bande.
 3. Le bocal est plein avant dimanche soir ? On a gagné une sortie. On choisit l'idée, le jour, et chacun répond.
 4. On y va, on accroche la photo au mur, et ma créature grandit.
+
+### Le défi des 365 jours, tout simple (29/12/2026)
+Monsieur : un site à part, pour le faire avec un ami. Caméra, enregistrer, envoyer, l'avancée en petits graphiques. **Fait** dans `pompes365/`.
+Puis, le même jour : « vraiment plus simple ». Un rappel du nombre de pompes, un registre de toutes les vidéos, trois vies (trois jours ratés permis, ensuite l'autre gagne), envoyer sur WhatsApp. **Fait**, graphiques retirés. Ensuite : une courbe de progression. **Fait**, et le site est en ligne (365-pompes.netlify.app).
 
 ### Nouvelles pistes : une idée où les persos sont indispensables (24/12/2026)
 Monsieur : inutile de rivaliser avec les applis de sport ; les personnages ont un vrai style, mais ils ne doivent pas être que de la déco. Quatre pistes proposées, concurrence cherchée avant :
@@ -139,6 +143,22 @@ Monsieur a envoyé une vidéo, « winter » : une application qui marche, même 
   - personnaliser une règle, « nul » chez Winterarc, doit être bien plus compréhensible (fait : trois questions, une par écran) ;
   - demandé dans les avis, à décider : plusieurs rappels par jour, choisir l'heure de fin de journée, un code pour ouvrir les photos.
 - **Vu le 28/12/2026 dans l'historique des versions de Winterarc** (fait) : un nouveau parcours de 30, 60 ou 90 jours ; un mot au retour après plusieurs jours manqués ; dans le rappel, le bilan du lundi, la règle qui manque le dimanche et la veille du départ ; valider depuis la notification (Android seulement, Safari ne le permet pas). Pas repris : autres langues, connexion Google, nombre de personnes qui partent.
+
+**Son essai du 28/12/2026** (fait, version 12) : plus d'accompagnement, savoir comment avancer ; plus de textes les uns dans les autres ; refaire complètement le bonhomme des exercices ; un paquet plus beau à ouvrir ; la carte ne rentre plus dans celle de derrière, la toucher la retourne ; de meilleurs bruitages. « Sinon, c'est pas mal. »
+
+**Le retour haptique** (« Ajoute un retour haptique pour toute l'app », 28/12/2026 ; fait, version 14) : tout ce qui se touche vibre, avec un rythme propre aux grands moments sur Android et un petit coup par toucher sur iPhone.
+
+**L'animation du personnage** (« Revois l'animation du personnage », 28/12/2026 ; fait, version 15) : plus net et plus fluide au repos, cinq réactions au toucher refaites, plus d'assise ni de corps mou. **Refusée le jour même** (« les animations sont abominables, revois tout depuis le début ») : c'est encore un seul dessin qu'on déforme, déjà refusé le 23/12. À refaire avec de vrais dessins, une pose par image : **fait pour le panda le 29/12/2026 (version 17)**, avec la planche de huit poses de monsieur ; les cinq autres personnages attendent la leur. Demandé aussi : une gravité « un tout petit peu moins forte » (fait).
+
+**Le personnage d'avant** (29/12/2026 ; fait, version 18) : les huit poses fixes lui donnaient l'air « mort ». Le dessin qui respire est revenu, avec trois gestes simples, pour les six personnages. « Ne cherche pas à vouloir en faire trop. »
+
+**Moins de gravité, d'autres bruitages, plus aucun violet** (29/12/2026 ; fait, version 18) : notes d'instruments accordées, couleurs du jour à toute heure, encre bleu marine.
+
+**La tête du panda reste attachée au corps** (29/12/2026 ; fait, version 20, pour les six personnages). Aussi quand on le soulève (version 21).
+
+**Des personnages mignons, pas malaisants** (29/12/2026 ; fait, version 22) : plus de sauts ni de joie forcée, comme dans Clash of Critters, Duolingo, Finch et Focus Friend, étudiés pour cela.
+
+**Il parle moins** (« fais moins parler le panda », 29/12/2026 ; fait, version 19) : bienvenue, journée réussie, et une phrase toutes les deux minutes au plus quand on le touche.
 
 ### Aller plus vite, avec la meilleure qualité à chaque fois (monsieur, 27/12/2026)
 - Son idée : « crée des skills, ou peu importe, pour aller plus vite et avoir le meilleur rendu possible à chaque fois », à partir de tout ce qui a été fait depuis le début : ce qui a marché, et pourquoi. **Fait** : cinq skills dans `.claude/skills/`.

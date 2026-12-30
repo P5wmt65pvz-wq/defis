@@ -1,7 +1,7 @@
 /* Les graphiques, dessinés à la taille exacte de l’écran. On pose le doigt dessus (ou les flèches du clavier) : la ligne du haut donne la valeur exacte.
    Une seule échelle par graphique, une seule couleur par rôle : menthe = la mesure, jaune = ce qu’on regarde, orange = l’objectif. */
 const GRAPHES = (() => {
-  const enc = '#2B1660', M = '#7FE0B5', S = '#FFC928', O = '#FF6A2B'; let F = [];
+  const enc = '#14244F', M = '#7FE0B5', S = '#FFC928', O = '#FF6A2B'; let F = [];
   /* o : { t: 'courbe' | 'barres', V: [{ v, l: étiquette du bas, d: ce qu’on lit }], max, u: v => texte, but, fort: indice mis en avant, h, img } */
   const zone = (id, titre, sous, o) => { F.push([id, o]); return `<section class="gra" id="g-${id}"><h3>${titre}</h3>${sous ? `<p>${sous}</p>` : ''}<p class="lu" aria-live="polite"><b></b><span></span></p><div class="dessin" tabindex="0" role="img"></div>${o.butT ? `<p class="cible">${o.butT}</p>` : ''}</section>` };
   function dessine(z, o) {
@@ -14,7 +14,7 @@ const GRAPHES = (() => {
     const pas = o.t === 'barres' && n <= 13 ? 1 : 0, vus = pas || o.tous ? o.V.map((_, i) => i) : [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i && (n > 6 || i !== 1)); s += vus.map(i => o.V[i].l ? `<text x="${Math.min(w - 2, Math.max(pas ? 0 : g, X(i))).toFixed(1)}" y="${h - 5}" text-anchor="${pas || o.tous ? 'middle' : i === 0 && n > 1 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(o.V[i].l)}</text>` : '').join('');
     d.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${s}<g class="vise" hidden></g></svg>${o.img && n > 1 ? `<img src="${o.img}" alt="" class="gp" style="left:${X(n - 1).toFixed(0)}px;top:${y(o.V[n - 1].v).toFixed(0)}px">` : ''}`;
     const v = $('.vise', d), lu = $('.lu', z), montre = i => { z.i = i; const q = o.V[i]; lu.innerHTML = `<b>${q.v == null ? '…' : u(q.v)}</b><span>${esc(q.d || '')}</span>`; v.removeAttribute('hidden'); if (o.t === 'courbe') v.innerHTML = `<path d="M${X(i).toFixed(1)} 6V${H}" stroke="${enc}" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${X(i).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="7" fill="${S}" stroke="${enc}" stroke-width="3"/>`; else $$('.ba', d).forEach(b => b.setAttribute('fill', +b.dataset.i === i ? S : M)) };
-    d.setAttribute('aria-label', o.V.slice(-31).filter(q => q.v != null).map(q => (q.d || q.l) + ' : ' + u(q.v)).join(', ')); const ici = e => { const r = d.getBoundingClientRect(), x = e.clientX - r.x; let m = 0; for (let i = 1; i < n; i++) if (Math.abs(X(i) - x) < Math.abs(X(m) - x)) m = i; if (m !== z.i) montre(m) };
+    d.setAttribute('aria-label', o.V.slice(-31).filter(q => q.v != null).map(q => (q.d || q.l) + ' : ' + u(q.v)).join(', ')); const ici = e => { const r = d.getBoundingClientRect(), x = e.clientX - r.x; let m = 0; for (let i = 1; i < n; i++) if (Math.abs(X(i) - x) < Math.abs(X(m) - x)) m = i; if (m !== z.i) { montre(m); vibre(12) } };
     d.onpointerdown = d.onpointermove = e => { if (e.type === 'pointerdown' || e.pointerType === 'mouse' || e.buttons) ici(e) }; d.onkeydown = e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); montre(Math.max(0, Math.min(n - 1, z.i + k))) } }; montre(Math.min(n - 1, z.i ?? o.fort ?? n - 1));
   }
   const V0 = o => o.V.map(v => v.v || 0).concat(o.V2 || [], o.but || 0);

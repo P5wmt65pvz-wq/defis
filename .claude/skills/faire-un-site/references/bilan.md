@@ -65,6 +65,17 @@ Ce qui a aussi payé, à chaque fois :
 | Un essai vert la veille, raté le lendemain sans rien changer | l'horloge des essais est arrêtée ; et on les lance exprès à d'autres dates (`JOUR=2027-03-28`) |
 | Neuf défauts dans des feuilles jamais photographiées, sur un site contrôlé des dizaines de fois | le banc passe sur toutes les feuilles, pas seulement sur les pages |
 | Des outils rangés sur une branche jamais fusionnée | un outil qu'on ne trouve pas n'existe pas : sur la branche principale, avec un nom clair |
+| « Des textes les uns dans les autres », sur un site contrôlé | le banc cherche les superpositions, sur chaque écran et pendant les animations |
+| Un bonhomme d'exercice « incompréhensible » (silhouette calculée) | un corps libre en trois dimensions, filmé d'avance dans Blender, et le mot juste au même instant |
+| Des bruitages « à chier » (sons calculés) | de vrais enregistrements CC0, courts, montés en un seul fichier ; ne pas dire qu'ils sont bons sans oreille humaine |
+| Un personnage dont on refait toute l'animation alors que seuls quelques gestes gênaient (28 et 29/12/2026). Déformé avec beaucoup de gestes : « abominable ». Remplacé par huit poses fixes : « on dirait qu'il est mort, il était bien avant » | garder le personnage qui plaît, enlever un par un les gestes bizarres, n'en laisser que trois simples (oui, tête penchée, petits bonds). « Ne cherche pas à vouloir en faire trop. » Une remarque sur un détail n'autorise pas à refaire l'ensemble ; une image fixe, même belle, perd la respiration et le regard |
+| Les couleurs qui changent seules selon l'heure : l'utilisateur, qui regarde la nuit, croit qu'on a tout repeint en violet | une seule palette à toute heure ; sinon, le dire à l'écran et laisser choisir |
+| Des bruitages tirés de bruits d'objets, refusés deux fois (« à chier », « c'est nul ») | de vrais instruments accordés dans une même gamme, une note qui monte à chaque réussite (29/12/2026 : « les sons me plaisent »). La fabrique `outils/tiens-bon/sons.py` se réutilise |
+| Un personnage « bof », flou et saccadé au bout de 8 secondes, jamais vu sur les captures | filmer chaque geste image par image, et mesurer dans la durée la taille de la toile et les images par seconde ; un garde-fou de vitesse ne compte jamais les images espacées exprès |
+| « Sa tête se décolle », corrigé au repos, encore visible quand on le soulève (29/12/2026) : les photos de la prise en main avaient été regardées trop petites | un défaut signalé se cherche dans toutes les situations (repos, gestes, saisi, soulevé, secoué, lâché), chaque image vue à 400 px au moins |
+| « Ils sautent, on dirait qu'ils sont contents, c'est bizarre » (29/12/2026) : des bonds et un grand sourire dès l'ouverture, sans raison | mesurer la référence (13 créatures : pieds posés, visage neutre) avant de régler ; filmer la première ouverture écran par écran ; voir `personnages.md` |
+| Une déchirure de paquet : « c'est quoi ? un trait » | un geste physique se montre en entier : la matière s'enroule, laisse un bord, tombe |
+| Une carte inclinée qui traverse celle de derrière | chaque objet en relief a son propre plan ; la pile derrière reste à plat |
 
 ## À compléter à chaque projet
 Une ligne dans chaque tableau suffit : ce qui a plu, ce qui a été refusé (avec les mots exacts), le temps par étape. Rien de personnel ici : ni nom, ni chiffre privé.
@@ -72,5 +83,6 @@ Une ligne dans chaque tableau suffit : ce qui a plu, ce qui a été refusé (ave
 | Projet | Du départ au premier écran montré | Jusqu'à la version complète | Refusé ou refait |
 |---|---|---|---|
 | Un petit site d'arrosage de plantes, pour essayer ces skills | 5 min 44 s | 12 min 6 s, essais compris | trois défauts à 320 px, corrigés ensuite |
+| Un défi de pompes à deux (caméra, envoi chiffré, graphiques) | non mesuré | non mesuré | un compteur vert aux essais mais bloqué sur de vraies images : ses essais ne lui montraient que des angles parfaits. **Toute lecture par la caméra s'essaie avec un film passé en fausse caméra** (`outils/pompes365/essais/film.py`). Première version jugée trop chargée : **pour « un truc simple », montrer d'abord une seule chose par écran, sans graphiques** |
 
 Comment lire cette ligne : deux pages et quatre feuilles, huit plantes dessinées, un modèle choisi parmi les applis les mieux notées, 4 335 avis lus. Le modèle et les avis venaient d'être téléchargés, et la session qui l'a monté est celle qui a écrit ces skills. C'est la preuve que le départ ne prend plus des jours, pas la promesse d'une grande appli en douze minutes : le dessin, les textes justes et les vraies informations à vérifier gardent leur durée.
